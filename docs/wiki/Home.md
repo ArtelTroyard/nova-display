@@ -30,6 +30,7 @@ does and adds:
 | [[Server Admins]] | The Admin screen, access levels, configuration, Paper / Folia notes |
 | [[Commands and Permissions]] | Every `/display` command and the permission node behind it |
 | [[Troubleshooting]] | Frozen or stuttering video, missing menus |
+| [[Roadmap]] | What is planned next and the target date |
 | [[Reporting Bugs]] | Where to report a bug (GitHub issues) and what to include |
 | [[Credits]] | Who made what |
 
