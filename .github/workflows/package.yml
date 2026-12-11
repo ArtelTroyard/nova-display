@@ -51,8 +51,8 @@ jobs:
           cat SHA256SUMS.txt
           cd ..
           {
-            echo "Nova Display by ArtelTroyard continues [arnodoelinger's Dream Displays](https://github.com/arnodoelinger/dreamdisplays)"
-            echo "(it was first released as Dream Displays 2.0). Please report bugs [here](https://github.com/ArtelTroyard/nova-display/issues),"
+            echo "Nova Display by ArtelTroyard continues [arnodoelinger's Dream Displays](https://github.com/arnodoelinger/dreamdisplays)."
+            echo "Please report bugs [here](https://github.com/ArtelTroyard/nova-display/issues),"
             echo "not on the original project. What has and hasn't been tested is listed in the README's"
             echo "[Build status](https://github.com/ArtelTroyard/nova-display#build-status) section."
             echo

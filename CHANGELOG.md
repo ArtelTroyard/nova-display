@@ -1,6 +1,6 @@
 # Nova Display 1.0.0
 
-> **Nova Display** is the new name of the "Dream Displays 2.0" rework by
+> **Nova Display** is a rework of Dream Displays by
 > [ArtelTroyard](https://github.com/ArtelTroyard/nova-display). It continues
 > [Dream Displays](https://github.com/arnodoelinger/dreamdisplays) by arnodoelinger, whose credits
 > and [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.en.html#license-text) license carry over unchanged. Everything below the next entry is the original
@@ -8,13 +8,13 @@
 
 ## Highlights
 
-- New name and logo: **Nova Display**
+- Its own name and logo: **Nova Display**
 - The in-game UI is now Nova red (#510000): panels, frames, scrollbars and highlights
-- Everything from Dream Displays 2.0 carries over unchanged: the Admin screen, Sync Groups, the
-  video queue, Loop / Powered / Audio range, the Server Staff access level
-- Drop-in replacement: worlds, configs, permission nodes and servers that ran Dream Displays or
-  Dream Displays 2.0 keep working (the internal `dreamdisplays` id is unchanged)
-- Version numbering restarts at 1.0.0
+- Adds the Admin screen, Sync Groups, the video queue, Loop / Powered / Audio range and the Server
+  Staff access level on top of Dream Displays (the full list is in the next changelog entry)
+- Drop-in replacement: worlds, configs, permission nodes and servers that ran Dream Displays keep
+  working (the internal `dreamdisplays` id is unchanged)
+- Version numbering starts at 1.0.0, separate from Dream Displays' own versions
 
 ## Client
 
@@ -57,9 +57,9 @@
   `[display]`, with comments, so admins no longer need the wiki to find them. Existing configs are
   left as they are; the settings keep their defaults (2 and 25) until added
 
-# Dream Displays 2.0.0 (ArtelTroyard fork, now Nova Display)
+# Nova Display 1.0.0: features added on top of Dream Displays
 
-> This entry, and only this entry, covers the **2.0 rework** done in this fork —
+> This entry, and only this entry, covers the features Nova Display adds in this fork,
 > [ArtelTroyard/nova-display](https://github.com/ArtelTroyard/nova-display). Everything
 > below it is the original **Dream Displays** project by
 > [arnodoelinger](https://github.com/arnodoelinger/dreamdisplays), unmodified by this fork. See the

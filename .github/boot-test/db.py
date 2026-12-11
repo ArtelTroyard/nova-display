@@ -1,5 +1,5 @@
 # db.py plant|check <server dir>: plants a display row in whatever schema the
-# original mod created, or checks it survived the 2.0 migration.
+# original mod created, or checks it survived the Nova Display migration.
 import glob, sqlite3, sys, uuid
 mode, root = sys.argv[1], sys.argv[2]
 dbs = glob.glob(f"{root}/**/dreamdisplays.db", recursive=True)
@@ -38,10 +38,10 @@ if mode == "plant":
 else:
     for new_col in ("loop", "powered", "audioRange", "linkedTo", "queue"):
         if new_col not in cols:
-            sys.exit(f"2.0 migration did not add column {new_col}")
+            sys.exit(f"Nova Display migration did not add column {new_col}")
     row = con.execute(f'select videoCode, loop, powered, audioRange, linkedTo from "{table}" where id=?', (ID,)).fetchone()
     if row is None:
-        sys.exit("the planted original-mod display row is gone after the 2.0 boot")
-    print("row after 2.0 boot:", row)
+        sys.exit("the planted original-mod display row is gone after the Nova Display boot")
+    print("row after Nova Display boot:", row)
     if row[0] != "https://www.youtube.com/watch?v=dQw4w9WgXcQ":
         sys.exit("planted row's video changed")

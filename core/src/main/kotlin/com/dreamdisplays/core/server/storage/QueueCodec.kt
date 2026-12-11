@@ -1,4 +1,4 @@
-// Nova Display: written for the 2.0 rework by Artel Troyard (ArtelTroyard). Builds on Dream Displays by arnodoelinger; LGPL-3.0.
+// Nova Display: written by Artel Troyard (ArtelTroyard). Builds on Dream Displays by arnodoelinger; LGPL-3.0.
 package com.dreamdisplays.core.server.storage
 
 import com.dreamdisplays.api.playback.model.QueueEntry
