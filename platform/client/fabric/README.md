@@ -4,7 +4,7 @@
 
 ## Contents
 
-- `Fabric` entrypoint.
+- `Fabric` entrypoint
 - `Fabric` / `Quilt` metadata and resources
 - Loader-specific packet / channel registration
 - Shadow / relocation setup for the `Fabric` .jar
@@ -13,7 +13,7 @@
 
 - Shared client logic belongs in `platform:client:common`
 - Never copy media / core / api code here
-- Do not mix `NeoForge`-specific shit into this adapter
+- Keep `NeoForge`-specific code out of this adapter
 
 ## Purpose
 

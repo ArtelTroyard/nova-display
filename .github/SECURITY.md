@@ -1,17 +1,15 @@
 # Security policy
 
-At the moment, **there is one known vulnerability** in Dream Displays, the project Nova Display is based on. See it [here](https://github.com/arnodoelinger/dreamdisplays/security/advisories/GHSA-5j65-hvgq-c585).
+There is **one known vulnerability** in Dream Displays, the project Nova Display is based on: see [the advisory](https://github.com/arnodoelinger/dreamdisplays/security/advisories/GHSA-5j65-hvgq-c585).
 
-As the project evolves (especially when adding support for other platforms or custom video sources, like links) new security issues could arise.
-
-In such cases, we will respond immediately and update this document with a list of:
+New security issues may come up as the project grows, especially with new platforms or custom video sources. When one does, this page will be updated with:
 
 - Versions fully supported
 - Versions supported only with security fixes
 - Versions that are no longer supported
 
-Our policy is to provide support exclusively for the latest Minecraft version. Keeping the server fork and client
-updated ensures access to new features and helps mitigate potential security risks.
+Security fixes target the latest Minecraft version. Keeping the server and client up to date gets you new features
+and security fixes.
 
-If any features could pose a threat, they can be disabled by server admin until it's safe to use them (currently, no
-such features exist).
+If a feature ever poses a risk, server admins will be able to turn it off until it is fixed. No feature needs that
+today.

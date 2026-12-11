@@ -17,5 +17,5 @@ can't fix Nova Display), or only in CurseForge comments, where they're easy to m
 
 ## Before reporting
 
-- Check [[Troubleshooting]] — the common problems are listed there.
+- Check [[Troubleshooting]], which lists the common problems.
 - Make sure every player and the server run the **same Nova Display version**.
