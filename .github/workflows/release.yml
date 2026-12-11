@@ -280,6 +280,8 @@ jobs:
 
   # Nova Display is a fork: marketplace ids come only from repository variables (MODRINTH_PROJECT_ID,
   # CURSEFORGE_PROJECT_ID). Steps for an unset id are skipped; the upstream Dream Displays ids are refused.
+  # CurseForge uploads also need the repository variable CURSEFORGE_UPLOADS set to exactly 'true'; while it
+  # is unset or anything else (the default), every CurseForge upload step is skipped.
   publish-guard:
     name: Check marketplace project ids
     runs-on: ubuntu-26.04
@@ -288,6 +290,7 @@ jobs:
         env:
           MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
           CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          CURSEFORGE_UPLOADS: ${{ vars.CURSEFORGE_UPLOADS }}
         run: |
           id="$(printf '%s' "$MODRINTH_PROJECT_ID" | tr '[:upper:]' '[:lower:]')"
           case "$id" in
@@ -297,6 +300,7 @@ jobs:
           esac
           [ -n "$MODRINTH_PROJECT_ID" ] || echo "::notice::MODRINTH_PROJECT_ID is not set; Modrinth uploads will be skipped."
           [ -n "$CURSEFORGE_PROJECT_ID" ] || echo "::notice::CURSEFORGE_PROJECT_ID is not set; CurseForge uploads will be skipped."
+          [ "$CURSEFORGE_UPLOADS" = "true" ] || echo "::notice::CURSEFORGE_UPLOADS is not 'true'; CurseForge uploads are switched off and will be skipped."
 
   prepare-loader-matrix:
     name: Filter NeoForge / Fabric matrix
@@ -452,7 +456,7 @@ jobs:
             cloth-config(optional){modrinth:9s6osm5g}
 
       - name: Publish Fabric to CurseForge
-        if: needs.build.outputs.is_marketplace_publishable == 'true' && matrix.task.kind == 'fabric' && steps.versions.outputs.curseforge_publishable == 'true' && vars.CURSEFORGE_PROJECT_ID != ''
+        if: needs.build.outputs.is_marketplace_publishable == 'true' && matrix.task.kind == 'fabric' && steps.versions.outputs.curseforge_publishable == 'true' && vars.CURSEFORGE_PROJECT_ID != '' && vars.CURSEFORGE_UPLOADS == 'true'
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           name: 'Nova Display ${{ needs.build.outputs.pretty_version }} — Fabric ${{ matrix.task.mc }}'
@@ -491,7 +495,7 @@ jobs:
             cloth-config(optional){modrinth:9s6osm5g}
 
       - name: Publish NeoForge to CurseForge
-        if: needs.build.outputs.is_marketplace_publishable == 'true' && matrix.task.kind == 'neoforge' && steps.versions.outputs.curseforge_publishable == 'true' && vars.CURSEFORGE_PROJECT_ID != ''
+        if: needs.build.outputs.is_marketplace_publishable == 'true' && matrix.task.kind == 'neoforge' && steps.versions.outputs.curseforge_publishable == 'true' && vars.CURSEFORGE_PROJECT_ID != '' && vars.CURSEFORGE_UPLOADS == 'true'
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           name: 'Nova Display ${{ needs.build.outputs.pretty_version }} — NeoForge ${{ matrix.task.mc }}'
@@ -526,7 +530,7 @@ jobs:
             cloth-config(optional){modrinth:9s6osm5g}
 
       - name: Publish Forge to CurseForge
-        if: needs.build.outputs.is_marketplace_publishable == 'true' && matrix.task.kind == 'forge' && steps.versions.outputs.curseforge_publishable == 'true' && vars.CURSEFORGE_PROJECT_ID != ''
+        if: needs.build.outputs.is_marketplace_publishable == 'true' && matrix.task.kind == 'forge' && steps.versions.outputs.curseforge_publishable == 'true' && vars.CURSEFORGE_PROJECT_ID != '' && vars.CURSEFORGE_UPLOADS == 'true'
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           name: 'Nova Display ${{ needs.build.outputs.pretty_version }} — Forge ${{ matrix.task.mc }}'

@@ -6,6 +6,7 @@
 - [[Server Admins]]
 - [[Commands and Permissions]]
 - [[Troubleshooting]]
+- [[Roadmap]]
 - [[Reporting Bugs]]
 - [[Credits]]
 
