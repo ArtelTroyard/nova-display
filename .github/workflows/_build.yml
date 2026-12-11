@@ -29,6 +29,11 @@ on:
 
 env:
   BTBN_FFMPEG_TAG: latest
+  # Upstream FFmpeg source for the macOS x86_64 build. Pin tag and commit together; the build step
+  # refuses to continue if the tag moves.
+  FFMPEG_SOURCE_TAG: n9.1
+  FFMPEG_SOURCE_COMMIT: 74e4393595cf2b5857f0da925c4e0dd74ea306e5
+  MACOS_X64_DEPLOYMENT_TARGET: "11.0"
 
 permissions:
   contents: read
@@ -113,25 +118,27 @@ jobs:
                   "native_library": "libdreamdisplays_native.so",
                   "lav_library": "libdreamdisplays_lav.so",
               },
-              # macos-x64 (Intel Macs) is paused: Homebrew dropped Intel macOS support in September
-              # 2026 and no longer ships bottles for it, so `brew install ffmpeg` on the Intel runner
-              # now compiles FFmpeg and ~18 dependencies from source and runs past the job timeout.
-              # Intel Mac clients still play video through the bundled-FFmpeg process path
-              # (NativeMedia probes for the native library and falls back without it); they lose
-              # the native fast path only. Restore this entry once an Intel FFmpeg source exists.
-              # {
-              #     "platform": "macos-x64",
-              #     "runner": "macos-26-intel",
-              #     "target": "x86_64-apple-darwin",
-              #     "native_library": "libdreamdisplays_native.dylib",
-              #     "lav_library": "libdreamdisplays_lav.dylib",
-              # },
+              # macos-x64 (Intel Macs) is cross-compiled on the Apple Silicon runner. Homebrew dropped
+              # Intel macOS support in September 2026 (no bottles, and GitHub's Intel images are being
+              # retired too), so this job builds a minimal LGPL FFmpeg for x86_64 from the pinned
+              # upstream source tag (see "Build FFmpeg from source for macOS x86_64"), caches it, and
+              # links the libraries against it. Tests run under Rosetta 2.
+              {
+                  "platform": "macos-x64",
+                  "runner": "macos-26",
+                  "target": "x86_64-apple-darwin",
+                  "native_library": "libdreamdisplays_native.dylib",
+                  "lav_library": "libdreamdisplays_lav.dylib",
+                  "ffmpeg_from_source": True,
+                  "expected_arch": "x86_64",
+              },
               {
                   "platform": "macos-aarch64",
                   "runner": "macos-26",
                   "target": "aarch64-apple-darwin",
                   "native_library": "libdreamdisplays_native.dylib",
                   "lav_library": "libdreamdisplays_lav.dylib",
+                  "expected_arch": "arm64",
               },
               {
                   "platform": "windows-x64",
@@ -242,7 +249,7 @@ jobs:
       # job timeout in several runs). Skip its self-update, and give each install attempt 10 minutes
       # before killing it and retrying, so a stall costs minutes instead of the whole run.
       - name: Install FFmpeg dependencies on macOS
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && !matrix.native.ffmpeg_from_source
         timeout-minutes: 35
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
@@ -271,6 +278,98 @@ jobs:
           echo "FFMPEG_CACHE_SUFFIX=ffmpeg-${ffmpeg_ver}" >> "$GITHUB_ENV"
           echo "PKG_CONFIG_PATH=$(brew --prefix ffmpeg)/lib/pkgconfig" >> "$GITHUB_ENV"
           echo "MACOSX_DEPLOYMENT_TARGET=11.0" >> "$GITHUB_ENV"
+
+      # Intel Macs: Homebrew no longer ships x86_64 macOS bottles, so build FFmpeg ourselves on the
+      # Apple Silicon runner. Rosetta 2 runs the x86_64 test binaries and the FFmpeg license probe;
+      # nasm (an arm64 bottle) assembles FFmpeg's x86 SIMD code.
+      - name: Install cross-build tools for macOS x86_64
+        if: matrix.native.ffmpeg_from_source
+        timeout-minutes: 15
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+          HOMEBREW_NO_ANALYTICS: "1"
+        run: |
+          set -euo pipefail
+          if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+            sudo softwareupdate --install-rosetta --agree-to-license
+          fi
+          arch -x86_64 /usr/bin/true
+          command -v nasm >/dev/null || brew install nasm
+          nasm -v
+
+      - name: Restore FFmpeg build cache for macOS x86_64
+        if: matrix.native.ffmpeg_from_source
+        id: ffmpeg_source_cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/ffmpeg-x86_64
+          key: ffmpeg-src-${{ env.FFMPEG_SOURCE_TAG }}-${{ env.FFMPEG_SOURCE_COMMIT }}-${{ matrix.native.target }}-macos11-v2
+
+      - name: Build FFmpeg from source for macOS x86_64
+        if: matrix.native.ffmpeg_from_source && steps.ffmpeg_source_cache.outputs.cache-hit != 'true'
+        timeout-minutes: 40
+        run: |
+          set -euo pipefail
+          prefix="${RUNNER_TEMP}/ffmpeg-x86_64"
+          src="${RUNNER_TEMP}/ffmpeg-src"
+          git clone --quiet --depth 1 --branch "$FFMPEG_SOURCE_TAG" https://github.com/FFmpeg/FFmpeg.git "$src"
+          actual="$(git -C "$src" rev-parse HEAD)"
+          if [[ "$actual" != "$FFMPEG_SOURCE_COMMIT" ]]; then
+            echo "::error::FFmpeg tag $FFMPEG_SOURCE_TAG resolved to $actual, expected $FFMPEG_SOURCE_COMMIT"
+            exit 1
+          fi
+          cd "$src"
+          # LGPL-only build: no --enable-gpl / --enable-nonfree. pkg-config is switched off so
+          # autodetect cannot pick up the runner's arm64 Homebrew libraries; it still finds the
+          # macOS SDK's own frameworks (SecureTransport for https, VideoToolbox, AudioToolbox, zlib).
+          ./configure \
+            --prefix="$prefix" \
+            --enable-cross-compile \
+            --arch=x86_64 \
+            --target-os=darwin \
+            --cc="clang -arch x86_64" \
+            --cxx="clang++ -arch x86_64" \
+            --extra-cflags="-mmacosx-version-min=${MACOS_X64_DEPLOYMENT_TARGET}" \
+            --extra-ldflags="-arch x86_64 -mmacosx-version-min=${MACOS_X64_DEPLOYMENT_TARGET}" \
+            --extra-ldexeflags="-Wl,-rpath,@executable_path/../lib" \
+            --pkg-config=false \
+            --install-name-dir='@rpath' \
+            --enable-shared \
+            --disable-static \
+            --disable-doc \
+            --disable-debug \
+            --disable-ffplay \
+            --disable-ffprobe
+          make -j"$(sysctl -n hw.ncpu)"
+          make install
+          # Keep FFmpeg's own license texts next to the build so the license collection below picks
+          # them up (find -maxdepth 2 -iname 'LICENSE*').
+          cp LICENSE.md "$prefix/LICENSE.md"
+          cp COPYING.LGPLv2.1 "$prefix/LICENSE.COPYING.LGPLv2.1"
+          cp COPYING.LGPLv3 "$prefix/LICENSE.COPYING.LGPLv3"
+          # Library flags live in config.h; component flags (protocols, codecs) in config_components.h.
+          grep -hE '^#define CONFIG_(GPL|NONFREE|SECURETRANSPORT|HTTPS_PROTOCOL|TLS_PROTOCOL) ' config.h config_components.h | tee "$prefix/ffmpeg-config-flags.txt"
+          grep -q '^#define CONFIG_GPL 0' config.h
+          grep -q '^#define CONFIG_NONFREE 0' config.h
+          grep -q '^#define CONFIG_HTTPS_PROTOCOL 1' config_components.h
+
+      - name: Use FFmpeg source build for macOS x86_64
+        if: matrix.native.ffmpeg_from_source
+        run: |
+          set -euo pipefail
+          prefix="${RUNNER_TEMP}/ffmpeg-x86_64"
+          lipo -archs "$prefix/lib/libavcodec.dylib" | grep -qx x86_64
+          otool -D "$prefix/lib/libavcodec.dylib"
+          arch -x86_64 "$prefix/bin/ffmpeg" -hide_banner -version | head -n 3
+          echo "FFMPEG_DIR=${prefix}" >> "$GITHUB_ENV"
+          echo "FFMPEG_CACHE_SUFFIX=ffmpeg-src-${FFMPEG_SOURCE_TAG}" >> "$GITHUB_ENV"
+          echo "MACOSX_DEPLOYMENT_TARGET=${MACOS_X64_DEPLOYMENT_TARGET}" >> "$GITHUB_ENV"
+          # FFmpeg's install names are @rpath/libav*.dylib. Search next to the Nova Display library
+          # first, then the usual Intel Homebrew / MacPorts locations, so a user-installed FFmpeg of
+          # the same major version is found. Without one, NativeMedia falls back as before.
+          echo "CARGO_TARGET_X86_64_APPLE_DARWIN_RUSTFLAGS=-C link-arg=-Wl,-rpath,@loader_path -C link-arg=-Wl,-rpath,/usr/local/opt/ffmpeg/lib -C link-arg=-Wl,-rpath,/usr/local/lib -C link-arg=-Wl,-rpath,/opt/local/lib" >> "$GITHUB_ENV"
+          echo "FFMPEG_TEST_LIBRARY_PATH=${prefix}/lib" >> "$GITHUB_ENV"
 
       - name: Cache Cargo
         uses: Swatinem/rust-cache@v2.9.1
@@ -422,6 +521,10 @@ jobs:
       - name: Test native libraries
         shell: bash
         run: |
+          # /bin/bash is SIP-protected and drops DYLD_* from its environment, so export it here.
+          if [[ -n "${FFMPEG_TEST_LIBRARY_PATH:-}" ]]; then
+            export DYLD_LIBRARY_PATH="$FFMPEG_TEST_LIBRARY_PATH"
+          fi
           cargo test \
             --manifest-path native/Cargo.toml \
             --release \
@@ -458,6 +561,20 @@ jobs:
           cp "$release_dir/$native_library" "$out/"
           cp "$release_dir/$lav_library" "$out/"
 
+          # macOS: fail if a library was built for the wrong CPU (catches a silent host-arch build).
+          expected_arch="${{ matrix.native.expected_arch }}"
+          if [[ -n "$expected_arch" ]]; then
+            for lib in "$out/$native_library" "$out/$lav_library"; do
+              file "$lib"
+              archs="$(lipo -archs "$lib")"
+              if [[ "$archs" != "$expected_arch" ]]; then
+                echo "::error::$lib has architectures '$archs', expected '$expected_arch'"
+                exit 1
+              fi
+              otool -L "$lib"
+            done
+          fi
+
           collect_license_metadata() {
             local license_dir="$out/licenses"
             mkdir -p "$license_dir"
@@ -489,7 +606,10 @@ jobs:
                 cp /usr/share/doc/ffmpeg/copyright "$license_dir/ffmpeg-debian-copyright.txt" 2>/dev/null || true
                 ;;
               macOS)
-                if command -v brew >/dev/null 2>&1; then
+                if [[ -f "$ffmpeg_dir/ffmpeg-config-flags.txt" ]]; then
+                  cp "$ffmpeg_dir/ffmpeg-config-flags.txt" "$license_dir/ffmpeg-config-flags.txt"
+                  echo "FFmpeg $FFMPEG_SOURCE_TAG ($FFMPEG_SOURCE_COMMIT), built from https://github.com/FFmpeg/FFmpeg" > "$license_dir/ffmpeg-source.txt"
+                elif command -v brew >/dev/null 2>&1; then
                   brew info --json=v2 ffmpeg > "$license_dir/ffmpeg-homebrew.json" 2>/dev/null || true
                 fi
                 ;;
