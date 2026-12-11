@@ -83,6 +83,22 @@ hold 2 Sync Groups by default; staff have no limit.
 | Locked | Only the owner and server staff |
 | **Server Staff** *(new)* | Only staff. Deliberately **excludes the owner**, so staff can take over a display; only staff can switch it back |
 
+Access and Playback mode live on the menu's **Access & sync** tab.
+
+<img alt="UI render of the Access &amp; sync tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-access-render.png" width="620">
+
+*UI render: a design mockup, not an in-game screenshot.*
+
+## Reporting and deleting
+
+The **Moderation** tab has **Report**, which any player can use to flag a display to server staff
+(when the server has reporting turned on), and **Delete**, which needs the display's owner or
+server staff.
+
+<img alt="UI render of the Moderation tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-moderation-render.png" width="620">
+
+*UI render: a design mockup, not an in-game screenshot.*
+
 ## Watching away from the screen
 
 The popout button in the preview plays the video in a separate window, as an in-game
