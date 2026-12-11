@@ -1,0 +1,96 @@
+@file:OptIn(ExperimentalSerializationApi::class)
+
+package com.dreamdisplays.core.protocol.common
+
+import com.dreamdisplays.core.protocol.PacketCodec
+import com.dreamdisplays.core.protocol.common.packets.DisplayInfo
+import com.dreamdisplays.core.protocol.common.packets.QueueRemove
+import com.dreamdisplays.core.protocol.common.packets.QueueSkip
+import com.dreamdisplays.core.protocol.common.packets.SyncUnlink
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.protobuf.ProtoBuf
+import kotlinx.serialization.protobuf.ProtoIntegerType
+import kotlinx.serialization.protobuf.ProtoNumber
+import kotlinx.serialization.protobuf.ProtoType
+import java.util.*
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+/**
+ * Mixed-version checks: a client built before the Advanced tab (Nova Display 1.0.0 as first
+ * published, main b1636d6) must keep working on a server that sends the menu's queue and Sync
+ * Group fields, and a server from that build must ignore the new menu packets.
+ */
+class CrossVersionCompatTest {
+    private val id = UUID.fromString("01234567-89ab-cdef-0123-456789abcdef")
+    private val owner = UUID.fromString("fedcba98-7654-3210-fedc-ba9876543210")
+    private val proto = ProtoBuf { encodeDefaults = false }
+
+    /** [DisplayInfo] exactly as the first published 1.0.0 build declared it (fields 1-28). */
+    @Serializable
+    data class LegacyDisplayInfo(
+        @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
+        @ProtoNumber(2) val ownerId: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
+        @ProtoNumber(3) @ProtoType(ProtoIntegerType.SIGNED) val x: Int = 0,
+        @ProtoNumber(4) @ProtoType(ProtoIntegerType.SIGNED) val y: Int = 0,
+        @ProtoNumber(5) @ProtoType(ProtoIntegerType.SIGNED) val z: Int = 0,
+        @ProtoNumber(6) val width: Int = 1,
+        @ProtoNumber(7) val height: Int = 1,
+        @ProtoNumber(8) val url: String = "",
+        @ProtoNumber(9) val facing: Int = 0,
+        @ProtoNumber(10) val isSync: Boolean = false,
+        @ProtoNumber(11) val lang: String = "",
+        @ProtoNumber(12) val isLocked: Boolean = true,
+        @ProtoNumber(13) val mode: Int = 0,
+        @ProtoNumber(14) val qualityCap: Int = 0,
+        @ProtoNumber(15) val rotation: Int = 0,
+        @ProtoNumber(16) val virtual: Boolean = false,
+        @ProtoNumber(17) val forced: Boolean = false,
+        @ProtoNumber(18) val scheduledStartEpochMillis: Long = 0,
+        @ProtoNumber(19) val scheduledAction: Int = -1,
+        @ProtoNumber(20) val access: Int = 2,
+        @ProtoNumber(21) val inRegion: Boolean = false,
+        @ProtoNumber(22) val viewerInRegion: Boolean = false,
+        @ProtoNumber(23) val depth: Int = 1,
+        @ProtoNumber(24) val conforming: Boolean = false,
+        @ProtoNumber(25) val customData: Map<String, ByteArray> = emptyMap(),
+        @ProtoNumber(26) val loop: Boolean = false,
+        @ProtoNumber(27) val audioRange: Int = -1,
+        @ProtoNumber(28) val powered: Boolean = true,
+    )
+
+    @Test
+    fun olderClientReadsDisplayInfoWithMenuFields() {
+        val current = DisplayInfo(
+            id = id, ownerId = owner, x = -12, y = 64, z = 300, width = 4, height = 3,
+            url = "https://youtu.be/abc", loop = true, audioRange = 48, powered = false,
+            queue = ["https://youtu.be/one", "https://example.com/two.mp4"],
+            linkedTo = owner, linkedName = "Screen2", menuControls = true,
+        )
+        val legacy = proto.decodeFromByteArray(LegacyDisplayInfo.serializer(), proto.encodeToByteArray(DisplayInfo.serializer(), current))
+
+        assertEquals(id, legacy.id)
+        assertEquals(owner, legacy.ownerId)
+        assertEquals(-12, legacy.x)
+        assertEquals(300, legacy.z)
+        assertEquals(4, legacy.width)
+        assertEquals("https://youtu.be/abc", legacy.url)
+        assertEquals(true, legacy.loop)
+        assertEquals(48, legacy.audioRange)
+        assertEquals(false, legacy.powered)
+    }
+
+    @Test
+    fun olderServerIgnoresMenuPackets() {
+        // The registry an older server has: every packet type except the three menu packets.
+        val newTypes = setOf(PacketType.QUEUE_REMOVE, PacketType.QUEUE_SKIP, PacketType.SYNC_UNLINK)
+        val oldCodec = PacketCodec(PacketType.entries.filter { it !in newTypes }.toTypedArray(), proto)
+
+        for (packet in listOf(QueueRemove(id, 1), QueueSkip(id), SyncUnlink(id))) {
+            val envelope = proto.decodeFromByteArray(Envelope.serializer(), PacketRegistry.encode(packet))
+            assertNull(oldCodec.kindOf(envelope.type), "${packet::class.simpleName} should be unknown to an older server")
+        }
+    }
+}
