@@ -102,6 +102,6 @@ server staff.
 ## Watching away from the screen
 
 The popout button in the preview plays the video in a separate window, as an in-game
-picture-in-picture overlay, or fullscreen. This works as in 1.x; the original wiki's
+picture-in-picture overlay, or fullscreen. This works as in Dream Displays; the original wiki's
 [Using displays](https://github.com/arnodoelinger/dreamdisplays/wiki/%C2%A72.-Using-displays) page
 covers it in more depth.

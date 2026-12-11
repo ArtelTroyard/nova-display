@@ -11,7 +11,7 @@ and the fixes and packaging around them) is theirs. Everything else is the origi
 
 ## The original project
 - Repository: https://github.com/arnodoelinger/dreamdisplays
-- Wiki (1.x): https://github.com/arnodoelinger/dreamdisplays/wiki
+- Wiki: https://github.com/arnodoelinger/dreamdisplays/wiki
 - Modrinth: https://modrinth.com/plugin/dreamdisplays
 - Discord: https://discord.com/invite/uwMMZ2KWk6
 - Support the original author: https://ko-fi.com/arnodoelinger

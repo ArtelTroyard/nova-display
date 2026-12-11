@@ -25,7 +25,7 @@ does and adds:
 
 | Page | For |
 |---|---|
-| [[Installation]] | Picking the right file for your loader and Minecraft version, and upgrading from 1.x |
+| [[Installation]] | Picking the right file for your loader and Minecraft version, and upgrading from Dream Displays |
 | [[Using Displays]] | Building a display, the menu, the queue, loop, power, audio range, Sync Groups |
 | [[Server Admins]] | The Admin screen, access levels, configuration, Paper / Folia notes |
 | [[Commands and Permissions]] | Every `/display` command and the permission node behind it |

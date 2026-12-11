@@ -47,7 +47,7 @@ max_queue_size = 25
 Left out, they default to the values above.
 
 Everything else in the file (selection tool, base block, size limits, permissions, custom media
-hosts, fullscreen broadcasts, storage) works as in 1.x; the original wiki's
+hosts, fullscreen broadcasts, storage) works as in Dream Displays; the original wiki's
 [Server admins](https://github.com/arnodoelinger/dreamdisplays/wiki/%C2%A74.-Server-admins) page
 describes those sections.
 
@@ -55,6 +55,6 @@ describes those sections.
 
 The Paper plugin jar runs on both. Nova Display has been boot-tested on **Paper 26.3** and **Folia 26.3**:
 the plugin loads, enables, answers `/display` and shuts down cleanly. Selection particles are not
-shown on Folia (a 1.x limitation).
+shown on Folia (a limitation carried over from Dream Displays).
 
 The plugin does not collect or send usage statistics.
