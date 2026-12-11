@@ -202,7 +202,7 @@ arrive in a later feature release after 1.0.0 has been tested on a live server.
 | Issue | What it covers |
 |---|---|
 | [#4](https://github.com/ArtelTroyard/nova-display/issues/4) | Replace the composed UI images with real in-game screenshots |
-| [#14](https://github.com/ArtelTroyard/nova-display/issues/14) | Connect release publishing to the Nova Display CurseForge page |
+| [#14](https://github.com/ArtelTroyard/nova-display/issues/14) | Done: release publishing is connected to the Nova Display CurseForge page, with uploads switched off until 1.0.0 passes its live server test |
 
 Have an idea or found a bug? See [Reporting bugs](https://github.com/ArtelTroyard/nova-display#reporting-bugs).
 
