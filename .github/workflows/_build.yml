@@ -347,10 +347,11 @@ jobs:
           cp LICENSE.md "$prefix/LICENSE.md"
           cp COPYING.LGPLv2.1 "$prefix/LICENSE.COPYING.LGPLv2.1"
           cp COPYING.LGPLv3 "$prefix/LICENSE.COPYING.LGPLv3"
-          grep -E '^#define CONFIG_(GPL|NONFREE|HTTPS_PROTOCOL|SECURETRANSPORT) ' config.h | tee "$prefix/ffmpeg-config-flags.txt"
+          # Library flags live in config.h; component flags (protocols, codecs) in config_components.h.
+          grep -hE '^#define CONFIG_(GPL|NONFREE|SECURETRANSPORT|HTTPS_PROTOCOL|TLS_PROTOCOL) ' config.h config_components.h | tee "$prefix/ffmpeg-config-flags.txt"
           grep -q '^#define CONFIG_GPL 0' config.h
           grep -q '^#define CONFIG_NONFREE 0' config.h
-          grep -q '^#define CONFIG_HTTPS_PROTOCOL 1' config.h
+          grep -q '^#define CONFIG_HTTPS_PROTOCOL 1' config_components.h
 
       - name: Use FFmpeg source build for macOS x86_64
         if: matrix.native.ffmpeg_from_source
