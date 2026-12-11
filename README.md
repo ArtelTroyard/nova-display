@@ -122,6 +122,16 @@ examples, and in game the menu uses Minecraft's own panel and button art.*
 
 ---
 
+#### Access & sync tab
+Playback mode (Local, Synced or Broadcast) and Access, which sets who may control the display.
+
+<div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-access-render.png" width="760" alt="UI render of the Access &amp; sync tab"></div>
+
+*UI render of the Access & sync tab: a design mockup, not an in-game screenshot. In game the menu
+uses Minecraft's own panel and button art.*
+
+---
+
 #### Advanced tab
 The display's video queue, with a remove button on each entry and **Skip**, and its Sync Group,
 with the linked display and a **Remove sync** button.
@@ -130,16 +140,6 @@ with the linked display and a **Remove sync** button.
 
 *UI render of the Advanced tab: a design mockup, not an in-game screenshot. Videos and names are
 examples, and in game the menu uses Minecraft's own panel and button art.*
-
----
-
-#### Access & sync tab
-Playback mode (Local, Synced or Broadcast) and Access, which sets who may control the display.
-
-<div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-access-render.png" width="760" alt="UI render of the Access &amp; sync tab"></div>
-
-*UI render of the Access & sync tab: a design mockup, not an in-game screenshot. In game the menu
-uses Minecraft's own panel and button art.*
 
 ---
 
