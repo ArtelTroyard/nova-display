@@ -277,14 +277,19 @@ arrive in a later feature release after 1.0.0 has been tested on a live server.
 
 **In progress**
 
-Finished in the code but not in a live build yet. These ship when the 1.0.0 files are rebuilt.
+Finished in the code but not in a live build yet. They ship when the 1.0.0 files are rebuilt ([#22](https://github.com/ArtelTroyard/nova-display/issues/22)).
 
 | Issue | What it adds |
 |---|---|
 | [#16](https://github.com/ArtelTroyard/nova-display/issues/16) | The tabbed display menu: Playback, Access & sync, Advanced and Moderation tabs, the queue list with Skip, and Remove sync |
-| [#22](https://github.com/ArtelTroyard/nova-display/issues/22) | Rebuild the 1.0.0 release files so they include the merged changes (to do) |
 
-**Reliability fixes**
+**To do**
+
+| Issue | What it covers |
+|---|---|
+| [#22](https://github.com/ArtelTroyard/nova-display/issues/22) | Rebuild the 1.0.0 release files so they include the merged changes |
+
+**Reliability fixes** (next release)
 
 | Issue | What it fixes |
 |---|---|
