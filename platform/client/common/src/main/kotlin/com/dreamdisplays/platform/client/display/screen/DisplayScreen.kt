@@ -36,6 +36,7 @@ import com.dreamdisplays.core.display.acceptedCustomData
 import com.dreamdisplays.core.overlay.PipCorner
 import com.dreamdisplays.core.playback.TimelineFollower
 import com.dreamdisplays.core.protocol.common.hasFeature
+import com.dreamdisplays.core.protocol.common.ZERO_UUID
 import com.dreamdisplays.core.protocol.common.packets.*
 import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.core.watchparty.WatchPartyCommands
@@ -200,6 +201,21 @@ class DisplayScreen(
             }
         }
     var audioRange: Int? = null
+
+    /** The display's Queue (video URLs, in play order) as the server last sent it. */
+    var queue: List<String> = emptyList()
+
+    /** This display's Sync Group partner, or `null` when it isn't linked. */
+    var linkedTo: UUID? = null
+
+    /** The Sync Group partner's name (or short id) for the menu; blank when unlinked. */
+    var linkedName: String = ""
+
+    /**
+     * Whether the server sends [queue] / [linkedTo] and accepts the menu's queue and unlink
+     * packets. Older servers leave it `false`, and the menu then hides those controls.
+     */
+    var menuControls: Boolean = false
     var inRegion: Boolean = false
     var scheduledStartEpochMillis: Long = 0
     var scheduledAction: Int = -1
@@ -317,6 +333,7 @@ class DisplayScreen(
     val canToggleLoopHere: Boolean get() = PlaybackPermissions.canToggleLoop(ctx())
     val canTogglePowerHere: Boolean get() = PlaybackPermissions.canTogglePower(ctx())
     val canChangeAudioRangeHere: Boolean get() = PlaybackPermissions.canChangeAudioRange(ctx())
+    val canLinkHere: Boolean get() = PlaybackPermissions.canLink(ctx())
     val canStartWatchPartyHere: Boolean get() = PlaybackPermissions.canStartWatchParty(ctx())
     val canCloseWatchPartyHere: Boolean get() = PlaybackPermissions.canCloseWatchParty(ctx())
     val textureId: Identifier? get() = textureResource.current?.rgbaId
@@ -386,6 +403,16 @@ class DisplayScreen(
     }
 
     /**
+     * Copies the queue and Sync Group fields the display menu shows from [packet].
+     */
+    fun applyMenuData(packet: DisplayInfo) {
+        menuControls = packet.menuControls
+        queue = if (packet.menuControls) packet.queue else emptyList()
+        linkedTo = packet.linkedTo.takeIf { packet.menuControls && it != ZERO_UUID }
+        linkedName = if (linkedTo != null) packet.linkedName else ""
+    }
+
+    /**
      * Updates position, dimensions, and video URL from an incoming [DisplayInfo] packet.
      */
     fun updateData(packet: DisplayInfo) {
@@ -411,6 +438,7 @@ class DisplayScreen(
         loop = packet.loop
         powered = packet.powered
         audioRange = packet.audioRange.takeIf { it > 0 }
+        applyMenuData(packet)
         inRegion = packet.inRegion
         viewerInRegion = packet.viewerInRegion
         scheduledStartEpochMillis = packet.scheduledStartEpochMillis

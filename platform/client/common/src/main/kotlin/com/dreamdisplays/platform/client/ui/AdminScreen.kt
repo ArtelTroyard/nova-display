@@ -149,8 +149,23 @@ class AdminScreen private constructor(
         val innerW = panel.w - UiTheme.PANEL_PADDING_X * 2
         val headerY = panel.y + UiTheme.PANEL_PADDING_Y + f.lineHeight + 6
         placeHeaderButtons(f, innerX, innerW, headerY)
+        val countText = ClientMessage.UI_ADMIN_COUNT.component(rows.size).string
+        val countMaxW = (enableAllButton.x - 8 - innerX).coerceAtLeast(0)
+        g.drawText(
+            f, UiText.trim(f, countText, countMaxW),
+            innerX, headerY + (UiTheme.CONTROL_BUTTON - f.lineHeight) / 2, UiTheme.TEXT_SECONDARY, false,
+        )
 
-        viewportTop = headerY + UiTheme.CONTROL_BUTTON + 8
+        // Column caption for the rows' one-line label; the three controls explain themselves on hover.
+        val columnsY = headerY + UiTheme.CONTROL_BUTTON + 6
+        if (rows.isNotEmpty()) {
+            g.drawText(
+                f, UiText.trim(f, ClientMessage.UI_ADMIN_COLUMNS.component().string, innerW - 6),
+                innerX + 6, columnsY, UiTheme.TEXT_SECONDARY, false,
+            )
+        }
+
+        viewportTop = columnsY + f.lineHeight + 4
         viewportBottom = panel.bottom - UiTheme.PANEL_PADDING_Y
 
         if (rows.isEmpty()) {

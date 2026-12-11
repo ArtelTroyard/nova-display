@@ -94,6 +94,9 @@ object PaperV2Networking : PluginMessageListener {
             is SetPowered -> DisplayActions.setPowered(player, packet.id, packet.powered)
             is SetAudioRange -> DisplayActions.setAudioRange(player, packet.id, packet.range.takeIf { it > 0 })
             is QueueAdd -> DisplayActions.queueAdd(player, packet.id, packet.url, packet.lang)
+            is QueueRemove -> DisplayActions.queueRemove(player, packet.id, packet.index)
+            is QueueSkip -> DisplayActions.queueSkip(player, packet.id)
+            is SyncUnlink -> DisplayActions.unlink(player, packet.id)
             is SetMode -> DisplayActions.setMode(
                 player,
                 packet.id,

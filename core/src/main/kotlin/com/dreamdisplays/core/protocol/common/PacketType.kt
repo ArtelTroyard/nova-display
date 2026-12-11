@@ -17,6 +17,8 @@ import com.dreamdisplays.core.protocol.common.packets.FullscreenState
 import com.dreamdisplays.core.protocol.common.packets.PipPin
 import com.dreamdisplays.core.protocol.common.packets.PlaybackCommand
 import com.dreamdisplays.core.protocol.common.packets.QueueAdd
+import com.dreamdisplays.core.protocol.common.packets.QueueRemove
+import com.dreamdisplays.core.protocol.common.packets.QueueSkip
 import com.dreamdisplays.core.protocol.common.packets.RadiusPreview
 import com.dreamdisplays.core.protocol.common.packets.RemotePlaybackToggle
 import com.dreamdisplays.core.protocol.common.packets.ReportDisplay
@@ -30,6 +32,7 @@ import com.dreamdisplays.core.protocol.common.packets.SetAudioRange
 import com.dreamdisplays.core.protocol.common.packets.SetMode
 import com.dreamdisplays.core.protocol.common.packets.SetPowered
 import com.dreamdisplays.core.protocol.common.packets.SetVideo
+import com.dreamdisplays.core.protocol.common.packets.SyncUnlink
 import com.dreamdisplays.core.protocol.common.packets.WatchPartyControl
 import com.dreamdisplays.core.protocol.common.packets.WatchPartyStart
 import com.dreamdisplays.core.protocol.common.packets.WatchPartyState
@@ -77,4 +80,7 @@ enum class PacketType(
     ADMIN_SET_LOOP(29, AdminSetLoop::class, PacketDirection.CLIENT_TO_SERVER, AdminSetLoop.serializer()),
     ADMIN_DELETE_DISPLAY(30, AdminDeleteDisplay::class, PacketDirection.CLIENT_TO_SERVER, AdminDeleteDisplay.serializer()),
     ADMIN_SET_ALL_POWERED(31, AdminSetAllPowered::class, PacketDirection.CLIENT_TO_SERVER, AdminSetAllPowered.serializer()),
+    QUEUE_REMOVE(32, QueueRemove::class, PacketDirection.CLIENT_TO_SERVER, QueueRemove.serializer()),
+    QUEUE_SKIP(33, QueueSkip::class, PacketDirection.CLIENT_TO_SERVER, QueueSkip.serializer()),
+    SYNC_UNLINK(34, SyncUnlink::class, PacketDirection.CLIENT_TO_SERVER, SyncUnlink.serializer()),
 }

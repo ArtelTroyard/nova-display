@@ -16,6 +16,7 @@ import com.dreamdisplays.platform.server.baseMaterialId
 import com.dreamdisplays.platform.server.datatypes.display.DisplayData
 import com.dreamdisplays.platform.server.datatypes.display.PaperDisplayData
 import com.dreamdisplays.platform.server.datatypes.display.VanillaDisplayData
+import com.dreamdisplays.platform.server.datatypes.display.shortLabel
 import com.dreamdisplays.platform.server.datatypes.selection.PaperSelectionData
 import com.dreamdisplays.platform.server.datatypes.selection.VanillaSelectionData
 import com.dreamdisplays.platform.server.meta.Scheduler
@@ -239,6 +240,9 @@ object DisplayManager {
             depth = display.depth, conforming = display.conforming,
             customData = display.customData.toMap(),
             powered = display.powered,
+            queue = display.queue.map { it.url },
+            linkedTo = display.linkedTo,
+            linkedName = display.linkedTo?.let { DisplayManager.getDisplayData(it)?.shortLabel }.orEmpty(),
         )
     }
 

@@ -49,6 +49,21 @@ interface DisplayExecutor {
     fun queueAdd(id: DisplayId, url: String, lang: String? = null): DisplayInfo? = null
 
     /**
+     * Removes the entry at 1-based [index] from [id]'s Queue.
+     */
+    fun queueRemove(id: DisplayId, index: Int): DisplayInfo? = null
+
+    /**
+     * Skips [id] to the next queued video now.
+     */
+    fun queueSkip(id: DisplayId): DisplayInfo? = null
+
+    /**
+     * Removes [id] from its Sync Group; both displays become unlinked.
+     */
+    fun unlink(id: DisplayId): DisplayInfo? = null
+
+    /**
      * Deletes [id].
      */
     fun delete(id: DisplayId): Boolean = false

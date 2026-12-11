@@ -115,6 +115,31 @@ class RoundTripTest {
     }
 
     @Test
+    fun menuQueueAndSyncGroupPackets() {
+        roundTrip(QueueRemove(id, index = 2))
+        roundTrip(QueueSkip(id))
+        roundTrip(SyncUnlink(id))
+        roundTrip(
+            DisplayInfo(
+                id = id, ownerId = owner, url = "https://youtu.be/abc",
+                queue = ["https://youtu.be/one", "https://example.com/two.mp4"],
+                linkedTo = owner, linkedName = "Screen2", menuControls = true,
+            )
+        )
+    }
+
+    @Test
+    fun displayInfoFromAnOlderServerHidesMenuControls() {
+        // An older server never writes fields 29-32: the client must read "no queue data, no link
+        // data, controls hidden" rather than an empty-but-supported queue.
+        val decoded = PacketRegistry.decode(PacketRegistry.encode(DisplayInfo(id = id, url = "https://youtu.be/abc")))
+            as DisplayInfo
+        assertEquals(false, decoded.menuControls)
+        assertEquals(emptyList(), decoded.queue)
+        assertEquals(ZERO_UUID, decoded.linkedTo)
+    }
+
+    @Test
     fun unknownTypeIdIsIgnored() {
         val proto = ProtoBuf { }
         val bytes = proto.encodeToByteArray(Envelope.serializer(), Envelope(9999, byteArrayOf(1, 2, 3)))

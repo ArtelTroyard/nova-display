@@ -83,6 +83,18 @@ class DefaultDisplaySystem(
         apply(commands.queueAdd(id, url, lang))
     }
 
+    override fun queueRemove(id: DisplayId, index: Int) {
+        apply(commands.queueRemove(id, index))
+    }
+
+    override fun queueSkip(id: DisplayId) {
+        apply(commands.queueSkip(id))
+    }
+
+    override fun unlink(id: DisplayId) {
+        apply(commands.unlink(id))
+    }
+
     override fun delete(id: DisplayId) {
         if (commands.delete(id)) removeDisplay(id)
     }
