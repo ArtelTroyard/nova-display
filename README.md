@@ -5,6 +5,7 @@
   <img src="https://img.shields.io/badge/Minecraft-1.18.2--26.4-6c5ce7?style=for-the-badge&logo=minecraft&logoColor=white" alt="Minecraft Version">
   <img src="https://img.shields.io/badge/Release-v1.0.0-510000?style=for-the-badge" alt="Release">
   <img src="https://img.shields.io/badge/Mod%20Loader-Fabric%20%7C%20NeoForge%20%7C%20Forge%20%7C%20Paper%20%7C%20Folia-0984e3?style=for-the-badge" alt="Platforms">
+  <a href="https://github.com/ArtelTroyard/nova-display#ai-disclosure"><img src="https://img.shields.io/badge/AI-Assisted-e67e22?style=for-the-badge" alt="AI-assisted: see AI disclosure"></a>
 </div>
 <div align="center">
 <a href="https://www.curseforge.com/minecraft/mc-mods/nova-display"><img src="https://i.imgur.com/p3OZHhH.png" height="48" alt="CurseForge"></a>
@@ -79,6 +80,15 @@ comments, where it's easy to miss. Please include:
 - your mod loader (Fabric / NeoForge / Forge / Paper / Folia), Minecraft version and Nova Display version
 - the **client** `logs/latest.log`, plus the server log if it involves commands, syncing or the Admin screen
 - the video link, if it's about playback, and what you expected to happen
+
+## AI disclosure
+
+Nova Display is developed with help from AI tools, mainly Anthropic's Claude, which is used to
+write and review code, documentation and release notes. ArtelTroyard reviews every change and
+hand-tests builds on a live server and client before they are released.
+
+This covers the Nova Display rework. It is noted here so you can decide for yourself whether that
+matters to you; bug reports are welcome either way.
 
 ## What Nova Display does
 
