@@ -1,11 +1,3 @@
-# Nova Display 1.0.1
-
-## Server
-
-### Improvements
-
-- The Paper/Folia plugin no longer sends usage statistics: bStats and its metrics charts are removed
-
 # Nova Display 1.0.0
 
 > **Nova Display** is the new name of the "Dream Displays 2.0" rework by
@@ -44,6 +36,7 @@
 
 - Chat messages use an "N |" prefix and say Nova Display
 - The update checker and "download the mod" links point at the Nova Display repository
+- The Paper/Folia plugin no longer sends usage statistics: bStats and its metrics charts are removed
 
 # Dream Displays 2.0.0 (ArtelTroyard fork, now Nova Display)
 
