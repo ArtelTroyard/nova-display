@@ -284,7 +284,7 @@ What has been checked, by this repo's own GitHub Actions workflows:
 | NeoForge 26.3 dedicated server boots to `Done`, no mixin or startup errors | Pass |
 | Paper plugin loads and enables on Paper 26.3 and on Folia 26.3, no errors | Pass |
 | `/display` command tree registered on all four | Pass |
-| Upgrade: a world with a display saved by the original mod (1.10.12) boots on Nova Display and keeps it | Pass |
+| Upgrade: a world with a display saved by the original mod (Dream Displays 1.10.12) boots on Nova Display and keeps it | Pass |
 | Unit tests and protocol-schema check | Pass |
 | A real Fabric 26.3 client starts with the mod; Nova Display initialises (native decoder, FFmpeg) | Pass |
 | Playing on a real client: the display menu, the Admin screen, video playback | **Not yet tested** |

@@ -27,16 +27,16 @@ Java: **17** up to 1.20.1, **21** for 1.21.x, **25** for 26.x.
 - **LuckPerms**: fine-grained permissions (see [[Commands and Permissions]]).
 - **WorldGuard** (Paper): enables the *Region members* access level.
 
-## Upgrading from 1.x
+## Upgrading from Dream Displays
 
 Nova Display reads the original mod's data, and adds its new settings with safe defaults. A server boot test
-upgrades a world with displays saved by 1.10.12 and checks they survive.
+upgrades a world with displays saved by Dream Displays 1.10.12 and checks they survive.
 
 1. **Back up** the display database: `world/dreamdisplays/dreamdisplays.db` on Fabric / NeoForge /
    Forge, or the `plugins/DreamDisplays/` folder on Paper.
 2. Replace the Dream Displays jar with the Nova Display jar on the server **and** on every client.
 3. Start the server. Existing displays keep their videos; **Loop** and **Powered** come through
-   switched **on**, matching 1.x, where every display looped.
+   switched **on**, matching Dream Displays, where every display looped.
 
 The config file (`config/dreamdisplays/config.toml`, or `plugins/DreamDisplays/config.toml` on
 Paper) needs no changes. The settings Nova Display adds are listed in [[Server Admins]].
