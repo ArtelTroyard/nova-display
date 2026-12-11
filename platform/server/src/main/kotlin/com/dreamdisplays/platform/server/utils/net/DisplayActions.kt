@@ -206,28 +206,6 @@ object DisplayActions {
     }
 
     /**
-     * Removes a display from its Sync Group from the menu, like `/display unlink`. Needs the same
-     * `lock` permission node and link permission as the command; both displays are unlinked.
-     */
-    fun unlink(player: Player, displayId: UUID) {
-        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
-        if (!player.hasPermission(PaperServer.config.permissions.lock)) return
-        if (!PlaybackPermissions.canLink(context(displayData, player))) return
-        if (!DisplayManager.isPlayerInRange(player, displayData)) return
-        val siblingId = displayData.linkedTo ?: return ServerMessage.DISPLAY_NOT_LINKED.sendTo(player)
-
-        displayData.linkedTo = null
-        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
-        DisplayManager.broadcastUpdate(displayData)
-        (DisplayManager.getDisplayData(siblingId) as? PaperDisplayData)?.let { sibling ->
-            sibling.linkedTo = null
-            runAsync { PaperServer.getInstance().storage.saveDisplay(sibling) }
-            DisplayManager.broadcastUpdate(sibling)
-        }
-        ServerMessage.SETTED_UNLINK.sendTo(player)
-    }
-
-    /**
      * Sets who may use a display owned by [player] and rebroadcasts.
      */
     fun setAccess(player: Player, displayId: UUID, access: DisplayAccess) {
@@ -497,9 +475,10 @@ object DisplayActions {
      */
     fun unlink(player: Player, displayId: UUID) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
-        val siblingId = displayData.linkedTo ?: return
         if (!player.hasPermission(PaperServer.config.permissions.lock)) return
         if (!PlaybackPermissions.canLink(lockContext(displayData, player))) return
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+        val siblingId = displayData.linkedTo ?: return ServerMessage.DISPLAY_NOT_LINKED.sendTo(player)
 
         displayData.linkedTo = null
         runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
@@ -510,6 +489,7 @@ object DisplayActions {
             runAsync { PaperServer.getInstance().storage.saveDisplay(sibling) }
             DisplayManager.broadcastUpdate(sibling)
         }
+        ServerMessage.SETTED_UNLINK.sendTo(player)
     }
 
     /**

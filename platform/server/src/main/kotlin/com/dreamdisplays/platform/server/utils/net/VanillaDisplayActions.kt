@@ -284,34 +284,6 @@ object VanillaDisplayActions {
     }
 
     /**
-     * Removes a display from its Sync Group from the menu, like `/display unlink`. Needs the same
-     * `lock` permission node and link permission as the command; both displays are unlinked.
-     */
-    fun unlink(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID) {
-        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
-        if (!VanillaPermissions.has(player, VanillaServerState.config.permissions.lock, VanillaPermissions.Fallback.EVERYONE)) {
-            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
-            return
-        }
-        if (!PlaybackPermissions.canLink(context(displayData, player))) {
-            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
-            return
-        }
-        if (!DisplayManager.isPlayerInRange(player, displayData)) return
-        val siblingId = displayData.linkedTo ?: return ServerMessage.DISPLAY_NOT_LINKED.sendTo(player)
-
-        displayData.linkedTo = null
-        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
-        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
-        (DisplayManager.getDisplayData(siblingId) as? VanillaDisplayData)?.let { sibling ->
-            sibling.linkedTo = null
-            ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(sibling) }
-            VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(sibling, server), sibling)
-        }
-        ServerMessage.SETTED_UNLINK.sendTo(player)
-    }
-
-    /**
      * Sets who may use a display owned by [player] and rebroadcasts.
      */
     fun setAccess(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, access: DisplayAccess) {
@@ -635,7 +607,6 @@ object VanillaDisplayActions {
     fun unlink(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData
             ?: return ServerMessage.NO_DISPLAY.sendTo(player)
-        val siblingId = displayData.linkedTo ?: return
         if (!VanillaPermissions.has(player, VanillaServerState.config.permissions.lock, VanillaPermissions.Fallback.EVERYONE)) {
             ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
             return
@@ -644,6 +615,8 @@ object VanillaDisplayActions {
             ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
             return
         }
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+        val siblingId = displayData.linkedTo ?: return ServerMessage.DISPLAY_NOT_LINKED.sendTo(player)
 
         displayData.linkedTo = null
         ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
@@ -654,6 +627,7 @@ object VanillaDisplayActions {
             ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(sibling) }
             VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(sibling, server), sibling)
         }
+        ServerMessage.SETTED_UNLINK.sendTo(player)
     }
 
     /**
