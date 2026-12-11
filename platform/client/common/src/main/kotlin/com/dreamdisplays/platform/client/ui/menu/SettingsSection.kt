@@ -65,6 +65,15 @@ class SettingsSection(
     var filter: String = ""
 
     /**
+     * `true` if any row's label contains [query] (case is ignored). Used to mark tabs whose rows
+     * match a settings search while another tab is open.
+     */
+    fun hasMatch(query: String): Boolean {
+        val q = query.trim().lowercase()
+        return q.isNotEmpty() && rows.any { it.matches(q) }
+    }
+
+    /**
      * Draws all rows into [panel] and places the owner action buttons in its bottom-right corner.
      */
     fun render(g: GuiGraphicsCompat, panel: UiRect) {

@@ -35,6 +35,7 @@ import com.dreamdisplays.platform.client.render.scrub.ScrubPreview
 import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.ui.kit.UiScreenBase
 import com.dreamdisplays.platform.client.ui.kit.UiText
+import com.dreamdisplays.platform.client.ui.kit.UiWidget
 import com.dreamdisplays.platform.client.ui.kit.drawPanel
 import com.dreamdisplays.platform.client.ui.menu.*
 import com.dreamdisplays.platform.client.ui.widgets.*
@@ -50,8 +51,9 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * The display configuration screen: video preview with playback controls, the settings rows, and
- * the suggestions panel.
+ * The display configuration screen, split into tabs ([MenuTab]): Playback (video preview with
+ * playback controls, the video and audio settings rows, and the suggestions panel), Access & sync
+ * (Playback mode and Access), and Moderation (Report and Delete).
  */
 class DisplayMenu private constructor(
     val displayScreen: DisplayScreen,
@@ -94,6 +96,12 @@ class DisplayMenu private constructor(
     private lateinit var suggestions: SuggestionsPanel
     private lateinit var preview: PreviewSection
     private lateinit var settings: SettingsSection
+    private lateinit var accessSettings: SettingsSection
+    private lateinit var moderation: ActionSection
+    private val tabButtons = mutableListOf<Pair<MenuTab, TabButton>>()
+
+    /** The open tab. Kept across [init] calls (a window resize re-runs it) so resizing never resets it. */
+    private var tab: MenuTab = MenuTab.PLAYBACK
     private lateinit var settingsSearch: SettingsSearchBox
     private lateinit var errorPanel: ErrorPanel
     private lateinit var popoutButton: IconButton
@@ -369,6 +377,8 @@ class DisplayMenu private constructor(
                 onClose()
             })
         deleteButton.enabledWhen = { ds.owner || ds.isAdmin }
+        // Placed by the Moderation tab, or by the error panel when the display has failed.
+        deleteButton.visibleWhen = { ds.errored || tab == MenuTab.MODERATION }
 
         val reportButton = if (ClientState.current.isReportingEnabled) {
             addUi(
@@ -380,6 +390,8 @@ class DisplayMenu private constructor(
                     onClose()
                 })
         } else null
+        // Placed by the Moderation tab, or by the error panel when the display has failed.
+        reportButton?.visibleWhen = { ds.errored || tab == MenuTab.MODERATION }
 
         suggestions = addUi(SuggestionsPanel(::onPickSuggested, ds.suggestionsController, ::onQueueSuggested))
         suggestions.visibleWhen = { !ds.errored && suggestionsRect != null }
@@ -392,21 +404,73 @@ class DisplayMenu private constructor(
                 ds, muteButton, volume, popoutButton, audioTrackButton, subtitleButton, pauseButton, progress,
                 dropdown, audioTrackDropdown, subtitleDropdown,
             )
-        settings = SettingsSection(
-            rows = settingsRows(
-                qualityReset, brightnessReset, audio3dReset, syncReset, accessReset,
-                loopButton, loopReset, poweredSwitch, poweredReset, audioRangeReset,
+        val allRows = settingsRows(
+            qualityReset, brightnessReset, audio3dReset, syncReset, accessReset,
+            loopButton, loopReset, poweredSwitch, poweredReset, audioRangeReset,
+        )
+        val (accessRows, playbackRows) = allRows.partition { it.labelKey in ACCESS_TAB_ROWS }
+        settings = SettingsSection(rows = playbackRows, ownerActions = emptyList(), buttonTooltips = emptyList())
+        accessSettings = SettingsSection(rows = accessRows, ownerActions = emptyList(), buttonTooltips = emptyList())
+        moderation = ActionSection(
+            listOfNotNull(
+                reportButton?.let {
+                    ActionSection.Row(
+                        "${ClientMessage.BUTTON_REPORT.key}.tooltip.1", "${ClientMessage.BUTTON_REPORT.key}.tooltip.2", it,
+                    )
+                },
+                ActionSection.Row(
+                    "${ClientMessage.BUTTON_DELETE.key}.tooltip.1", "${ClientMessage.BUTTON_DELETE.key}.tooltip.2", deleteButton,
+                ),
             ),
-            ownerActions = [reportButton, deleteButton],
-            buttonTooltips = [
-                deleteButton to { buttonTooltip(ClientMessage.BUTTON_DELETE.key) },
-                reportButton to { buttonTooltip(ClientMessage.BUTTON_REPORT.key) },
-            ],
         )
         errorPanel = ErrorPanel(retryButton, deleteButton, reportButton) { ds.mediaError }
 
         settingsSearch = addUi(SettingsSearchBox())
         settingsSearch.visibleWhen = notErrored
+
+        // Each widget below only shows while its tab is open, on top of its own visibility rule.
+        val playbackTabWidgets = listOf(
+            muteButton, volume, popoutButton, audioTrackButton, subtitleButton, pauseButton, progress, suggestions,
+        ) + playbackRows.flatMap { listOf(it.control, it.reset) }
+        playbackTabWidgets.forEach { it.onlyOnTab(MenuTab.PLAYBACK) }
+        accessRows.forEach { it.control.onlyOnTab(MenuTab.ACCESS); it.reset.onlyOnTab(MenuTab.ACCESS) }
+
+        tabButtons.clear()
+        for (t in MenuTab.entries) {
+            val button = addUi(
+                TabButton(
+                    label = { t.label.component() },
+                    selected = { tab == t },
+                    marked = { tabMatchesSearch(t) },
+                ) { selectTab(t) })
+            button.visibleWhen = notErrored
+            tabButtons += t to button
+        }
+    }
+
+    /** Wraps this widget's visibility rule so it also requires [t] to be the open tab. */
+    private fun UiWidget.onlyOnTab(t: MenuTab) {
+        val own = visibleWhen
+        visibleWhen = { tab == t && own() }
+    }
+
+    private fun selectTab(t: MenuTab) {
+        tab = t
+        // A dropdown left open on the Playback tab would otherwise keep catching clicks while hidden.
+        dropdown.hide()
+        audioTrackDropdown.hide()
+        subtitleDropdown.hide()
+    }
+
+    /** `true` while the settings search has text that matches a row on [t]. */
+    private fun tabMatchesSearch(t: MenuTab): Boolean {
+        if (!::settingsSearch.isInitialized) return false
+        val query = settingsSearch.value
+        return when (t) {
+            MenuTab.PLAYBACK -> settings.hasMatch(query)
+            MenuTab.ACCESS -> accessSettings.hasMatch(query)
+            MenuTab.MODERATION -> false
+        }
     }
 
     private fun settingsRows(
@@ -441,62 +505,6 @@ class DisplayMenu private constructor(
                     literalText(""),
                     tooltipValue(ClientMessage.BUTTON_BRIGHTNESS_TOOLTIP_3.key, floor(brightness.value * 100).toInt()),
                 ]
-            },
-            SettingsSection.Row(ClientMessage.BUTTON_AUDIO3D.key, audio3d, audio3dReset) {
-                [
-                    tooltipTitle(ClientMessage.BUTTON_AUDIO3D_TOOLTIP_1.key),
-                    tooltipBody(ClientMessage.BUTTON_AUDIO3D_TOOLTIP_2.key),
-                    literalText(""),
-                    tooltipModeBullet(ClientMessage.MODE_AUDIO_OFF.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_3.key),
-                    tooltipModeBullet(ClientMessage.MODE_AUDIO_ENHANCED.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_4.key),
-                    tooltipModeBullet(ClientMessage.MODE_AUDIO_ADVANCED.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_5.key),
-                    literalText(""),
-                    tooltipValue(
-                        ClientMessage.BUTTON_AUDIO3D_TOOLTIP_6.key,
-                        translatableText(audio3dModeLabel(audio3d.mode)),
-                    ),
-                ]
-            },
-            SettingsSection.Row(ClientMessage.BUTTON_SYNCHRONIZATION.key, sync, syncReset, extraGapBefore = 6) {
-                [
-                    tooltipTitle(ClientMessage.BUTTON_SYNCHRONIZATION_TOOLTIP_1.key),
-                    tooltipBody(ClientMessage.BUTTON_SYNCHRONIZATION_TOOLTIP_2.key),
-                    literalText(""),
-                    tooltipModeBullet(ClientMessage.MODE_LOCAL.key, ClientMessage.BUTTON_SYNCHRONIZATION_TOOLTIP_3.key),
-                    tooltipModeBullet(ClientMessage.MODE_SYNCED.key, ClientMessage.BUTTON_SYNCHRONIZATION_TOOLTIP_4.key),
-                    tooltipModeBullet(ClientMessage.MODE_BROADCAST.key, ClientMessage.BUTTON_SYNCHRONIZATION_TOOLTIP_6.key),
-                    literalText(""),
-                    tooltipValue(
-                        ClientMessage.BUTTON_SYNCHRONIZATION_TOOLTIP_5.key,
-                        translatableText(syncModeLabel(sync.mode)),
-                    ),
-                ]
-            },
-            SettingsSection.Row(ClientMessage.BUTTON_ACCESS.key, access, accessReset) {
-                buildList {
-                    add(tooltipTitle(ClientMessage.BUTTON_ACCESS_TOOLTIP_1.key))
-                    add(tooltipBody(ClientMessage.BUTTON_ACCESS_TOOLTIP_2.key))
-                    add(literalText(""))
-                    add(tooltipModeBullet(ClientMessage.ACCESS_STAFF.key, ClientMessage.BUTTON_ACCESS_TOOLTIP_3.key))
-                    if (ds.supportsRegionAccess) {
-                        add(tooltipModeBullet(ClientMessage.ACCESS_REGION.key, ClientMessage.BUTTON_ACCESS_TOOLTIP_4.key))
-                    }
-                    add(tooltipModeBullet(ClientMessage.ACCESS_LOCKED.key, ClientMessage.BUTTON_ACCESS_TOOLTIP_5.key))
-                    if (ds.supportsRegionAccess && !ds.inRegion) {
-                        add(literalText(""))
-                        add(
-                            ClientMessage.BUTTON_ACCESS_TOOLTIP_NO_REGION.component()
-                                .withStyle { it.withColor(ChatFormatting.YELLOW) },
-                        )
-                    }
-                    add(literalText(""))
-                    add(
-                        tooltipValue(
-                            ClientMessage.BUTTON_ACCESS_TOOLTIP_6.key,
-                            translatableText(accessLevelLabel(access.mode)),
-                        ),
-                    )
-                }
             },
             SettingsSection.Row(ClientMessage.BUTTON_LOOP.key, loopButton, loopReset) {
                 buildList {
@@ -538,6 +546,21 @@ class DisplayMenu private constructor(
                     }
                 }
             },
+            SettingsSection.Row(ClientMessage.BUTTON_AUDIO3D.key, audio3d, audio3dReset) {
+                [
+                    tooltipTitle(ClientMessage.BUTTON_AUDIO3D_TOOLTIP_1.key),
+                    tooltipBody(ClientMessage.BUTTON_AUDIO3D_TOOLTIP_2.key),
+                    literalText(""),
+                    tooltipModeBullet(ClientMessage.MODE_AUDIO_OFF.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_3.key),
+                    tooltipModeBullet(ClientMessage.MODE_AUDIO_ENHANCED.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_4.key),
+                    tooltipModeBullet(ClientMessage.MODE_AUDIO_ADVANCED.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_5.key),
+                    literalText(""),
+                    tooltipValue(
+                        ClientMessage.BUTTON_AUDIO3D_TOOLTIP_6.key,
+                        translatableText(audio3dModeLabel(audio3d.mode)),
+                    ),
+                ]
+            },
             SettingsSection.Row(ClientMessage.BUTTON_AUDIO_RANGE.key, audioRange, audioRangeReset) {
                 [
                     tooltipTitle(ClientMessage.BUTTON_AUDIO_RANGE_TOOLTIP_1.key),
@@ -548,6 +571,47 @@ class DisplayMenu private constructor(
                         audioRangeLabel(ds.audioRange),
                     ),
                 ]
+            },
+            SettingsSection.Row(ClientMessage.BUTTON_SYNCHRONIZATION.key, sync, syncReset) {
+                [
+                    tooltipTitle(ClientMessage.BUTTON_SYNCHRONIZATION_TOOLTIP_1.key),
+                    tooltipBody(ClientMessage.BUTTON_SYNCHRONIZATION_TOOLTIP_2.key),
+                    literalText(""),
+                    tooltipModeBullet(ClientMessage.MODE_LOCAL.key, ClientMessage.BUTTON_SYNCHRONIZATION_TOOLTIP_3.key),
+                    tooltipModeBullet(ClientMessage.MODE_SYNCED.key, ClientMessage.BUTTON_SYNCHRONIZATION_TOOLTIP_4.key),
+                    tooltipModeBullet(ClientMessage.MODE_BROADCAST.key, ClientMessage.BUTTON_SYNCHRONIZATION_TOOLTIP_6.key),
+                    literalText(""),
+                    tooltipValue(
+                        ClientMessage.BUTTON_SYNCHRONIZATION_TOOLTIP_5.key,
+                        translatableText(syncModeLabel(sync.mode)),
+                    ),
+                ]
+            },
+            SettingsSection.Row(ClientMessage.BUTTON_ACCESS.key, access, accessReset) {
+                buildList {
+                    add(tooltipTitle(ClientMessage.BUTTON_ACCESS_TOOLTIP_1.key))
+                    add(tooltipBody(ClientMessage.BUTTON_ACCESS_TOOLTIP_2.key))
+                    add(literalText(""))
+                    add(tooltipModeBullet(ClientMessage.ACCESS_STAFF.key, ClientMessage.BUTTON_ACCESS_TOOLTIP_3.key))
+                    if (ds.supportsRegionAccess) {
+                        add(tooltipModeBullet(ClientMessage.ACCESS_REGION.key, ClientMessage.BUTTON_ACCESS_TOOLTIP_4.key))
+                    }
+                    add(tooltipModeBullet(ClientMessage.ACCESS_LOCKED.key, ClientMessage.BUTTON_ACCESS_TOOLTIP_5.key))
+                    if (ds.supportsRegionAccess && !ds.inRegion) {
+                        add(literalText(""))
+                        add(
+                            ClientMessage.BUTTON_ACCESS_TOOLTIP_NO_REGION.component()
+                                .withStyle { it.withColor(ChatFormatting.YELLOW) },
+                        )
+                    }
+                    add(literalText(""))
+                    add(
+                        tooltipValue(
+                            ClientMessage.BUTTON_ACCESS_TOOLTIP_6.key,
+                            translatableText(accessLevelLabel(access.mode)),
+                        ),
+                    )
+                }
             },
         ]
     }
@@ -578,11 +642,6 @@ class DisplayMenu private constructor(
             .append(translatableText(modeKey).withStyle { it.withColor(ChatFormatting.GRAY) })
             .append(literalText(": ").withStyle { it.withColor(ChatFormatting.GRAY) })
             .append(translatableText(descKey).withStyle { it.withColor(ChatFormatting.GRAY) })
-
-    private fun buttonTooltip(prefix: String): List<Component> = [
-        tooltipTitle("$prefix.tooltip.1"),
-        tooltipBody("$prefix.tooltip.2"),
-    ]
 
     private fun onPickSuggested(info: MediaSearchResult) {
         val ds = displayScreen
@@ -641,33 +700,86 @@ class DisplayMenu private constructor(
             return
         }
 
-        val layout = MenuLayout.compute(width, height, font.lineHeight)
-        suggestionsRect = layout.suggestions
+        val tabStripH = font.lineHeight + 7
+        placeTabStrip(g, tabStripH)
+        val query = settingsSearch.value
+        settings.filter = query
+        accessSettings.filter = query
 
-        g.drawPanel(font, layout.preview, ClientMessage.UI_PREVIEW.component().string)
-        val settingsTitle = ClientMessage.UI_SETTINGS.component().string
-        g.drawPanel(font, layout.settings, settingsTitle)
-        placeSettingsSearch(layout.settings, settingsTitle)
-        settings.filter = settingsSearch.value
-        preview.render(g, layout.preview, mouseX, mouseY)
-        settings.render(g, layout.settings)
+        when (tab) {
+            MenuTab.PLAYBACK -> {
+                val layout = MenuLayout.compute(width, height, font.lineHeight, tabStripH + 4)
+                suggestionsRect = layout.suggestions
 
-        val suggestionsArea = layout.suggestions
-        if (suggestionsArea != null) {
-            suggestions.shown = true
-            suggestions.setVertical(layout.suggestionsVertical)
-            suggestions.setCompactCards(false)
-            suggestions.place(suggestionsArea)
-        } else {
-            suggestions.shown = false
+                g.drawPanel(font, layout.preview, ClientMessage.UI_PREVIEW.component().string)
+                g.drawPanel(font, layout.settings, ClientMessage.UI_SETTINGS.component().string)
+                preview.render(g, layout.preview, mouseX, mouseY)
+                settings.render(g, layout.settings)
+
+                val suggestionsArea = layout.suggestions
+                if (suggestionsArea != null) {
+                    suggestions.shown = true
+                    suggestions.setVertical(layout.suggestionsVertical)
+                    suggestions.setCompactCards(false)
+                    suggestions.place(suggestionsArea)
+                } else {
+                    suggestions.shown = false
+                }
+                refreshRelatedVideos()
+            }
+
+            MenuTab.ACCESS -> {
+                suggestionsRect = null
+                val panel = singlePanelRect(tabStripH)
+                g.drawPanel(font, panel, ClientMessage.UI_SETTINGS_ACCESS.component().string)
+                accessSettings.render(g, panel)
+            }
+
+            MenuTab.MODERATION -> {
+                suggestionsRect = null
+                val panel = singlePanelRect(tabStripH)
+                g.drawPanel(font, panel, ClientMessage.UI_SETTINGS_MODERATION.component().string)
+                moderation.render(g, panel)
+            }
         }
-        refreshRelatedVideos()
 
         drawChildren(g, mouseX, mouseY, partialTick)
-        //? if <1.21.11 {
-        suggestions.redrawSortDropdownOnTop(g, mouseX, mouseY)
-        //?}
-        settings.renderTooltips(g, mouseX, mouseY, toRealX(mouseX), toRealY(mouseY))
+        if (tab == MenuTab.PLAYBACK) {
+            //? if <1.21.11 {
+            suggestions.redrawSortDropdownOnTop(g, mouseX, mouseY)
+            //?}
+            settings.renderTooltips(g, mouseX, mouseY, toRealX(mouseX), toRealY(mouseY))
+        } else if (tab == MenuTab.ACCESS) {
+            accessSettings.renderTooltips(g, mouseX, mouseY, toRealX(mouseX), toRealY(mouseY))
+        }
+    }
+
+    /** Top of the tab strip: directly under the title row ([modLabel] and the hover hint). */
+    private fun tabStripY(): Int = 6 + font.lineHeight + 4
+
+    /**
+     * Places the tab buttons left to right under the title row and the settings-search box at the
+     * right end of the same strip, then draws the strip's bottom rule.
+     */
+    private fun placeTabStrip(g: GuiGraphicsCompat, stripH: Int) {
+        val y = tabStripY()
+        val left = UiTheme.SCREEN_PADDING
+        val right = width - UiTheme.SCREEN_PADDING
+        g.fill(left, y + stripH - 1, right, y + stripH, UiTheme.PANEL_BORDER)
+        var x = left
+        for ((_, button) in tabButtons) {
+            val w = button.preferredWidth(font)
+            button.place(UiRect(x, y, w, stripH - 1))
+            x += w + 2
+        }
+        placeSettingsSearch(x + 8, right, y, stripH)
+    }
+
+    /** The one full-width panel used by the Access & sync and Moderation tabs. */
+    private fun singlePanelRect(stripH: Int): UiRect {
+        val top = tabStripY() + stripH + 8
+        val pad = UiTheme.SCREEN_PADDING
+        return UiRect(pad, top, width - pad * 2, (height - pad - top).coerceAtLeast(0))
     }
 
     /**
@@ -686,25 +798,22 @@ class DisplayMenu private constructor(
     }
 
     /**
-     * Right-aligns the settings-search box into the same title row as [title], so it never
-     * overlaps the panel's own label -- narrow panels get a correspondingly narrow box instead of
-     * clipping or sitting on top of the text. [UiWidget.visibleWhen] (set once in [init], to
-     * [notErrored]) already covers the error-panel case; this only ever narrows that further for
-     * this one frame, the same pattern [SettingsSection] itself uses to filter its rows.
+     * Right-aligns the settings-search box into the tab strip, between [minX] (just past the last
+     * tab) and [maxX], so it never overlaps a tab label -- a narrow window gets a correspondingly
+     * narrow box instead of clipping. [UiWidget.visibleWhen] (set once in [init], to [notErrored])
+     * already covers the error-panel case; this only ever narrows that further for this one frame,
+     * the same pattern [SettingsSection] itself uses to filter its rows.
      */
-    private fun placeSettingsSearch(panel: UiRect, title: String) {
-        val titleW = font.width(title)
+    private fun placeSettingsSearch(minX: Int, maxX: Int, stripY: Int, stripH: Int) {
         val boxH = font.lineHeight + 4
-        val boxY = panel.y + UiTheme.PANEL_PADDING_Y - 2
-        val available = panel.w - UiTheme.PANEL_PADDING_X * 2 - titleW - 10
-        val boxW = available.coerceIn(0, 110)
+        val boxW = (maxX - minX).coerceIn(0, 110)
         if (boxW < 40) {
-            // Too little room next to the title to be usable -- hide it rather than draw an
+            // Too little room next to the tabs to be usable -- hide it rather than draw an
             // unreadably narrow sliver.
             settingsSearch.shown = false
             return
         }
-        settingsSearch.place(UiRect(panel.right - UiTheme.PANEL_PADDING_X - boxW, boxY, boxW, boxH))
+        settingsSearch.place(UiRect(maxX - boxW, stripY + (stripH - boxH) / 2, boxW, boxH))
     }
 
     private fun resyncQualitySlider() {
@@ -956,6 +1065,9 @@ class DisplayMenu private constructor(
             AcousticQuality.ULTRA -> ClientMessage.MODE_AUDIO_ADVANCED.key
             else -> ClientMessage.MODE_AUDIO_ENHANCED.key
         }
+
+        /** Rows shown on the Access & sync tab; every other settings row is on the Playback tab. */
+        private val ACCESS_TAB_ROWS = setOf(ClientMessage.BUTTON_SYNCHRONIZATION.key, ClientMessage.BUTTON_ACCESS.key)
 
         private val SYNC_MODES = [PlaybackMode.LOCAL, PlaybackMode.SYNCED, PlaybackMode.BROADCAST]
 
