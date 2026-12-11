@@ -39,3 +39,7 @@ native/target/
 
 # Stonecutter
 versions/
+
+# Python
+__pycache__/
+*.pyc
