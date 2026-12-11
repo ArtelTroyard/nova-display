@@ -1,0 +1,48 @@
+name: Wiki
+
+# Publishes docs/wiki/*.md to this repository's GitHub wiki, so the wiki is edited and reviewed like
+# any other file. Images stay in docs/wiki/images and are linked from the pages by raw URL.
+#
+# GitHub only creates a wiki's git repository once its first page exists: if this fails with a
+# "no pages yet" error, open the Wiki tab, click "Create the first page", save it, and re-run.
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'docs/wiki/**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          fetch-depth: 1
+
+      - name: Push pages to the wiki
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! git clone --depth 1 "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki; then
+            echo "::error::The wiki has no pages yet. Open the Wiki tab, click 'Create the first page', save it, then re-run this workflow."
+            exit 1
+          fi
+          # Copy pages over; pages made directly on the wiki and not in docs/wiki are left alone.
+          cp docs/wiki/*.md wiki/
+          cd wiki
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Wiki already up to date"; exit 0; fi
+          git commit -q -m "Sync wiki from ${GITHUB_SHA::7}"
+          git push -q
+          git log --oneline -1

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "dreamdisplays",
+  "name": "Nova Display",
+  "version": "${version}",
+  "license": "LGPL-3.0",
+  "description": "Create in-game screens to stream your favorite videos in Minecraft.",
+  "authors": [
+    "arnodoelinger, INotSleep, Kolyakot33, Toffikk",
+    "ArtelTroyard (Nova Display)"
+  ],
+  "contact": {
+    "homepage": "https://github.com/ArtelTroyard/nova-display",
+    "sources": "https://github.com/ArtelTroyard/nova-display",
+    "issues": "https://github.com/ArtelTroyard/nova-display/issues"
+  },
+  "entrypoints": {
+    "client": [
+      "com.dreamdisplays.platform.client.Client"
+    ],
+    "main": [
+      "com.dreamdisplays.platform.server.Server"
+    ],
+    "modmenu": [
+      "com.dreamdisplays.platform.client.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "dreamdisplays.mixins.json",
+    "dreamdisplays.server.mixins.json"
+  ],
+  "accessWidener": "dreamdisplays.classtweaker",
+  "depends": {
+    "fabricloader": ">=0.19",
+    "fabric-api": "*",
+    "minecraft": "${minecraftVersion}",
+    "java": ">=${javaVersion}"
+  },
+  "suggests": {
+    "luckperms": "*",
+    "cloth-config": "*",
+    "modmenu": "*",
+    "iris": "*",
+    "sodium": "*"
+  },
+  "icon": "assets/dreamdisplays/icon.png"
+}

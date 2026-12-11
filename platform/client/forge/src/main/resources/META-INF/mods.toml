@@ -1,0 +1,63 @@
+modLoader = "javafml"
+loaderVersion = "${forgeLoaderRange}"
+license = "LGPL-3.0"
+issueTrackerURL = "https://github.com/ArtelTroyard/nova-display/issues"
+
+[[mods]]
+
+modId = "dreamdisplays"
+version = "${version}"
+displayName = "Nova Display"
+displayURL = "https://github.com/ArtelTroyard/nova-display"
+logoFile = "assets/dreamdisplays/icon.png"
+authors = "arnodoelinger, INotSleep, Kolyakot33, Toffikk; Nova Display by ArtelTroyard"
+description = "Create in-game screens to stream your favorite videos in Minecraft."
+
+[[dependencies.dreamdisplays]]
+modId = "forge"
+mandatory = true
+versionRange = "${forgeLoaderRange}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.dreamdisplays]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraftRange}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.dreamdisplays]]
+modId = "luckperms"
+mandatory = false
+versionRange = "[5,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.dreamdisplays]]
+modId = "cloth_config"
+mandatory = false
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.dreamdisplays]]
+modId = "oculus"
+mandatory = false
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.dreamdisplays]]
+modId = "embeddium"
+mandatory = false
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.dreamdisplays]]
+modId = "rubidium"
+mandatory = false
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"

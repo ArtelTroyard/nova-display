@@ -1,0 +1,121 @@
+package com.dreamdisplays.platform.client.mixins
+
+import com.dreamdisplays.platform.client.runtime.ServiceKeys
+import com.dreamdisplays.platform.client.runtime.DreamServices
+import com.dreamdisplays.platform.client.feature.fullscreen.FullscreenOverlays
+import com.dreamdisplays.platform.client.ui.MinecraftOverlayRenderContext
+import com.dreamdisplays.platform.client.compat.minecraft.input.MouseButtons
+import com.dreamdisplays.platform.client.compat.minecraft.client.Screens
+import net.minecraft.client.Minecraft
+//? if >=26 {
+import net.minecraft.client.gui.GuiGraphicsExtractor
+
+//?} else
+/*
+//? if >=1.20 {
+import net.minecraft.client.gui.GuiGraphics
+//?}
+//? if <1.20 {
+import com.dreamdisplays.platform.client.ui.compat.GuiGraphics
+//?}
+*/
+import net.minecraft.client.gui.screens.Screen
+import org.spongepowered.asm.mixin.Mixin
+import org.spongepowered.asm.mixin.injection.At
+import org.spongepowered.asm.mixin.injection.Inject
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
+
+/**
+ * Mixin that injects PiP overlay rendering at the tail of every screen render call.
+ *
+ * Unsafe to change.
+ */
+@Suppress("NonJavaMixin")
+@Mixin(Screen::class)
+open class ScreenOverlay {
+    //? if >=26 {
+    @Inject(
+        method = ["extractRenderStateWithTooltipAndSubtitles"],
+        at = [At("HEAD")]
+    )
+    //? if >=26.4 {
+    open fun onRenderHead(graphics: GuiGraphicsExtractor, ci: CallbackInfo) {
+        val partialTick = graphics.partialTicks()
+    //?} else
+    /*open fun onRenderHead(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float, ci: CallbackInfo) {*/
+        //?} else
+        /*@Inject(
+            //? if >=1.21.11 {
+            method = ["renderWithTooltipAndSubtitles"],
+            //?}
+            //? if <1.21.11 {
+            method = ["renderWithTooltip"],
+            //?}
+            at = [At("HEAD")],
+            require = 0
+        )
+        //? if >=1.20 {
+        open fun onRenderHead(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float, ci: CallbackInfo) {
+        //?}
+        //? if <1.20 {
+        open fun onRenderHead(pose: com.mojang.blaze3d.vertex.PoseStack, mouseX: Int, mouseY: Int, partialTick: Float, ci: CallbackInfo) {
+            val graphics = GuiGraphics(pose)
+        //?}
+        */
+        if (FullscreenOverlays.current.isEmpty) return
+        val mc = Minecraft.getInstance()
+        FullscreenOverlays.current.onClientTick(mc)
+        if (FullscreenOverlays.current.isEmpty) return
+        if (Screens.isTransientLoadingScreen(Screens.currentScreen(mc))) return
+        FullscreenOverlays.current.renderAll(mc, graphics, partialTick)
+    }
+
+    //? if >=26 {
+    @Inject(
+        method = ["extractRenderStateWithTooltipAndSubtitles"],
+        at = [At("RETURN")]
+    )
+    //? if >=26.4 {
+    open fun onRenderReturn(graphics: GuiGraphicsExtractor, ci: CallbackInfo) {
+        val mouseX = graphics.mouseX()
+        val mouseY = graphics.mouseY()
+        val partialTick = graphics.partialTicks()
+    //?} else
+    /*open fun onRenderReturn(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float, ci: CallbackInfo) {*/
+        //?} else
+        /*@Inject(
+            //? if >=1.21.11 {
+            method = ["renderWithTooltipAndSubtitles"],
+            //?}
+            //? if <1.21.11 {
+            method = ["renderWithTooltip"],
+            //?}
+            at = [At("RETURN")],
+            require = 0
+        )
+        //? if >=1.20 {
+        open fun onRenderReturn(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float, ci: CallbackInfo) {
+        //?}
+        //? if <1.20 {
+        open fun onRenderReturn(pose: com.mojang.blaze3d.vertex.PoseStack, mouseX: Int, mouseY: Int, partialTick: Float, ci: CallbackInfo) {
+            val graphics = GuiGraphics(pose)
+        //?}
+        */
+        val mc = Minecraft.getInstance()
+        if (!FullscreenOverlays.current.isEmpty &&
+            Screens.isTransientLoadingScreen(Screens.currentScreen(mc))
+        ) {
+            //? if >=1.21.11 {
+            graphics.nextStratum()
+            //?}
+            FullscreenOverlays.current.renderAll(mc, graphics, partialTick)
+        }
+        val overlays = DreamServices.registry.getOrNull(ServiceKeys.OVERLAYS) ?: return
+        if (overlays.isEmpty) return
+        val leftPressed = MouseButtons.hardwareLeftDown()
+        //? if >=1.21.11 {
+        graphics.nextStratum()
+        //?}
+        overlays.renderAll(MinecraftOverlayRenderContext(mc, graphics, mouseX, mouseY, leftPressed, partialTick))
+    }
+}

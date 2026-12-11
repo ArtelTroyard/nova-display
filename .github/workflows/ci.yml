@@ -1,0 +1,44 @@
+name: CI
+
+# Runs on every push to main and every PR. Always builds and uploads artifacts,
+# with no conditional / skipped jobs, so the check set is complete and consistent.
+on:
+  # Docs-only changes, and the hand-run boot-test / package tooling, don't change the jars.
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/workflows/wiki.yml'
+      - '.github/workflows/screenshots.yml'
+      - '.github/screenshots/**'
+      - '.github/boot-test/**'
+      - '.github/workflows/boot-test.yml'
+      - '.github/workflows/package.yml'
+      - '.github/ISSUE_TEMPLATE/**'
+  pull_request:
+    branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/workflows/wiki.yml'
+      - '.github/workflows/screenshots.yml'
+      - '.github/screenshots/**'
+      - '.github/boot-test/**'
+      - '.github/workflows/boot-test.yml'
+      - '.github/workflows/package.yml'
+      - '.github/ISSUE_TEMPLATE/**'
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/_build.yml
+    with:
+      pull_request: ${{ github.event_name == 'pull_request' }}

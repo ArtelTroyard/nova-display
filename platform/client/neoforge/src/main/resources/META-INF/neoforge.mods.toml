@@ -1,0 +1,62 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "LGPL-3.0"
+issueTrackerURL = "https://github.com/ArtelTroyard/nova-display/issues"
+
+[[mods]]
+
+modId = "dreamdisplays"
+version = "${version}"
+displayName = "Nova Display"
+displayURL = "https://github.com/ArtelTroyard/nova-display"
+${iconKey} = "assets/dreamdisplays/icon.png"
+authors = "arnodoelinger, INotSleep, Kolyakot33, Toffikk; Nova Display by ArtelTroyard"
+description = "Create in-game screens to stream your favorite videos in Minecraft."
+
+[[mixins]]
+config = "dreamdisplays.mixins.json"
+
+[[mixins]]
+config = "dreamdisplays.server.mixins.json"
+
+[[dependencies.dreamdisplays]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neoforgeLoaderRange}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.dreamdisplays]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraftRange}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.dreamdisplays]]
+modId = "luckperms"
+type = "optional"
+versionRange = "[5,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.dreamdisplays]]
+modId = "cloth_config"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.dreamdisplays]]
+modId = "iris"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.dreamdisplays]]
+modId = "sodium"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"

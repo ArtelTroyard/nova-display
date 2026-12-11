@@ -1,0 +1,47 @@
+# db.py plant|check <server dir>: plants a display row in whatever schema the
+# original mod created, or checks it survived the 2.0 migration.
+import glob, sqlite3, sys, uuid
+mode, root = sys.argv[1], sys.argv[2]
+dbs = glob.glob(f"{root}/**/dreamdisplays.db", recursive=True)
+if not dbs:
+    sys.exit(f"no dreamdisplays.db under {root}")
+con = sqlite3.connect(dbs[0])
+tables = [r[0] for r in con.execute("select name from sqlite_master where type='table'")]
+table = next(t for t in tables if "videoCode" in [c[1] for c in con.execute(f'pragma table_info("{t}")')])
+cols = {c[1]: c for c in con.execute(f'pragma table_info("{table}")')}
+print(f"{dbs[0]} table={table} columns={list(cols)}")
+ID = uuid.UUID("00000000-0000-4000-8000-00000000d15b").bytes
+
+def pack_pos(x, y, z):
+    return ((x & 0x3FFFFFF) << 38) | ((z & 0x3FFFFFF) << 12) | (y & 0xFFF)
+
+def signed64(v):
+    return v - (1 << 64) if v >= 1 << 63 else v
+
+if mode == "plant":
+    values = {
+        "id": ID, "ownerId": uuid.uuid4().bytes,
+        "videoCode": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "world": "minecraft:overworld",
+        "pos1": signed64(pack_pos(0, -60, 5)), "pos2": signed64(pack_pos(2, -59, 5)),
+        "size": (3 << 32) | 2, "facing": 2, "isSync": 0,
+    }
+    for name, c in cols.items():
+        if name not in values and c[3] and c[4] is None:  # NOT NULL without default
+            t = (c[2] or "").upper()
+            values[name] = 0 if ("INT" in t or "BOOL" in t) else ("" if "CHAR" in t or "TEXT" in t else b"")
+    values = {k: v for k, v in values.items() if k in cols}
+    q = f'insert into "{table}" ({",".join(values)}) values ({",".join("?" * len(values))})'
+    con.execute(q, list(values.values()))
+    con.commit()
+    print("planted", values)
+else:
+    for new_col in ("loop", "powered", "audioRange", "linkedTo", "queue"):
+        if new_col not in cols:
+            sys.exit(f"2.0 migration did not add column {new_col}")
+    row = con.execute(f'select videoCode, loop, powered, audioRange, linkedTo from "{table}" where id=?', (ID,)).fetchone()
+    if row is None:
+        sys.exit("the planted original-mod display row is gone after the 2.0 boot")
+    print("row after 2.0 boot:", row)
+    if row[0] != "https://www.youtube.com/watch?v=dQw4w9WgXcQ":
+        sys.exit("planted row's video changed")

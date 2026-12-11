@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "dd-screenshots",
+  "version": "1.0.0",
+  "name": "Dream Displays screenshot harness",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": ["dd.screens.DreamDisplaysScreenshots"]
+  },
+  "depends": { "dreamdisplays": "*", "fabric-api": "*" }
+}

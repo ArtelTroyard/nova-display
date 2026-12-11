@@ -1,0 +1,95 @@
+name: Package
+
+# Collects every jar a green CI run produced into a DRAFT GitHub release (replacing an
+# earlier draft of the same tag), with SHA-256 checksums and the changelog entry as the notes. Nothing is published
+# until someone opens the draft and presses "Publish release".
+#
+#   gh workflow run package.yml -f ci_run_id=<id> -f tag=1.0.0
+#
+# The tag deliberately has no leading "v": release.yml (inherited from the
+# original project) fires on v* tags and publishes to the original project's
+# Modrinth / CurseForge pages.
+on:
+  workflow_dispatch:
+    inputs:
+      ci_run_id:
+        description: Id of a successful CI run whose jars to package
+        required: true
+      tag:
+        description: Release tag (no leading v)
+        default: "1.0.0"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  package:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          fetch-depth: 1
+
+      - name: Download CI jars
+        uses: actions/download-artifact@v8.0.1
+        with:
+          pattern: build-jars-*
+          path: jars
+          merge-multiple: true
+          run-id: ${{ inputs.ci_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Checksums and notes
+        run: |
+          set -euo pipefail
+          cd jars
+          ls -la
+          test -n "$(ls *.jar)"
+          sha256sum *.jar > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          cd ..
+          {
+            echo "Nova Display by ArtelTroyard continues [arnodoelinger's Dream Displays](https://github.com/arnodoelinger/dreamdisplays)"
+            echo "(it was first released as Dream Displays 2.0). Please report bugs [here](https://github.com/ArtelTroyard/nova-display/issues),"
+            echo "not on the original project. What has and hasn't been tested is listed in the README's"
+            echo "[Build status](https://github.com/ArtelTroyard/nova-display#build-status) section."
+            echo
+            # The newest changelog entry, from its heading up to the next one, minus the attribution
+            # blockquote at its top (the paragraph above says the same thing for release readers).
+            awk 'NR==1 && /^# /{p=1; next} p && /^# /{exit} p' CHANGELOG.md \
+              | awk 'started || (!/^>/ && !/^[[:space:]]*$/) {started=1; print}'
+          } > notes.md
+          {
+            echo
+            echo "---"
+            echo "Built by CI run ${{ inputs.ci_run_id }}. Pick the jar for your loader and Minecraft version:"
+            echo '`novadisplay-<loader>-<minecraft>-<version>.jar`. Paper/Folia servers use the paper jar;'
+            echo "Velocity / BungeeCord proxies use the proxy jars. Checksums are in SHA256SUMS.txt."
+          } >> notes.md
+          head -n 20 notes.md
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          # Releases with this tag. A draft is replaced (it was never public); a published one stops us.
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"$TAG\") | \"\(.id) \(.draft)\"")
+          while read -r id draft; do
+            [ -z "$id" ] && continue
+            if [ "$draft" != "true" ]; then
+              echo "::error::Release $TAG is already published; pick another tag"
+              exit 1
+            fi
+            echo "Replacing draft release $id"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
+          done <<< "$existing"
+          gh release create "$TAG" jars/*.jar jars/SHA256SUMS.txt \
+            --draft --target "${{ github.sha }}" \
+            --title "Nova Display $TAG" \
+            --notes-file notes.md
+          gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name == \"$TAG\") | .html_url, (.assets[].name)"

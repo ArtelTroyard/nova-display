@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "description": "Nova Display resources",
+    "pack_format": ${resourcePackFormat}
+  }
+}

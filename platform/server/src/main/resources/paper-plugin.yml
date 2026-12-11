@@ -1,0 +1,88 @@
+name: DreamDisplays
+version: '${version}'
+main: com.dreamdisplays.platform.server.PaperServer
+bootstrapper: com.dreamdisplays.platform.server.PaperBootstrap
+api-version: '${paperMinecraftApi}'
+description: 'Server plugin for the Nova Display mod (a continuation of Dream Displays).'
+website: 'https://github.com/ArtelTroyard/nova-display'
+authors:
+  - arnodoelinger
+  - INotSleep
+  - Kolyakot33
+  - Toffikk
+  - ArtelTroyard
+folia-supported: true
+# Don't change this format!
+# Pre-1.19.4 dependency format on purpose: Paper 1.19.3 only reads this one, and every newer Paper migrates it
+# (a declared dependency joins the classpath; load-after loads it before this plugin).
+dependencies:
+  - name: LuckPerms
+    required: false
+    bootstrap: false
+  - name: WorldGuard
+    required: false
+    bootstrap: false
+load-after:
+  - name: LuckPerms
+    bootstrap: false
+  - name: WorldGuard
+    bootstrap: false
+permissions:
+  dreamdisplays.create:
+    default: true
+  dreamdisplays.video:
+    default: true
+  dreamdisplays.info:
+    default: true
+  dreamdisplays.help:
+    default: true
+  dreamdisplays.local:
+    default: true
+  dreamdisplays.synced:
+    default: true
+  dreamdisplays.broadcast:
+    default: true
+  dreamdisplays.watchparty:
+    default: true
+  dreamdisplays.custom:
+    default: true
+  dreamdisplays.lock:
+    default: true
+  dreamdisplays.delete:
+    default: true
+  dreamdisplays.lock.bypass.worldguard:
+    default: op
+  dreamdisplays.delete.others:
+    default: op
+  dreamdisplays.list:
+    default: op
+  dreamdisplays.stats:
+    default: op
+  dreamdisplays.premium:
+    default: op
+  dreamdisplays.reload:
+    default: op
+  dreamdisplays.updates:
+    default: op
+  dreamdisplays.toggle.others:
+    default: op
+  dreamdisplays.create.bypass:
+    default: op
+  dreamdisplays.fullscreen.start:
+    default: op
+  dreamdisplays.fullscreen.stop:
+    default: op
+  dreamdisplays.fullscreen.list:
+    default: op
+  dreamdisplays.fullscreen.network:
+    default: op
+  dreamdisplays.remote:
+    default: op
+  dreamdisplays.name:
+    default: true
+  dreamdisplays.name.others:
+    default: op
+  dreamdisplays.schedule:
+    default: true
+  dreamdisplays.schedule.others:
+    default: op
