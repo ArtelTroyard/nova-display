@@ -1,7 +1,8 @@
 # Roadmap
 
 Target: **Sunday, December 20, 2026**. Follow progress on the
-[Roadmap: Dec 20 milestone](https://github.com/ArtelTroyard/nova-display/milestone/1).
+[Roadmap: Dec 20 milestone](https://github.com/ArtelTroyard/nova-display/milestone/1), or see
+every task with its status and priority on the **[project board](https://github.com/users/ArtelTroyard/projects/3)**.
 The reliability fixes are the priority for that date; the new features are best effort and will
 arrive in a later feature release after 1.0.0 has been tested on a live server.
 

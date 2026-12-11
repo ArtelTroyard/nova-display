@@ -22,6 +22,7 @@ display on your server from one screen.
 **[Download](https://www.curseforge.com/minecraft/mc-mods/nova-display)** ·
 **[Report a bug](https://github.com/ArtelTroyard/nova-display/issues/new?template=bug_report.md)** ·
 **[Roadmap](https://github.com/ArtelTroyard/nova-display#roadmap)** ·
+**[Project board](https://github.com/users/ArtelTroyard/projects/3)** ·
 **[Credits](https://github.com/ArtelTroyard/nova-display/wiki/Credits)**
 
 > **Status: server-verified, client testing pending.** Every target builds, and Fabric, NeoForge,
@@ -261,7 +262,8 @@ default. The nodes keep the `dreamdisplays.` prefix so existing permission setup
 ## Roadmap
 
 Target: **Sunday, December 20, 2026**. Follow progress on the
-[Roadmap: Dec 20 milestone](https://github.com/ArtelTroyard/nova-display/milestone/1).
+[Roadmap: Dec 20 milestone](https://github.com/ArtelTroyard/nova-display/milestone/1), or see
+every task with its status and priority on the **[project board](https://github.com/users/ArtelTroyard/projects/3)**.
 The reliability fixes are the priority for that date; the new features are best effort and will
 arrive in a later feature release after 1.0.0 has been tested on a live server.
 
