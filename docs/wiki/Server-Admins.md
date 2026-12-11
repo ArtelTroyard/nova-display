@@ -29,16 +29,20 @@ needs moderating while its owner is offline.
 The config lives at `config/dreamdisplays/config.toml` (Fabric / NeoForge / Forge) or
 `plugins/DreamDisplays/config.toml` (Paper / Folia). Run `/display reload` after editing it.
 
-Settings Nova Display adds are **not** in the generated file yet. Add them under `[display]` to change
-them:
+Nova Display adds two settings under `[display]`. A newly generated config.toml already lists them;
+a config created by an older build won't, so add them yourself:
 
 ```toml
 [display]
-# Sync Groups a non-staff player may hold at once (a linked pair counts as one). 0 disables linking.
+# Max Sync Groups one player may hold at once. A linked pair counts as one group
+# Staff with the delete_others permission are never capped. 0 or less disables linking for everyone else
 max_links_per_player = 2
-# Videos a display's queue can hold.
+
+# Max videos a display's queue can hold. Adding past this is refused, nothing is dropped
 max_queue_size = 25
 ```
+
+Left out, they default to the values above.
 
 Everything else in the file (selection tool, base block, size limits, permissions, custom media
 hosts, fullscreen broadcasts, storage) works as in 1.x; the original wiki's
