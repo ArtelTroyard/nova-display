@@ -328,7 +328,7 @@ Original in-game renders/screenshots, where any remain in this repo, are credite
 **@WHYSUMI**.
 
 This repository, **[ArtelTroyard/nova-display](https://github.com/ArtelTroyard/nova-display)**,
-is a **fork**, released as **Nova Display** (first published as "Dream Displays 2.0"). Only the
+is a **fork**, released as **Nova Display**. Only the
 **rework** found here (the new features, UI, and commands described above) and the Nova Display
 name, logo and red theme are the work of **ArtelTroyard**. Everything else belongs to arnodoelinger
 and the original Dream Displays project and contributors. Both are licensed under

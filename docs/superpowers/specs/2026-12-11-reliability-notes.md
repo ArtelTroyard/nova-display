@@ -1,14 +1,16 @@
 # Next reliability release: brainstorm notes (paused)
 
-> Since written, the project was renamed **Nova Display** and its numbering restarted at 1.0.0, so
-> "2.0.1" below means the first patch after Nova Display 1.0.0 (1.0.1); "2.1" means 1.1.
+> "The next reliability release" below means the first patch after Nova Display 1.0.0; "the next
+> feature release" means the first minor release after it. No version number is given to either
+> until 1.0.0 has passed its live-server test.
 
-Status: paused until 2.0.0 is live and hand-tested. Not yet a design: approaches still to be laid
+Status: paused until 1.0.0 is live and hand-tested. Not yet a design: approaches still to be laid
 out and picked. Resume from "Next step" below.
 
 ## Versioning (decided)
-- Patch releases (2.0.1, 2.0.2, ...) for fixes and tweaks; minor releases (2.1) for feature drops.
-- 2.0.1 is reliability only. Feature ideas below wait for 2.1+.
+- Patch releases for fixes and tweaks; minor releases for feature drops.
+- The next reliability release is reliability only. Feature ideas below wait for the next feature
+  release or later.
 - Tags without a leading `v` (release.yml, inherited from the original, publishes to the original
   project's Modrinth / CurseForge on `v*` tags).
 
@@ -40,15 +42,15 @@ out and picked. Resume from "Next step" below.
   secondary YouTube account (keep it off the user's main account).
 - The user hand-tests every alpha build before release.
 
-## Small 2.0.1 candidates found since
-- The generated config.toml doesn't list the 2.0 settings (`display.max_links_per_player`,
+## Small candidates for the next reliability release found since
+- The generated config.toml doesn't list the Nova Display settings (`display.max_links_per_player`,
   `display.max_queue_size`); admins only learn of them from the wiki. Add them to the bundled
   template.
 
-## Later (2.1+), raised in the same conversation
+## Later (next feature release or after), raised in the same conversation
 - UI color presets (colors are hard-coded consts in UiTheme today, ~30 of them).
 - Admin screen reachable from Mod Menu (Fabric already has a Mod Menu entry that opens the Cloth
-  Config settings; needs a landing page with Settings / Admin, Admin only for ops on a 2.0 server).
+  Config settings; needs a landing page with Settings / Admin, Admin only for ops on a Nova Display server).
 - Server-wide admin control and lockout, for RP servers and broadcast-heavy servers.
 - Speakers as separate audio emitters, command-placed like displays, optional (no speaker = current
   audio). Note: the audio engine already has raycast occlusion and reverb (VoxelProbe).
@@ -56,5 +58,5 @@ out and picked. Resume from "Next step" below.
   Kotlin layer is required by Minecraft. Targeted fixes over a rewrite.
 
 ## Next step
-Lay out the approaches for the 2.0.1 work (e.g. targeted fixes from a code audit, better freeze
+Lay out the approaches for the next reliability release (e.g. targeted fixes from a code audit, better freeze
 diagnostics plus faster stall recovery, a reproduction harness) and have the user pick one.

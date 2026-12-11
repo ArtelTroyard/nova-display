@@ -6,7 +6,7 @@ name: Boot test
 # The Fabric job also upgrades an existing original-mod database: it boots the
 # original Dream Displays release first, plants a display row in the old schema,
 # then boots this build on the same world and checks the row survives the
-# 2.0 column migrations.
+# Nova Display column migrations.
 #
 # Run it by hand with the id of a finished CI run:
 #   gh workflow run boot-test.yml -f ci_run_id=<id>

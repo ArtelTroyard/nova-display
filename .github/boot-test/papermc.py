@@ -9,7 +9,7 @@ wanted = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] else None
 
 
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "dreamdisplays-2.0-ci (github.com/ArtelTroyard/nova-display)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "nova-display-ci (github.com/ArtelTroyard/nova-display)"})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r)
 
