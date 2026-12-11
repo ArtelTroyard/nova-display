@@ -144,6 +144,14 @@ message DisplayInfo {
   optional int32 audioRange = 27;
   // WARNING: a default value decoded when value is missing
   optional bool powered = 28;
+  // WARNING: a default value decoded when value is missing
+  repeated string queue = 29;
+  // WARNING: a default value decoded when value is missing
+  optional Uuid linkedTo = 30;
+  // WARNING: a default value decoded when value is missing
+  optional string linkedName = 31;
+  // WARNING: a default value decoded when value is missing
+  optional bool menuControls = 32;
 }
 
 // serial name 'com.dreamdisplays.core.protocol.common.packets.DisplayDelete'
@@ -426,6 +434,26 @@ message AdminDeleteDisplay {
 message AdminSetAllPowered {
   // WARNING: a default value decoded when value is missing
   optional bool powered = 1;
+}
+
+// serial name 'com.dreamdisplays.core.protocol.common.packets.QueueRemove'
+message QueueRemove {
+  // WARNING: a default value decoded when value is missing
+  optional Uuid id = 1;
+  // WARNING: a default value decoded when value is missing
+  optional int32 index = 2;
+}
+
+// serial name 'com.dreamdisplays.core.protocol.common.packets.QueueSkip'
+message QueueSkip {
+  // WARNING: a default value decoded when value is missing
+  optional Uuid id = 1;
+}
+
+// serial name 'com.dreamdisplays.core.protocol.common.packets.SyncUnlink'
+message SyncUnlink {
+  // WARNING: a default value decoded when value is missing
+  optional Uuid id = 1;
 }
 
 message Uuid {

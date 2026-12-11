@@ -238,7 +238,77 @@ object VanillaDisplayActions {
         (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData })?.let { sibling ->
             sibling.queue.add(entry)
             ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(sibling) }
+            VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(sibling, server), sibling)
         }
+        // Menus showing this display's queue list pick the new entry up from the rebroadcast.
+        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
+    }
+
+    /**
+     * Removes the queue entry at 1-based [index] from the menu, like `/display queue remove`.
+     * Same permission and proximity checks as [queueAdd]; mirrors onto a linked sibling.
+     */
+    fun queueRemove(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, index: Int) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
+        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+        if (index < 1 || index > displayData.queue.size) {
+            ServerMessage.DISPLAY_QUEUE_INDEX.sendTo(player)
+            return
+        }
+
+        displayData.queue.removeAt(index - 1)
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+        ServerMessage.SETTED_QUEUE_REMOVE.sendTo(player)
+        (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData })?.let { sibling ->
+            if (index - 1 < sibling.queue.size) sibling.queue.removeAt(index - 1)
+            ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(sibling) }
+            VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(sibling, server), sibling)
+        }
+        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
+    }
+
+    /**
+     * Plays the next queued video now, like `/display queue skip`. [TimelineManager.skipQueue]
+     * keeps a linked sibling in step and rebroadcasts both displays.
+     */
+    fun queueSkip(player: ServerPlayer, displayId: java.util.UUID) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
+        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+        if (!TimelineManager.skipQueue(displayData)) {
+            ServerMessage.DISPLAY_QUEUE_EMPTY.sendTo(player)
+            return
+        }
+        ServerMessage.SETTED_QUEUE_SKIP.sendTo(player)
+    }
+
+    /**
+     * Removes a display from its Sync Group from the menu, like `/display unlink`. Needs the same
+     * `lock` permission node and link permission as the command; both displays are unlinked.
+     */
+    fun unlink(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
+        if (!VanillaPermissions.has(player, VanillaServerState.config.permissions.lock, VanillaPermissions.Fallback.EVERYONE)) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!PlaybackPermissions.canLink(context(displayData, player))) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+        val siblingId = displayData.linkedTo ?: return ServerMessage.DISPLAY_NOT_LINKED.sendTo(player)
+
+        displayData.linkedTo = null
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
+        (DisplayManager.getDisplayData(siblingId) as? VanillaDisplayData)?.let { sibling ->
+            sibling.linkedTo = null
+            ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(sibling) }
+            VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(sibling, server), sibling)
+        }
+        ServerMessage.SETTED_UNLINK.sendTo(player)
     }
 
     /**

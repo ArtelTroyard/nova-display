@@ -98,7 +98,9 @@ class DisplayMenu private constructor(
     private lateinit var settings: SettingsSection
     private lateinit var accessSettings: SettingsSection
     private lateinit var moderation: ActionSection
+    private lateinit var advanced: AdvancedSection
     private val tabButtons = mutableListOf<Pair<MenuTab, TabButton>>()
+    private var advancedTooltips: List<Pair<IconButton, ClientMessage>> = emptyList()
 
     /** The open tab. Kept across [init] calls (a window resize re-runs it) so resizing never resets it. */
     private var tab: MenuTab = MenuTab.PLAYBACK
@@ -408,7 +410,46 @@ class DisplayMenu private constructor(
             qualityReset, brightnessReset, audio3dReset, syncReset, accessReset,
             loopButton, loopReset, poweredSwitch, poweredReset, audioRangeReset,
         )
-        val (accessRows, playbackRows) = allRows.partition { it.labelKey in ACCESS_TAB_ROWS }
+        val (accessRows, basePlaybackRows) = allRows.partition { it.labelKey in ACCESS_TAB_ROWS }
+
+        // Queue and Sync Group controls. Only shown when the server sends queue / link data and
+        // accepts the matching packets (DisplayScreen.menuControls); the server re-checks every
+        // permission, these enabledWhen rules only keep the buttons honest.
+        val queueControls = { !ds.errored && ds.menuControls }
+        val upNextSkip = addUi(IconButton("right") { displays.queueSkip(displayId) })
+        upNextSkip.enabledWhen = { ds.canSetVideoHere && ds.queue.isNotEmpty() }
+        upNextSkip.visibleWhen = queueControls
+        val upNextOpen = addUi(IconButton("filter") { selectTab(MenuTab.ADVANCED) })
+        upNextOpen.visibleWhen = queueControls
+        val upNextRow = SettingsSection.Row(ClientMessage.BUTTON_UP_NEXT.key, upNextSkip, upNextOpen) {
+            [
+                tooltipTitle(ClientMessage.BUTTON_UP_NEXT_TOOLTIP_1.key),
+                tooltipBody(ClientMessage.BUTTON_UP_NEXT_TOOLTIP_2.key),
+                literalText(""),
+                tooltipValue(ClientMessage.BUTTON_UP_NEXT_TOOLTIP_3.key, ds.queue.size),
+            ]
+        }
+        val playbackRows = basePlaybackRows + upNextRow
+
+        val queueRemoveButtons = (0 until AdvancedSection.MAX_VISIBLE_ENTRIES).map { i ->
+            addUi(IconButton("cross") { displays.queueRemove(displayId, i + 1) }).also {
+                it.enabledWhen = { ds.canSetVideoHere }
+                it.visibleWhen = queueControls
+            }
+        }
+        val queueSkip = addUi(IconButton("right") { displays.queueSkip(displayId) })
+        queueSkip.enabledWhen = { ds.canSetVideoHere }
+        queueSkip.visibleWhen = queueControls
+        val unlinkButton = addUi(
+            IconButton(icon = { IconButton.modIcon("cross") }, sprites = IconButton.RED_SPRITES) {
+                displays.unlink(displayId)
+            })
+        unlinkButton.enabledWhen = { ds.canLinkHere }
+        unlinkButton.visibleWhen = { queueControls() && ds.linkedTo != null }
+        advanced = AdvancedSection(ds, queueRemoveButtons, queueSkip, unlinkButton)
+        advancedTooltips = queueRemoveButtons.map { it to ClientMessage.BUTTON_QUEUE_REMOVE } +
+            listOf(queueSkip to ClientMessage.BUTTON_QUEUE_SKIP, unlinkButton to ClientMessage.BUTTON_UNLINK)
+        (queueRemoveButtons + queueSkip + unlinkButton).forEach { it.onlyOnTab(MenuTab.ADVANCED) }
         settings = SettingsSection(rows = playbackRows, ownerActions = emptyList(), buttonTooltips = emptyList())
         accessSettings = SettingsSection(rows = accessRows, ownerActions = emptyList(), buttonTooltips = emptyList())
         moderation = ActionSection(
@@ -469,7 +510,7 @@ class DisplayMenu private constructor(
         return when (t) {
             MenuTab.PLAYBACK -> settings.hasMatch(query)
             MenuTab.ACCESS -> accessSettings.hasMatch(query)
-            MenuTab.MODERATION -> false
+            MenuTab.ADVANCED, MenuTab.MODERATION -> false
         }
     }
 
@@ -735,6 +776,13 @@ class DisplayMenu private constructor(
                 accessSettings.render(g, panel)
             }
 
+            MenuTab.ADVANCED -> {
+                suggestionsRect = null
+                val panel = singlePanelRect(tabStripH)
+                g.drawPanel(font, panel, ClientMessage.UI_SETTINGS_ADVANCED.component().string)
+                advanced.render(g, panel)
+            }
+
             MenuTab.MODERATION -> {
                 suggestionsRect = null
                 val panel = singlePanelRect(tabStripH)
@@ -751,7 +799,21 @@ class DisplayMenu private constructor(
             settings.renderTooltips(g, mouseX, mouseY, toRealX(mouseX), toRealY(mouseY))
         } else if (tab == MenuTab.ACCESS) {
             accessSettings.renderTooltips(g, mouseX, mouseY, toRealX(mouseX), toRealY(mouseY))
+        } else if (tab == MenuTab.ADVANCED) {
+            renderAdvancedTooltip(g, mouseX, mouseY)
         }
+    }
+
+    /** Names the hovered Advanced-tab button (remove, Skip, Remove sync), since they're icons only. */
+    private fun renderAdvancedTooltip(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int) {
+        val hovered = advancedTooltips.firstOrNull { (button, _) ->
+            button.shown && button.isMouseOver(mouseX.toDouble(), mouseY.toDouble())
+        } ?: return
+        val lines: List<Component> = listOf(tooltipTitle(hovered.second.key))
+        //? if >=1.21.11 {
+        g.setComponentTooltipForNextFrame(font, lines, toRealX(mouseX), toRealY(mouseY))
+        //?} else
+        /*g.renderComponentTooltip(font, lines, toRealX(mouseX), toRealY(mouseY))*/
     }
 
     /** Top of the tab strip: directly under the title row ([modLabel] and the hover hint). */

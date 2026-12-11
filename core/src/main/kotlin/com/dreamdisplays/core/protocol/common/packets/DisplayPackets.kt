@@ -47,7 +47,27 @@ data class DisplayInfo(
     @ProtoNumber(27) val audioRange: Int = -1,
     /** Whether the display is turned on; `false` means every viewer blanks its screen. */
     @ProtoNumber(28) val powered: Boolean = true,
-) : DreamPacket
+    /**
+     * URLs of the display's Queue, in play order (capped at [MAX_QUEUE_ENTRIES]). Only meaningful
+     * when [menuControls] is set: older servers never send it.
+     */
+    @ProtoNumber(29) val queue: List<String> = [],
+    /** The Sync Group partner's id, or [ZERO_UUID] when this display isn't linked. */
+    @ProtoNumber(30) val linkedTo: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
+    /** The Sync Group partner's name (or short id) for the menu; blank when unlinked. */
+    @ProtoNumber(31) val linkedName: String = "",
+    /**
+     * Set by servers that send [queue] / [linkedTo] and accept [QueueRemove], [QueueSkip] and
+     * [SyncUnlink]. The client hides the menu's queue and Sync Group controls when it is false, so
+     * a newer client on an older server never sends packets that server can't handle.
+     */
+    @ProtoNumber(32) val menuControls: Boolean = false,
+) : DreamPacket {
+    companion object {
+        /** Most queue entries one [DisplayInfo] carries; the menu shows a count for the rest. */
+        const val MAX_QUEUE_ENTRIES: Int = 64
+    }
+}
 
 /**
  * Removes a display (server broadcast) or requests its deletion
@@ -148,6 +168,35 @@ data class QueueAdd(
     @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
     @ProtoNumber(2) val url: String = "",
     @ProtoNumber(3) val lang: String = "",
+) : DreamPacket
+
+/**
+ * Client removes the entry at 1-based [index] from a display's Queue, like
+ * `/display queue <display> remove <index>`. Same permission and proximity checks as [QueueAdd];
+ * mirrors onto a linked Sync Group sibling.
+ */
+@Serializable
+data class QueueRemove(
+    @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
+    @ProtoNumber(2) val index: Int = 0,
+) : DreamPacket
+
+/**
+ * Client skips to the next queued video, like `/display queue <display> skip`. Same permission
+ * and proximity checks as [QueueAdd].
+ */
+@Serializable
+data class QueueSkip(
+    @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
+) : DreamPacket
+
+/**
+ * Client removes a display from its Sync Group, like `/display unlink <display>`. Both displays
+ * become unlinked; nothing queued or playing is lost.
+ */
+@Serializable
+data class SyncUnlink(
+    @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
 ) : DreamPacket
 
 /**

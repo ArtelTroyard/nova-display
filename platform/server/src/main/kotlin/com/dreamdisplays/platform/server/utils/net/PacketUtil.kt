@@ -8,6 +8,7 @@ import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.core.protocol.common.packets.ClearCache
 import com.dreamdisplays.core.protocol.common.packets.DisplayDelete
+import com.dreamdisplays.core.protocol.common.ZERO_UUID
 import com.dreamdisplays.core.protocol.common.packets.DisplayInfo
 import com.dreamdisplays.core.protocol.common.packets.SetDisplaysEnabled
 import com.dreamdisplays.platform.server.managers.PlayerManager
@@ -89,6 +90,9 @@ object PacketUtil {
         conforming: Boolean = false,
         customData: Map<String, ByteArray> = emptyMap(),
         powered: Boolean = true,
+        queue: List<String> = emptyList(),
+        linkedTo: UUID? = null,
+        linkedName: String = "",
     ) {
         val isVertical = facing == BlockFace.UP || facing == BlockFace.DOWN
         val recipients = v2Players(players).filter { canReceive(it.uniqueId, isVertical, conforming) }
@@ -108,6 +112,10 @@ object PacketUtil {
             loop = loop,
             audioRange = audioRange,
             powered = powered,
+            queue = queue.take(DisplayInfo.MAX_QUEUE_ENTRIES),
+            linkedTo = linkedTo ?: ZERO_UUID,
+            linkedName = linkedName,
+            menuControls = true,
         )
         if (access == DisplayAccess.REGION && isRegionMember != null) {
             recipients.forEach { player ->

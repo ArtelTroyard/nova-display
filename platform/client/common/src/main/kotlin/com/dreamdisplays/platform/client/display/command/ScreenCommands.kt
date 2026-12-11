@@ -9,11 +9,14 @@ import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.core.display.DisplayExecutor
 import com.dreamdisplays.core.protocol.common.packets.DisplayDelete
 import com.dreamdisplays.core.protocol.common.packets.QueueAdd
+import com.dreamdisplays.core.protocol.common.packets.QueueRemove
+import com.dreamdisplays.core.protocol.common.packets.QueueSkip
 import com.dreamdisplays.core.protocol.common.packets.ReportDisplay
 import com.dreamdisplays.core.protocol.common.packets.SetLocked
 import com.dreamdisplays.core.protocol.common.packets.SetLoop
 import com.dreamdisplays.core.protocol.common.packets.SetPowered
 import com.dreamdisplays.core.protocol.common.packets.SetAudioRange
+import com.dreamdisplays.core.protocol.common.packets.SyncUnlink
 import com.dreamdisplays.core.storage.DisplayStorage
 import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.display.command.DisplayCommand.*
@@ -72,6 +75,21 @@ class ScreenCommands : DisplayExecutor {
     // server sends a chat confirmation (or refusal) back, same as `/display queue add`.
     override fun queueAdd(id: DisplayId, url: String, lang: String?): DisplayInfo? = update(QUEUE_ADD, id) { screen ->
         DreamDisplaysInit.sendPacket(QueueAdd(id.uuid, url, lang ?: screen.lang ?: ""))
+    }
+
+    // The three below only fire when the server advertised [DisplayScreen.menuControls]: an older
+    // server would ignore the packet. The server rebroadcasts the display, which refreshes the
+    // menu's queue list / Sync Group row, so nothing is updated optimistically here.
+    override fun queueRemove(id: DisplayId, index: Int): DisplayInfo? = update(QUEUE_REMOVE, id) { screen ->
+        if (screen.menuControls) DreamDisplaysInit.sendPacket(QueueRemove(id.uuid, index))
+    }
+
+    override fun queueSkip(id: DisplayId): DisplayInfo? = update(QUEUE_SKIP, id) { screen ->
+        if (screen.menuControls) DreamDisplaysInit.sendPacket(QueueSkip(id.uuid))
+    }
+
+    override fun unlink(id: DisplayId): DisplayInfo? = update(UNLINK, id) { screen ->
+        if (screen.menuControls) DreamDisplaysInit.sendPacket(SyncUnlink(id.uuid))
     }
 
     override fun delete(id: DisplayId): Boolean = execute(DELETE, id) { screen ->

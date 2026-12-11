@@ -12,10 +12,18 @@ Server admins can change the block and the tool, so yours may differ. Sizes run 
 
 ## The display menu
 
-Sneak + right-click a display. The menu has three parts: the **video preview** (play / pause,
-seek bar, volume, popout), the **settings panel**, and the **search / suggestions** panel.
+Sneak + right-click a display. The menu has four tabs:
 
-<img alt="The Nova Display settings panel (composed from the mod's UI sprites)" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/settings.png" width="430">
+- **Playback**: the video preview (play / pause, seek bar, volume, popout), search and suggestions,
+  the video and audio settings below, and an **Up next** row with Skip.
+- **Access & sync**: Playback mode and Access.
+- **Advanced**: the display's queue and its Sync Group (see below).
+- **Moderation**: Report and Delete.
+
+<img alt="UI render of the Playback tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-playback-render.png" width="620">
+
+*UI render: a design mockup, not an in-game screenshot. In game the menu uses Minecraft's own panel
+and button art.*
 
 | Setting | What it does |
 |---|---|
@@ -28,7 +36,7 @@ seek bar, volume, popout), the **settings panel**, and the **search / suggestion
 | **Powered** *(new)* | Turn the display off without losing its place. Locked during a watch party or broadcast |
 | **Audio range** *(new)* | How far away the display can be heard, 8–128 blocks, or **Auto** for each player's own setting |
 
-The **search box** at the top filters the rows as you type. Every row has a **↺** button that
+The **search box** in the tab strip filters the rows as you type and marks other tabs that match. Every row has a **↺** button that
 resets it, and a tooltip when you hover it.
 
 ## The video queue *(new)*
@@ -38,6 +46,13 @@ Each display can line videos up to play one after another.
 - In the menu, the small **+** on a search result or suggestion card adds it to the queue.
   Clicking the card itself still plays it straight away.
 - `/display queue this add <url>` adds from chat; `remove`, `skip`, `clear` and `list` manage it.
+- The menu's **Advanced** tab lists what's queued. Each entry has a remove button, and **Skip**
+  plays the next one now. The Playback tab's **Up next** row has Skip too, and a button that opens
+  the list.
+
+<img alt="UI render of the Advanced tab with the queue and Sync Group" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-advanced-render.png" width="620">
+
+*UI render: a design mockup, not an in-game screenshot.*
 
 A queue holds 25 videos by default.
 
@@ -51,6 +66,10 @@ across both. Each display keeps its own audio range, loop setting and access rul
 /display link this <other display's name or id>
 /display unlink this
 ```
+
+The menu's **Advanced** tab shows which display this one is linked with, and its **Remove sync**
+button unlinks them (anyone allowed to link here can use it). Linking itself stays in chat, where
+the adjacency rule is checked.
 
 Give displays short names with `/display name this <name>` to make linking easier. A player can
 hold 2 Sync Groups by default; staff have no limit.

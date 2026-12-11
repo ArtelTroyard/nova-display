@@ -18,6 +18,7 @@ import com.dreamdisplays.platform.server.playback.TimelineManager
 import com.dreamdisplays.platform.server.utils.MessageUtil
 import com.dreamdisplays.platform.server.utils.VanillaPermissions
 import com.dreamdisplays.platform.server.utils.net.VanillaDisplayActions
+import com.dreamdisplays.platform.server.utils.net.VanillaPacketUtil
 import com.dreamdisplays.platform.server.utils.sendTo
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.shared.policy.MediaUrlPolicy
@@ -25,6 +26,7 @@ import com.mojang.brigadier.context.CommandContext
 import io.github.arnodoelinger.platformweaver.PaperOnly
 import kotlinx.coroutines.launch
 import net.minecraft.commands.CommandSourceStack
+import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
@@ -84,6 +86,7 @@ class QueueCommand : SubCommand {
                 data.queue.add(entry)
                 runAsync { PaperServer.getInstance().storage.saveDisplay(data) }
                 mirrorToSibling(data) { it.queue.add(entry) }
+                DisplayManager.broadcastUpdate(data)
                 ServerMessage.SETTED_QUEUE_ADD.sendTo(player, data.queue.size.toString())
             }
 
@@ -96,6 +99,7 @@ class QueueCommand : SubCommand {
                 data.queue.removeAt(index - 1)
                 runAsync { PaperServer.getInstance().storage.saveDisplay(data) }
                 mirrorToSibling(data) { if (index - 1 < it.queue.size) it.queue.removeAt(index - 1) }
+                DisplayManager.broadcastUpdate(data)
                 ServerMessage.SETTED_QUEUE_REMOVE.sendTo(player)
             }
 
@@ -103,6 +107,7 @@ class QueueCommand : SubCommand {
                 data.queue.clear()
                 runAsync { PaperServer.getInstance().storage.saveDisplay(data) }
                 mirrorToSibling(data) { it.queue.clear() }
+                DisplayManager.broadcastUpdate(data)
                 ServerMessage.SETTED_QUEUE_CLEAR.sendTo(player)
             }
 
@@ -135,6 +140,7 @@ class QueueCommand : SubCommand {
         val sibling = data.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData } ?: return
         mutate(sibling)
         runAsync { PaperServer.getInstance().storage.saveDisplay(sibling) }
+        DisplayManager.broadcastUpdate(sibling)
     }
 }
 
@@ -180,7 +186,8 @@ object VanillaQueueCommand {
                 val entry = QueueEntry(url, MediaUrlPolicy.sanitizeLang(lang ?: ""))
                 data.queue.add(entry)
                 ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(data) }
-                mirrorToSibling(data) { it.queue.add(entry) }
+                mirrorToSibling(data, ctx.source.server) { it.queue.add(entry) }
+                VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(data, ctx.source.server), data)
                 ServerMessage.SETTED_QUEUE_ADD.sendTo(player, data.queue.size.toString())
             }
 
@@ -192,14 +199,16 @@ object VanillaQueueCommand {
                 }
                 data.queue.removeAt(index - 1)
                 ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(data) }
-                mirrorToSibling(data) { if (index - 1 < it.queue.size) it.queue.removeAt(index - 1) }
+                mirrorToSibling(data, ctx.source.server) { if (index - 1 < it.queue.size) it.queue.removeAt(index - 1) }
+                VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(data, ctx.source.server), data)
                 ServerMessage.SETTED_QUEUE_REMOVE.sendTo(player)
             }
 
             "clear" -> {
                 data.queue.clear()
                 ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(data) }
-                mirrorToSibling(data) { it.queue.clear() }
+                mirrorToSibling(data, ctx.source.server) { it.queue.clear() }
+                VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(data, ctx.source.server), data)
                 ServerMessage.SETTED_QUEUE_CLEAR.sendTo(player)
             }
 
@@ -226,9 +235,10 @@ object VanillaQueueCommand {
      * Applies [mutate] to [data]'s Sync Group sibling too, if it has one, and persists it. No-op
      * for an unlinked display.
      */
-    private fun mirrorToSibling(data: VanillaDisplayData, mutate: (VanillaDisplayData) -> Unit) {
+    private fun mirrorToSibling(data: VanillaDisplayData, server: MinecraftServer?, mutate: (VanillaDisplayData) -> Unit) {
         val sibling = data.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData } ?: return
         mutate(sibling)
         ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(sibling) }
+        server?.let { VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(sibling, it), sibling) }
     }
 }

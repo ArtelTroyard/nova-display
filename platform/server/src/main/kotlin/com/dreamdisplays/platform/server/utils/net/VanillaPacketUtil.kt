@@ -8,6 +8,9 @@ import com.dreamdisplays.core.protocol.common.packets.DisplayDelete
 import com.dreamdisplays.core.protocol.common.packets.DisplayInfo
 import com.dreamdisplays.core.protocol.common.packets.SetDisplaysEnabled
 import com.dreamdisplays.platform.server.datatypes.display.VanillaDisplayData
+import com.dreamdisplays.core.protocol.common.ZERO_UUID
+import com.dreamdisplays.platform.server.managers.DisplayManager
+import com.dreamdisplays.platform.server.datatypes.display.shortLabel
 import com.dreamdisplays.util.FacingUtil
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerPlayer
@@ -46,6 +49,10 @@ object VanillaPacketUtil {
                 loop = display.loop,
                 audioRange = display.audioRange ?: -1,
                 powered = display.powered,
+                queue = display.queue.map { it.url }.take(DisplayInfo.MAX_QUEUE_ENTRIES),
+                linkedTo = display.linkedTo ?: ZERO_UUID,
+                linkedName = display.linkedTo?.let { DisplayManager.getDisplayData(it)?.shortLabel }.orEmpty(),
+                menuControls = true,
             ),
         )
     }

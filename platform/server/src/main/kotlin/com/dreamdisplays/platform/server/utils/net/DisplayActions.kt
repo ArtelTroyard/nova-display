@@ -15,6 +15,7 @@ import com.dreamdisplays.shared.policy.MediaUrlPolicy
 import com.dreamdisplays.platform.server.PaperServer
 import com.dreamdisplays.platform.server.api.ServerApiHost
 import com.dreamdisplays.platform.server.datatypes.display.PaperDisplayData
+import com.dreamdisplays.platform.server.datatypes.display.shortLabel
 import com.dreamdisplays.core.server.managers.ActionThrottle
 import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.managers.PlayerManager
@@ -159,7 +160,71 @@ object DisplayActions {
         (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData })?.let { sibling ->
             sibling.queue.add(entry)
             runAsync { PaperServer.getInstance().storage.saveDisplay(sibling) }
+            DisplayManager.broadcastUpdate(sibling)
         }
+        // Menus showing this display's queue list pick the new entry up from the rebroadcast.
+        DisplayManager.broadcastUpdate(displayData)
+    }
+
+    /**
+     * Removes the queue entry at 1-based [index] from the menu, like `/display queue remove`.
+     * Same permission and proximity checks as [queueAdd]; mirrors onto a linked sibling.
+     */
+    fun queueRemove(player: Player, displayId: UUID, index: Int) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+        if (index < 1 || index > displayData.queue.size) {
+            ServerMessage.DISPLAY_QUEUE_INDEX.sendTo(player)
+            return
+        }
+
+        displayData.queue.removeAt(index - 1)
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        ServerMessage.SETTED_QUEUE_REMOVE.sendTo(player)
+        (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData })?.let { sibling ->
+            if (index - 1 < sibling.queue.size) sibling.queue.removeAt(index - 1)
+            runAsync { PaperServer.getInstance().storage.saveDisplay(sibling) }
+            DisplayManager.broadcastUpdate(sibling)
+        }
+        DisplayManager.broadcastUpdate(displayData)
+    }
+
+    /**
+     * Plays the next queued video now, like `/display queue skip`. [TimelineManager.skipQueue]
+     * keeps a linked sibling in step and rebroadcasts both displays.
+     */
+    fun queueSkip(player: Player, displayId: UUID) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+        if (!TimelineManager.skipQueue(displayData)) {
+            ServerMessage.DISPLAY_QUEUE_EMPTY.sendTo(player)
+            return
+        }
+        ServerMessage.SETTED_QUEUE_SKIP.sendTo(player)
+    }
+
+    /**
+     * Removes a display from its Sync Group from the menu, like `/display unlink`. Needs the same
+     * `lock` permission node and link permission as the command; both displays are unlinked.
+     */
+    fun unlink(player: Player, displayId: UUID) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+        if (!player.hasPermission(PaperServer.config.permissions.lock)) return
+        if (!PlaybackPermissions.canLink(context(displayData, player))) return
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+        val siblingId = displayData.linkedTo ?: return ServerMessage.DISPLAY_NOT_LINKED.sendTo(player)
+
+        displayData.linkedTo = null
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        DisplayManager.broadcastUpdate(displayData)
+        (DisplayManager.getDisplayData(siblingId) as? PaperDisplayData)?.let { sibling ->
+            sibling.linkedTo = null
+            runAsync { PaperServer.getInstance().storage.saveDisplay(sibling) }
+            DisplayManager.broadcastUpdate(sibling)
+        }
+        ServerMessage.SETTED_UNLINK.sendTo(player)
     }
 
     /**
@@ -596,6 +661,9 @@ object DisplayActions {
                 depth = display.depth, conforming = display.conforming,
                 customData = display.customData.toMap(),
                 powered = display.powered,
+                queue = display.queue.map { it.url },
+                linkedTo = display.linkedTo,
+                linkedName = display.linkedTo?.let { DisplayManager.getDisplayData(it)?.shortLabel }.orEmpty(),
             )
         }
     }
