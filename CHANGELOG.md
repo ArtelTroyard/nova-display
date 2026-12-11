@@ -38,6 +38,12 @@
 - The update checker and "download the mod" links point at the Nova Display repository
 - The Paper/Folia plugin no longer sends usage statistics: bStats and its metrics charts are removed
 
+### Fixes
+
+- The generated config.toml now lists `max_links_per_player` and `max_queue_size` under
+  `[display]`, with comments, so admins no longer need the wiki to find them. Existing configs are
+  left as they are; the settings keep their defaults (2 and 25) until added
+
 # Dream Displays 2.0.0 (ArtelTroyard fork, now Nova Display)
 
 > This entry, and only this entry, covers the **2.0 rework** done in this fork —

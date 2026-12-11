@@ -44,6 +44,13 @@ default_volume = 50
 # Max displays one player may own at once. 0 or less means no limit
 max_displays_per_player = 0
 
+# Max Sync Groups one player may hold at once. A linked pair counts as one group
+# Staff with the delete_others permission are never capped. 0 or less disables linking for everyone else
+max_links_per_player = 2
+
+# Max videos a display's queue can hold. Adding past this is refused, nothing is dropped
+max_queue_size = 25
+
 [custom_media]
 # Custom videos: links players paste themselves (direct .mp4 / .m3u8 files, file hosts,
 # and any other site the resolver can open)
