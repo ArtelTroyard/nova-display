@@ -9,10 +9,10 @@ Every release has one jar per loader and Minecraft version, named
 | You run | Use |
 |---|---|
 | A Fabric client or server | `novadisplay-fabric-<mc>-<version>.jar`, plus [Fabric API](https://modrinth.com/mod/fabric-api) |
-| A NeoForge client or server | `novadisplay-neoforge-<mc>-<version>.jar` |
+| A NeoForge client or server (1.21.1 and newer) | `novadisplay-neoforge-<mc>-<version>.jar` |
 | A Forge client or server (1.18.2–1.20.1) | `novadisplay-forge-<mc>-<version>.jar` |
 | A Paper or Folia server | `novadisplay-paper-<version>.jar` (players still need the mod on their client) |
-| A Velocity / BungeeCord proxy | `novadisplay-velocity-…` / `novadisplay-bungeecord-…` (optional, for network-wide broadcasts) |
+| A Velocity / BungeeCord proxy | `novadisplay-velocity-<version>.jar` / `novadisplay-bungeecord-<version>.jar` (optional, for network-wide broadcasts) |
 
 Supported Minecraft versions: **1.18.2, 1.19.4, 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3, 26.4**.
 
