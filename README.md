@@ -197,67 +197,112 @@ links are examples, and in game the screen uses Minecraft's own panel and button
 
 ## Commands
 
-All commands live under `/display`. `this` targets the display you're looking at; `<id>` targets
-one by name or remote id. The same tree is registered on every target: `VanillaCommandTree.kt` for
-Fabric / NeoForge / Forge, `CommandRegistrar.kt` for the Paper plugin. Verified against both.
+Every command starts with `/display` and works the same on Fabric, NeoForge, Forge, Paper and Folia. How to read them:
 
-| Command | Arguments | What it does |
-|---|---|---|
-| `/display create` | — | Create a new display where you're looking |
-| `/display video` | `this\|<id> <url> [lang]` | Set the video (and optional language) for a display |
-| `/display name` | `this\|<id> [name]` | Give a display a space-free alias usable as its id |
-| `/display info` | `this\|<id>` | Show details of a display |
-| `/display delete` | `this\|<id>` | Delete a display |
-| `/display list` | `[filter] [value] [page]` | List all displays, optionally filtered by `mine`, `sync`, `world`, or `owner` |
-| `/display loop` | `this\|<id> [on\|off]` | Toggle whether a display replays from the start |
-| `/display power` | `this\|<id> [on\|off]` | Turn a display itself on or off |
-| `/display audiorange` | `this\|<id> [blocks\|auto]` | Set the max distance a display's audio can be heard at |
-| `/display link` | `this\|<id> <other>` | Link two adjacent displays into a Sync Group |
-| `/display unlink` | `this\|<id>` | Unlink a display from its Sync Group |
-| `/display queue` | `this\|<id> add\|remove\|clear\|skip\|list [...]` | Manage a display's video queue |
-| `/display schedule` | `this\|<id> play\|pause\|cancel [time]` | Schedule a play/pause for later |
-| `/display fullscreen start` | `id\|url [flags]` | Force a fullscreen broadcast to players |
-| `/display fullscreen stop` | `<id>` | Stop a running fullscreen broadcast |
-| `/display fullscreen list` | — | List active fullscreen broadcasts |
-| `/display on` / `/display off` | `[player]` | Enable/disable displays for yourself or a target player |
-| `/display admin` | — | Open the server-wide Admin screen (operators only) |
-| `/display stats` | — | Show mod usage statistics |
-| `/display reload` | — | Reload the configuration |
-| `/display help` | — | Show the in-game command list |
+- `<display>` is `this` (the display you're looking at) or a display's name or id. A name or id needs the `dreamdisplays.remote` permission (operators by default).
+- `<...>` is required, `[...]` is optional, and `a|b` means type one of them.
+- `[lang]` is an optional two-letter audio language, such as `en` or `de`.
+
+### Build and manage
+
+- `/display create`: Turns your selection into a display. Select first with the diamond axe: left-click one corner, right-click the other.
+- `/display video <display> <url> [lang]`: Sets what a display plays.
+- `/display name <display> [name]`: Gives a display a short name to use instead of its id (letters, numbers, `_` and `-`, up to 32). Leave out the name to see the current one.
+- `/display info <display>`: Shows a display's details.
+- `/display delete <display>`: Deletes a display.
+- `/display list [page]`: Lists every display, 10 per page.
+- `/display list mine|sync [page]`: Lists only your displays, or only synced ones.
+- `/display list world|owner <name> [page]`: Lists only the displays in one world, or owned by one player.
+
+### Playback
+
+- `/display loop <display> [on|off]`: Replays the video from the start when it ends.
+- `/display power <display> [on|off]`: Turns a display on or off.
+- `/display audiorange <display> [blocks|auto]`: How far the sound carries, 8 to 128 blocks. `auto` uses each player's own setting.
+- `/display schedule <display> play|pause <time>`: Plays or pauses at a time of day. Time is `HH:mm` or `HH:mm:ss` on a 24-hour clock, in your own time zone.
+- `/display schedule <display> cancel`: Cancels the scheduled play or pause.
+
+Leave out the last part of `loop`, `power`, `audiorange` or `schedule` to see the current setting.
+
+### Queue
+
+- `/display queue <display> add <url> [lang]`: Adds a video to play after the current one.
+- `/display queue <display> list`: Shows the queue, numbered from 1.
+- `/display queue <display> remove <number>`: Removes one video, by its number in the list.
+- `/display queue <display> skip`: Skips to the next video.
+- `/display queue <display> clear`: Empties the queue.
+
+### Sync Groups
+
+- `/display link <display> <other>`: Links two touching displays so they play in sync. `<other>` is the second display's name or id.
+- `/display unlink <display>`: Takes a display out of its Sync Group.
+
+### Showing or hiding displays
+
+- `/display off [player]`: Hides all displays for you, or for the named player.
+- `/display on [player]`: Shows them again.
+
+### Fullscreen broadcasts
+
+- `/display fullscreen start id <display> <options>`: Shows what a display is playing over players' whole screen.
+- `/display fullscreen start url <url> <options>`: Same, for a link with no display.
+- `/display fullscreen stop <id>|all`: Stops one broadcast, or all of them. The id is shown when the broadcast starts.
+- `/display fullscreen list`: Lists running broadcasts.
+
+A broadcast needs `target` or `radius` (or `server` on a network). Add options in this order:
+
+- `server <name>|global`: another server on the network, or all of them
+- `target <players>`: player names split by commas, or `@a`, `@p`, `@r`, `@s`
+- `radius <blocks> [x y z]`: everyone near you, or near a point
+- `mode standard|immersive`: whole screen, or 90% of it
+- `forced`: players can't close it
+- `transient`: not restored after a restart
+- `volume <0-200>`: loudness
+- `looped`: starts over when the video ends
+- `quality <auto|360|480|720|1080>`: picture quality cap
+
+Example: `/display fullscreen start id this target @a forced`
+
+### Staff
+
+- `/display admin`: Opens the Admin screen with every display on the server.
+- `/display stats`: Shows which Nova Display versions online players use.
+- `/display reload`: Reloads the config.
+- `/display help`: Shows the command list in game.
 
 ## Permissions
 
-Node strings come straight from `ServerConfigModel.kt`'s `PermissionsSection`, and the checks from
-each command branch in `VanillaCommandTree.kt` / `CommandRegistrar.kt`. "Fallback" is what applies
-when no permissions plugin (e.g. LuckPerms) is installed, or the node is undefined: on Fabric /
-NeoForge / Forge "Operator" means op level 2, and on Paper it is whatever the server grants by
-default. The nodes keep the `dreamdisplays.` prefix so existing permission setups carry over.
+Node names come from `ServerConfigModel.kt` and the checks from `VanillaCommandTree.kt` (Fabric, NeoForge, Forge) and `CommandRegistrar.kt` (Paper). They keep the `dreamdisplays.` prefix so permission setups from Dream Displays carry over.
 
-| Command | Permission node | Fallback without a perms plugin |
-|---|---|---|
-| `create` | `dreamdisplays.create` | Everyone |
-| `video` | `dreamdisplays.video` | Everyone |
-| `name` | `dreamdisplays.name` | Everyone |
-| `info` | `dreamdisplays.info` | Everyone |
-| `delete` (own display) | `dreamdisplays.delete` | Everyone |
-| `delete` (anyone's display) | `dreamdisplays.delete.others` | Operator |
-| `list` | `dreamdisplays.list` | Operator |
-| `loop` | `dreamdisplays.lock` | Everyone |
-| `power` | `dreamdisplays.lock` | Everyone |
-| `audiorange` | `dreamdisplays.lock` | Everyone |
-| `link` / `unlink` | `dreamdisplays.lock` | Everyone |
-| `queue` | `dreamdisplays.video` | Everyone |
-| `schedule` | `dreamdisplays.schedule` | Everyone |
-| `fullscreen start` | `dreamdisplays.fullscreen.start` | Operator |
-| `fullscreen stop` | `dreamdisplays.fullscreen.stop` | Operator |
-| `fullscreen list` | `dreamdisplays.fullscreen.list` | Operator |
-| `fullscreen` (network-wide flag) | `dreamdisplays.fullscreen.network` | Operator |
-| `on` / `off` (self) | — | Everyone |
-| `on` / `off` (targeting another player) | `dreamdisplays.toggle.others` | Operator |
-| `admin` | `dreamdisplays.delete.others` | Operator |
-| `stats` | `dreamdisplays.stats` | Operator |
-| `reload` | `dreamdisplays.reload` | Operator |
-| `help` | `dreamdisplays.help` | Everyone |
+Without a permissions plugin such as LuckPerms, each node falls back to "everyone" or "operators". On Fabric, NeoForge and Forge "operators" means op level 2; on Paper it is the server's default for ops.
+
+**Everyone by default**
+
+- `dreamdisplays.create`: `create`
+- `dreamdisplays.video`: `video`, `queue`
+- `dreamdisplays.name`: `name`
+- `dreamdisplays.info`: `info`
+- `dreamdisplays.delete`: `delete` on your own displays
+- `dreamdisplays.lock`: `loop`, `power`, `audiorange`, `link`, `unlink`
+- `dreamdisplays.schedule`: `schedule`
+- No node: `help`, and `on` / `off` for yourself
+
+**Operators by default**
+
+- `dreamdisplays.remote`: use a name or id instead of `this`
+- `dreamdisplays.delete.others`: `admin`, and `delete` on anyone's display
+- `dreamdisplays.name.others`: rename anyone's display
+- `dreamdisplays.schedule.others`: schedule on anyone's display
+- `dreamdisplays.toggle.others`: `on` / `off` for another player
+- `dreamdisplays.list`: `list`
+- `dreamdisplays.stats`: `stats`
+- `dreamdisplays.reload`: `reload`
+- `dreamdisplays.fullscreen.start`: `fullscreen start`
+- `dreamdisplays.fullscreen.stop`: `fullscreen stop`
+- `dreamdisplays.fullscreen.list`: `fullscreen list`
+- `dreamdisplays.fullscreen.network`: the `server` option
+
+`loop`, `power`, `audiorange`, `link` and `unlink` only change displays you own, unless you have `dreamdisplays.delete.others`.
 
 ## Roadmap
 
