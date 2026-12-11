@@ -133,6 +133,26 @@ examples, and in game the menu uses Minecraft's own panel and button art.*
 
 ---
 
+#### Access & sync tab
+Playback mode (Local, Synced or Broadcast) and Access, which sets who may control the display.
+
+<div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-access-render.png" width="760" alt="UI render of the Access &amp; sync tab"></div>
+
+*UI render of the Access & sync tab: a design mockup, not an in-game screenshot. In game the menu
+uses Minecraft's own panel and button art.*
+
+---
+
+#### Moderation tab
+**Report** flags the display to server staff, and **Delete** removes it (owner or staff only).
+
+<div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-moderation-render.png" width="760" alt="UI render of the Moderation tab"></div>
+
+*UI render of the Moderation tab: a design mockup, not an in-game screenshot. In game the menu uses
+Minecraft's own panel and button art.*
+
+---
+
 ### Queue & playback controls
 - **Video queue:** queue videos to play after the current one, per display. In the menu, the small
   **+** on a search result or suggestion card adds it to the queue (clicking the card itself still
