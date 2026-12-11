@@ -11,14 +11,14 @@ Contributions to Nova Display are welcome, whether that's a bug fix, a new featu
 
 ### Version policy
 
-Patch releases (`X.Y.Z`) carry fixes only; minor releases (`X.Y.0`) bring new features. Tags have
-no leading `v`.
+Patch releases (the last number goes up) carry fixes only; minor releases (the middle number goes up) bring new
+features. Tags have no leading `v`.
 
-| Version example  | Display name     | GitHub               | Notes                                    |
-|------------------|------------------|----------------------|------------------------------------------|
-| `X.Y.Z-dev`      | `X.Y.Z Developer`| Build artifacts only | Work in progress; nothing published      |
-| `X.Y.Z-preview.1`| `X.Y.Z Preview 1`| Pre-release          | Numbered previews are public test builds |
-| `X.Y.Z`          | `X.Y.Z Release`  | Release              | Stable release                           |
+| Version example   | Display name      | GitHub               | Notes                                    |
+|-------------------|-------------------|----------------------|------------------------------------------|
+| `X.Y.Z-dev`       | `X.Y.Z Developer` | Build artifacts only | Work in progress; nothing published      |
+| `X.Y.Z-preview.1` | `X.Y.Z Preview 1` | Pre-release          | Numbered previews are public test builds |
+| `X.Y.Z`           | `X.Y.Z Release`   | Release              | Stable release                           |
 
 ### Tips
 
@@ -37,4 +37,4 @@ Thanks for helping make Nova Display better.
 - NeoForge Moddev: https://plugins.gradle.org/plugin/net.neoforged.moddev
 - NeoForge Client: https://neoforged.net/
 - Quilt: https://github.com/QuiltMC/quilt-loader/tags
-- Paper: https://jd.papermc.io/paper/26.2/
+- Paper: https://jd.papermc.io/paper/26.3/

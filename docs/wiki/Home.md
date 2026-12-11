@@ -13,7 +13,7 @@ does and adds:
 - A server-wide **Admin screen** to manage every display remotely
 - **Sync Groups** that mirror playback across two neighboring screens
 - A per-display **video queue**
-- **Loop**, **Powered** and **Audio range** controls, plus a search box in the settings panel
+- **Loop**, **Powered** and **Audio range** controls, plus a tabbed display menu with a settings search
 - A **Server Staff** access level for moderating displays
 
 > [!NOTE]
