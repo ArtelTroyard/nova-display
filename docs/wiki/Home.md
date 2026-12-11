@@ -11,7 +11,7 @@ Twitch, Kick, Bilibili, Vimeo and direct video links all work.
 does and adds:
 
 - A server-wide **Admin screen** to manage every display remotely
-- **Sync Groups** that mirror playback across two neighbouring screens
+- **Sync Groups** that mirror playback across two neighboring screens
 - A per-display **video queue**
 - **Loop**, **Powered** and **Audio range** controls, plus a search box in the settings panel
 - A **Server Staff** access level for moderating displays

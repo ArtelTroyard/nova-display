@@ -1,4 +1,4 @@
-# Dream Displays rendering system
+# Display rendering system
 
 Once per frame the loader hook calls `ScreenRenderer.render(camera, target)`. Steps 1–4 run per display,
 5–6 once per frame.

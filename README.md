@@ -3,7 +3,7 @@
 </div>
 <div align="center">
   <img src="https://img.shields.io/badge/Minecraft-1.18.2--26.4-6c5ce7?style=for-the-badge&logo=minecraft&logoColor=white" alt="Minecraft Version">
-  <img src="https://img.shields.io/badge/Release-v1.0.0-510000?style=for-the-badge" alt="Release">
+  <img src="https://img.shields.io/badge/Release-1.0.0%20pre--release-510000?style=for-the-badge" alt="Release">
   <img src="https://img.shields.io/badge/Mod%20Loader-Fabric%20%7C%20NeoForge%20%7C%20Forge%20%7C%20Paper%20%7C%20Folia-0984e3?style=for-the-badge" alt="Platforms">
   <a href="https://github.com/ArtelTroyard/nova-display#ai-disclosure"><img src="https://img.shields.io/badge/AI-Assisted-e67e22?style=for-the-badge" alt="AI-assisted: see AI disclosure"></a>
 </div>
@@ -43,8 +43,8 @@ Nova Display continues **[Dream Displays](https://github.com/arnodoelinger/dream
   remove entries from the Advanced tab.
 - **Loop, Powered and Audio range.** Replay a video, switch a display off without losing its place,
   and set how far its audio carries, separately from render distance.
-- **Sync Groups.** Link two neighbouring displays so playback, seeking and the queue mirror across
-  both.
+- **Sync Groups.** Link two neighboring displays so playback, seeking and the queue stay in step
+  on both.
 - **Server Staff access.** A moderation tier the display's owner can't override.
 - **Admin screen.** `/display admin` lists every display on the server, with remote power, loop and
   delete controls.
@@ -65,8 +65,7 @@ and, for YouTube, a choice of audio language.
 | <img src="https://cdn.simpleicons.org/googledrive" width="28" height="28" alt="Google Drive"><br><img src="https://cdn.simpleicons.org/dropbox" width="28" height="28" alt="Dropbox"><br><img src="https://cdn.simpleicons.org/imgur" width="28" height="28" alt="Imgur"> | **Direct links** | Raw video files or streaming manifests, including recognized Google Drive, Dropbox, and Imgur (`.gifv`) share links |
 | <img src="https://cdn.simpleicons.org/googlechrome" width="32" height="32" alt="Web"> | **Anything else** | Passed to the extractor chain as a best-effort fallback |
 
-Source support is unchanged from Dream Displays (verified against `MediaPlatform.kt` and
-`CustomMediaUrls.kt`).
+The supported sources are the same as in Dream Displays.
 
 ## Getting started
 
@@ -78,8 +77,7 @@ Source support is unchanged from Dream Displays (verified against `MediaPlatform
 | **Java** | `17` up to `1.20.1`, `21` for the `1.21.x` targets, `25` for `26.x` |
 | **Fabric requirements** | Fabric Loader `>= 0.19` + Fabric API |
 
-Every new client-to-server action works on all four client/server combinations above, through the
-same permission checks.
+Every feature works the same whichever client and server combination you run.
 
 1. Install the jar for your loader and Minecraft version on the client, and the plugin or mod on the
    server.
@@ -163,7 +161,7 @@ Minecraft's own panel and button art.*
   Defaults to **off** for new displays, and is automatically locked (forced off, non-editable)
   while a display is playing a live stream.
 - **Powered switch:** turns a display on or off without losing its place in the video.
-- **Per-display audio range:** sets the max distance in blocks a display's audio can be heard at,
+- **Per-display audio range:** sets the maximum distance in blocks a display's audio can be heard at,
   independently of its visual render distance.
 
 ### Sync Groups
@@ -173,27 +171,26 @@ while each display keeps its own independent audio range, loop state, and access
 Advanced tab shows the linked display and has a **Remove sync** button.
 
 ### Access modes
-A new **Server Staff** access tier joins the existing access modes:
+Nova Display adds a **Server Staff** level to the access modes. The display's owner can always
+manage it, except under Server Staff.
 
 | Access mode | Who can control the display |
 |---|---|
-| Display Owner/Creator | Whoever placed the display can always manage it (except under Server Staff mode, see below) |
-| Region members | Anyone who is a member (or owner) of the WorldGuard region the display stands in |
-| Locked | Only the display's owner and server admins |
-| Server Staff | Only players holding server-staff permission. This **deliberately excludes the owner**, so staff can moderate a display even if its owner is unreachable or uncooperative. Once set, only staff can turn it back off. |
+| Everyone | Any player |
+| Region members | Members (or owners) of the WorldGuard region the display stands in |
+| Locked | Only the display's owner and server staff |
+| Server Staff | Only players with the staff permission. This **deliberately locks out the owner**, so staff can moderate a display while its owner is away. Only staff can switch it back. |
 
 ### Admin screen (`/display admin`)
-An operator-only screen listing every display on the server at a glance (world, coordinates, owner,
-playback mode, Sync Group link status, and URL), with per-row controls to power on/off, toggle
-loop, or delete any display remotely, plus a mass enable/disable-all action, all without needing to
-stand next to the display.
+An operator-only screen that lists every display on the server with its world, coordinates,
+owner, playback mode, Sync Group and link. Each row can switch the display on or off, toggle loop
+or delete it, and **Enable all** / **Disable all** switch every display at once. You don't need to
+be near a display to manage it.
 
 <div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/admin-render.png" width="760" alt="UI render of the Nova Display Admin screen"></div>
 
 *UI render of the Admin screen: a design mockup, not an in-game screenshot. Owners, coordinates and
 links are examples, and in game the screen uses Minecraft's own panel and button art.*
-
-<!-- Replace with a real in-game screenshot when one exists (issue #4). -->
 
 ## Commands
 
@@ -272,7 +269,7 @@ Example: `/display fullscreen start id this target @a forced`
 
 ## Permissions
 
-Node names come from `ServerConfigModel.kt` and the checks from `VanillaCommandTree.kt` (Fabric, NeoForge, Forge) and `CommandRegistrar.kt` (Paper). They keep the `dreamdisplays.` prefix so permission setups from Dream Displays carry over.
+Permission nodes keep the `dreamdisplays.` prefix, so permission setups from Dream Displays carry over.
 
 Without a permissions plugin such as LuckPerms, each node falls back to "everyone" or "operators". On Fabric, NeoForge and Forge "operators" means op level 2; on Paper it is the server's default for ops.
 
@@ -309,8 +306,9 @@ Without a permissions plugin such as LuckPerms, each node falls back to "everyon
 Target: **Sunday, December 20, 2026**. Follow progress on the
 [Roadmap: Dec 20 milestone](https://github.com/ArtelTroyard/nova-display/milestone/1), or see
 every task with its status and priority on the **[project board](https://github.com/users/ArtelTroyard/projects/3)**.
-The reliability fixes are the priority for that date; the new features are best effort and will
-arrive in a later feature release after 1.0.0 has been tested on a live server.
+The fixes are the priority for that date. The new features are best effort and will come in a
+later feature release. 1.0.0 stays a pre-release until it passes a
+[live server test](https://github.com/ArtelTroyard/nova-display/issues/32).
 
 **In the live build** (1.0.0 pre-release, as of December 11, 2026)
 
@@ -321,13 +319,15 @@ arrive in a later feature release after 1.0.0 has been tested on a live server.
 | [#9](https://github.com/ArtelTroyard/nova-display/pull/9) | Added the AI disclosure to this page |
 | [#16](https://github.com/ArtelTroyard/nova-display/issues/16) | The tabbed display menu: Playback, Access & sync, Advanced and Moderation tabs, the queue list with Skip, and Remove sync |
 
-**Reliability fixes** (next release)
+**Fixes for the next release**
 
 | Issue | What it fixes |
 |---|---|
 | [#1](https://github.com/ArtelTroyard/nova-display/issues/1) | Short or newly uploaded videos can freeze past their end |
 | [#2](https://github.com/ArtelTroyard/nova-display/issues/2) | YouTube "station" streams stutter more than normal live streams |
-| [#5](https://github.com/ArtelTroyard/nova-display/issues/5) | Restore the native video decoder for Intel Macs |
+| [#5](https://github.com/ArtelTroyard/nova-display/issues/5) | Restore the native video decoder for Intel Macs (fixed, ships with the next release) |
+| [#30](https://github.com/ArtelTroyard/nova-display/issues/30) | `/display list mine` and `list sync` ignore the page number on Fabric, NeoForge and Forge |
+| [#31](https://github.com/ArtelTroyard/nova-display/issues/31) | The in-game `/display help` shows the wrong command syntax |
 
 **New features**
 
@@ -337,12 +337,6 @@ arrive in a later feature release after 1.0.0 has been tested on a live server.
 | [#11](https://github.com/ArtelTroyard/nova-display/issues/11) | Open the Admin screen from Mod Menu (operators only) |
 | [#12](https://github.com/ArtelTroyard/nova-display/issues/12) | Server-wide lockout: one switch that stops non-staff players from placing or changing displays |
 | [#13](https://github.com/ArtelTroyard/nova-display/issues/13) | Optional speakers, placed by command, that play a display's audio from another spot (normal audio stays the default) |
-
-**Project housekeeping**
-
-| Issue | What it covers |
-|---|---|
-| [#4](https://github.com/ArtelTroyard/nova-display/issues/4) | Replace the composed UI images with real in-game screenshots |
 
 Have an idea or found a bug? See [Reporting bugs](https://github.com/ArtelTroyard/nova-display#reporting-bugs).
 
@@ -369,8 +363,7 @@ matters to you; bug reports are welcome either way.
 
 **Dream Displays**, the original mod, its concept, its base architecture, its original branding,
 and its community, was created by **[arnodoelinger](https://github.com/arnodoelinger/dreamdisplays)**.
-Original in-game renders/screenshots, where any remain in this repo, are credited to
-**@WHYSUMI**.
+The original Dream Displays renders and screenshots are credited to **@WHYSUMI**.
 
 This repository, **[ArtelTroyard/nova-display](https://github.com/ArtelTroyard/nova-display)**,
 is a **fork**, released as **Nova Display**. Only the
@@ -384,8 +377,8 @@ The full list of credits is on the **[Credits](https://github.com/ArtelTroyard/n
 Internally the mod still uses the `dreamdisplays` id (permission nodes, data and config folders,
 network channels), so worlds and servers that ran Dream Displays keep working when they switch.
 
-The original creator's own links, for the original mod (**please do not report bugs from this
-fork in any of these: they belong to the original project, not this rework**):
+The original creator's links, for the original mod. **Please don't report Nova Display bugs
+there**; they belong to the original project.
 
 - Discord: https://discord.com/invite/uwMMZ2KWk6
 - Modrinth: https://modrinth.com/plugin/dreamdisplays
@@ -409,7 +402,7 @@ What has been checked, by this repo's own GitHub Actions workflows:
 | `/display` command tree registered on all four | Pass |
 | Upgrade: a world with a display saved by the original mod (Dream Displays 1.10.12) boots on Nova Display and keeps it | Pass |
 | Unit tests and protocol-schema check | Pass |
-| A real Fabric 26.3 client starts with the mod; Nova Display initialises (native decoder, FFmpeg) | Pass |
+| A real Fabric 26.3 client starts with the mod; Nova Display initializes (native decoder, FFmpeg) | Pass |
 | Playing on a real client: the display menu, the Admin screen, video playback | **Not yet tested** |
 
 A server boot never loads client code, so the last row is the one still open. Before relying on it,
@@ -449,11 +442,11 @@ items are worth knowing about:
 | `1.19.4` | 13 |
 | `1.20.1` | 15 |
 | `1.21.1` | 34 |
-| `1.21.11` | unconfirmed — falls back to 15 |
+| `1.21.11` | Unconfirmed (falls back to 15) |
 | `26.1.2` | 84 |
 | `26.2` | 88 |
 | `26.3` | 97 |
-| `26.4` | unconfirmed — falls back to 15 |
+| `26.4` | Unconfirmed (falls back to 15) |
 
 ## License
 

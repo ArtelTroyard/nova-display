@@ -4,11 +4,11 @@
 The player on your client detects stalls and recovers, but it can take long enough to look broken.
 Freshly uploaded YouTube videos are a known trigger: YouTube is still processing them, and some of
 the links it hands out are unreliable for a while. Improving this is the focus of the next
-release. If it happens, send your client's `logs/latest.log` with the report.
+release ([#1](https://github.com/ArtelTroyard/nova-display/issues/1)). If it happens, send your client's `logs/latest.log` with the report.
 
 ## YouTube "station" videos buffer more than normal live streams
-Known; also being looked at for the next release. A regular live channel playing the same content is usually
-smoother in the meantime.
+A known issue, also planned for the next release ([#2](https://github.com/ArtelTroyard/nova-display/issues/2)).
+Until then, a regular live channel playing the same content is usually smoother.
 
 ## Nobody else sees my display / players are told to install the mod
 Every player needs Nova Display on their client. The chat message links them to the
@@ -27,11 +27,12 @@ They must touch or sit exactly one wall block apart, neither can already be link
 at your Sync Group limit (2 by default). The chat message says which.
 
 ## The server log says "No releases found on GitHub"
-Harmless: the update checker found no published release on this fork yet.
+Harmless. The update checker only counts full releases, and Nova Display 1.0.0 is still a pre-release.
 
 ## Intel Macs
-Video plays normally, through the bundled FFmpeg player. Builds from Nova Display 1.0.0 on don't include the
-faster native decoder for Intel Macs, because the toolchain no longer supports that platform.
+Video plays normally, through the bundled FFmpeg player. The 1.0.0 files don't include the faster
+native decoder for Intel Macs. It has been restored and ships with the next release
+([#5](https://github.com/ArtelTroyard/nova-display/issues/5)).
 
 ## Reporting a bug
 See [[Reporting Bugs]]: report it on the [GitHub issue tracker](https://github.com/ArtelTroyard/nova-display/issues).

@@ -11,8 +11,7 @@ out and picked. Resume from "Next step" below.
 - Patch releases for fixes and tweaks; minor releases for feature drops.
 - The next reliability release is reliability only. Feature ideas below wait for the next feature
   release or later.
-- Tags without a leading `v` (release.yml, inherited from the original, publishes to the original
-  project's Modrinth / CurseForge on `v*` tags).
+- Tags without a leading `v` (release.yml publishes to the marketplaces on `v*` tags).
 
 ## Problem 1: a display freezes past its video's end (seen on the original Dream Displays)
 - Alone on a server with 6 displays, 5 within render distance; two of them back to back.
@@ -43,9 +42,8 @@ out and picked. Resume from "Next step" below.
 - The user hand-tests every alpha build before release.
 
 ## Small candidates for the next reliability release found since
-- The generated config.toml doesn't list the Nova Display settings (`display.max_links_per_player`,
-  `display.max_queue_size`); admins only learn of them from the wiki. Add them to the bundled
-  template.
+- Done in 1.0.0 (#3, #7): the generated config.toml now lists `display.max_links_per_player` and
+  `display.max_queue_size`.
 
 ## Later (next feature release or after), raised in the same conversation
 - UI color presets (colors are hard-coded consts in UiTheme today, ~30 of them).

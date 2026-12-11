@@ -22,6 +22,5 @@ Please don't report Nova Display bugs to the original project; use
 ## License
 [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.en.html#license-text), the same as the original.
 
-The screen images in this wiki are composed from the mod's own UI sprites (panel, icons, red button)
-and the labels the code uses. They are not in-game screenshots; those will replace them once
-Nova Display has been captured on a real client.
+The menu and Admin screen images in this wiki are design mockups built from the mod's own UI
+sprites and labels. They are not in-game screenshots.
