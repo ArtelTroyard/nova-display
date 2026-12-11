@@ -1,3 +1,11 @@
+# Nova Display 1.0.1
+
+## Server
+
+### Improvements
+
+- The Paper/Folia plugin no longer sends usage statistics: bStats and its metrics charts are removed
+
 # Nova Display 1.0.0
 
 > **Nova Display** is the new name of the "Dream Displays 2.0" rework by

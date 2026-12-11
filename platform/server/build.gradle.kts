@@ -232,7 +232,6 @@ dependencies {
     implementation(libs.hikari)
     implementation(libs.sqliteJdbc)
     implementation(libs.kotlinStdlib)
-    implementation(libs.bstats)
     implementation(libs.caffeine)
 }
 
@@ -306,7 +305,6 @@ tasks.shadowJar {
     }
     val prefix = "com.dreamdisplays.libs"
     listOf(
-        "org.bstats",
         "org.tomlj",
         "org.semver4j",
         "com.github.benmanes.caffeine",

@@ -132,7 +132,6 @@ dependencies {
         exclude(group = "com.google.code.gson", module = "gson")
         exclude(group = "it.unimi.dsi", module = "fastutil")
     }
-    compileOnly(libs.bstats)
     compileOnly("io.papermc.paper:paper-api:${scVersion("paper.api.version")}")
     compileOnly("net.fabricmc:fabric-loader:${scVersion("fabric.loader.version")}")
     if (isLegacyObfuscated) {
