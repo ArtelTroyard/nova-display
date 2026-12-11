@@ -26,8 +26,14 @@
 - The update arrow and download links point at the Nova Display repository
 - The display menu is split into tabs: **Playback** (video preview, search and suggestions, plus
   Quality, Brightness, Loop, Powered, 3D audio and Audio range), **Access & sync** (Playback mode
-  and Access) and **Moderation** (Report and Delete, now labeled rows instead of two bare icons).
-  The settings search sits in the tab strip and marks other tabs that have matching settings
+  and Access), **Advanced** (the queue and the Sync Group) and **Moderation** (Report and Delete,
+  now labeled rows instead of two bare icons). The settings search sits in the tab strip and marks
+  other tabs that have matching settings
+- The **Advanced** tab lists the display's queue with a remove button on each entry, plus **Skip**,
+  and shows which display it's linked with, with a **Remove sync** button. The Playback tab gets an
+  **Up next** row with Skip and a shortcut to the full list. On a server that doesn't send these
+  details yet, the tab says so and points to the chat commands instead
+- The Admin screen shows how many displays are loaded and labels its columns
 
 ### Fixes
 
@@ -41,6 +47,9 @@
 - Chat messages use an "N |" prefix and say Nova Display
 - The update checker and "download the mod" links point at the Nova Display repository
 - The Paper/Folia plugin no longer sends usage statistics: bStats and its metrics charts are removed
+- Display updates now carry the queue and the Sync Group partner, so the menu's Advanced tab stays
+  current. Adding, removing or skipping queue entries (from the menu or `/display queue`) refreshes
+  both linked displays right away. Older clients ignore the new fields
 
 ### Fixes
 

@@ -62,6 +62,21 @@ interface DisplayService {
     fun queueAdd(id: DisplayId, url: String, lang: String? = null)
 
     /**
+     * Requests that the entry at 1-based [index] be removed from [id]'s queue.
+     */
+    fun queueRemove(id: DisplayId, index: Int)
+
+    /**
+     * Requests that [id] skip to the next queued video now.
+     */
+    fun queueSkip(id: DisplayId)
+
+    /**
+     * Requests that [id] leave its Sync Group (both displays become unlinked).
+     */
+    fun unlink(id: DisplayId)
+
+    /**
      * Deletes [id] entirely: purges its persisted data and unregisters it
      * (owner / admin).
      */

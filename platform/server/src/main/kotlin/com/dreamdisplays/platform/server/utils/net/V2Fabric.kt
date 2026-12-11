@@ -92,6 +92,9 @@ object FabricV2Networking {
             is SetPowered -> VanillaDisplayActions.setPowered(player, server, packet.id, packet.powered)
             is SetAudioRange -> VanillaDisplayActions.setAudioRange(player, server, packet.id, packet.range.takeIf { it > 0 })
             is QueueAdd -> VanillaDisplayActions.queueAdd(player, server, packet.id, packet.url, packet.lang)
+            is QueueRemove -> VanillaDisplayActions.queueRemove(player, server, packet.id, packet.index)
+            is QueueSkip -> VanillaDisplayActions.queueSkip(player, packet.id)
+            is SyncUnlink -> VanillaDisplayActions.unlink(player, server, packet.id)
             is SetMode -> VanillaDisplayActions.setMode(
                 player,
                 server,

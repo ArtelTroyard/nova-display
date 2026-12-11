@@ -76,6 +76,7 @@ class DefaultDisplayLoader : AbstractDisplayLoader() {
             it.virtual = packet.virtual
             it.customData = acceptedCustomData(packet)
             it.powered = packet.powered
+            it.applyMenuData(packet)
         }
     }
 

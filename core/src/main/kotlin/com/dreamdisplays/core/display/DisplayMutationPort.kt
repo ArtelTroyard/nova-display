@@ -44,6 +44,21 @@ interface DisplayMutationPort {
     fun queueAdd(id: DisplayId, url: String, lang: String? = null)
 
     /**
+     * Removes the entry at 1-based [index] from [id]'s queue.
+     */
+    fun queueRemove(id: DisplayId, index: Int)
+
+    /**
+     * Skips [id] to the next queued video now.
+     */
+    fun queueSkip(id: DisplayId)
+
+    /**
+     * Removes [id] from its Sync Group.
+     */
+    fun unlink(id: DisplayId)
+
+    /**
      * Deletes [id].
      */
     fun delete(id: DisplayId)

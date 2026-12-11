@@ -127,19 +127,25 @@ At a glance, against the original mod:
 The sections below go into each of these in more detail.
 
 ### Redesigned settings UI
-The per-display settings panel gains three rows — **Loop**, **Powered** and **Audio range** — next to
-the original Quality, Brightness, 3D audio, Playback mode and Access rows, plus a **search box** that
-filters the rows as you type. Every row has a hover tooltip explaining it.
+The display menu is split into four tabs. **Playback** holds the video preview, search and
+suggestions, and the **Loop**, **Powered** and **Audio range** rows next to the original Quality,
+Brightness and 3D audio. **Access & sync** holds Playback mode and Access. **Advanced** lists the
+queue (remove any entry, or Skip) and the Sync Group (with a **Remove sync** button).
+**Moderation** holds Report and Delete. A **search box** in the tab strip filters the rows as you
+type and marks other tabs that match, and every row has a hover tooltip explaining it.
 
-<div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/settings.png" width="420" alt="The Nova Display settings panel"></div>
+<div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-playback-render.png" width="760" alt="UI render of the Playback tab"></div>
 
-<!-- Composed from the mod's own UI sprites and labels; swap in a real in-game screenshot when one
-exists, matching the original README's style. -->
+<div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-advanced-render.png" width="760" alt="UI render of the Advanced tab with the queue and Sync Group"></div>
+
+*UI renders of the display menu: design mockups, not in-game screenshots. Videos, names and links
+are examples, and in game the menu uses Minecraft's own panel and button art.*
 
 ### Media queue & playback controls
 - **Video queue** — queue videos to play after the current one, per display. In the menu, the small
   **+** on a search result or suggestion card adds it to the queue (clicking the card itself still
-  plays it right away); `/display queue` adds, removes, skips, clears and lists.
+  plays it right away). The menu's Advanced tab lists the queue, with a remove button on each entry
+  and **Skip**; `/display queue` adds, removes, skips, clears and lists.
 - **Loop toggle** — replays a display's video from the start instead of stopping at the end.
   Defaults to **off** for new displays, and is automatically locked (forced off, non-editable)
   while a display is playing a live stream.
@@ -150,7 +156,8 @@ exists, matching the original README's style. -->
 ### Sync Groups
 Link two **physically adjacent** displays — touching, or separated by a single wall block — into a
 Sync Group. Playback, seeking, video changes, and the video queue all mirror across both screens,
-while each display keeps its own independent audio range, loop state, and access rules.
+while each display keeps its own independent audio range, loop state, and access rules. The menu's
+Advanced tab shows the linked display and has a **Remove sync** button.
 
 ### Access & permissions
 A new **Server Staff** access tier joins the existing access modes:
