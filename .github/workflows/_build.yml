@@ -304,7 +304,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/ffmpeg-x86_64
-          key: ffmpeg-src-${{ env.FFMPEG_SOURCE_TAG }}-${{ env.FFMPEG_SOURCE_COMMIT }}-${{ matrix.native.target }}-macos11-v1
+          key: ffmpeg-src-${{ env.FFMPEG_SOURCE_TAG }}-${{ env.FFMPEG_SOURCE_COMMIT }}-${{ matrix.native.target }}-macos11-v2
 
       - name: Build FFmpeg from source for macOS x86_64
         if: matrix.native.ffmpeg_from_source && steps.ffmpeg_source_cache.outputs.cache-hit != 'true'
@@ -332,6 +332,7 @@ jobs:
             --cxx="clang++ -arch x86_64" \
             --extra-cflags="-mmacosx-version-min=${MACOS_X64_DEPLOYMENT_TARGET}" \
             --extra-ldflags="-arch x86_64 -mmacosx-version-min=${MACOS_X64_DEPLOYMENT_TARGET}" \
+            --extra-ldexeflags="-Wl,-rpath,@executable_path/../lib" \
             --pkg-config=false \
             --install-name-dir='@rpath' \
             --enable-shared \
