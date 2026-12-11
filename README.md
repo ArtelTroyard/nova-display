@@ -168,10 +168,12 @@ playback mode, Sync Group link status, and URL — with per-row controls to powe
 loop, or delete any display remotely, plus a mass enable/disable-all action, all without needing to
 stand next to the display.
 
-<div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/admin.png" width="760" alt="The Nova Display Admin screen"></div>
+<div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/admin-render.png" width="760" alt="UI render of the Nova Display Admin screen"></div>
 
-<!-- Composed from the mod's own UI sprites and labels; swap in a real in-game screenshot when one
-exists, matching the original README's style. -->
+*UI render of the Admin screen: a design mockup, not an in-game screenshot. Owners, coordinates and
+links are examples, and in game the screen uses Minecraft's own panel and button art.*
+
+<!-- Replace with a real in-game screenshot when one exists (issue #4). -->
 
 ## Roadmap
 

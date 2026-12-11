@@ -19,12 +19,13 @@ class MenuLayout private constructor(
     companion object {
         /**
          * Computes the panel layout for a [screenW] x [screenH] screen with the given font [lineHeight].
+         * [topInset] reserves extra space above the panels (the display menu's tab strip).
          */
-        fun compute(screenW: Int, screenH: Int, lineHeight: Int): MenuLayout {
+        fun compute(screenW: Int, screenH: Int, lineHeight: Int, topInset: Int = 0): MenuLayout {
             val pad = UiTheme.SCREEN_PADDING
             val gap = UiTheme.PANEL_GAP
             val titleY = 6
-            val contentTop = titleY + lineHeight + 8
+            val contentTop = titleY + lineHeight + 8 + topInset
             val contentBottom = screenH - pad
             val totalW = screenW - pad * 2
             val totalH = contentBottom - contentTop

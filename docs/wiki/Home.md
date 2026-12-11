@@ -34,4 +34,6 @@ does and adds:
 | [[Reporting Bugs]] | Where to report a bug (GitHub issues) and what to include |
 | [[Credits]] | Who made what |
 
-<img alt="The Nova Display Admin screen (composed from the mod's UI sprites)" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/admin.png" width="760">
+<img alt="UI render of the Nova Display Admin screen (a mockup, not an in-game screenshot)" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/admin-render.png" width="760">
+
+*UI render of the Admin screen: a design mockup, not an in-game screenshot. Owners, coordinates and links are examples, and in game the screen uses Minecraft's own panel and button art.*

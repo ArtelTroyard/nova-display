@@ -24,6 +24,10 @@
   Nova Display
 - Panels, frames, scrollbars, cards and accents use the Nova red palette
 - The update arrow and download links point at the Nova Display repository
+- The display menu is split into tabs: **Playback** (video preview, search and suggestions, plus
+  Quality, Brightness, Loop, Powered, 3D audio and Audio range), **Access & sync** (Playback mode
+  and Access) and **Moderation** (Report and Delete, now labeled rows instead of two bare icons).
+  The settings search sits in the tab strip and marks other tabs that have matching settings
 
 ### Fixes
 

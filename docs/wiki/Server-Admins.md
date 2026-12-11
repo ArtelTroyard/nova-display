@@ -4,7 +4,9 @@
 
 `/display admin` opens a list of **every display on the server**, wherever you are standing.
 
-<img alt="The Nova Display Admin screen (composed from the mod's UI sprites)" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/admin.png" width="760">
+<img alt="UI render of the Nova Display Admin screen (a mockup, not an in-game screenshot)" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/admin-render.png" width="760">
+
+*UI render of the Admin screen: a design mockup, not an in-game screenshot. Owners, coordinates and links are examples, and in game the screen uses Minecraft's own panel and button art.*
 
 Each row shows the owner, world and coordinates, playback mode, whether it is in a Sync Group, and
 its link. Per row you can switch **power** and **loop**, or **delete** the display. **Enable all** /
