@@ -12,4 +12,5 @@
 
 [Releases](https://github.com/ArtelTroyard/nova-display/releases) ·
 [Report a bug](https://github.com/ArtelTroyard/nova-display/issues) ·
-[Original 1.x wiki](https://github.com/arnodoelinger/dreamdisplays/wiki)
+[Project board](https://github.com/users/ArtelTroyard/projects/3) ·
+[Original Dream Displays wiki](https://github.com/arnodoelinger/dreamdisplays/wiki)

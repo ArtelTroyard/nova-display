@@ -25,7 +25,7 @@ does and adds:
 
 | Page | For |
 |---|---|
-| [[Installation]] | Picking the right file for your loader and Minecraft version, and upgrading from 1.x |
+| [[Installation]] | Picking the right file for your loader and Minecraft version, and upgrading from Dream Displays |
 | [[Using Displays]] | Building a display, the menu, the queue, loop, power, audio range, Sync Groups |
 | [[Server Admins]] | The Admin screen, access levels, configuration, Paper / Folia notes |
 | [[Commands and Permissions]] | Every `/display` command and the permission node behind it |
@@ -33,6 +33,12 @@ does and adds:
 | [[Roadmap]] | What is planned next and the target date |
 | [[Reporting Bugs]] | Where to report a bug (GitHub issues) and what to include |
 | [[Credits]] | Who made what |
+
+<br>
+
+## The Admin screen
+Every display on the server in one list, with remote power, loop and delete controls. See
+[[Server Admins]].
 
 <img alt="UI render of the Nova Display Admin screen (a mockup, not an in-game screenshot)" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/admin-render.png" width="760">
 
