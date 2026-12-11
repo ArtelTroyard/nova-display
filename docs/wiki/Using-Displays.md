@@ -20,10 +20,18 @@ Sneak + right-click a display. The menu has four tabs:
 - **Advanced**: the display's queue and its Sync Group (see below).
 - **Moderation**: Report and Delete.
 
+### Playback tab
+The video preview with play / pause, seek bar, volume and popout, search and suggestions, the video
+and audio settings, and the **Up next** row.
+
 <img alt="UI render of the Playback tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-playback-render.png" width="620">
 
-*UI render: a design mockup, not an in-game screenshot. In game the menu uses Minecraft's own panel
-and button art.*
+*UI render of the Playback tab: a design mockup, not an in-game screenshot. In game the menu uses
+Minecraft's own panel and button art.*
+
+<br>
+
+### Settings
 
 | Setting | What it does |
 |---|---|
@@ -50,9 +58,15 @@ Each display can line videos up to play one after another.
   plays the next one now. The Playback tab's **Up next** row has Skip too, and a button that opens
   the list.
 
+### Advanced tab
+The queue, with a remove button on each entry and **Skip**, and the Sync Group, with the linked
+display and **Remove sync**.
+
 <img alt="UI render of the Advanced tab with the queue and Sync Group" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-advanced-render.png" width="620">
 
-*UI render: a design mockup, not an in-game screenshot.*
+*UI render of the Advanced tab: a design mockup, not an in-game screenshot.*
+
+<br>
 
 A queue holds 25 videos by default.
 
@@ -85,9 +99,14 @@ hold 2 Sync Groups by default; staff have no limit.
 
 Access and Playback mode live on the menu's **Access & sync** tab.
 
+### Access & sync tab
+Playback mode (Local, Synced or Broadcast) and Access (who may control the display).
+
 <img alt="UI render of the Access &amp; sync tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-access-render.png" width="620">
 
-*UI render: a design mockup, not an in-game screenshot.*
+*UI render of the Access & sync tab: a design mockup, not an in-game screenshot.*
+
+<br>
 
 ## Reporting and deleting
 
@@ -95,9 +114,14 @@ The **Moderation** tab has **Report**, which any player can use to flag a displa
 (when the server has reporting turned on), and **Delete**, which needs the display's owner or
 server staff.
 
+### Moderation tab
+**Report** flags the display to server staff, and **Delete** removes it.
+
 <img alt="UI render of the Moderation tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-moderation-render.png" width="620">
 
-*UI render: a design mockup, not an in-game screenshot.*
+*UI render of the Moderation tab: a design mockup, not an in-game screenshot.*
+
+<br>
 
 ## Watching away from the screen
 

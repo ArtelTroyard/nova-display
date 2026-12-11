@@ -111,12 +111,27 @@ queue (remove any entry, or Skip) and the Sync Group (with a **Remove sync** but
 **Moderation** holds Report and Delete. A **search box** in the tab strip filters the rows as you
 type and marks other tabs that match, and every row has a hover tooltip explaining it.
 
+#### Playback tab
+The video preview with play / pause, seek bar and volume, search and suggestions, and the video and
+audio settings, including Loop, Powered and Audio range.
+
 <div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-playback-render.png" width="760" alt="UI render of the Playback tab"></div>
+
+*UI render of the Playback tab: a design mockup, not an in-game screenshot. Videos and names are
+examples, and in game the menu uses Minecraft's own panel and button art.*
+
+---
+
+#### Advanced tab
+The display's video queue, with a remove button on each entry and **Skip**, and its Sync Group,
+with the linked display and a **Remove sync** button.
 
 <div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-advanced-render.png" width="760" alt="UI render of the Advanced tab with the queue and Sync Group"></div>
 
-*UI renders of the display menu: design mockups, not in-game screenshots. Videos, names and links
-are examples, and in game the menu uses Minecraft's own panel and button art.*
+*UI render of the Advanced tab: a design mockup, not an in-game screenshot. Videos and names are
+examples, and in game the menu uses Minecraft's own panel and button art.*
+
+---
 
 ### Queue & playback controls
 - **Video queue:** queue videos to play after the current one, per display. In the menu, the small
