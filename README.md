@@ -54,6 +54,8 @@ is a **fork**, released as **Nova Display** (first published as "Dream Displays 
 described below — and the Nova Display name, logo and red theme are the work of **ArtelTroyard**.
 Everything else belongs to arnodoelinger and the original Dream Displays project and contributors. Both are licensed under [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.en.html#license-text).
 
+The full list of credits is on the **[Credits](https://github.com/ArtelTroyard/nova-display/wiki/Credits)** wiki page.
+
 Internally the mod still uses the `dreamdisplays` id — permission nodes, data and config folders,
 network channels — so worlds and servers that ran Dream Displays keep working when they switch.
 
@@ -276,4 +278,4 @@ items are worth knowing about:
 
 ## License
 
-[LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.en.html#license-text), same as the original Dream Displays project — see `LICENSE`.
+[LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.en.html#license-text), same as the original Dream Displays project. See [LICENSE](LICENSE).

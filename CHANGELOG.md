@@ -36,6 +36,7 @@
 
 - Chat messages use an "N |" prefix and say Nova Display
 - The update checker and "download the mod" links point at the Nova Display repository
+- The Paper/Folia plugin no longer sends usage statistics: bStats and its metrics charts are removed
 
 # Dream Displays 2.0.0 (ArtelTroyard fork, now Nova Display)
 

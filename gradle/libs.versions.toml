@@ -8,7 +8,6 @@ semver4j = "6.0.0"
 sqliteJdbc = "3.54.1.0"
 exposed = "1.6.1"
 hikari = "7.1.0"
-bstats = "3.2.1"
 caffeine = "3.2.4" # 3.2.4 (pinned)
 okhttp = "5.5.1"
 okio = "3.18.2"
@@ -44,7 +43,6 @@ exposedCore = { module = "org.jetbrains.exposed:exposed-core", version.ref = "ex
 exposedJdbc = { module = "org.jetbrains.exposed:exposed-jdbc", version.ref = "exposed" }
 exposedMigrationJdbc = { module = "org.jetbrains.exposed:exposed-migration-jdbc", version.ref = "exposed" }
 hikari = { module = "com.zaxxer:HikariCP", version.ref = "hikari" }
-bstats = { module = "org.bstats:bstats-bukkit", version.ref = "bstats" }
 caffeine = { module = "com.github.ben-manes.caffeine:caffeine", version.ref = "caffeine" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }

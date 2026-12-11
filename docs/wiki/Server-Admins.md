@@ -51,5 +51,4 @@ The Paper plugin jar runs on both. Nova Display has been boot-tested on **Paper 
 the plugin loads, enables, answers `/display` and shuts down cleanly. Selection particles are not
 shown on Folia (a 1.x limitation).
 
-On Paper, the plugin reports anonymous usage statistics through bStats, to the original project's
-dashboard.
+The plugin does not collect or send usage statistics.

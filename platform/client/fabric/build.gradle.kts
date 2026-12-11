@@ -165,7 +165,6 @@ dependencies {
         compileOnly("net.neoforged:bus:8.0.5")
         compileOnly("net.neoforged.fancymodloader:loader:${fancyModLoaderVersion(neoForgeCompileVersion!!)}")
     }
-    implementation(libs.bstats)
     implementation(libs.tomlj)
     implementation(libs.semver4j)
     implementation(libs.exposedCore)
