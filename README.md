@@ -314,6 +314,9 @@ The fixes below come from that test and earlier reports.
 - **1.0.1**, the bug-fix patch: target Sunday, December 20, 2026 ([milestone](https://github.com/ArtelTroyard/nova-display/milestone/1))
 - **1.0.2**, a follow-up patch: target Sunday, December 27, 2026
 - **1.1.0**, the next feature release, for players and server staff: each item has its own target date, from January to March 2027
+- **1.2.0**, a later feature release for bigger features that need a lot of testing: no dates yet
+
+Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 
 **In the live build** (1.0.0, as of December 11, 2026)
 
@@ -338,6 +341,8 @@ The fixes below come from that test and earlier reports.
 | [#39](https://github.com/ArtelTroyard/nova-display/issues/39) | Linked displays don't follow pause or power, and locked displays refuse a sync |
 | [#40](https://github.com/ArtelTroyard/nova-display/issues/40) | A synced display starts a new video at the previous video's time |
 | [#48](https://github.com/ArtelTroyard/nova-display/issues/48) | A second Sync Group sometimes doesn't stay in sync |
+
+1.0.1 also brings the Nova Display branding pass ([#82](https://github.com/ArtelTroyard/nova-display/issues/82)): the new logo, mod icon and page artwork.
 
 **Fixes for 1.0.2**
 
@@ -387,6 +392,7 @@ The fixes below come from that test and earlier reports.
 | [#74](https://github.com/ArtelTroyard/nova-display/issues/74) | Pause decoding when nobody can see a display |
 | [#75](https://github.com/ArtelTroyard/nova-display/issues/75) | Lower video quality for far-away displays |
 | [#76](https://github.com/ArtelTroyard/nova-display/issues/76) | Preload the next queued video for a gapless queue |
+| [#83](https://github.com/ArtelTroyard/nova-display/issues/83) | Displays turn themselves off after sitting idle, and resume when a player comes back |
 
 *Stretch goals*
 
@@ -404,8 +410,21 @@ The fixes below come from that test and earlier reports.
 | [#69](https://github.com/ArtelTroyard/nova-display/issues/69) | Bigger Sync Groups and video walls |
 | [#77](https://github.com/ArtelTroyard/nova-display/issues/77) | One shared decoder for synced displays |
 | [#58](https://github.com/ArtelTroyard/nova-display/issues/58) | Captions under the screen |
-| [#73](https://github.com/ArtelTroyard/nova-display/issues/73) | Floor, ceiling and angled screens |
+| [#73](https://github.com/ArtelTroyard/nova-display/issues/73) | Floor and ceiling screens (angled screens moved to 1.2.0) |
 | [#13](https://github.com/ArtelTroyard/nova-display/issues/13) | Optional speakers, placed by command, that play a display's audio from another spot (normal audio stays the default) |
+
+**New features for 1.2.0** (bigger work that needs a lot of testing; no dates yet)
+
+| Issue | What it adds |
+|---|---|
+| [#91](https://github.com/ArtelTroyard/nova-display/issues/91) | Theater mode: anyone who clicks a theater display can watch it fullscreen, and the show runs from a separate controller |
+| [#84](https://github.com/ArtelTroyard/nova-display/issues/84) | Venue Mode for staff-run events |
+| [#85](https://github.com/ArtelTroyard/nova-display/issues/85) | Curated server channels |
+| [#86](https://github.com/ArtelTroyard/nova-display/issues/86) | Media Capsules: export and import display setups |
+| [#87](https://github.com/ArtelTroyard/nova-display/issues/87) | World-aware media scenes (design first) |
+| [#88](https://github.com/ArtelTroyard/nova-display/issues/88) | Angled screens |
+| [#89](https://github.com/ArtelTroyard/nova-display/issues/89) | Audio zones and acoustic profiles for venues |
+| [#90](https://github.com/ArtelTroyard/nova-display/issues/90) | Staff can flag a display with a content warning |
 
 Have an idea or found a bug? See [Reporting bugs](https://github.com/ArtelTroyard/nova-display#reporting-bugs).
 
