@@ -1,12 +1,13 @@
 # Roadmap
 
-Target: **Sunday, December 20, 2026**. Follow progress on the
-[Roadmap: Dec 20 milestone](https://github.com/ArtelTroyard/nova-display/milestone/1), or see
-every task with its status and priority on the **[project board](https://github.com/users/ArtelTroyard/projects/3)**.
-The fixes are the priority for that date. The new features are best effort and will come in a
-later feature release. 1.0.0 passed its
-[live server test](https://github.com/ArtelTroyard/nova-display/issues/32) on December 11, 2026,
-and the fixes below come from that test and earlier reports.
+Follow every task with its status, priority and target date on the
+**[project board](https://github.com/users/ArtelTroyard/projects/3)**. 1.0.0 passed its
+[live server test](https://github.com/ArtelTroyard/nova-display/issues/32) on December 11, 2026.
+The fixes below come from that test and earlier reports.
+
+- **1.0.1**, the bug-fix patch: target Sunday, December 20, 2026 ([milestone](https://github.com/ArtelTroyard/nova-display/milestone/1))
+- **1.0.2**, a follow-up patch: target Sunday, December 27, 2026
+- **1.1.0**, the next feature release, for players and server staff: each item has its own target date, from January to March 2027
 
 **In the live build** (1.0.0, as of December 11, 2026)
 
@@ -17,15 +18,16 @@ and the fixes below come from that test and earlier reports.
 | [#9](https://github.com/ArtelTroyard/nova-display/pull/9) | Added the AI disclosure to the README |
 | [#16](https://github.com/ArtelTroyard/nova-display/issues/16) | The tabbed display menu: Playback, Access & sync, Advanced and Moderation tabs, the queue list with Skip, and Remove sync |
 
-**Fixes for the next releases**
+**Fixes for 1.0.1**
 
 | Issue | What it fixes |
 |---|---|
 | [#1](https://github.com/ArtelTroyard/nova-display/issues/1) | Short or newly uploaded videos can freeze past their end |
 | [#2](https://github.com/ArtelTroyard/nova-display/issues/2) | YouTube "station" streams stutter more than normal live streams |
-| [#5](https://github.com/ArtelTroyard/nova-display/issues/5) | Restore the native video decoder for Intel Macs (fixed, ships with the next release) |
+| [#5](https://github.com/ArtelTroyard/nova-display/issues/5) | Restore the native video decoder for Intel Macs (fixed, ships with 1.0.1) |
 | [#30](https://github.com/ArtelTroyard/nova-display/issues/30) | `/display list mine` and `list sync` ignore the page number on Fabric, NeoForge and Forge |
 | [#31](https://github.com/ArtelTroyard/nova-display/issues/31) | The in-game `/display help` shows the wrong command syntax |
+| [#36](https://github.com/ArtelTroyard/nova-display/issues/36) | Move the internal `dreamdisplays` folders and permission names to Nova's own, with an automatic migration |
 | [#37](https://github.com/ArtelTroyard/nova-display/issues/37) | Audio range has no effect while 3D audio is on |
 | [#38](https://github.com/ArtelTroyard/nova-display/issues/38) | Enable all on the Admin screen doesn't restart displays that were playing |
 | [#39](https://github.com/ArtelTroyard/nova-display/issues/39) | Linked displays don't follow pause or power, and locked displays refuse a sync |
@@ -33,21 +35,70 @@ and the fixes below come from that test and earlier reports.
 | [#48](https://github.com/ArtelTroyard/nova-display/issues/48) | A second Sync Group sometimes doesn't stay in sync |
 | [#41](https://github.com/ArtelTroyard/nova-display/issues/41) | The Up next row overflows the display settings panel |
 | [#42](https://github.com/ArtelTroyard/nova-display/issues/42) | Long hover hints run off the screen |
-| [#50](https://github.com/ArtelTroyard/nova-display/issues/50) | The video picker's scrollbar jumps while dragging |
-| [#36](https://github.com/ArtelTroyard/nova-display/issues/36) | Move the internal `dreamdisplays` folders and permission names to Nova's own, with an automatic migration |
 
-**New features**
+**Fixes for 1.0.2**
+
+| Issue | What it fixes |
+|---|---|
+| [#50](https://github.com/ArtelTroyard/nova-display/issues/50) | The video picker's scrollbar jumps while dragging |
+
+**New features for 1.1.0** (the scope isn't final; ratings and dates are on the project board)
+
+*Suggested core*
 
 | Issue | What it adds |
 |---|---|
-| [#10](https://github.com/ArtelTroyard/nova-display/issues/10) | UI color presets, so you can pick a panel color instead of the fixed Nova red |
+| [#79](https://github.com/ArtelTroyard/nova-display/issues/79) | Mod Menu becomes a required dependency on Fabric |
+| [#53](https://github.com/ArtelTroyard/nova-display/issues/53) | A now-playing card when you look at a display |
+| [#54](https://github.com/ArtelTroyard/nova-display/issues/54) | Favorites and history in the video picker |
+| [#55](https://github.com/ArtelTroyard/nova-display/issues/55) | A mute-nearest keybind and a master Nova volume |
 | [#11](https://github.com/ArtelTroyard/nova-display/issues/11) | Open the Admin screen from Mod Menu (operators only) |
+| [#61](https://github.com/ArtelTroyard/nova-display/issues/61) | Search, filters and teleport on the Admin screen |
+| [#63](https://github.com/ArtelTroyard/nova-display/issues/63) | Control a display's queue from the Admin screen |
 | [#12](https://github.com/ArtelTroyard/nova-display/issues/12) | Server-wide lockout: one switch that stops non-staff players from placing or changing displays |
-| [#13](https://github.com/ArtelTroyard/nova-display/issues/13) | Optional speakers, placed by command, that play a display's audio from another spot (normal audio stays the default) |
-| [#43](https://github.com/ArtelTroyard/nova-display/issues/43) | An easier-to-read Admin screen: display names first, clearer on/off controls |
+| [#52](https://github.com/ArtelTroyard/nova-display/issues/52) | Import YouTube playlists, with shuffle and repeat-all |
+| [#60](https://github.com/ArtelTroyard/nova-display/issues/60) | An activity log for staff |
+| [#68](https://github.com/ArtelTroyard/nova-display/issues/68) | Redstone input and output for displays |
+
+*Ideas*
+
+| Issue | What it adds |
+|---|---|
 | [#44](https://github.com/ArtelTroyard/nova-display/issues/44) | Powering a display off resets its player instead of only pausing it |
-| [#45](https://github.com/ArtelTroyard/nova-display/issues/45) | Owners can whitelist players on a Locked display |
 | [#46](https://github.com/ArtelTroyard/nova-display/issues/46) | Video titles in the queue list |
+| [#43](https://github.com/ArtelTroyard/nova-display/issues/43) | An easier-to-read Admin screen: display names first, clearer on/off controls |
 | [#47](https://github.com/ArtelTroyard/nova-display/issues/47) | A refreshed loading bar, error screen and menu header |
+| [#45](https://github.com/ArtelTroyard/nova-display/issues/45) | Owners can whitelist players on a Locked display |
+| [#10](https://github.com/ArtelTroyard/nova-display/issues/10) | UI color presets |
+| [#59](https://github.com/ArtelTroyard/nova-display/issues/59) | An idle screen when nothing is playing |
+| [#71](https://github.com/ArtelTroyard/nova-display/issues/71) | `/display` commands from command blocks |
+| [#56](https://github.com/ArtelTroyard/nova-display/issues/56) | Vote to skip a video |
+| [#57](https://github.com/ArtelTroyard/nova-display/issues/57) | Players can request videos for a display |
+| [#62](https://github.com/ArtelTroyard/nova-display/issues/62) | Staff can temporarily restrict a player from displays |
+| [#64](https://github.com/ArtelTroyard/nova-display/issues/64) | An in-game report inbox |
+| [#67](https://github.com/ArtelTroyard/nova-display/issues/67) | Staff can preview a display from the Admin screen |
+| [#72](https://github.com/ArtelTroyard/nova-display/issues/72) | Developer API events |
+| [#74](https://github.com/ArtelTroyard/nova-display/issues/74) | Pause decoding when nobody can see a display |
+| [#75](https://github.com/ArtelTroyard/nova-display/issues/75) | Lower video quality for far-away displays |
+| [#76](https://github.com/ArtelTroyard/nova-display/issues/76) | Preload the next queued video for a gapless queue |
+
+*Stretch goals*
+
+| Issue | What it adds |
+|---|---|
+| [#65](https://github.com/ArtelTroyard/nova-display/issues/65) | Transfer a display to another owner |
+| [#66](https://github.com/ArtelTroyard/nova-display/issues/66) | Limits for video length and livestreams |
+| [#70](https://github.com/ArtelTroyard/nova-display/issues/70) | Display setting presets |
+| [#78](https://github.com/ArtelTroyard/nova-display/issues/78) | A debug overlay for displays |
+
+*Large, may move to a later release*
+
+| Issue | What it adds |
+|---|---|
+| [#69](https://github.com/ArtelTroyard/nova-display/issues/69) | Bigger Sync Groups and video walls |
+| [#77](https://github.com/ArtelTroyard/nova-display/issues/77) | One shared decoder for synced displays |
+| [#58](https://github.com/ArtelTroyard/nova-display/issues/58) | Captions under the screen |
+| [#73](https://github.com/ArtelTroyard/nova-display/issues/73) | Floor, ceiling and angled screens |
+| [#13](https://github.com/ArtelTroyard/nova-display/issues/13) | Optional speakers, placed by command, that play a display's audio from another spot (normal audio stays the default) |
 
 Have an idea or found a bug? See [[Reporting Bugs]].
