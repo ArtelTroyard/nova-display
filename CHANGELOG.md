@@ -1,144 +1,126 @@
 # Nova Display 1.0.0
 
-> **Nova Display** is a rework of Dream Displays by
-> [ArtelTroyard](https://github.com/ArtelTroyard/nova-display). It continues
-> [Dream Displays](https://github.com/arnodoelinger/dreamdisplays) by arnodoelinger, whose credits
-> and [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.en.html#license-text) license carry over unchanged. Everything below the next entry is the original
-> project's history.
+Released December 11, 2026.
+
+Nova Display is a rework of Dream Displays by
+[ArtelTroyard](https://github.com/ArtelTroyard/nova-display), and this is its first release. It continues
+[Dream Displays](https://github.com/arnodoelinger/dreamdisplays) by arnodoelinger. The original
+credits and the [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.en.html#license-text) license
+carry over unchanged. Version numbers restart at 1.0.0. This entry covers everything changed since
+the fork from Dream Displays 1.10.12; older entries are the original project's history.
 
 ## Highlights
 
-- Its own name and logo: **Nova Display**
-- The in-game UI is now Nova red (#510000): panels, frames, scrollbars and highlights
-- Adds the Admin screen, Sync Groups, the video queue, Loop / Powered / Audio range and the Server
-  Staff access level on top of Dream Displays (the full list is in the next changelog entry)
+- New name, logo and Nova red (#510000) interface
+- A tabbed display menu: **Playback**, **Access & sync**, **Advanced** and **Moderation**, with a
+  settings search that works across tabs
+- **Video queue** per display: queue videos from search results, then skip or remove them from the
+  menu or with `/display queue`
+- **Sync Groups**: link two adjacent displays so playback, seeking, video changes and the queue
+  stay in step
+- **Loop**, **Powered** and **Audio range** controls on every display
+- **Server Staff** access tier and a server-wide **Admin screen** (`/display admin`)
 - Drop-in replacement: worlds, configs, permission nodes and servers that ran Dream Displays keep
   working (the internal `dreamdisplays` id is unchanged)
-- Version numbering starts at 1.0.0, separate from Dream Displays' own versions
+- Default build targets Minecraft **26.3** (Java 25); 1.18.2 through 26.4 remain supported
 
 ## Client
 
+### Features
+
+- Added the tabbed display menu:
+  - **Playback**: video preview, search and suggestions, Quality, Brightness, Loop, Powered,
+    3D audio, Audio range, and an **Up next** row with Skip and a shortcut to the queue
+  - **Access & sync**: Playback mode and Access
+  - **Advanced**: the display's queue (remove any entry, or Skip) and its Sync Group partner, with
+    a **Remove sync** button. On a server that doesn't send these details yet, the tab says so and
+    points to the chat commands
+  - **Moderation**: Report and Delete as labeled rows
+- Added a settings search in the tab strip that filters rows as you type and marks other tabs with
+  matches
+- Added a video queue per display: the "+" on a search result or suggestion card queues it, while
+  clicking the card still plays it right away
+- Added a Loop toggle per display, off by default and locked off while a live stream plays
+- Added a Powered switch that turns a display off without losing its place in the video
+- Added a per-display audio range (8 to 128 blocks), independent of render distance
+- Added Sync Groups for two adjacent displays; each keeps its own audio range, loop state and
+  access rules
+- Added the server-wide Admin screen (`/display admin`) with per-display power, loop and delete
+  controls, a display count, column labels, and an enable/disable-all action
+
 ### Improvements
 
-- Every place the mod names itself (menus, window titles, chat messages, mod lists) now says
-  Nova Display
+- Every place the mod names itself (menus, window titles, chat, mod lists) now says Nova Display
 - Panels, frames, scrollbars, cards and accents use the Nova red palette
-- The update arrow and download links point at the Nova Display repository
-- The display menu is split into tabs: **Playback** (video preview, search and suggestions, plus
-  Quality, Brightness, Loop, Powered, 3D audio and Audio range), **Access & sync** (Playback mode
-  and Access), **Advanced** (the queue and the Sync Group) and **Moderation** (Report and Delete,
-  now labeled rows instead of two bare icons). The settings search sits in the tab strip and marks
-  other tabs that have matching settings
-- The **Advanced** tab lists the display's queue with a remove button on each entry, plus **Skip**,
-  and shows which display it's linked with, with a **Remove sync** button. The Playback tab gets an
-  **Up next** row with Skip and a shortcut to the full list. On a server that doesn't send these
-  details yet, the tab says so and points to the chat commands instead
-- The Admin screen shows how many displays are loaded and labels its columns
+- The update check and download links point at the Nova Display repository
+- The settings search and the Admin screen no longer rebuild their rows on every frame
+- Default Minecraft version is now 26.3 (Java 25 required for that build)
 
 ### Fixes
 
-- Intel Macs no longer get the native video decoder in new builds (Homebrew dropped support for
-  that platform); video still plays through the bundled FFmpeg player
+- Intel Macs no longer get the native video decoder (Homebrew dropped that platform); video still
+  plays through the bundled FFmpeg player
 
 ## Server
+
+### Features
+
+- Added the **Server Staff** access tier, which can moderate any display even when its owner is
+  unavailable
+- Added the Sync Group, queue, loop, power and audio range commands under `/display`, on the
+  Paper/Folia plugin and on the mod's own Fabric, NeoForge and Forge server side
+- Added `/display admin` with a mass power toggle that saves all affected displays in one batch
+- Display updates now carry the queue and the Sync Group partner, so open menus stay current.
+  Adding, removing or skipping queue entries refreshes both linked displays right away
 
 ### Improvements
 
 - Chat messages use an "N |" prefix and say Nova Display
-- The update checker and "download the mod" links point at the Nova Display repository
-- The Paper/Folia plugin no longer sends usage statistics: bStats and its metrics charts are removed
-- Display updates now carry the queue and the Sync Group partner, so the menu's Advanced tab stays
-  current. Adding, removing or skipping queue entries (from the menu or `/display queue`) refreshes
-  both linked displays right away. Older clients ignore the new fields
+- The Paper/Folia plugin no longer sends usage statistics (bStats removed)
+- Linked pairs, not single displays, now count toward the Sync Group link limit
+- Audio range is validated the same way everywhere (8 to 128 blocks)
+- The `/display admin` list is capped, with a message when results are cut off
+- Linking and unlinking now explain why they failed (not adjacent, already linked, at the limit)
+- Resource pack format is declared per Minecraft version
 
 ### Fixes
 
-- The generated config.toml now lists `max_links_per_player` and `max_queue_size` under
-  `[display]`, with comments, so admins no longer need the wiki to find them. Existing configs are
-  left as they are; the settings keep their defaults (2 and 25) until added
+- New configs list `max_links_per_player` (default 2) and `max_queue_size` (default 25) under
+  `[display]`, with comments. Existing configs are left as they are and keep the defaults
+- Deleting one display of a Sync Group no longer leaves the other pointing at a missing display
+- Fixed a display's queue occasionally being changed from two threads at once
+- A corrupted stored link no longer crashes a display on load; it is ignored
 
-# Nova Display 1.0.0: features added on top of Dream Displays
+## Compatibility
 
-> This entry, and only this entry, covers the features Nova Display adds in this fork,
-> [ArtelTroyard/nova-display](https://github.com/ArtelTroyard/nova-display). Everything
-> below it is the original **Dream Displays** project by
-> [arnodoelinger](https://github.com/arnodoelinger/dreamdisplays), unmodified by this fork. See the
-> README's [Attribution & ownership](README.md#attribution--ownership) section.
+- Servers: Fabric, NeoForge and Forge (mod), Paper and Folia (plugin), Velocity and BungeeCord
+  (proxy)
+- Existing Dream Displays worlds upgrade in place: the boot test loads a world saved by Dream
+  Displays 1.10.12 and keeps its displays
+- Mixed versions are safe: older clients ignore the new queue and Sync Group fields, and older
+  servers ignore the new menu packets (the client hides those controls there)
+- No permission node or config key was renamed. No migration step is needed; a full server restart
+  is required to load the new jar
 
-## Highlights
+## Known issues
 
-- Server-wide **Admin screen** (`/display admin`) to view, power, loop, or delete any display on
-  the server without standing at it, plus a mass enable/disable-all action
-- **Sync Groups**: link two physically adjacent displays so playback, seeking, video changes, and
-  the queue mirror across both
-- Settings panel gains **Loop**, **Powered** and **Audio range** rows and a live **search box**
-- Per-display **video queue**: a "+" on any search result queues it; `/display queue` manages it
-- **Loop toggle**, off by default, auto-locked off while a display is playing a live stream
-- **Powered switch** to turn a display on or off without losing its place in the video
-- Independent **per-display audio range**, no longer tied to render distance
-- New **Server Staff** access tier for moderation, deliberately excluding the display's own owner
-  once engaged
-- Default build now targets Minecraft **26.3** (Java 25); eight other versions remain selectable
-- Verified booting on Fabric, NeoForge, Paper and Folia 26.3 servers, including upgrading a world
-  that has displays saved by the original mod
+These are fixed in the next update. Workarounds are given where there is one.
 
-## Client
-
-### Features
-
-- Added a search box to the per-display settings panel that filters its rows as you type
-- Added a video queue per display: the "+" on a search result or suggestion card queues it, while
-  clicking the card itself still plays it right away
-- Added a loop toggle for each display, off by default for new displays and auto-locked off while
-  it is playing a live stream
-- Added a powered on/off switch that pauses a display without losing its place
-- Added an independent per-display audio range, decoupled from visual render distance
-- Added Sync Groups: link two adjacent displays so playback, seeking, video changes, and the queue
-  mirror across both, while each keeps its own audio range, loop state, and access rules
-- Added a server-wide Admin screen (`/display admin`) listing every display with per-row
-  power/loop/delete controls and a mass enable/disable action
-
-### Improvements
-
-- The settings search box no longer re-resolves and re-compares every row's label on every frame
-- The Admin screen no longer rebuilds and re-trims every row's text on every frame
-- Default Minecraft version moved to `26.3`, the version this fork is aimed at; Java 25 required
-  for that build
-
-## Server
-
-### Features
-
-- Added a **Server Staff** access tier that can moderate a display even when its owner is
-  unreachable or uncooperative
-- Added the Sync Group, queue, loop, power, and audio-range commands under `/display`, mirrored
-  across the Paper plugin and the mod's own Fabric/NeoForge/Forge server side
-- Added `/display admin`'s mass power toggle, saving all affected displays in a single batch
-  instead of one write per display
-
-### Improvements
-
-- Sync Group linking now counts linked **pairs** toward the link limit, instead of counting each
-  display in the pair separately
-- Audio range is now validated consistently in the settings menu, the `/display audiorange`
-  command, and on the server (8–128 blocks everywhere, instead of three different bounds)
-- `/display admin`'s display list is now capped, with a message when results are truncated,
-  instead of rendering an unbounded number of rows
-- Linking or unlinking two displays now explains why it failed (not adjacent, already linked, at
-  the Sync Group limit) instead of silently doing nothing
-- Pinned the build-time LWJGL version for Minecraft 26.3 and newer, working around a toolchain
-  incompatibility with the Architectury transformer
-- Resource pack format is now declared per Minecraft version instead of one fixed number shared by
-  every build target
-
-### Fixes
-
-- Fixed deleting one display of a Sync Group leaving the other one still pointing at a display
-  that no longer exists
-- Fixed a display's video queue occasionally being read and modified from two threads at the same
-  time
-- Fixed a corrupted stored link reference being able to crash a display on load instead of just
-  being ignored
+- Audio range has no effect while 3D audio is on. Set 3D audio to Off to use it ([#37](https://github.com/ArtelTroyard/nova-display/issues/37))
+- **Enable all** on the Admin screen can leave a display that was playing stuck until someone presses
+  play on it ([#38](https://github.com/ArtelTroyard/nova-display/issues/38))
+- Linked displays don't follow pause or power changes, and a locked display may refuse to sync
+  ([#39](https://github.com/ArtelTroyard/nova-display/issues/39)). With more than one Sync Group, the second group can drift apart ([#48](https://github.com/ArtelTroyard/nova-display/issues/48))
+- A synced display can start a new video at the previous video's time ([#40](https://github.com/ArtelTroyard/nova-display/issues/40))
+- The **Up next** row can spill past the bottom of its panel ([#41](https://github.com/ArtelTroyard/nova-display/issues/41)), and long hover hints can
+  run off the screen ([#42](https://github.com/ArtelTroyard/nova-display/issues/42))
+- Short or newly uploaded videos can freeze past their end ([#1](https://github.com/ArtelTroyard/nova-display/issues/1)), and YouTube "station"
+  streams stutter more than normal live streams ([#2](https://github.com/ArtelTroyard/nova-display/issues/2))
+- `/display help` shows the wrong syntax for some commands; the
+  [Commands](https://github.com/ArtelTroyard/nova-display/wiki/Commands) wiki page is correct
+  ([#31](https://github.com/ArtelTroyard/nova-display/issues/31))
+- On Fabric, NeoForge and Forge servers, `/display list mine` and `/display list sync` ignore the page
+  number ([#30](https://github.com/ArtelTroyard/nova-display/issues/30))
 
 # 1.10.12 Release
 
