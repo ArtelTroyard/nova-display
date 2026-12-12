@@ -151,11 +151,21 @@ jobs:
           EOF
           sed -i 's/^ *//' server/server.properties
 
+      # The original mod is only a fixture here. Some of its old builds don't start (its 1.18.2 build
+      # can't find a Fabric API networking class), so a failed original boot skips the upgrade check
+      # with a warning instead of stopping the Nova Display boot below.
       - name: Boot the original mod (creates the old schema)
+        id: original
         if: hashFiles('dreamdisplays-original.jar') != ''
+        continue-on-error: true
         run: |
           cp dreamdisplays-original.jar server/mods/
-          .github/boot-test/boot.sh original java -Xmx3G -jar fabric-server.jar nogui
+          if ! .github/boot-test/boot.sh original java -Xmx3G -jar fabric-server.jar nogui; then
+            echo "::warning::The original Dream Displays build for ${{ inputs.mc }} did not boot; skipping the upgrade check"
+            rm -f server/mods/dreamdisplays-original.jar
+            rm -rf server/world
+            exit 1
+          fi
           python3 .github/boot-test/db.py plant server
           rm server/mods/dreamdisplays-original.jar
 
@@ -170,7 +180,7 @@ jobs:
           .github/boot-test/boot.sh fabric java -Xmx3G -jar fabric-server.jar nogui
 
       - name: Check the upgraded database
-        if: hashFiles('dreamdisplays-original.jar') != ''
+        if: steps.original.outcome == 'success'
         run: |
           python3 .github/boot-test/db.py check server
           grep -n 'dQw4w9WgXcQ\|00000000-0000-4000-8000-00000000d15b' boot-fabric.log || echo "(display not echoed by /display list)"
