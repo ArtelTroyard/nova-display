@@ -1,4 +1,4 @@
-<img alt="Nova Display" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/icon.png" width="96" align="right">
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/icon-dark.png"><img alt="Nova Display" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/icon.png" width="96" align="right"></picture>
 
 # Nova Display wiki
 
