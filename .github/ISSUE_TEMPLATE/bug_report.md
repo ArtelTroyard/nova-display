@@ -2,7 +2,7 @@
 name: Bug report
 about: Report a Nova Display bug
 title: ''
-labels: bug, question
+labels: bug
 assignees: ''
 
 ---
