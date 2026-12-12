@@ -158,10 +158,12 @@ jobs:
         id: original
         if: hashFiles('dreamdisplays-original.jar') != ''
         continue-on-error: true
+        env:
+          MC: ${{ inputs.mc }}
         run: |
           cp dreamdisplays-original.jar server/mods/
           if ! .github/boot-test/boot.sh original java -Xmx3G -jar fabric-server.jar nogui; then
-            echo "::warning::The original Dream Displays build for ${{ inputs.mc }} did not boot; skipping the upgrade check"
+            echo "::warning::The original Dream Displays build for $MC did not boot; skipping the upgrade check"
             rm -f server/mods/dreamdisplays-original.jar
             rm -rf server/world
             exit 1
