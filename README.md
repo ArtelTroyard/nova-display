@@ -78,7 +78,7 @@ The supported sources are the same as in Dream Displays.
 | **Server** | Paper or Folia plugin, or the mod's own server side on Fabric / NeoForge / Forge |
 | **Minecraft** | `26.3` is the main target; `1.18.2`, `1.19.4`, `1.20.1`, `1.21.1`, `1.21.11`, `26.1.2`, `26.2` and `26.4` are also built |
 | **Java** | `17` up to `1.20.1`, `21` for the `1.21.x` targets, `25` for `26.x` |
-| **Fabric requirements** | Fabric Loader `>= 0.19` + Fabric API |
+| **Fabric requirements** | Fabric Loader 0.19 or newer + Fabric API |
 
 Every feature works the same whichever client and server combination you run.
 
