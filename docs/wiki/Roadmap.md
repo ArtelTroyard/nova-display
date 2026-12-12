@@ -19,7 +19,7 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 | [#3](https://github.com/ArtelTroyard/nova-display/issues/3), [#7](https://github.com/ArtelTroyard/nova-display/pull/7) | Added the Nova Display settings, including the queue limits, to the generated `config.toml` |
 | [#6](https://github.com/ArtelTroyard/nova-display/pull/6) | Removed bStats usage statistics from the Paper / Folia plugin |
 | [#9](https://github.com/ArtelTroyard/nova-display/pull/9) | Added the AI disclosure to the README |
-| [#16](https://github.com/ArtelTroyard/nova-display/issues/16) | The tabbed display menu: Playback, Access & sync, Advanced and Moderation tabs, the queue list with Skip, and Remove sync |
+| [#16](https://github.com/ArtelTroyard/nova-display/issues/16) | The tabbed display menu: four tabs, the queue list with Skip, and Remove sync |
 
 **Fixes for 1.0.1**
 

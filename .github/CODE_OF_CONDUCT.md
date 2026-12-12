@@ -1,6 +1,6 @@
 # Code of conduct
 
-We pledge to keep this community welcoming, respectful, and harassment-free.
+We pledge to keep this community welcoming, respectful and harassment-free.
 
 - **Do:** be respectful and constructive
 - **Don't:** harass, share private info or use inappropriate content

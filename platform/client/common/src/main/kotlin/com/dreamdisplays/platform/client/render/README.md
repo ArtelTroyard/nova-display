@@ -1,7 +1,7 @@
 # Display rendering system
 
-Once per frame the loader hook calls `ScreenRenderer.render(camera, target)`. Steps 1–4 run per display,
-5–6 once per frame.
+Once per frame the loader hook calls `ScreenRenderer.render(camera, target)`. Steps 1 to 4 run per display,
+and 5 and 6 once per frame.
 
 ## Steps
 

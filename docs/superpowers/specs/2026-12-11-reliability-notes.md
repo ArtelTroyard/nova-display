@@ -1,11 +1,11 @@
 # Next reliability release: brainstorm notes (paused)
 
-> "The next reliability release" below means the first patch after Nova Display 1.0.0; "the next
-> feature release" means the first minor release after it. No version number is given to either
-> until 1.0.0 has passed its live-server test.
+> "The next reliability release" below is 1.0.1, the first patch after Nova Display 1.0.0, and
+> "the next feature release" is 1.1.0.
 
-Status: paused until 1.0.0 is live and hand-tested. Not yet a design: approaches still to be laid
-out and picked. Resume from "Next step" below.
+Status: paused. 1.0.0 is out and passed its live-server test, and Problems 1 and 2 are tracked for
+1.0.1 as #1 and #2. Not yet a design: approaches still to be laid out and picked. Resume from
+"Next step" below.
 
 ## Versioning (decided)
 - Patch releases for fixes and tweaks; minor releases for feature drops.
@@ -17,7 +17,7 @@ out and picked. Resume from "Next step" below.
 - Alone on a server with 6 displays, 5 within render distance; two of them back to back.
 - A brand-new (just uploaded) 10-second YouTube clip froze on one of the back-to-back pair while the
   other kept playing. It recovered on its own after roughly 30 s or less.
-- Read so far: one neighbour froze and the other didn't, so the server's shared clock is unlikely;
+- Read so far: one neighbor froze and the other didn't, so the server's shared clock is unlikely;
   points at the per-display client player. Dream Displays always looped, so a hung loop restart fits.
 - Lead: freshly uploaded YouTube videos are still being processed; some formats aren't ready and
   their URLs can be flaky, so a player that picks one can stall until a retry.
@@ -37,9 +37,9 @@ out and picked. Resume from "Next step" below.
 
 ## Constraints
 - YouTube playback can't be reproduced from GitHub-hosted runners (YouTube blocks datacenter
-  traffic), so testing happens on the user's own server and client, plus browser checks with a
-  secondary YouTube account (keep it off the user's main account).
-- The user hand-tests every alpha build before release.
+  traffic), so testing happens on ArtelTroyard's own server and client, plus browser checks with a
+  secondary YouTube account (kept off the main account).
+- ArtelTroyard hand-tests every build before release.
 
 ## Small candidates for the next reliability release found since
 - Done in 1.0.0 (#3, #7): the generated config.toml now lists `display.max_links_per_player` and
@@ -57,4 +57,4 @@ out and picked. Resume from "Next step" below.
 
 ## Next step
 Lay out the approaches for the next reliability release (e.g. targeted fixes from a code audit, better freeze
-diagnostics plus faster stall recovery, a reproduction harness) and have the user pick one.
+diagnostics plus faster stall recovery, a reproduction harness) and pick one.

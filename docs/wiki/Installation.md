@@ -10,7 +10,7 @@ Every release has one jar per loader and Minecraft version, named
 |---|---|
 | A Fabric client or server | `novadisplay-fabric-<mc>-<version>.jar`, plus [Fabric API](https://modrinth.com/mod/fabric-api) |
 | A NeoForge client or server (1.21.1 and newer) | `novadisplay-neoforge-<mc>-<version>.jar` |
-| A Forge client or server (1.18.2–1.20.1) | `novadisplay-forge-<mc>-<version>.jar` |
+| A Forge client or server (1.18.2 to 1.20.1) | `novadisplay-forge-<mc>-<version>.jar` |
 | A Paper or Folia server | `novadisplay-paper-<version>.jar` (players still need the mod on their client) |
 | A Velocity / BungeeCord proxy | `novadisplay-velocity-<version>.jar` / `novadisplay-bungeecord-<version>.jar` (optional, for network-wide broadcasts) |
 
@@ -22,7 +22,7 @@ Java: **17** up to 1.20.1, **21** for 1.21.x, **25** for 26.x.
 > Players need the mod on their **client** to see and hear displays. The server side decides who
 > can do what; the client does the video playback.
 
-### Optional companions
+### Optional mods
 - **Mod Menu** + **Cloth Config** (Fabric): adds a settings screen for the client-side options.
 - **LuckPerms**: fine-grained permissions (see [[Commands and Permissions]]).
 - **WorldGuard** (Paper): enables the *Region members* access level.

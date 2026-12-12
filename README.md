@@ -28,7 +28,7 @@ display on your server from one screen.
 > **Status: released.** Nova Display 1.0.0 is out, after a live server test with a real Fabric 26.3
 > client on December 11, 2026. Download it from
 > [GitHub Releases](https://github.com/ArtelTroyard/nova-display/releases/latest); the CurseForge
-> file is still in CurseForge's review. Known bugs are listed under
+> file is still in review. Known bugs are listed under
 > [Roadmap](https://github.com/ArtelTroyard/nova-display#roadmap). See
 > [Build status](https://github.com/ArtelTroyard/nova-display#build-status).
 
@@ -61,11 +61,11 @@ and, for YouTube, a choice of audio language.
 | | Source | What's supported |
 |---|---|---|
 | <img src="https://cdn.simpleicons.org/youtube" width="32" height="32" alt="YouTube"> | **YouTube** | Videos and livestreams, with audio-language selection |
-| <img src="https://cdn.simpleicons.org/twitch" width="32" height="32" alt="Twitch"> | **Twitch** | Channels, VODs, and clips |
+| <img src="https://cdn.simpleicons.org/twitch" width="32" height="32" alt="Twitch"> | **Twitch** | Channels, VODs and clips |
 | <img src="https://cdn.simpleicons.org/kick" width="32" height="32" alt="Kick"> | **Kick** | Channels and VODs |
-| <img src="https://cdn.simpleicons.org/bilibili" width="32" height="32" alt="Bilibili"> | **Bilibili** | Videos, live rooms, and `b23.tv` short links |
+| <img src="https://cdn.simpleicons.org/bilibili" width="32" height="32" alt="Bilibili"> | **Bilibili** | Videos, live rooms and `b23.tv` short links |
 | <img src="https://cdn.simpleicons.org/vimeo" width="32" height="32" alt="Vimeo"> | **Vimeo** | Videos |
-| <img src="https://cdn.simpleicons.org/googledrive" width="28" height="28" alt="Google Drive"><br><img src="https://cdn.simpleicons.org/dropbox" width="28" height="28" alt="Dropbox"><br><img src="https://cdn.simpleicons.org/imgur" width="28" height="28" alt="Imgur"> | **Direct links** | Raw video files or streaming manifests, including recognized Google Drive, Dropbox, and Imgur (`.gifv`) share links |
+| <img src="https://cdn.simpleicons.org/googledrive" width="28" height="28" alt="Google Drive"><br><img src="https://cdn.simpleicons.org/dropbox" width="28" height="28" alt="Dropbox"><br><img src="https://cdn.simpleicons.org/imgur" width="28" height="28" alt="Imgur"> | **Direct links** | Raw video files or streaming manifests, including recognized Google Drive, Dropbox and Imgur (`.gifv`) share links |
 | <img src="https://cdn.simpleicons.org/googlechrome" width="32" height="32" alt="Web"> | **Anything else** | Passed to the extractor chain as a best-effort fallback |
 
 The supported sources are the same as in Dream Displays.
@@ -113,14 +113,16 @@ queue (remove any entry, or Skip) and the Sync Group (with a **Remove sync** but
 **Moderation** holds Report and Delete. A **search box** in the tab strip filters the rows as you
 type and marks other tabs that match, and every row has a hover tooltip explaining it.
 
+The pictures below are UI renders, design mockups rather than in-game screenshots. Videos and names
+in them are examples, and in game the menus use Minecraft's own panel and button art.
+
 #### Playback tab
 The video preview with play / pause, seek bar and volume, search and suggestions, and the video and
 audio settings, including Loop, Powered and Audio range.
 
 <div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-playback-render.png" width="760" alt="UI render of the Playback tab"></div>
 
-*UI render of the Playback tab: a design mockup, not an in-game screenshot. Videos and names are
-examples, and in game the menu uses Minecraft's own panel and button art.*
+*The Playback tab (UI render)*
 
 ---
 
@@ -129,8 +131,7 @@ Playback mode (Local, Synced or Broadcast) and Access, which sets who may contro
 
 <div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-access-render.png" width="760" alt="UI render of the Access &amp; sync tab"></div>
 
-*UI render of the Access & sync tab: a design mockup, not an in-game screenshot. In game the menu
-uses Minecraft's own panel and button art.*
+*The Access & sync tab (UI render)*
 
 ---
 
@@ -140,8 +141,7 @@ with the linked display and a **Remove sync** button.
 
 <div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-advanced-render.png" width="760" alt="UI render of the Advanced tab with the queue and Sync Group"></div>
 
-*UI render of the Advanced tab: a design mockup, not an in-game screenshot. Videos and names are
-examples, and in game the menu uses Minecraft's own panel and button art.*
+*The Advanced tab (UI render)*
 
 ---
 
@@ -150,8 +150,7 @@ examples, and in game the menu uses Minecraft's own panel and button art.*
 
 <div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-moderation-render.png" width="760" alt="UI render of the Moderation tab"></div>
 
-*UI render of the Moderation tab: a design mockup, not an in-game screenshot. In game the menu uses
-Minecraft's own panel and button art.*
+*The Moderation tab (UI render)*
 
 ---
 
@@ -169,8 +168,8 @@ Minecraft's own panel and button art.*
 
 ### Sync Groups
 Link two **physically adjacent** displays (touching, or separated by a single wall block) into a
-Sync Group. Playback, seeking, video changes, and the video queue all mirror across both screens,
-while each display keeps its own independent audio range, loop state, and access rules. The menu's
+Sync Group. Playback, seeking, video changes and the video queue all mirror across both screens,
+while each display keeps its own independent audio range, loop state and access rules. The menu's
 Advanced tab shows the linked display and has a **Remove sync** button.
 
 ### Access modes
@@ -192,8 +191,8 @@ be near a display to manage it.
 
 <div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/admin-render.png" width="760" alt="UI render of the Nova Display Admin screen"></div>
 
-*UI render of the Admin screen: a design mockup, not an in-game screenshot. Owners, coordinates and
-links are examples, and in game the screen uses Minecraft's own panel and button art.*
+*The Admin screen (UI render, not an in-game screenshot). Owners, coordinates and links are
+examples.*
 
 ## Commands
 
@@ -234,7 +233,7 @@ Leave out the last part of `loop`, `power`, `audiorange` or `schedule` to see th
 
 ### Sync Groups
 
-- `/display link <display> <other>`: Links two touching displays so they play in sync. `<other>` is the second display's name or id.
+- `/display link <display> <other>`: Links two displays that sit next to each other so they play in sync. `<other>` is the second display's name or id.
 - `/display unlink <display>`: Takes a display out of its Sync Group.
 
 ### Showing or hiding displays
@@ -325,7 +324,7 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 | [#3](https://github.com/ArtelTroyard/nova-display/issues/3), [#7](https://github.com/ArtelTroyard/nova-display/pull/7) | Added the Nova Display settings, including the queue limits, to the generated `config.toml` |
 | [#6](https://github.com/ArtelTroyard/nova-display/pull/6) | Removed bStats usage statistics from the Paper / Folia plugin |
 | [#9](https://github.com/ArtelTroyard/nova-display/pull/9) | Added the AI disclosure to this page |
-| [#16](https://github.com/ArtelTroyard/nova-display/issues/16) | The tabbed display menu: Playback, Access & sync, Advanced and Moderation tabs, the queue list with Skip, and Remove sync |
+| [#16](https://github.com/ArtelTroyard/nova-display/issues/16) | The tabbed display menu: four tabs, the queue list with Skip, and Remove sync |
 
 **Fixes for 1.0.1**
 
@@ -449,14 +448,13 @@ matters to you; bug reports are welcome either way.
 
 ## Credits & attribution
 
-**Dream Displays**, the original mod, its concept, its base architecture, its original branding,
-and its community, was created by **[arnodoelinger](https://github.com/arnodoelinger/dreamdisplays)**.
-The original Dream Displays renders and screenshots are credited to **@WHYSUMI**.
+**Dream Displays** was created by **[arnodoelinger](https://github.com/arnodoelinger/dreamdisplays)**:
+the original mod, its concept and base architecture, its original branding and its community. The
+original Dream Displays renders and screenshots are credited to **@WHYSUMI**.
 
-This repository, **[ArtelTroyard/nova-display](https://github.com/ArtelTroyard/nova-display)**,
-is a **fork**, released as **Nova Display**. Only the
-**rework** found here (the new features, UI, and commands described above) and the Nova Display
-name, logo and red theme are the work of **ArtelTroyard**. Everything else belongs to arnodoelinger
+This repository, **[ArtelTroyard/nova-display](https://github.com/ArtelTroyard/nova-display)**, is a
+fork released as **Nova Display**. Only the rework found here (the new features, UI and commands
+described above) and the Nova Display name, logo and red theme are the work of **ArtelTroyard**. Everything else belongs to arnodoelinger
 and the original Dream Displays project and contributors. Both are licensed under
 [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.en.html#license-text).
 
@@ -465,8 +463,8 @@ The full list of credits is on the **[Credits](https://github.com/ArtelTroyard/n
 Internally the mod still uses the `dreamdisplays` id (permission nodes, data and config folders,
 network channels), so worlds and servers that ran Dream Displays keep working when they switch.
 
-The original creator's links, for the original mod. **Please don't report Nova Display bugs
-there**; they belong to the original project.
+Links for the original mod and its creator. Please don't report Nova Display bugs there, since
+those channels belong to the original project.
 
 - Discord: https://discord.com/invite/uwMMZ2KWk6
 - Modrinth: https://modrinth.com/plugin/dreamdisplays
@@ -504,15 +502,14 @@ The project builds one Minecraft version at a time via [Stonecutter](https://git
 and toolchain versions for its Minecraft version. `versions/active.txt` selects a version locally
 and is not tracked, so changing it affects only your own checkout.
 
-The default is **26.3** because that is the version Nova Display is aimed at. Every other version in
-the list is still selectable and still carries its version guards, but 26.3 is the one the defaults
-are tuned for.
+The default is **26.3**, the version Nova Display is aimed at. Every other version in the list can
+still be selected and keeps its version guards.
 
 ### Notes for the 26.3 default
 
 The Nova Display code touches none of the APIs that moved at 26.2 or 26.3, because the new UI draws through
-the existing `compat/` layer rather than Blaze3D or renderpearl directly. Two build-configuration
-items are worth knowing about:
+the existing `compat/` layer rather than Blaze3D or renderpearl directly. Two build settings to know
+about:
 
 - **LWJGL is pinned for the transformer, from 26.3 up.** Minecraft ships LWJGL 3.4.3 there, whose
   Java-27 multi-release classes the Architectury transformer's bundled ASM cannot read. The Forge

@@ -8,21 +8,21 @@ assignees: ''
 ---
 
 **Describe the bug**
-A clear and concise description of what the bug is.
+What went wrong, in a sentence or two.
 
 **To reproduce**
-Steps to reproduce the behavior...
+The steps that make it happen.
 
 **Expected behavior**
-A clear and concise description of what you expected to happen.
+What you expected to happen instead.
 
 **Screenshots**
-If applicable, add screenshots to help explain your problem.
+If they help, add screenshots or a short clip.
 
 **Other information**
 
-- OS (Windows, macOS, Linux?) and its version
-- Version of Minecraft
-- Type of client (Fabric, NeoForge, etc.)
+- OS (Windows, macOS or Linux) and its version
+- Minecraft version
+- Mod loader or server (Fabric, NeoForge, Forge, Paper or Folia)
 - Nova Display version
-- Attach the client `logs/latest.log` (and the server log for command, sync or Admin screen problems)
+- The client `logs/latest.log` (and the server log for command, sync or Admin screen problems)
