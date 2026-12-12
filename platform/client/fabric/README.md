@@ -13,7 +13,7 @@
 
 - Shared client logic belongs in `platform:client:common`
 - Never copy media / core / api code here
-- Keep `NeoForge`-specific code out of this adapter
+- Keep `NeoForge`- and `Forge`-specific code out of this adapter
 
 ## Purpose
 

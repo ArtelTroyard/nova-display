@@ -37,7 +37,7 @@ Leave out the last part of `loop`, `power`, `audiorange` or `schedule` to see th
 
 ## Sync Groups
 
-- `/display link <display> <other>`: Links two touching displays so they play in sync. `<other>` is the second display's name or id.
+- `/display link <display> <other>`: Links two displays that sit next to each other so they play in sync. `<other>` is the second display's name or id.
 - `/display unlink <display>`: Takes a display out of its Sync Group.
 
 ## Showing or hiding displays
@@ -75,7 +75,7 @@ Example: `/display fullscreen start id this target @a forced`
 
 ## Permissions
 
-Node names come from `ServerConfigModel.kt` and the checks from `VanillaCommandTree.kt` (Fabric, NeoForge, Forge) and `CommandRegistrar.kt` (Paper). They keep the `dreamdisplays.` prefix so permission setups from Dream Displays carry over.
+Permission nodes keep the `dreamdisplays.` prefix, so permission setups from Dream Displays carry over.
 
 Without a permissions plugin such as LuckPerms, each node falls back to "everyone" or "operators". On Fabric, NeoForge and Forge "operators" means op level 2; on Paper it is the server's default for ops.
 

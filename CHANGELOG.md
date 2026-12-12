@@ -18,9 +18,9 @@ Not released yet. These changes are on `main` and ship with the next update.
 
 Released December 11, 2026.
 
-Nova Display is a rework of Dream Displays by
-[ArtelTroyard](https://github.com/ArtelTroyard/nova-display), and this is its first release. It continues
-[Dream Displays](https://github.com/arnodoelinger/dreamdisplays) by arnodoelinger. The original
+Nova Display is [ArtelTroyard](https://github.com/ArtelTroyard/nova-display)'s rework of
+[Dream Displays](https://github.com/arnodoelinger/dreamdisplays) by arnodoelinger, and this is its
+first release. The original
 credits and the [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.en.html#license-text) license
 carry over unchanged. Version numbers restart at 1.0.0. This entry covers everything changed since
 the fork from Dream Displays 1.10.12; older entries are the original project's history.
@@ -120,7 +120,7 @@ the fork from Dream Displays 1.10.12; older entries are the original project's h
 
 ## Known issues
 
-These are fixed in the next update. Workarounds are given where there is one.
+Fixes for these are planned for 1.0.1 and 1.0.2. Workarounds are given where there is one.
 
 - Audio range has no effect while 3D audio is on. Set 3D audio to Off to use it ([#37](https://github.com/ArtelTroyard/nova-display/issues/37))
 - **Enable all** on the Admin screen can leave a display that was playing stuck until someone presses
@@ -133,7 +133,7 @@ These are fixed in the next update. Workarounds are given where there is one.
 - Short or newly uploaded videos can freeze past their end ([#1](https://github.com/ArtelTroyard/nova-display/issues/1)), and YouTube "station"
   streams stutter more than normal live streams ([#2](https://github.com/ArtelTroyard/nova-display/issues/2))
 - `/display help` shows the wrong syntax for some commands; the
-  [Commands](https://github.com/ArtelTroyard/nova-display/wiki/Commands) wiki page is correct
+  [Commands and permissions](https://github.com/ArtelTroyard/nova-display/wiki/Commands-and-Permissions) wiki page is correct
   ([#31](https://github.com/ArtelTroyard/nova-display/issues/31))
 - On Fabric, NeoForge and Forge servers, `/display list mine` and `/display list sync` ignore the page
   number ([#30](https://github.com/ArtelTroyard/nova-display/issues/30))
@@ -1146,9 +1146,9 @@ No changes.
 
 - Fixed video sometimes freezing indefinitely
 - Fixed a `Synced` / `Broadcast` display sometimes getting stuck on "Waiting for video..." forever
-  ([#138](https://github.com/arnodoelinger/dreamdisplays/issue/138))
+  ([#138](https://github.com/arnodoelinger/dreamdisplays/issues/138))
 - Fixed "Unrecoverable stream failure" error when using Iris shaders
-  ([#146](https://github.com/arnodoelinger/dreamdisplays/issue/146))
+  ([#146](https://github.com/arnodoelinger/dreamdisplays/issues/146))
 - Fixed live resume, live quality switches, and stall recovery blocking every other play / pause / seek / etc. action on
   the display for the whole network re-resolve
 - Fixed some videos getting a permanently broken stream (403 Forbidden) instead of falling back to a working one
@@ -1214,7 +1214,7 @@ No changes.
 - Fixed a reported video duration being trusted from any player anywhere on the server
 - Fixed the Picture-in-Picture pin packet being able to flood the server with disk writes
 - Now fullscreen command flags are fixed to stop command-tree blowup on join
-  ([#164](https://github.com/arnodoelinger/dreamdisplays/issue/164))
+  ([#164](https://github.com/arnodoelinger/dreamdisplays/issues/164))
 - Fixed displays removed by the startup material-validation sweep not telling online players to forget them, leaving
   ghost displays until reconnect
 - Fixed deleted displays leaking their legacy v1 sync state, which kept being carried by the periodic broadcast
@@ -1242,7 +1242,7 @@ No changes.
 
 ### Fixes
 
-- Fixed explosion display protection mixin crash ([#161](https://github.com/arnodoelinger/dreamdisplays/issue/161))
+- Fixed explosion display protection mixin crash ([#161](https://github.com/arnodoelinger/dreamdisplays/issues/161))
 
 # 1.9.0 Preview 4
 
@@ -1294,7 +1294,7 @@ No changes.
   self-exploding blocks (beds, respawn anchors)
 - Fixed HTTP responses (media metadata, thumbnails, resolved segments) being buffered into memory with no size limit
 - Fixed Velocity / proxy disconnect from unsynced fullscreen command argument type
-  ([#138](https://github.com/arnodoelinger/dreamdisplays/issue/153))
+  ([#138](https://github.com/arnodoelinger/dreamdisplays/issues/153))
 
 # 1.9.0 Preview 3
 
@@ -1342,9 +1342,9 @@ No changes.
 ### Fixes
 
 - Fixed "Unrecoverable stream failure" error when using Iris shaders
-  ([#146](https://github.com/arnodoelinger/dreamdisplays/issue/146))
+  ([#146](https://github.com/arnodoelinger/dreamdisplays/issues/146))
 - Fixed a `Synced` / `Broadcast` display sometimes getting stuck on "Waiting for video..." forever
-  ([#138](https://github.com/arnodoelinger/dreamdisplays/issue/138))
+  ([#138](https://github.com/arnodoelinger/dreamdisplays/issues/138))
 - Fixed disappearing video preview when pausing and returning to the menu
 - Fixed video sometimes freezing indefinitely
 - Fixed disappearing suggestions in some cases after a stutter / lag spike, requiring a seek to unstick it
@@ -1357,7 +1357,7 @@ No changes.
 ### Fixes
 
 - Fixed crash on `Fabric` 1.21.11 caused by invalid `BareTokenArgumentType` registration
-  ([#137](https://github.com/arnodoelinger/dreamdisplays/issue/137))
+  ([#137](https://github.com/arnodoelinger/dreamdisplays/issues/137))
 - Use more Kotlin analogues instead of Java imports
 - Optimized imports
 

@@ -42,7 +42,7 @@ Minecraft's own panel and button art.*
 | Access | Who may control the display: see below |
 | **Loop** *(new)* | Replay from the start when the video ends. Off by default; locked while a live stream plays |
 | **Powered** *(new)* | Turn the display off without losing its place. Locked during a watch party or broadcast |
-| **Audio range** *(new)* | How far away the display can be heard, 8–128 blocks, or **Auto** for each player's own setting |
+| **Audio range** *(new)* | How far away the display can be heard, 8 to 128 blocks, or **Auto** for each player's own setting |
 
 The **search box** in the tab strip filters the rows as you type and marks other tabs that match. Every row has a **↺** button that
 resets it, and a tooltip when you hover it.
