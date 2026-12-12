@@ -14,8 +14,8 @@ import java.net.URI
 import kotlin.math.sin
 
 /**
- * The "Dream Displays x.y.z" label in the screen corner. Shows a bouncing update arrow when a newer
- * version exists and opens the Modrinth page when clicked in that state.
+ * The "Nova Display x.y.z" label in the screen corner. Shows a bouncing update arrow when a newer
+ * version exists and opens the GitHub releases page when clicked in that state.
  */
 class ModTitleLabel {
     private val openedAtMs: Long = System.currentTimeMillis()

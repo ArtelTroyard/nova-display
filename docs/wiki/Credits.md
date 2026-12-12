@@ -5,9 +5,10 @@
 Toffikk and the original project's contributors and translators. Original renders and screenshots
 are credited to **@WHYSUMI**.
 
-**Nova Display** is a fork by **ArtelTroyard**: the rework (the Admin screen, Sync
+**Nova Display** is a fork by **ArtelTroyard**. The rework (the tabbed menu, the Admin screen, Sync
 Groups, the video queue, the Loop / Powered / Audio range controls, the Server Staff access level,
-and the fixes and packaging around them) is theirs. Everything else is the original project's work.
+and the fixes and packaging around them) and the Nova Display name, logo and red theme are
+ArtelTroyard's work. Everything else is the original project's work.
 
 ## The original project
 - Repository: https://github.com/arnodoelinger/dreamdisplays

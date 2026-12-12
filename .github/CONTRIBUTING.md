@@ -36,5 +36,4 @@ Thanks for helping make Nova Display better.
 - Fabric Loom: https://maven.fabricmc.net/fabric-loom/fabric-loom.gradle.plugin/
 - NeoForge Moddev: https://plugins.gradle.org/plugin/net.neoforged.moddev
 - NeoForge Client: https://neoforged.net/
-- Quilt: https://github.com/QuiltMC/quilt-loader/tags
 - Paper: https://jd.papermc.io/paper/26.3/
