@@ -29,18 +29,18 @@ The fixes below come from that test and earlier reports.
 | [#31](https://github.com/ArtelTroyard/nova-display/issues/31) | The in-game `/display help` shows the wrong command syntax |
 | [#36](https://github.com/ArtelTroyard/nova-display/issues/36) | Move the internal `dreamdisplays` folders and permission names to Nova's own, with an automatic migration |
 | [#37](https://github.com/ArtelTroyard/nova-display/issues/37) | Audio range has no effect while 3D audio is on |
-| [#38](https://github.com/ArtelTroyard/nova-display/issues/38) | Enable all on the Admin screen doesn't restart displays that were playing |
 | [#39](https://github.com/ArtelTroyard/nova-display/issues/39) | Linked displays don't follow pause or power, and locked displays refuse a sync |
 | [#40](https://github.com/ArtelTroyard/nova-display/issues/40) | A synced display starts a new video at the previous video's time |
 | [#48](https://github.com/ArtelTroyard/nova-display/issues/48) | A second Sync Group sometimes doesn't stay in sync |
-| [#41](https://github.com/ArtelTroyard/nova-display/issues/41) | The Up next row overflows the display settings panel |
-| [#42](https://github.com/ArtelTroyard/nova-display/issues/42) | Long hover hints run off the screen |
 
 **Fixes for 1.0.2**
 
 | Issue | What it fixes |
 |---|---|
 | [#50](https://github.com/ArtelTroyard/nova-display/issues/50) | The video picker's scrollbar jumps while dragging |
+| [#38](https://github.com/ArtelTroyard/nova-display/issues/38) | Enable all on the Admin screen doesn't restart displays that were playing |
+| [#41](https://github.com/ArtelTroyard/nova-display/issues/41) | The Up next row overflows the display settings panel |
+| [#42](https://github.com/ArtelTroyard/nova-display/issues/42) | Long hover hints run off the screen |
 
 **New features for 1.1.0** (the scope isn't final; ratings and dates are on the project board)
 

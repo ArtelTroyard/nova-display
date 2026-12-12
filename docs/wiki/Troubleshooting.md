@@ -35,12 +35,9 @@ A known issue in 1.0.0 ([#39](https://github.com/ArtelTroyard/nova-display/issue
 unpause or power, and a **Locked** display refuses the sync. Set both displays to a less strict
 access level and play the video again to bring them back in step.
 
-## The server log says "No releases found on GitHub"
-Harmless. The update checker only counts full releases, and Nova Display 1.0.0 is still a pre-release.
-
 ## Intel Macs
 Video plays normally, through the bundled FFmpeg player. The 1.0.0 files don't include the faster
-native decoder for Intel Macs. It has been restored and ships with the next release
+native decoder for Intel Macs. It has been restored and ships with 1.0.1
 ([#5](https://github.com/ArtelTroyard/nova-display/issues/5)).
 
 ## Reporting a bug
