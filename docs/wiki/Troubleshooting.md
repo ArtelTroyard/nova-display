@@ -26,6 +26,15 @@ running Nova Display too.
 They must touch or sit exactly one wall block apart, neither can already be linked, and you may be
 at your Sync Group limit (2 by default). The chat message says which.
 
+## Audio range doesn't change how far a display can be heard
+A known issue in 1.0.0 ([#37](https://github.com/ArtelTroyard/nova-display/issues/37)): the range is ignored while **3D audio** is on. Until it's
+fixed, set 3D audio to **Off** in the Playback tab and the range works again.
+
+## Linked displays don't pause or power off together
+A known issue in 1.0.0 ([#39](https://github.com/ArtelTroyard/nova-display/issues/39)): a Sync Group only follows a newly played video, not pause,
+unpause or power, and a **Locked** display refuses the sync. Set both displays to a less strict
+access level and play the video again to bring them back in step.
+
 ## The server log says "No releases found on GitHub"
 Harmless. The update checker only counts full releases, and Nova Display 1.0.0 is still a pre-release.
 
