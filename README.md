@@ -3,7 +3,7 @@
 </div>
 <div align="center">
   <img src="https://img.shields.io/badge/Minecraft-1.18.2--26.4-6c5ce7?style=for-the-badge&logo=minecraft&logoColor=white" alt="Minecraft Version">
-  <img src="https://img.shields.io/badge/Release-1.0.0%20pre--release-510000?style=for-the-badge" alt="Release">
+  <img src="https://img.shields.io/badge/Release-1.0.0-510000?style=for-the-badge" alt="Release">
   <img src="https://img.shields.io/badge/Mod%20Loader-Fabric%20%7C%20NeoForge%20%7C%20Forge%20%7C%20Paper%20%7C%20Folia-0984e3?style=for-the-badge" alt="Platforms">
   <a href="https://github.com/ArtelTroyard/nova-display#ai-disclosure"><img src="https://img.shields.io/badge/AI-Assisted-e67e22?style=for-the-badge" alt="AI-assisted: see AI disclosure"></a>
 </div>
@@ -25,8 +25,10 @@ display on your server from one screen.
 **[Project board](https://github.com/users/ArtelTroyard/projects/3)** ·
 **[Credits](https://github.com/ArtelTroyard/nova-display/wiki/Credits)**
 
-> **Status: live-tested.** 1.0.0 passed a live server test with a real Fabric 26.3 client on
-> December 11, 2026. The bugs it found are listed under
+> **Status: released.** Nova Display 1.0.0 is out, after a live server test with a real Fabric 26.3
+> client on December 11, 2026. Download it from
+> [GitHub Releases](https://github.com/ArtelTroyard/nova-display/releases/latest); the CurseForge
+> file is still in CurseForge's review. Known bugs are listed under
 > [Roadmap](https://github.com/ArtelTroyard/nova-display#roadmap). See
 > [Build status](https://github.com/ArtelTroyard/nova-display#build-status).
 
