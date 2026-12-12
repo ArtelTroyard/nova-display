@@ -1,3 +1,19 @@
+# Nova Display 1.0.1 (unreleased)
+
+Not released yet. These changes are on `main` and ship with the next update.
+
+## Client
+
+### Improvements
+
+- The mod icon is now the official Nova Display logo
+  ([#82](https://github.com/ArtelTroyard/nova-display/issues/82))
+
+### Fixes
+
+- Intel Macs get the native video decoder again, built from FFmpeg in CI now that Homebrew no
+  longer ships Intel Mac builds ([#5](https://github.com/ArtelTroyard/nova-display/issues/5))
+
 # Nova Display 1.0.0
 
 Released December 11, 2026.

@@ -7,5 +7,8 @@ The CurseForge project page uses the description editor's **Markdown** mode, and
 - drop HTML comments, and turn the centered `<div><img></div>` images into Markdown images
 - make relative links and `#section` links absolute GitHub URLs
 
+Avoid `<`, `>` and `&` inside README table cells: the CurseForge editor escapes them again on every save
+(`>=` turned into `&amp;amp;gt;=` on the live page), so write them out in words instead.
+
 `curseforge-description.html` is an HTML rendering of the README made by `python3 docs/make-curseforge-description.py`
 (needs the `markdown` package). Use it as a reference or for an editor in HTML mode.
