@@ -8,6 +8,12 @@ name: Boot test
 # then boots this build on the same world and checks the row survives the
 # Nova Display column migrations.
 #
+# Each job runs only for the loaders the chosen version has in versions.json, so one
+# workflow covers every version: Fabric and NeoForge from 1.21.1 up, Fabric and Forge
+# for 1.18.2 to 1.20.1, and the 1.20.1 Paper build bundled into the one Paper jar.
+# Versions whose java.version is 17 (1.18.2 to 1.20.1) boot on Java 17, the Java their
+# servers run; every newer version keeps booting on Java 25.
+#
 # Run it by hand with the id of a finished CI run:
 #   gh workflow run boot-test.yml -f ci_run_id=<id>
 on:
@@ -25,8 +31,56 @@ permissions:
   actions: read
 
 jobs:
+  plan:
+    name: Plan ${{ inputs.mc }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      java: ${{ steps.plan.outputs.java }}
+      fabric: ${{ steps.plan.outputs.fabric }}
+      neoforge: ${{ steps.plan.outputs.neoforge }}
+      forge: ${{ steps.plan.outputs.forge }}
+      paper_legacy: ${{ steps.plan.outputs.paper_legacy }}
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          fetch-depth: 1
+
+      - name: Read versions.json
+        id: plan
+        env:
+          MC: ${{ inputs.mc }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+
+          with open("versions.json") as f:
+              versions = json.load(f)["versions"]
+          mc = os.environ["MC"]
+          if mc not in versions:
+              raise SystemExit(f"{mc} is not in versions.json; known versions: {sorted(versions)}")
+          props = versions[mc]
+
+          # 1.18.2 to 1.20.1 (java.version 17) boot on Java 17, the Java the README lists for them.
+          # Newer versions keep booting on Java 25, as they always have.
+          java = "17" if props.get("java.version") == "17" else "25"
+          plan = {
+              "java": java,
+              "fabric": str("fabric.api.version" in props).lower(),
+              "neoforge": str("neoforge.version" in props).lower(),
+              "forge": str("forge.version" in props).lower(),
+              "paper_legacy": str(props.get("paper.standalone") == "true").lower(),
+          }
+          print(plan)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              for k, v in plan.items():
+                  f.write(f"{k}={v}\n")
+          PY
+
   fabric:
     name: Fabric ${{ inputs.mc }} dedicated server
+    needs: plan
+    if: needs.plan.outputs.fabric == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -36,7 +90,7 @@ jobs:
 
       - uses: actions/setup-java@v5.2.0
         with:
-          java-version: 25
+          java-version: ${{ needs.plan.outputs.java }}
           distribution: temurin
 
       - name: Download CI jars
@@ -134,6 +188,8 @@ jobs:
 
   neoforge:
     name: NeoForge ${{ inputs.mc }} dedicated server
+    needs: plan
+    if: needs.plan.outputs.neoforge == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -143,7 +199,7 @@ jobs:
 
       - uses: actions/setup-java@v5.2.0
         with:
-          java-version: 25
+          java-version: ${{ needs.plan.outputs.java }}
           distribution: temurin
 
       - name: Download CI jars
@@ -182,6 +238,64 @@ jobs:
         uses: actions/upload-artifact@v7.0.1
         with:
           name: boot-logs-neoforge-${{ inputs.mc }}
+          path: |
+            boot-*.log
+            server/logs/
+            server/crash-reports/
+          if-no-files-found: ignore
+
+  forge:
+    name: Forge ${{ inputs.mc }} dedicated server
+    needs: plan
+    if: needs.plan.outputs.forge == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-java@v5.2.0
+        with:
+          java-version: ${{ needs.plan.outputs.java }}
+          distribution: temurin
+
+      - name: Download CI jars
+        uses: actions/download-artifact@v8.0.1
+        with:
+          name: build-jars-${{ inputs.mc }}
+          path: jars
+          run-id: ${{ inputs.ci_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Install Forge server
+        env:
+          MC: ${{ inputs.mc }}
+        run: |
+          set -euo pipefail
+          fv=$(python3 -c "import json;print(json.load(open('versions.json'))['versions']['$MC'].get('forge.version',''))")
+          if [ -z "$fv" ]; then echo "No Forge for $MC"; exit 1; fi
+          mkdir -p server/mods
+          curl -fsSL -o installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/$fv/forge-$fv-installer.jar"
+          (cd server && java -jar ../installer.jar --installServer)
+          cp $(ls jars/novadisplay-forge-$MC-*.jar | head -n1) server/mods/
+          echo "eula=true" > server/eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > server/server.properties
+          ls server
+
+      - name: Boot Nova Display
+        env:
+          CONSOLE_CMDS: |
+            display help
+            display list
+            display stats
+        run: .github/boot-test/boot.sh forge bash run.sh nogui
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: boot-logs-forge-${{ inputs.mc }}
           path: |
             boot-*.log
             server/logs/
@@ -244,6 +358,66 @@ jobs:
         uses: actions/upload-artifact@v7.0.1
         with:
           name: boot-logs-${{ matrix.project }}
+          path: |
+            boot-*.log
+            server/logs/
+            server/crash-reports/
+          if-no-files-found: ignore
+
+  paper-legacy:
+    name: Paper ${{ inputs.mc }} server (legacy plugin build)
+    needs: plan
+    if: needs.plan.outputs.paper_legacy == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-java@v5.2.0
+        with:
+          java-version: ${{ needs.plan.outputs.java }}
+          distribution: temurin
+
+      # The 1.20.1 classes ship inside the one Paper jar (see platform/server/build.gradle.kts), which
+      # is built in the Java 21 build, so the jar comes from whichever build-jars artifact carries it.
+      - name: Download CI jars
+        uses: actions/download-artifact@v8.0.1
+        with:
+          pattern: build-jars-*
+          path: jars
+          merge-multiple: true
+          run-id: ${{ inputs.ci_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Set up server
+        env:
+          MC: ${{ inputs.mc }}
+        run: |
+          set -euo pipefail
+          read -r version url < <(python3 .github/boot-test/papermc.py paper "$MC")
+          echo "paper $version: $url"
+          mkdir -p server/plugins
+          curl -fsSL -o server/server.jar "$url"
+          cp jars/novadisplay-paper-*.jar server/plugins/
+          ls server/plugins
+          echo "eula=true" > server/eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > server/server.properties
+
+      - name: Boot Nova Display
+        env:
+          CONSOLE_CMDS: |
+            display help
+            display list
+            display stats
+        run: .github/boot-test/boot.sh paper-${{ inputs.mc }} java -Xmx3G -jar server.jar --nogui
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: boot-logs-paper-${{ inputs.mc }}
           path: |
             boot-*.log
             server/logs/
