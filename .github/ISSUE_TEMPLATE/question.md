@@ -7,6 +7,9 @@ assignees: ''
 
 ---
 
+<!-- Adapted from the Question template in Dream Displays by arnodoelinger
+(https://github.com/arnodoelinger/dreamdisplays), LGPL-3.0. -->
+
 **Your question**
 What you want to know, in a sentence or two.
 
