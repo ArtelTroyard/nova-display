@@ -1,5 +1,5 @@
 <div align="center">
-  <a href="https://github.com/ArtelTroyard/nova-display"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/images/nova-display-banner.jpg" width="900" alt="Nova Display"></a>
+  <a href="https://github.com/ArtelTroyard/nova-display"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/images/nova-display-banner.jpg" width="900" alt="Nova Display: a Minecraft village gathered around a big outdoor screen"></a>
 </div>
 <div align="center">
   <img src="https://img.shields.io/badge/Minecraft-1.18.2--26.4-6c5ce7?style=for-the-badge&logo=minecraft&logoColor=white" alt="Minecraft Version">
@@ -36,6 +36,8 @@ Nova Display continues **[Dream Displays](https://github.com/arnodoelinger/dream
 **arnodoelinger**, under the same LGPL-3.0 license. See
 [Credits & attribution](https://github.com/ArtelTroyard/nova-display#credits--attribution).
 
+<div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/images/nova-display-living-room.jpg" width="900" alt="Render of friends on a couch watching a Nova Display wall screen in a Minecraft living room"></div>
+
 ---
 
 ## Features
@@ -52,6 +54,8 @@ Nova Display continues **[Dream Displays](https://github.com/arnodoelinger/dream
 - **Admin screen.** `/display admin` lists every display on the server, with remote power, loop and
   delete controls.
 - **Drop-in upgrade.** Worlds, configs and permission nodes from Dream Displays keep working.
+
+<div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/images/nova-display-cinema.jpg" width="900" alt="Render of a Minecraft cinema with a full audience in front of a large Nova Display screen"></div>
 
 ## Supported sources
 
@@ -450,7 +454,8 @@ matters to you; bug reports are welcome either way.
 
 **Dream Displays** was created by **[arnodoelinger](https://github.com/arnodoelinger/dreamdisplays)**:
 the original mod, its concept and base architecture, its original branding and its community. The
-original Dream Displays renders and screenshots are credited to **@WHYSUMI**.
+original Dream Displays renders and screenshots are credited to
+**[@WHYSUMI](https://namemc.com/profile/WHYSUMI.1)**.
 
 This repository, **[ArtelTroyard/nova-display](https://github.com/ArtelTroyard/nova-display)**, is a
 fork released as **Nova Display**. Only the rework found here (the new features, UI and commands

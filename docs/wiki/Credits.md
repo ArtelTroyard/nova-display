@@ -3,7 +3,7 @@
 **Dream Displays** (the original mod, its concept, architecture, original branding and community) was created by
 **[arnodoelinger](https://github.com/arnodoelinger/dreamdisplays)**, with INotSleep, Kolyakot33,
 Toffikk and the original project's contributors and translators. Original renders and screenshots
-are credited to **@WHYSUMI**.
+are credited to **[@WHYSUMI](https://namemc.com/profile/WHYSUMI.1)**.
 
 **Nova Display** is a fork by **ArtelTroyard**. The rework (the tabbed menu, the Admin screen, Sync
 Groups, the video queue, the Loop / Powered / Audio range controls, the Server Staff access level,
