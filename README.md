@@ -36,6 +36,10 @@ Nova Display continues **[Dream Displays](https://github.com/arnodoelinger/dream
 **arnodoelinger**, under the same LGPL-3.0 license. See
 [Credits & attribution](https://github.com/ArtelTroyard/nova-display#credits--attribution).
 
+Hang a screen in your base and watch with whoever drops by. In **Synced** mode everyone sees the
+same moment, pauses and seeks included, and each display's **Audio range** sets how far its sound
+carries, so the next room stays quiet.
+
 <div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/images/nova-display-living-room.jpg" width="900" alt="Render of friends on a couch watching a Nova Display wall screen in a Minecraft living room"></div>
 
 ---
@@ -54,6 +58,10 @@ Nova Display continues **[Dream Displays](https://github.com/arnodoelinger/dream
 - **Admin screen.** `/display admin` lists every display on the server, with remote power, loop and
   delete controls.
 - **Drop-in upgrade.** Worlds, configs and permission nodes from Dream Displays keep working.
+
+Nova Display scales up to a full night out. Line up the evening's videos in the queue, link a
+second screen beside it with a Sync Group, keep the main screen in staff hands with **Server Staff**
+access, or set a lobby screen to **Broadcast** so nobody can pause it.
 
 <div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/images/nova-display-cinema.jpg" width="900" alt="Render of a Minecraft cinema with a full audience in front of a large Nova Display screen"></div>
 
