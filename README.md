@@ -94,6 +94,11 @@ The supported sources are the same as in Dream Displays.
 
 Every feature works the same whichever client and server combination you run.
 
+Two 1.0.0 server files don't start yet: Fabric 1.18.2 on a dedicated server
+([#107](https://github.com/ArtelTroyard/nova-display/issues/107)) and the Paper plugin on Paper older
+than 1.21.11 ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)). Use Forge for a 1.18.2
+server, and Paper 1.21.11 or newer for the plugin.
+
 1. Install the jar for your loader and Minecraft version on the client, and the plugin or mod on the
    server.
 2. Build a flat wall from **black concrete** (slabs and stairs of it count too).

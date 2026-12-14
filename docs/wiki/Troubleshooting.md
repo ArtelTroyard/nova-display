@@ -40,9 +40,11 @@ Two known issues in the 1.0.0 files, found by the automated server boot tests
 ([PR 96](https://github.com/ArtelTroyard/nova-display/pull/96)):
 
 - The Fabric 1.18.2 jar stops a dedicated server at startup with a `NoClassDefFoundError` for a
-  Fabric API networking class. Fabric 1.19.4 and newer, and Forge 1.18.2, start normally.
-- The Paper plugin only loads on Paper 1.21.11 and newer. Paper 1.20.1 refuses it because the plugin
-  asks for API version 1.21.11; older Paper versions are expected to refuse it the same way.
+  Fabric API networking class ([#107](https://github.com/ArtelTroyard/nova-display/issues/107)).
+  Fabric 1.19.4 and newer, and Forge 1.18.2, start normally.
+- The Paper plugin only loads on Paper 1.21.11 and newer
+  ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)). Paper 1.20.1 refuses it because
+  the plugin asks for API version 1.21.11; older Paper versions are expected to refuse it the same way.
 
 Until a fix ships, use Forge for a 1.18.2 server, and run the Paper plugin on Paper 1.21.11 or newer.
 
