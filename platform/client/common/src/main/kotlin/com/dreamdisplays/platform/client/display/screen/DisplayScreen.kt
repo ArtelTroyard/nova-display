@@ -61,6 +61,7 @@ import com.dreamdisplays.platform.client.ui.DisplayMenu
 import com.dreamdisplays.platform.client.ui.widgets.SuggestionsController
 import com.dreamdisplays.platform.client.compat.minecraft.client.Screens
 import com.dreamdisplays.shared.capability.ServerFeature
+import com.dreamdisplays.shared.playback.AudioRangeGain
 import com.dreamdisplays.shared.playback.FullscreenMode
 import com.dreamdisplays.shared.playback.PlaybackContext
 import com.dreamdisplays.shared.playback.PlaybackPermissions
@@ -662,7 +663,8 @@ class DisplayScreen(
      */
     fun tick(pos: BlockPos) {
         val distance = getDistanceToScreen(pos)
-        mediaPlayer?.tick(distance, maxAudibleRadius())
+        val maxRadius = maxAudibleRadius()
+        mediaPlayer?.tick(distance, maxRadius)
         restoreAudioTrackIfPending()
         restoreSubtitleTrackIfPending()
         publishStartedFlip()
@@ -673,17 +675,20 @@ class DisplayScreen(
         }
         if (ClientState.current.config.audioAcoustics == AcousticQuality.OFF) return
         val plane = sourcePlane()
+        // The 3D path has its own distance falloff and never sees the legacy attenuation, so the
+        // display's Audio range (and this viewer's max audible radius) is applied here as a cap.
+        val rangeGain = AudioRangeGain.of(distance, maxRadius).toFloat()
         val probed = acousticTracker.update(
             tier = ClientState.current.config.audioAcoustics,
             enabled = !displayMode.isPoppedOut && acousticsEnabled,
-            silent = muted || focusMuted || volume <= 0f,
+            silent = muted || focusMuted || volume <= 0f || rangeGain <= 0f,
             distance = distance,
         ) { resolveProbe(plane) }
         DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.updateSource(
             uuid,
             SourceAcousticState(
                 plane = plane,
-                userVolume = volume,
+                userVolume = volume * rangeGain,
                 muted = muted || focusMuted,
                 bypassSpatial = displayMode.isPoppedOut,
                 acousticsEnabled = acousticsEnabled,
