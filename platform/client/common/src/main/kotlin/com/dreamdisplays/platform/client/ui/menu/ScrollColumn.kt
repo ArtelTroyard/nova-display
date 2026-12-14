@@ -1,0 +1,134 @@
+// Nova Display: written by Artel Troyard (ArtelTroyard). Builds on Dream Displays by arnodoelinger; LGPL-3.0.
+package com.dreamdisplays.platform.client.ui.menu
+
+import com.dreamdisplays.core.ui.UiRect
+import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
+import com.dreamdisplays.platform.client.ui.kit.UiTheme
+
+/**
+ * A vertical list of blocks (section headings, setting cards, the video preview...) that scrolls
+ * one whole block at a time.
+ *
+ * Only blocks that fit completely inside the area are drawn, so nothing is ever half-drawn over
+ * the tab strip or the footer and no clipping is needed on any Minecraft version. A block that is
+ * scrolled out of view, or filtered away, is told to hide its widgets through [Item.hide].
+ */
+class ScrollColumn {
+    /**
+     * One block.
+     *
+     * @param measure height in pixels for a given width.
+     * @param draw draws the block and places its widgets into the given rect.
+     * @param hide hides the block's widgets (called whenever the block isn't drawn this frame).
+     * @param visible `false` drops the block from the list entirely (filtered, or hidden by state).
+     */
+    class Item(
+        val measure: (width: Int) -> Int,
+        val draw: (g: GuiGraphicsCompat, rect: UiRect) -> Unit,
+        val hide: () -> Unit = {},
+        val visible: () -> Boolean = { true },
+    )
+
+    var items: List<Item> = emptyList()
+
+    private var first = 0
+
+    /** Index (in [items]) of the topmost block drawn last frame, or -1 when nothing was drawn. */
+    var firstDrawn: Int = -1
+        private set
+
+    /** Whether the last frame had blocks below the visible area. */
+    var hasMoreBelow: Boolean = false
+        private set
+
+    private var lastArea: UiRect? = null
+
+    /** The visible block indexes as of the last frame; [Item.visible] can't be re-read between frames. */
+    private var lastShown: List<Int> = emptyList()
+
+    /** Draws as many whole blocks as fit into [area], starting at the scroll position. */
+    fun render(g: GuiGraphicsCompat, area: UiRect) {
+        lastArea = area
+        val contentW = area.w - SCROLLBAR_W - SCROLLBAR_GAP
+        // Read every block's visibility before any block hides its widgets: a hidden control would
+        // otherwise make its own card look filtered away.
+        val shown = items.indices.filter { items[it].visible() }
+        lastShown = shown
+        items.indices.filter { it !in shown }.forEach { items[it].hide() }
+        if (shown.isEmpty()) {
+            firstDrawn = -1
+            hasMoreBelow = false
+            return
+        }
+
+        // Never scroll so far that the area ends up half empty: find the last start position from
+        // which the remaining blocks still fill the area.
+        val heights = shown.associateWith { items[it].measure(contentW) }
+        var maxStart = shown.size - 1
+        var fill = 0
+        for (pos in shown.indices.reversed()) {
+            fill += heights.getValue(shown[pos]) + GAP
+            if (fill - GAP > area.h) break
+            maxStart = pos
+        }
+        var startPos = shown.indexOfFirst { it >= first }.let { if (it < 0) shown.size - 1 else it }
+        startPos = startPos.coerceAtMost(maxStart)
+        first = shown[startPos]
+
+        var y = area.y
+        var lastDrawnPos = startPos - 1
+        for ((pos, index) in shown.withIndex()) {
+            val item = items[index]
+            val h = heights.getValue(index)
+            if (pos < startPos || y + h > area.bottom) {
+                item.hide()
+                continue
+            }
+            item.draw(g, UiRect(area.x, y, contentW, h))
+            y += h + GAP
+            lastDrawnPos = pos
+        }
+        firstDrawn = if (lastDrawnPos >= startPos) shown[startPos] else -1
+        hasMoreBelow = lastDrawnPos < shown.size - 1
+        drawScrollbar(g, area, startPos, lastDrawnPos, shown.size)
+    }
+
+    /** Scrolls by [steps] blocks (positive = down). Returns false if the mouse isn't over the column. */
+    fun scroll(mouseX: Int, mouseY: Int, steps: Int): Boolean {
+        val area = lastArea ?: return false
+        if (!area.contains(mouseX, mouseY)) return false
+        val shown = lastShown
+        if (shown.isEmpty()) return true
+        val pos = shown.indexOfFirst { it >= first }.let { if (it < 0) 0 else it }
+        val target = (pos + steps).coerceIn(0, shown.size - 1)
+        // Scrolling down stops once the last block is on screen (render clamps the same way).
+        if (steps > 0 && !hasMoreBelow) return true
+        first = shown[target]
+        return true
+    }
+
+    /** Scrolls so the block at [index] is the topmost one (as far as the list allows). */
+    fun scrollTo(index: Int) {
+        first = index.coerceIn(0, (items.size - 1).coerceAtLeast(0))
+    }
+
+    /** Jumps back to the top (e.g. when the settings search text changes). */
+    fun reset() {
+        first = 0
+    }
+
+    private fun drawScrollbar(g: GuiGraphicsCompat, area: UiRect, startPos: Int, endPos: Int, count: Int) {
+        if (startPos == 0 && endPos >= count - 1) return
+        val x = area.right - SCROLLBAR_W
+        g.fill(x, area.y, area.right, area.bottom, UiTheme.SCROLLBAR_TRACK)
+        val top = area.y + area.h * startPos / count
+        val bottom = area.y + area.h * (endPos + 1) / count
+        g.fill(x, top, area.right, bottom.coerceAtLeast(top + 6), UiTheme.SCROLLBAR_THUMB)
+    }
+
+    private companion object {
+        const val GAP = 6
+        const val SCROLLBAR_W = 3
+        const val SCROLLBAR_GAP = 5
+    }
+}
