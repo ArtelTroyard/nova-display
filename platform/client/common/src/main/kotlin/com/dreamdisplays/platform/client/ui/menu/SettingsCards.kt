@@ -12,7 +12,7 @@ import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.ui.kit.drawOutline
 import com.dreamdisplays.platform.client.ui.kit.shown
 import net.minecraft.ChatFormatting
-import net.minecraft.client.Font
+import net.minecraft.client.gui.Font
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.TextColor
