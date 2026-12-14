@@ -44,16 +44,30 @@ object TimelineManager {
      * Applies a client playback intent to a `SYNCED` display. Returns true when it was permitted, applied, and
      * rebroadcast;
      * false otherwise.
+     *
+     * [syncGroupEcho] marks the copy of an already-applied intent sent on to a linked Sync Group
+     * sibling. It skips the per-player throttle and the nearby check, which the original intent
+     * already passed: the throttle is keyed by player, so without this the echo, sent in the same
+     * tick, was always dropped and the sibling never followed play / pause / seek (#39). The
+     * sender must still be allowed to control the sibling.
      */
-    fun onCommand(display: DisplayData, senderId: UUID, action: PlaybackAction, positionMs: Long): Boolean {
+    fun onCommand(
+        display: DisplayData,
+        senderId: UUID,
+        action: PlaybackAction,
+        positionMs: Long,
+        syncGroupEcho: Boolean = false,
+    ): Boolean {
         if (display.mode != PlaybackMode.SYNCED || WatchPartyManager.hasSession(display.id)) return false
         val ctx = PlaybackContexts.of(
             display, senderId, transport.isAdmin(senderId),
             { transport.isTerritoryMember(display, senderId) },
         )
         if (!PlaybackPermissions.canPlayPause(ctx)) return false
-        if (!commandThrottle.tryAcquire(senderId, COMMAND_COOLDOWN_MS)) return false
-        if (senderId !in transport.nearbyPlayerIds(display)) return false
+        if (!syncGroupEcho) {
+            if (!commandThrottle.tryAcquire(senderId, COMMAND_COOLDOWN_MS)) return false
+            if (senderId !in transport.nearbyPlayerIds(display)) return false
+        }
 
         val now = transport.nowMs()
         startHolds.remove(display.id)

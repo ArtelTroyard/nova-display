@@ -78,6 +78,16 @@ class PlaybackCoreTest {
     }
 
     @Test
+    fun ownerAndStaffCanGroupLockedAndBroadcastDisplays() {
+        assertTrue(PlaybackPermissions.canLink(ctx(PlaybackMode.SYNCED, owner = true, locked = true)))
+        assertTrue(PlaybackPermissions.canLink(ctx(PlaybackMode.BROADCAST, owner = true)))
+        assertTrue(PlaybackPermissions.canLink(ctx(PlaybackMode.BROADCAST, admin = true)))
+        assertFalse(PlaybackPermissions.canLink(ctx(PlaybackMode.BROADCAST)))
+        assertFalse(PlaybackPermissions.canLink(ctx(PlaybackMode.SYNCED, locked = false)))
+        assertFalse(PlaybackPermissions.canLink(ctx(PlaybackMode.WATCH_PARTY, owner = true, party = true)))
+    }
+
+    @Test
     fun startWatchPartyRespectsLock() {
         assertTrue(PlaybackPermissions.canStartWatchParty(ctx(PlaybackMode.SYNCED, owner = false, locked = false)))
         assertFalse(PlaybackPermissions.canStartWatchParty(ctx(PlaybackMode.SYNCED, owner = false, locked = true)))

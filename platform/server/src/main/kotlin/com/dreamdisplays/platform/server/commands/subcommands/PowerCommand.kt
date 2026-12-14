@@ -12,6 +12,7 @@ import com.dreamdisplays.platform.server.meta.Scheduler.runAsync
 import com.dreamdisplays.core.server.meta.ServerCoroutines
 import com.dreamdisplays.core.server.utils.ServerMessage
 import com.dreamdisplays.platform.server.playback.PlaybackContexts
+import com.dreamdisplays.platform.server.utils.net.DisplayActions
 import com.dreamdisplays.platform.server.utils.net.VanillaDisplayActions
 import com.dreamdisplays.platform.server.utils.net.VanillaPacketUtil
 import com.dreamdisplays.platform.server.utils.sendTo
@@ -62,6 +63,7 @@ class PowerCommand : SubCommand {
         data.powered = powered
         runAsync { PaperServer.getInstance().storage.saveDisplay(data) }
         DisplayManager.broadcastUpdate(data)
+        DisplayActions.mirrorPowerToSibling(player, data, powered)
         ServerMessage.SETTED_POWERED.sendTo(player)
     }
 }
@@ -111,6 +113,7 @@ object VanillaPowerCommand {
         ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(data) }
         val receivers = DisplayManager.getReceivers(data, ctx.source.server)
         VanillaPacketUtil.sendDisplayInfo(receivers, data)
+        VanillaDisplayActions.mirrorPowerToSibling(player, ctx.source.server, data, powered)
         ServerMessage.SETTED_POWERED.sendTo(player)
         return 1
     }
