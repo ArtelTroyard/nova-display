@@ -4,7 +4,11 @@ import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.drawText
 import com.dreamdisplays.core.ui.UiRect
+import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_H
+import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_SPRITE
+import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_W
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
+import com.dreamdisplays.platform.client.ui.kit.drawPanelSprite
 import com.dreamdisplays.util.GeneralUtil
 import com.dreamdisplays.util.UpdateCheck
 import net.minecraft.client.Minecraft
@@ -14,7 +18,7 @@ import java.net.URI
 import kotlin.math.sin
 
 /**
- * The "Nova Display x.y.z" label in the screen corner. Shows a bouncing update arrow when a newer
+ * The N mark plus the "Nova Display x.y.z" label in the screen corner. Shows a bouncing update arrow when a newer
  * version exists and opens the GitHub releases page when clicked in that state.
  */
 class ModTitleLabel {
@@ -36,10 +40,14 @@ class ModTitleLabel {
         val ver = literalText(" ${GeneralUtil.getPrettyModVersion()}")
             .withStyle(Style.EMPTY.withColor(UiTheme.ACCENT_VERSION))
         val label = name.copy().append(ver)
-        g.drawText(font, label, x, y, UiTheme.TEXT_PRIMARY, true)
+        // The N mark sits left of the text, vertically centered on the font's line.
+        val markY = y + (font.lineHeight - NOVA_MARK_H) / 2 - 1
+        g.drawPanelSprite(UiRect(x, markY, NOVA_MARK_W, NOVA_MARK_H), NOVA_MARK_SPRITE)
+        val textX = x + NOVA_MARK_W + MARK_GAP
+        g.drawText(font, label, textX, y, UiTheme.TEXT_PRIMARY, true)
 
         val textW = font.width(label)
-        var totalW = textW
+        var totalW = NOVA_MARK_W + MARK_GAP + textW
         if (UpdateCheck.shouldShowArrow()) {
             val t = ((System.currentTimeMillis() - openedAtMs) % 1800L) / 1800f
             var arrowYOffset = 0
@@ -49,7 +57,7 @@ class ModTitleLabel {
             }
             val arrow = literalText(" ▲")
                 .withStyle(Style.EMPTY.withColor(UiTheme.ACCENT_UPDATE))
-            g.drawText(font, arrow, x + textW, y + arrowYOffset, UiTheme.TEXT_PRIMARY, true)
+            g.drawText(font, arrow, textX + textW, y + arrowYOffset, UiTheme.TEXT_PRIMARY, true)
             totalW += font.width(arrow)
         }
         hoverArea = UiRect(x, y - 1, totalW, font.lineHeight + 2)
@@ -69,6 +77,7 @@ class ModTitleLabel {
     }
 
     companion object {
+        private const val MARK_GAP = 4
         private const val MODRINTH_URL = "https://github.com/ArtelTroyard/nova-display/releases"
     }
 }

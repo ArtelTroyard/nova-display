@@ -165,6 +165,14 @@ val PANEL_SPRITE: Identifier = identifier(DreamDisplaysInit.MOD_ID, "widgets/pan
 val DROPDOWN_SPRITE: Identifier = identifier(DreamDisplaysInit.MOD_ID, "widgets/dropdown")
 
 /**
+ * The Nova Display "N mark" (light back layer, for dark backgrounds); see textures/gui/sprites/nova_mark.png.
+ * Drawn at [NOVA_MARK_W] x [NOVA_MARK_H] GUI pixels; the texture is 4x that size.
+ */
+val NOVA_MARK_SPRITE: Identifier = identifier(DreamDisplaysInit.MOD_ID, "nova_mark")
+const val NOVA_MARK_W = 7
+const val NOVA_MARK_H = 11
+
+/**
  * Draws a nine-slice textured panel background filling [r], additionally faded by [alpha] (1 = the
  * sprite's own baked-in translucency, unchanged).
  */

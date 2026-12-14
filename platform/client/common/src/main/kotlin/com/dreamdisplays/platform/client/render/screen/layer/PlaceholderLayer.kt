@@ -18,9 +18,12 @@ internal object PlaceholderLayer : ScreenLayer {
     private const val ACCENT_PERIOD_NANOS = 1_300_000_000L
     private const val BREATHE_PERIOD_SECONDS = 2.0
     private const val ERROR_BACKDROP = 0x1C0606
-    private const val ERROR_TRACK = 0x781E1E
-    private const val TRACK = 0x161822
-    private const val ACCENT = 0x286EFF
+
+    // Nova colors: a red sweep on a dark-red track while loading, and a yellow track for a bad
+    // load, so a failed display no longer reads as the red loading bar.
+    private const val ERROR_TRACK = 0xC8962A
+    private const val TRACK = 0x2A0A0A
+    private const val ACCENT = 0xE04848
 
     override fun draw(screen: DisplayScreen, canvas: LayerCanvas) {
         if (screen.showsPicture) return
