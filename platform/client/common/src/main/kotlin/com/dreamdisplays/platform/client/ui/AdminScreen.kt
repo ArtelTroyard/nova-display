@@ -17,7 +17,10 @@ import com.dreamdisplays.platform.client.ui.kit.UiText
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.ui.kit.UiWidget
 import com.dreamdisplays.platform.client.ui.kit.drawOutline
-import com.dreamdisplays.platform.client.ui.kit.drawPanel
+import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_H
+import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_SPRITE
+import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_W
+import com.dreamdisplays.platform.client.ui.kit.drawPanelSprite
 import com.dreamdisplays.platform.client.ui.widgets.IconButton
 import com.dreamdisplays.platform.client.ui.widgets.ToggleSwitch
 //? if <1.21.11 {
@@ -143,7 +146,18 @@ class AdminScreen private constructor(
             UiTheme.SCREEN_PADDING, UiTheme.SCREEN_PADDING,
             width - UiTheme.SCREEN_PADDING * 2, height - UiTheme.SCREEN_PADDING * 2,
         )
-        g.drawPanel(f, panel, ClientMessage.UI_ADMIN_TITLE.component().string)
+        // Panel with the N mark ahead of the title, matching the display menu's header.
+        g.drawPanelSprite(panel)
+        val titleX = panel.x + UiTheme.PANEL_PADDING_X
+        val titleY = panel.y + UiTheme.PANEL_PADDING_Y
+        g.drawPanelSprite(
+            UiRect(titleX, titleY + (f.lineHeight - NOVA_MARK_H) / 2 - 1, NOVA_MARK_W, NOVA_MARK_H),
+            NOVA_MARK_SPRITE,
+        )
+        g.drawText(
+            f, ClientMessage.UI_ADMIN_TITLE.component().string,
+            titleX + NOVA_MARK_W + 4, titleY, UiTheme.TEXT_PRIMARY, false,
+        )
 
         val innerX = panel.x + UiTheme.PANEL_PADDING_X
         val innerW = panel.w - UiTheme.PANEL_PADDING_X * 2
