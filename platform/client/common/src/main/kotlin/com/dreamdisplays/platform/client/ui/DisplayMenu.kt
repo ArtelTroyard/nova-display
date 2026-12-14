@@ -867,7 +867,7 @@ class DisplayMenu private constructor(
         val bold = Style.EMPTY.withBold(true)
         val version = GeneralUtil.getPrettyModVersion()
         val versionX = width - UiTheme.SCREEN_PADDING - font.width(version)
-        g.drawText(font, version, versionX, textY, UiTheme.TEXT_SECONDARY, false)
+        g.drawText(font, version, versionX, textY, UiTheme.ACCENT_VERSION, false)
 
         var x = UiTheme.SCREEN_PADDING
         val info = "\u24D8 "
