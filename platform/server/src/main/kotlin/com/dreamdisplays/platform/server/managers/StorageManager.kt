@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.server.managers
 
 import com.dreamdisplays.api.playback.model.DisplayAccess
+import com.dreamdisplays.util.LegacyIdMigration
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.shared.policy.MediaUrlPolicy
@@ -184,7 +185,7 @@ class StorageManager(
     private val table = DisplaysTable(tablePrefix)
 
     private val jdbcUrl = when (backend) {
-        StorageBackend.SQLITE -> "jdbc:sqlite:${File(dataDir, "dreamdisplays.db").absolutePath}"
+        StorageBackend.SQLITE -> "jdbc:sqlite:${LegacyIdMigration.databaseFile(dataDir).absolutePath}"
         StorageBackend.MYSQL -> "jdbc:mysql://$host:$port/$database?autoReconnect=true&useSSL=$useSSL&useInformationSchema=false"
     }
 

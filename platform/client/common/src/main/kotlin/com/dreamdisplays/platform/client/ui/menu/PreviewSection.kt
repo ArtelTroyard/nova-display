@@ -677,7 +677,7 @@ class PreviewSection(
                 //?} else
                 /*tex = DynamicTexture(img)*/
                 textureId = identifier(
-                    DreamDisplaysInit.MOD_ID,
+                    DreamDisplaysInit.ASSETS,
                     "ambient/${ds.uuid}-${UUID.randomUUID()}",
                 )
                 registerTexture(textureId!!, tex)

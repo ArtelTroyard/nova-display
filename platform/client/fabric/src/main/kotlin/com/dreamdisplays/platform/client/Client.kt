@@ -153,7 +153,7 @@ class Client : ClientModInitializer, DreamDisplaysMod {
         //? if >=1.21.11 {
         //? if >=26.4 {
         HudElementRegistry.addLast(
-            Identifier.fromNamespaceAndPath(DreamDisplaysInit.MOD_ID, "pip_overlay")
+            Identifier.fromNamespaceAndPath(DreamDisplaysInit.ASSETS, "pip_overlay")
         ) { graphics ->
             DreamDisplaysInit.onRenderHud(
                 Minecraft.getInstance(), graphics,
@@ -162,7 +162,7 @@ class Client : ClientModInitializer, DreamDisplaysMod {
         }
         //?} else
         /*HudElementRegistry.addLast(
-            Identifier.fromNamespaceAndPath(DreamDisplaysInit.MOD_ID, "pip_overlay")
+            Identifier.fromNamespaceAndPath(DreamDisplaysInit.ASSETS, "pip_overlay")
         ) { graphics, deltaTracker ->
             DreamDisplaysInit.onRenderHud(
                 Minecraft.getInstance(), graphics,

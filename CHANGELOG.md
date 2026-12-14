@@ -2,6 +2,27 @@
 
 Not released yet. These changes are on `main` and ship with the next update.
 
+## Upgrading from 1.0.0
+
+Nova Display now uses its own internal id, `novadisplay`, instead of the original mod's
+`dreamdisplays` ([#36](https://github.com/ArtelTroyard/nova-display/issues/36)). Update the server
+and every client together, and remove the old jar first: a 1.0.0 client can't use displays on a
+1.0.1 server, and the other way around. A full server restart is needed (`/reload` isn't enough).
+
+Nothing is lost. On first start Nova Display moves its folders and keeps your settings:
+
+- Config: `config/dreamdisplays/` becomes `config/novadisplay/` (servers and clients)
+- Displays: `<world>/dreamdisplays/dreamdisplays.db` becomes `<world>/novadisplay/novadisplay.db`
+  (Fabric, NeoForge, Forge)
+- Paper: the plugin is now called `NovaDisplay`, and `plugins/DreamDisplays/` becomes
+  `plugins/NovaDisplay/`
+- Permissions: the nodes are now `novadisplay.*`. Grants on the old `dreamdisplays.*` nodes still
+  work, and a `config.toml` that lists the old default nodes switches to the new ones by itself.
+  Move your LuckPerms grants to `novadisplay.*` when convenient; the old names will be dropped in a
+  later release.
+- The Velocity proxy plugin id is now `novadisplay-proxy`; update the proxy together with the
+  servers.
+
 ## Client
 
 ### Improvements

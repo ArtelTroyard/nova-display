@@ -118,9 +118,9 @@ internal object DisplayPipelines {
 
     private fun pipeline(name: String, fragment: String, samplers: List<String>): RenderPipeline {
         val builder = RenderPipeline.builder()
-            .withLocation(identifier(DreamDisplaysInit.MOD_ID, "pipeline/$name"))
-            .withVertexShader(identifier(DreamDisplaysInit.MOD_ID, "core/display_fog$SHADER_SUFFIX"))
-            .withFragmentShader(identifier(DreamDisplaysInit.MOD_ID, "core/$fragment$SHADER_SUFFIX"))
+            .withLocation(identifier(DreamDisplaysInit.ASSETS, "pipeline/$name"))
+            .withVertexShader(identifier(DreamDisplaysInit.ASSETS, "core/display_fog$SHADER_SUFFIX"))
+            .withFragmentShader(identifier(DreamDisplaysInit.ASSETS, "core/$fragment$SHADER_SUFFIX"))
             .withCull(false)
         //? if >=26 {
         // Pull the quad toward the camera; with reversed-Z (26.x default) "toward" is a positive bias.

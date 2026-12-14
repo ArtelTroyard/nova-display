@@ -1,4 +1,4 @@
-name: DreamDisplaysProxy
+name: NovaDisplayProxy
 main: com.dreamdisplays.platform.proxy.bungeecord.DreamDisplaysBungeecord
 version: ${version}
 author: arnodoelinger

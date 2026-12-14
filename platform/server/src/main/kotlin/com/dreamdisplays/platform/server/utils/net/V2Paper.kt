@@ -26,7 +26,7 @@ import org.slf4j.LoggerFactory
 /**
  * The single protocol-v2 plugin-message channel.
  */
-const val V2_CHANNEL: String = "dreamdisplays:v2"
+const val V2_CHANNEL: String = "novadisplay:v2"
 
 /**
  * Protocol-v2 networking for the Paper flavor: receives envelope frames on [V2_CHANNEL], answers

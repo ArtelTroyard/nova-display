@@ -1,6 +1,7 @@
 package com.dreamdisplays.core.server.config
 
 import com.dreamdisplays.core.server.storage.StorageBackend
+import com.dreamdisplays.shared.NovaIds
 import com.dreamdisplays.shared.playback.FullscreenMode
 import com.dreamdisplays.shared.policy.CustomMediaPolicy
 import com.dreamdisplays.util.asJsonObjectOrNull
@@ -212,34 +213,34 @@ data class PermissionsSection(
     val scheduleOthers get() = permissions.schedule_others
 
     data class PermissionsConfig(
-        val create: String = "dreamdisplays.create",
-        val video: String = "dreamdisplays.video",
-        val info: String = "dreamdisplays.info",
+        val create: String = "novadisplay.create",
+        val video: String = "novadisplay.video",
+        val info: String = "novadisplay.info",
         val premium: String = "group.premium",
-        val delete: String = "dreamdisplays.delete",
-        val list: String = "dreamdisplays.list",
-        val reload: String = "dreamdisplays.reload",
-        val updates: String = "dreamdisplays.updates",
-        val help: String = "dreamdisplays.help",
-        val stats: String = "dreamdisplays.stats",
-        val toggle_others: String = "dreamdisplays.toggle.others",
-        val local: String = "dreamdisplays.local",
-        val synced: String = "dreamdisplays.synced",
-        val broadcast: String = "dreamdisplays.broadcast",
-        val watchparty: String = "dreamdisplays.watchparty",
-        val lock: String = "dreamdisplays.lock",
-        val delete_others: String = "dreamdisplays.delete.others",
-        val create_bypass: String = "dreamdisplays.create.bypass",
-        val fullscreen_start: String = "dreamdisplays.fullscreen.start",
-        val fullscreen_stop: String = "dreamdisplays.fullscreen.stop",
-        val fullscreen_list: String = "dreamdisplays.fullscreen.list",
-        val fullscreen_network: String = "dreamdisplays.fullscreen.network",
-        val remote: String = "dreamdisplays.remote",
-        val custom: String = "dreamdisplays.custom",
-        val name: String = "dreamdisplays.name",
-        val name_others: String = "dreamdisplays.name.others",
-        val schedule: String = "dreamdisplays.schedule",
-        val schedule_others: String = "dreamdisplays.schedule.others",
+        val delete: String = "novadisplay.delete",
+        val list: String = "novadisplay.list",
+        val reload: String = "novadisplay.reload",
+        val updates: String = "novadisplay.updates",
+        val help: String = "novadisplay.help",
+        val stats: String = "novadisplay.stats",
+        val toggle_others: String = "novadisplay.toggle.others",
+        val local: String = "novadisplay.local",
+        val synced: String = "novadisplay.synced",
+        val broadcast: String = "novadisplay.broadcast",
+        val watchparty: String = "novadisplay.watchparty",
+        val lock: String = "novadisplay.lock",
+        val delete_others: String = "novadisplay.delete.others",
+        val create_bypass: String = "novadisplay.create.bypass",
+        val fullscreen_start: String = "novadisplay.fullscreen.start",
+        val fullscreen_stop: String = "novadisplay.fullscreen.stop",
+        val fullscreen_list: String = "novadisplay.fullscreen.list",
+        val fullscreen_network: String = "novadisplay.fullscreen.network",
+        val remote: String = "novadisplay.remote",
+        val custom: String = "novadisplay.custom",
+        val name: String = "novadisplay.name",
+        val name_others: String = "novadisplay.name.others",
+        val schedule: String = "novadisplay.schedule",
+        val schedule_others: String = "novadisplay.schedule.others",
     )
 }
 
@@ -414,34 +415,34 @@ fun parseServerConfig(t: TomlTable?): ParsedServerConfig = ParsedServerConfig(
     ),
     permissions = PermissionsSection(
         permissions = PermissionsSection.PermissionsConfig(
-            create = t?.getString("permissions.create") ?: "dreamdisplays.create",
-            video = t?.getString("permissions.video") ?: "dreamdisplays.video",
-            info = t?.getString("permissions.info") ?: "dreamdisplays.info",
-            premium = t?.getString("permissions.premium") ?: "group.premium",
-            delete = t?.getString("permissions.delete") ?: "dreamdisplays.delete",
-            list = t?.getString("permissions.list") ?: "dreamdisplays.list",
-            reload = t?.getString("permissions.reload") ?: "dreamdisplays.reload",
-            updates = t?.getString("permissions.updates") ?: "dreamdisplays.updates",
-            help = t?.getString("permissions.help") ?: "dreamdisplays.help",
-            stats = t?.getString("permissions.stats") ?: "dreamdisplays.stats",
-            toggle_others = t?.getString("permissions.toggle_others") ?: "dreamdisplays.toggle.others",
-            local = t?.getString("permissions.local") ?: "dreamdisplays.local",
-            synced = t?.getString("permissions.synced") ?: "dreamdisplays.synced",
-            broadcast = t?.getString("permissions.broadcast") ?: "dreamdisplays.broadcast",
-            watchparty = t?.getString("permissions.watchparty") ?: "dreamdisplays.watchparty",
-            lock = t?.getString("permissions.lock") ?: "dreamdisplays.lock",
-            delete_others = t?.getString("permissions.delete_others") ?: "dreamdisplays.delete.others",
-            create_bypass = t?.getString("permissions.create_bypass") ?: "dreamdisplays.create.bypass",
-            fullscreen_start = t?.getString("permissions.fullscreen_start") ?: "dreamdisplays.fullscreen.start",
-            fullscreen_stop = t?.getString("permissions.fullscreen_stop") ?: "dreamdisplays.fullscreen.stop",
-            fullscreen_list = t?.getString("permissions.fullscreen_list") ?: "dreamdisplays.fullscreen.list",
-            fullscreen_network = t?.getString("permissions.fullscreen_network") ?: "dreamdisplays.fullscreen.network",
-            remote = t?.getString("permissions.remote") ?: "dreamdisplays.remote",
-            custom = t?.getString("permissions.custom") ?: "dreamdisplays.custom",
-            name = t?.getString("permissions.name") ?: "dreamdisplays.name",
-            name_others = t?.getString("permissions.name_others") ?: "dreamdisplays.name.others",
-            schedule = t?.getString("permissions.schedule") ?: "dreamdisplays.schedule",
-            schedule_others = t?.getString("permissions.schedule_others") ?: "dreamdisplays.schedule.others",
+            create = NovaIds.configuredNode(t?.getString("permissions.create"), "create"),
+            video = NovaIds.configuredNode(t?.getString("permissions.video"), "video"),
+            info = NovaIds.configuredNode(t?.getString("permissions.info"), "info"),
+            premium = premiumNode(t?.getString("permissions.premium")),
+            delete = NovaIds.configuredNode(t?.getString("permissions.delete"), "delete"),
+            list = NovaIds.configuredNode(t?.getString("permissions.list"), "list"),
+            reload = NovaIds.configuredNode(t?.getString("permissions.reload"), "reload"),
+            updates = NovaIds.configuredNode(t?.getString("permissions.updates"), "updates"),
+            help = NovaIds.configuredNode(t?.getString("permissions.help"), "help"),
+            stats = NovaIds.configuredNode(t?.getString("permissions.stats"), "stats"),
+            toggle_others = NovaIds.configuredNode(t?.getString("permissions.toggle_others"), "toggle.others"),
+            local = NovaIds.configuredNode(t?.getString("permissions.local"), "local"),
+            synced = NovaIds.configuredNode(t?.getString("permissions.synced"), "synced"),
+            broadcast = NovaIds.configuredNode(t?.getString("permissions.broadcast"), "broadcast"),
+            watchparty = NovaIds.configuredNode(t?.getString("permissions.watchparty"), "watchparty"),
+            lock = NovaIds.configuredNode(t?.getString("permissions.lock"), "lock"),
+            delete_others = NovaIds.configuredNode(t?.getString("permissions.delete_others"), "delete.others"),
+            create_bypass = NovaIds.configuredNode(t?.getString("permissions.create_bypass"), "create.bypass"),
+            fullscreen_start = NovaIds.configuredNode(t?.getString("permissions.fullscreen_start"), "fullscreen.start"),
+            fullscreen_stop = NovaIds.configuredNode(t?.getString("permissions.fullscreen_stop"), "fullscreen.stop"),
+            fullscreen_list = NovaIds.configuredNode(t?.getString("permissions.fullscreen_list"), "fullscreen.list"),
+            fullscreen_network = NovaIds.configuredNode(t?.getString("permissions.fullscreen_network"), "fullscreen.network"),
+            remote = NovaIds.configuredNode(t?.getString("permissions.remote"), "remote"),
+            custom = NovaIds.configuredNode(t?.getString("permissions.custom"), "custom"),
+            name = NovaIds.configuredNode(t?.getString("permissions.name"), "name"),
+            name_others = NovaIds.configuredNode(t?.getString("permissions.name_others"), "name.others"),
+            schedule = NovaIds.configuredNode(t?.getString("permissions.schedule"), "schedule"),
+            schedule_others = NovaIds.configuredNode(t?.getString("permissions.schedule_others"), "schedule.others"),
         )
     ),
     proxy = ProxySection(
@@ -449,6 +450,16 @@ fun parseServerConfig(t: TomlTable?): ParsedServerConfig = ParsedServerConfig(
         clock_sync_interval = t?.getLong("proxy.clock_sync_interval")?.toInt() ?: 5,
     ),
 )
+
+/**
+ * The premium node: `group.premium` when unset, and the bundled config.toml's old
+ * `dreamdisplays.premium` becomes `novadisplay.premium` (#36). Any other value is kept.
+ */
+private fun premiumNode(value: String?): String = when (value) {
+    null -> "group.premium"
+    "dreamdisplays.premium" -> NovaIds.node("premium")
+    else -> value
+}
 
 private fun TomlTable?.intOr(key: String, default: Int): Int {
     val table = this ?: return default

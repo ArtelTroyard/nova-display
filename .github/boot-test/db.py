@@ -2,9 +2,16 @@
 # original mod created, or checks it survived the Nova Display migration.
 import glob, sqlite3, sys, uuid
 mode, root = sys.argv[1], sys.argv[2]
-dbs = glob.glob(f"{root}/**/dreamdisplays.db", recursive=True)
+# The original mod writes <world>/dreamdisplays/dreamdisplays.db; Nova Display moves it to
+# <world>/novadisplay/novadisplay.db on its first boot (#36).
+name = "dreamdisplays.db" if mode == "plant" else "novadisplay.db"
+dbs = glob.glob(f"{root}/**/{name}", recursive=True)
 if not dbs:
-    sys.exit(f"no dreamdisplays.db under {root}")
+    sys.exit(f"no {name} under {root}")
+if mode != "plant":
+    leftover = glob.glob(f"{root}/**/dreamdisplays.db", recursive=True)
+    if leftover:
+        sys.exit(f"the old database was not moved: {leftover}")
 con = sqlite3.connect(dbs[0])
 tables = [r[0] for r in con.execute("select name from sqlite_master where type='table'")]
 table = next(t for t in tables if "videoCode" in [c[1] for c in con.execute(f'pragma table_info("{t}")')])

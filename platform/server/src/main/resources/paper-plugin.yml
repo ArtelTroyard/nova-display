@@ -1,4 +1,4 @@
-name: DreamDisplays
+name: NovaDisplay
 version: '${version}'
 main: com.dreamdisplays.platform.server.PaperServer
 bootstrapper: com.dreamdisplays.platform.server.PaperBootstrap
@@ -28,61 +28,179 @@ load-after:
   - name: WorldGuard
     bootstrap: false
 permissions:
+  novadisplay.create:
+    default: true
+  novadisplay.video:
+    default: true
+  novadisplay.info:
+    default: true
+  novadisplay.help:
+    default: true
+  novadisplay.local:
+    default: true
+  novadisplay.synced:
+    default: true
+  novadisplay.broadcast:
+    default: true
+  novadisplay.watchparty:
+    default: true
+  novadisplay.custom:
+    default: true
+  novadisplay.lock:
+    default: true
+  novadisplay.delete:
+    default: true
+  novadisplay.lock.bypass.worldguard:
+    default: op
+  novadisplay.delete.others:
+    default: op
+  novadisplay.list:
+    default: op
+  novadisplay.stats:
+    default: op
+  novadisplay.premium:
+    default: op
+  novadisplay.reload:
+    default: op
+  novadisplay.updates:
+    default: op
+  novadisplay.toggle.others:
+    default: op
+  novadisplay.create.bypass:
+    default: op
+  novadisplay.fullscreen.start:
+    default: op
+  novadisplay.fullscreen.stop:
+    default: op
+  novadisplay.fullscreen.list:
+    default: op
+  novadisplay.fullscreen.network:
+    default: op
+  novadisplay.remote:
+    default: op
+  novadisplay.name:
+    default: true
+  novadisplay.name.others:
+    default: op
+  novadisplay.schedule:
+    default: true
+  novadisplay.schedule.others:
+    default: op
+  # Dream Displays / Nova Display 1.0.0 nodes, still honored (#36): granting or denying one
+  # grants or denies the matching novadisplay node. Neither is given by default.
   dreamdisplays.create:
-    default: true
+    default: false
+    children:
+      novadisplay.create: true
   dreamdisplays.video:
-    default: true
+    default: false
+    children:
+      novadisplay.video: true
   dreamdisplays.info:
-    default: true
+    default: false
+    children:
+      novadisplay.info: true
   dreamdisplays.help:
-    default: true
+    default: false
+    children:
+      novadisplay.help: true
   dreamdisplays.local:
-    default: true
+    default: false
+    children:
+      novadisplay.local: true
   dreamdisplays.synced:
-    default: true
+    default: false
+    children:
+      novadisplay.synced: true
   dreamdisplays.broadcast:
-    default: true
+    default: false
+    children:
+      novadisplay.broadcast: true
   dreamdisplays.watchparty:
-    default: true
+    default: false
+    children:
+      novadisplay.watchparty: true
   dreamdisplays.custom:
-    default: true
+    default: false
+    children:
+      novadisplay.custom: true
   dreamdisplays.lock:
-    default: true
+    default: false
+    children:
+      novadisplay.lock: true
   dreamdisplays.delete:
-    default: true
+    default: false
+    children:
+      novadisplay.delete: true
   dreamdisplays.lock.bypass.worldguard:
-    default: op
+    default: false
+    children:
+      novadisplay.lock.bypass.worldguard: true
   dreamdisplays.delete.others:
-    default: op
+    default: false
+    children:
+      novadisplay.delete.others: true
   dreamdisplays.list:
-    default: op
+    default: false
+    children:
+      novadisplay.list: true
   dreamdisplays.stats:
-    default: op
+    default: false
+    children:
+      novadisplay.stats: true
   dreamdisplays.premium:
-    default: op
+    default: false
+    children:
+      novadisplay.premium: true
   dreamdisplays.reload:
-    default: op
+    default: false
+    children:
+      novadisplay.reload: true
   dreamdisplays.updates:
-    default: op
+    default: false
+    children:
+      novadisplay.updates: true
   dreamdisplays.toggle.others:
-    default: op
+    default: false
+    children:
+      novadisplay.toggle.others: true
   dreamdisplays.create.bypass:
-    default: op
+    default: false
+    children:
+      novadisplay.create.bypass: true
   dreamdisplays.fullscreen.start:
-    default: op
+    default: false
+    children:
+      novadisplay.fullscreen.start: true
   dreamdisplays.fullscreen.stop:
-    default: op
+    default: false
+    children:
+      novadisplay.fullscreen.stop: true
   dreamdisplays.fullscreen.list:
-    default: op
+    default: false
+    children:
+      novadisplay.fullscreen.list: true
   dreamdisplays.fullscreen.network:
-    default: op
+    default: false
+    children:
+      novadisplay.fullscreen.network: true
   dreamdisplays.remote:
-    default: op
+    default: false
+    children:
+      novadisplay.remote: true
   dreamdisplays.name:
-    default: true
+    default: false
+    children:
+      novadisplay.name: true
   dreamdisplays.name.others:
-    default: op
+    default: false
+    children:
+      novadisplay.name.others: true
   dreamdisplays.schedule:
-    default: true
+    default: false
+    children:
+      novadisplay.schedule: true
   dreamdisplays.schedule.others:
-    default: op
+    default: false
+    children:
+      novadisplay.schedule.others: true

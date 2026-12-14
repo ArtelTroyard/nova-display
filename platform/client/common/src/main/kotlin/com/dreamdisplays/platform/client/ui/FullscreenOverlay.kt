@@ -131,7 +131,7 @@ class FullscreenOverlay(
             //?} else
             /*tex = DynamicTexture(img)*/
             textureId = identifier(
-                DreamDisplaysInit.MOD_ID, "fullscreen/${displayScreen.uuid}-${UUID.randomUUID()}"
+                DreamDisplaysInit.ASSETS, "fullscreen/${displayScreen.uuid}-${UUID.randomUUID()}"
             )
             registerTexture(textureId!!, tex)
             dynamicTexture = tex; texW = fw; texH = fh

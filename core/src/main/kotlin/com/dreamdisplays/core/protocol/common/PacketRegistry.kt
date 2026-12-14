@@ -12,7 +12,7 @@ import kotlinx.serialization.protobuf.ProtoBuf
 import kotlinx.serialization.protobuf.ProtoNumber
 
 /**
- * Wire frame for the `dreamdisplays:v2` channel: a type ID plus the encoded packet bytes.
+ * Wire frame for the `novadisplay:v2` channel: a type ID plus the encoded packet bytes.
  */
 @Serializable
 data class Envelope(
@@ -26,7 +26,7 @@ data class Envelope(
 }
 
 /**
- * Wraps [DreamPacket]s into [Envelope] frames for the `dreamdisplays:v2` channel.
+ * Wraps [DreamPacket]s into [Envelope] frames for the `novadisplay:v2` channel.
  */
 object PacketRegistry {
     private val proto = ProtoBuf { encodeDefaults = false }

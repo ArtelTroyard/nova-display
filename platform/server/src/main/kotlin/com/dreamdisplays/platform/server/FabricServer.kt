@@ -1,6 +1,8 @@
 package com.dreamdisplays.platform.server
 
 import com.dreamdisplays.platform.client.network.legacy.LegacyWire
+import com.dreamdisplays.shared.NovaIds
+import com.dreamdisplays.util.LegacyIdMigration
 import com.dreamdisplays.platform.client.network.protocol.ProxyPayload
 import com.dreamdisplays.platform.client.network.protocol.V2Payload
 import com.dreamdisplays.platform.server.listeners.FabricPlayerListener
@@ -35,7 +37,7 @@ class Server : ModInitializer {
     override fun onInitialize() {
         logger.info("Initializing server-side mod...")
 
-        configInstance = VanillaConfig(FabricLoader.getInstance().configDir.resolve("dreamdisplays").toFile())
+        configInstance = VanillaConfig(LegacyIdMigration.modFolder(FabricLoader.getInstance().configDir).toFile())
         VanillaServerState.config = configInstance
         VanillaServerState.serverVersion = serverVersion
         VanillaServerState.platformName = "fabric"
@@ -55,8 +57,8 @@ class Server : ModInitializer {
 
         ServerLifecycleEvents.SERVER_STARTED.register { server ->
             VanillaServerState.server = server
-            val dataDir = server.getWorldPath(LevelResource.LEVEL_DATA_FILE).parent
-                .resolve("dreamdisplays").toFile().also { it.mkdirs() }
+            val dataDir = LegacyIdMigration.modFolder(server.getWorldPath(LevelResource.LEVEL_DATA_FILE).parent)
+                .toFile().also { it.mkdirs() }
             if (StorageBackend.fromConfig(configInstance.storage.type) == StorageBackend.SQLITE) {
                 migrateGlobalDb(dataDir)
             }
@@ -120,7 +122,7 @@ class Server : ModInitializer {
         val serverVersion: String? by lazy {
             runCatching {
                 FabricLoader.getInstance()
-                    .getModContainer("dreamdisplays")
+                    .getModContainer(NovaIds.ID)
                     .orElse(null)
                     ?.metadata
                     ?.version
@@ -137,10 +139,11 @@ class Server : ModInitializer {
         @Deprecated("Scheduled for removal in 2.0.0")
         // TODO: scheduled for removal in 2.0.0
         private fun migrateGlobalDb(worldDataDir: File) {
-            val oldDb = FabricLoader.getInstance().configDir
-                .resolve("dreamdisplays").resolve("dreamdisplays.db").toFile()
-            val newDb = File(worldDataDir, "dreamdisplays.db")
-            if (!oldDb.exists() || newDb.exists()) return
+            // The config folder has already moved to config/novadisplay (#36), file name and all.
+            val oldDb = LegacyIdMigration.modFolder(FabricLoader.getInstance().configDir)
+                .resolve(NovaIds.LEGACY_DATABASE_FILE).toFile()
+            val newDb = File(worldDataDir, NovaIds.DATABASE_FILE)
+            if (!oldDb.exists() || newDb.exists() || File(worldDataDir, NovaIds.LEGACY_DATABASE_FILE).exists()) return
             runCatching { oldDb.copyTo(newDb) }
                 .onSuccess {
                     logger.info(

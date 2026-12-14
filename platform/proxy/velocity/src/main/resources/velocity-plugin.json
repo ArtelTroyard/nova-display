@@ -1,5 +1,5 @@
 {
-  "id": "dreamdisplays-proxy",
+  "id": "novadisplay-proxy",
   "name": "Nova Display Proxy",
   "version": "${version}",
   "description": "Network coordinator for Nova Display.",

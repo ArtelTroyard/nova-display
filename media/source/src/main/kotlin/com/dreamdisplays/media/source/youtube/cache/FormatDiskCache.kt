@@ -1,6 +1,7 @@
 package com.dreamdisplays.media.source.youtube.cache
 
 import com.dreamdisplays.media.source.youtube.model.YtStream
+import com.dreamdisplays.util.LegacyIdMigration
 import com.dreamdisplays.media.source.youtube.model.YtStreams
 import com.dreamdisplays.util.DreamCoroutines
 import com.dreamdisplays.util.json.DreamJson
@@ -23,7 +24,7 @@ import java.util.*
  */
 object FormatDiskCache {
     private val logger = LoggerFactory.getLogger(javaClass)
-    private val CACHE_DIR: Path = Path.of("config", "dreamdisplays", "yt-cache")
+    private val CACHE_DIR: Path = LegacyIdMigration.modFolder(Path.of("config")).resolve("yt-cache")
     private val writeMutex = Mutex()
 
     const val DEFAULT_TTL_MS = 5L * 60L * 60L * 1_000L

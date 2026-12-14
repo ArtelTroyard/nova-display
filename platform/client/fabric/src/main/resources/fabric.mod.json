@@ -1,7 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "dreamdisplays",
+  "id": "novadisplay",
   "name": "Nova Display",
+  "provides": [
+    "dreamdisplays"
+  ],
   "version": "${version}",
   "license": "LGPL-3.0",
   "description": "Create in-game screens to stream your favorite videos in Minecraft.",

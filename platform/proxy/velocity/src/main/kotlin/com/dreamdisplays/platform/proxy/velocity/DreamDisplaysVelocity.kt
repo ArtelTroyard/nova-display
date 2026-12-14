@@ -46,7 +46,7 @@ import org.slf4j.Logger
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit
 
-private const val PROXY_CHANNEL = "dreamdisplays:proxy"
+private const val PROXY_CHANNEL = "novadisplay:proxy"
 private const val PRUNE_INTERVAL_MS = 5L * 60L * 1000L
 
 /**
@@ -55,7 +55,7 @@ private const val PRUNE_INTERVAL_MS = 5L * 60L * 1000L
  */
 @VelocityOnly
 @Plugin(
-    id = "dreamdisplays-proxy",
+    id = "novadisplay-proxy",
     name = "Nova Display Proxy",
     version = PLUGIN_VERSION,
     authors = ["ArtelTroyard", "arnodoelinger"],

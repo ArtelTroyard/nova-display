@@ -34,7 +34,7 @@ class RegisteredTexture<T : AbstractTexture>(val texture: T, val id: Identifier)
          * Registers [texture] under `dreamdisplays:[path]`.
          */
         fun <T : AbstractTexture> of(path: String, texture: T): RegisteredTexture<T> {
-            val id = identifier(DreamDisplaysInit.MOD_ID, path)
+            val id = identifier(DreamDisplaysInit.ASSETS, path)
             registerTexture(id, texture)
             return RegisteredTexture(texture, id)
         }

@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.client.render.thumbnail
 
 import com.dreamdisplays.platform.client.render.texture.sha1Hex
+import com.dreamdisplays.util.LegacyIdMigration
 import com.dreamdisplays.util.DreamCoroutines
 import kotlinx.coroutines.launch
 import java.io.File
@@ -12,7 +13,7 @@ import java.nio.file.StandardCopyOption
  * Disk cache for YouTube thumbnail images.
  */
 internal object ThumbnailDiskCache {
-    private val DIR: Path = Path.of("config", "dreamdisplays", "thumb-cache")
+    private val DIR: Path = LegacyIdMigration.modFolder(Path.of("config")).resolve("thumb-cache")
     private const val TTL_MS = 7L * 24L * 60L * 60L * 1_000L
 
     /**

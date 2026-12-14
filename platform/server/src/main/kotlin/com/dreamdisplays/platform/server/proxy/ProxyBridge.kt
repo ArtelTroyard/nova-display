@@ -51,9 +51,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * The single `dreamdisplays:proxy` plugin-message channel, backend<->proxy only.
+ * The single `novadisplay:proxy` plugin-message channel, backend<->proxy only.
  */
-const val PROXY_CHANNEL: String = "dreamdisplays:proxy"
+const val PROXY_CHANNEL: String = "novadisplay:proxy"
 
 /**
  * Backend side of the thin-coordinator proxy bridge.

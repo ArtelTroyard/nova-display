@@ -230,7 +230,7 @@ legacyForge {
     version = scVersion("forge.version")
     accessTransformers.from(file("src/main/resources/META-INF/accesstransformer.cfg"))
     mods {
-        register("dreamdisplays") {
+        register("novadisplay") {
             sourceSet(sourceSets.main.get())
             sourceSet(mainSourceSetOf(":platform:client:common"))
             sourceSet(mainSourceSetOf(":core"))

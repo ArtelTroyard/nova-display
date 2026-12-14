@@ -157,18 +157,18 @@ fun GuiGraphicsCompat.drawVerifiedBadge(x: Int, y: Int, size: Int, badgeColor: I
 /**
  * Nine-slice panel background sprite; see textures/gui/sprites/widgets/panel.png.
  */
-val PANEL_SPRITE: Identifier = identifier(DreamDisplaysInit.MOD_ID, "widgets/panel")
+val PANEL_SPRITE: Identifier = identifier(DreamDisplaysInit.ASSETS, "widgets/panel")
 
 /**
  * Nine-slice dropdown background sprite; see textures/gui/sprites/widgets/dropdown.png.
  */
-val DROPDOWN_SPRITE: Identifier = identifier(DreamDisplaysInit.MOD_ID, "widgets/dropdown")
+val DROPDOWN_SPRITE: Identifier = identifier(DreamDisplaysInit.ASSETS, "widgets/dropdown")
 
 /**
  * The Nova Display "N mark" (light back layer, for dark backgrounds); see textures/gui/sprites/nova_mark.png.
  * Drawn at [NOVA_MARK_W] x [NOVA_MARK_H] GUI pixels; the texture is 4x that size.
  */
-val NOVA_MARK_SPRITE: Identifier = identifier(DreamDisplaysInit.MOD_ID, "nova_mark")
+val NOVA_MARK_SPRITE: Identifier = identifier(DreamDisplaysInit.ASSETS, "nova_mark")
 const val NOVA_MARK_W = 7
 const val NOVA_MARK_H = 11
 
