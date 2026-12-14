@@ -19,7 +19,7 @@ Its **Access** level doesn't include you (see [[Using Displays]]), or it is set 
 which locks out even the owner. Ask a staff member.
 
 ## `/display admin` does nothing
-You need `dreamdisplays.delete.others` (operators have it by default), and the server has to be
+You need `novadisplay.delete.others` (operators have it by default), and the server has to be
 running Nova Display too.
 
 ## Linking two displays fails
