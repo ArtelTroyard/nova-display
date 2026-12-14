@@ -418,10 +418,7 @@ fun parseServerConfig(t: TomlTable?): ParsedServerConfig = ParsedServerConfig(
             create = NovaIds.configuredNode(t?.getString("permissions.create"), "create"),
             video = NovaIds.configuredNode(t?.getString("permissions.video"), "video"),
             info = NovaIds.configuredNode(t?.getString("permissions.info"), "info"),
-            premium = t?.getString("permissions.premium")
-                // The bundled config.toml has always written dreamdisplays.premium here (#36)
-                ?.let { if (it == "dreamdisplays.premium") NovaIds.node("premium") else it }
-                ?: "group.premium",
+            premium = premiumNode(t?.getString("permissions.premium")),
             delete = NovaIds.configuredNode(t?.getString("permissions.delete"), "delete"),
             list = NovaIds.configuredNode(t?.getString("permissions.list"), "list"),
             reload = NovaIds.configuredNode(t?.getString("permissions.reload"), "reload"),
@@ -453,6 +450,16 @@ fun parseServerConfig(t: TomlTable?): ParsedServerConfig = ParsedServerConfig(
         clock_sync_interval = t?.getLong("proxy.clock_sync_interval")?.toInt() ?: 5,
     ),
 )
+
+/**
+ * The premium node: `group.premium` when unset, and the bundled config.toml's old
+ * `dreamdisplays.premium` becomes `novadisplay.premium` (#36). Any other value is kept.
+ */
+private fun premiumNode(value: String?): String = when (value) {
+    null -> "group.premium"
+    "dreamdisplays.premium" -> NovaIds.node("premium")
+    else -> value
+}
 
 private fun TomlTable?.intOr(key: String, default: Int): Int {
     val table = this ?: return default
