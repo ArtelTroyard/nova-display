@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.client.ui.menu
 
 import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
+import com.dreamdisplays.platform.client.ui.ClientMessage
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.drawText
 import com.dreamdisplays.core.ui.UiRect
@@ -9,7 +10,6 @@ import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_SPRITE
 import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_W
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.ui.kit.drawPanelSprite
-import com.dreamdisplays.util.GeneralUtil
 import com.dreamdisplays.util.UpdateCheck
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Style
@@ -18,7 +18,7 @@ import java.net.URI
 import kotlin.math.sin
 
 /**
- * The N mark plus the "Nova Display x.y.z" label in the screen corner. Shows a bouncing update arrow when a newer
+ * The N mark plus the "Nova Display ⚙ settings" title in the screen corner. Shows a bouncing update arrow when a newer
  * version exists and opens the GitHub releases page when clicked in that state.
  */
 class ModTitleLabel {
@@ -36,10 +36,10 @@ class ModTitleLabel {
      */
     fun draw(g: GuiGraphicsCompat, x: Int, y: Int) {
         val font = Minecraft.getInstance().font
-        val name = literalText("Nova Display")
-        val ver = literalText(" ${GeneralUtil.getPrettyModVersion()}")
-            .withStyle(Style.EMPTY.withColor(UiTheme.ACCENT_VERSION))
-        val label = name.copy().append(ver)
+        // "Nova Display ⚙ settings", as in the UI renders; the version moved to the menu's footer.
+        val label = literalText("Nova Display")
+            .append(literalText(" \u2699 ").withStyle(Style.EMPTY.withColor(UiTheme.ACCENT)))
+            .append(ClientMessage.UI_TITLE_SETTINGS.component().withStyle(Style.EMPTY.withBold(true)))
         // The N mark sits left of the text, vertically centered on the font's line.
         val markY = y + (font.lineHeight - NOVA_MARK_H) / 2 - 1
         g.drawPanelSprite(UiRect(x, markY, NOVA_MARK_W, NOVA_MARK_H), NOVA_MARK_SPRITE)

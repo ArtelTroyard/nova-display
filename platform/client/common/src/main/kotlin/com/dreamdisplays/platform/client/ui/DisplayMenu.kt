@@ -37,6 +37,7 @@ import com.dreamdisplays.platform.client.ui.kit.UiScreenBase
 import com.dreamdisplays.platform.client.ui.kit.UiText
 import com.dreamdisplays.platform.client.ui.kit.UiWidget
 import com.dreamdisplays.platform.client.ui.kit.drawPanel
+import com.dreamdisplays.util.GeneralUtil
 import com.dreamdisplays.platform.client.ui.menu.*
 import com.dreamdisplays.platform.client.ui.widgets.*
 import com.dreamdisplays.platform.client.compat.minecraft.client.Screens
@@ -95,8 +96,19 @@ class DisplayMenu private constructor(
     private lateinit var progress: SeekBar
     private lateinit var suggestions: SuggestionsPanel
     private lateinit var preview: PreviewSection
-    private lateinit var settings: SettingsSection
-    private lateinit var accessSettings: SettingsSection
+    private lateinit var settings: SettingsCards
+    private lateinit var accessSettings: SettingsCards
+    private val playbackColumn = ScrollColumn()
+    private val accessColumn = ScrollColumn()
+    private val sectionNav = SectionNav()
+    private var playbackNav: List<SectionNav.Entry> = emptyList()
+    private var accessNav: List<SectionNav.Entry> = emptyList()
+    private var previewWidgets: List<UiWidget> = emptyList()
+
+    /** Height of the scrolling column last frame; caps the preview so settings stay in reach. */
+    private var columnHeight = 0
+    private var lastMouseX = 0
+    private var lastMouseY = 0
     private lateinit var moderation: ActionSection
     private lateinit var advanced: AdvancedSection
     private val tabButtons = mutableListOf<Pair<MenuTab, TabButton>>()
@@ -450,8 +462,10 @@ class DisplayMenu private constructor(
         advancedTooltips = queueRemoveButtons.map { it to ClientMessage.BUTTON_QUEUE_REMOVE } +
             listOf(queueSkip to ClientMessage.BUTTON_QUEUE_SKIP, unlinkButton to ClientMessage.BUTTON_UNLINK)
         (queueRemoveButtons + queueSkip + unlinkButton).forEach { it.onlyOnTab(MenuTab.ADVANCED) }
-        settings = SettingsSection(rows = playbackRows, ownerActions = emptyList(), buttonTooltips = emptyList())
-        accessSettings = SettingsSection(rows = accessRows, ownerActions = emptyList(), buttonTooltips = emptyList())
+        settings = SettingsCards(cardSections(playbackRows, PLAYBACK_SECTIONS))
+        accessSettings = SettingsCards(cardSections(accessRows, ACCESS_SECTIONS))
+        previewWidgets = listOf(muteButton, volume, popoutButton, audioTrackButton, subtitleButton, pauseButton, progress)
+        buildColumns()
         moderation = ActionSection(
             listOfNotNull(
                 reportButton?.let {
@@ -728,7 +742,6 @@ class DisplayMenu private constructor(
         val ds = displayScreen
 
         modLabel.draw(g, UiTheme.SCREEN_PADDING, 6)
-        drawHoverHint(g)
         resyncQualitySlider()
         resyncModeSlider()
         audio3d.syncToCurrent()
@@ -747,47 +760,37 @@ class DisplayMenu private constructor(
         settings.filter = query
         accessSettings.filter = query
 
+        lastMouseX = mouseX
+        lastMouseY = mouseY
+        val (side, main) = contentAreas(tabStripH)
+        drawFooter(g)
+        if (tab != MenuTab.PLAYBACK) suggestionsRect = null
+
         when (tab) {
             MenuTab.PLAYBACK -> {
-                val layout = MenuLayout.compute(width, height, font.lineHeight, tabStripH + 4)
-                suggestionsRect = layout.suggestions
-
-                g.drawPanel(font, layout.preview, ClientMessage.UI_PREVIEW.component().string)
-                g.drawPanel(font, layout.settings, ClientMessage.UI_SETTINGS.component().string)
-                preview.render(g, layout.preview, mouseX, mouseY)
-                settings.render(g, layout.settings)
-
-                val suggestionsArea = layout.suggestions
-                if (suggestionsArea != null) {
-                    suggestions.shown = true
-                    suggestions.setVertical(layout.suggestionsVertical)
-                    suggestions.setCompactCards(false)
-                    suggestions.place(suggestionsArea)
-                } else {
-                    suggestions.shown = false
-                }
-                refreshRelatedVideos()
+                columnHeight = main.h
+                sectionNav.render(g, side, playbackNav, playbackColumn.firstDrawn)
+                // No "nothing matches" line here: the preview stays at the top of this column.
+                playbackColumn.render(g, main)
             }
 
             MenuTab.ACCESS -> {
-                suggestionsRect = null
-                val panel = singlePanelRect(tabStripH)
-                g.drawPanel(font, panel, ClientMessage.UI_SETTINGS_ACCESS.component().string)
-                accessSettings.render(g, panel)
+                columnHeight = main.h
+                sectionNav.render(g, side, accessNav, accessColumn.firstDrawn)
+                accessColumn.render(g, main)
+                if (accessSettings.nothingMatches()) drawSearchEmpty(g, main)
             }
 
             MenuTab.ADVANCED -> {
-                suggestionsRect = null
-                val panel = singlePanelRect(tabStripH)
-                g.drawPanel(font, panel, ClientMessage.UI_SETTINGS_ADVANCED.component().string)
-                advanced.render(g, panel)
+                sectionNav.render(g, side, ADVANCED_NAV, 0)
+                g.drawPanel(font, main, ClientMessage.UI_SETTINGS_ADVANCED.component().string)
+                advanced.render(g, main)
             }
 
             MenuTab.MODERATION -> {
-                suggestionsRect = null
-                val panel = singlePanelRect(tabStripH)
-                g.drawPanel(font, panel, ClientMessage.UI_SETTINGS_MODERATION.component().string)
-                moderation.render(g, panel)
+                sectionNav.render(g, side, OWNER_NAV, 0)
+                g.drawPanel(font, main, ClientMessage.UI_SETTINGS_MODERATION.component().string)
+                moderation.render(g, main)
             }
         }
 
@@ -796,9 +799,6 @@ class DisplayMenu private constructor(
             //? if <1.21.11 {
             suggestions.redrawSortDropdownOnTop(g, mouseX, mouseY)
             //?}
-            settings.renderTooltips(g, mouseX, mouseY, toRealX(mouseX), toRealY(mouseY))
-        } else if (tab == MenuTab.ACCESS) {
-            accessSettings.renderTooltips(g, mouseX, mouseY, toRealX(mouseX), toRealY(mouseY))
         } else if (tab == MenuTab.ADVANCED) {
             renderAdvancedTooltip(g, mouseX, mouseY)
         }
@@ -837,26 +837,146 @@ class DisplayMenu private constructor(
         placeSettingsSearch(x + 8, right, y, stripH)
     }
 
-    /** The one full-width panel used by the Access & sync and Moderation tabs. */
-    private fun singlePanelRect(stripH: Int): UiRect {
-        val top = tabStripY() + stripH + 8
+    /**
+     * Splits the space between the tab strip and the footer into the section sidebar (left) and
+     * the tab's content column (right), as in the UI renders.
+     */
+    private fun contentAreas(stripH: Int): Pair<UiRect, UiRect> {
         val pad = UiTheme.SCREEN_PADDING
-        return UiRect(pad, top, width - pad * 2, (height - pad - top).coerceAtLeast(0))
+        val top = tabStripY() + stripH + 6
+        val bottom = height - footerHeight() - 6
+        val h = (bottom - top).coerceAtLeast(0)
+        val sideW = (width / 6).coerceIn(SIDEBAR_MIN_W, SIDEBAR_MAX_W)
+        val side = UiRect(pad, top, sideW, h)
+        val mainX = side.right + UiTheme.PANEL_GAP
+        return side to UiRect(mainX, top, (width - pad - mainX).coerceAtLeast(0), h)
+    }
+
+    private fun footerHeight(): Int = font.lineHeight + 8
+
+    /**
+     * The footer bar: the credit to the original Dream Displays (LGPL attribution, kept visible on
+     * every tab) and the mod version on the right. The renders' "Hover a setting" hint is left out:
+     * each card now shows its explanation without hovering.
+     */
+    private fun drawFooter(g: GuiGraphicsCompat) {
+        val top = height - footerHeight()
+        g.fill(0, top, width, height, UiTheme.FOOTER_BG)
+        g.fill(0, top, width, top + 1, UiTheme.PANEL_BORDER_DIM)
+        val textY = top + (footerHeight() - font.lineHeight) / 2 + 1
+        val bold = Style.EMPTY.withBold(true)
+        val version = GeneralUtil.getPrettyModVersion()
+        val versionX = width - UiTheme.SCREEN_PADDING - font.width(version)
+        g.drawText(font, version, versionX, textY, UiTheme.TEXT_SECONDARY, false)
+
+        var x = UiTheme.SCREEN_PADDING
+        val info = "\u24D8 "
+        g.drawText(font, info, x, textY, UiTheme.TEXT_SECONDARY, false)
+        x += font.width(info)
+        val credit = ClientMessage.UI_FOOTER_CREDIT.component(
+            literalText("Nova Display").withStyle(bold),
+            literalText("Dream Displays").withStyle(bold),
+            literalText("arnodoelinger").withStyle(bold),
+        )
+        val maxW = versionX - 12 - x
+        if (font.width(credit) > maxW) {
+            g.drawText(font, UiText.trim(font, credit.string, maxW), x, textY, UiTheme.TEXT_DIM, false)
+            return
+        }
+        g.drawText(font, credit, x, textY, UiTheme.TEXT_DIM, false)
+    }
+
+    /** "No settings match" under the tab's (empty) column while a search finds nothing on it. */
+    private fun drawSearchEmpty(g: GuiGraphicsCompat, main: UiRect) {
+        g.drawText(
+            font, ClientMessage.UI_SETTINGS_SEARCH_EMPTY.component().string,
+            main.x, main.y + 4, UiTheme.TEXT_SECONDARY, false,
+        )
+    }
+
+    /** Groups [rows] into card sections by label key, keeping [layout]'s order. */
+    private fun cardSections(rows: List<SettingsSection.Row>, layout: List<SectionSpec>): List<SettingsCards.Section> {
+        val byKey = rows.associateBy { it.labelKey }
+        val placed = layout.flatMap { it.cards.map { c -> c.labelKey } }.toSet()
+        val sections = layout.map { spec ->
+            SettingsCards.Section(
+                spec.titleKey,
+                spec.cards.mapNotNull { c ->
+                    byKey[c.labelKey]?.let { SettingsCards.Card(it, c.subtitleKey, c.ownerOnly) }
+                },
+            )
+        }.toMutableList()
+        // A row no section names still gets a card, at the end, rather than silently vanishing.
+        val leftover = rows.filter { it.labelKey !in placed }
+        if (leftover.isNotEmpty()) {
+            val last = sections.removeLastOrNull()
+            sections += SettingsCards.Section(
+                last?.titleKey ?: ClientMessage.UI_SETTINGS.key,
+                (last?.cards ?: emptyList()) + leftover.map { SettingsCards.Card(it) },
+            )
+        }
+        return sections.filter { it.cards.isNotEmpty() }
     }
 
     /**
-     * Draws the "Hover a setting to see what it does." hint right-aligned on the same header row
-     * as [modLabel], so the two never collide -- the hint is simply skipped on a window too narrow
-     * to fit both, the same graceful-degradation this screen already applies to the settings-search
-     * box in [placeSettingsSearch].
+     * Builds the Playback and Access & sync columns: on Playback the video preview and the
+     * search/suggestions strip come first, then the setting cards; each tab's sidebar lists the
+     * same blocks.
      */
-    private fun drawHoverHint(g: GuiGraphicsCompat) {
-        val hint = ClientMessage.UI_HOVER_HINT.component().withStyle(Style.EMPTY.withBold(true))
-        val hintW = font.width(hint)
-        val creditsRight = UiTheme.SCREEN_PADDING + modLabel.occupiedWidth
-        val hintX = width - UiTheme.SCREEN_PADDING - hintW
-        if (hintX <= creditsRight + 16) return
-        g.drawText(font, hint, hintX, 6, UiTheme.TEXT_SECONDARY, true)
+    private fun buildColumns() {
+        val playbackItems = mutableListOf<ScrollColumn.Item>()
+        val nav = mutableListOf<SectionNav.Entry>()
+        nav += SectionNav.Entry(ClientMessage.UI_SECTION_PLAYER.key, null)
+        nav += SectionNav.Entry(ClientMessage.UI_NAV_PREVIEW.key, playbackItems.size)
+        playbackItems += ScrollColumn.Item(
+            measure = { w -> previewHeight(w) },
+            draw = { g, r ->
+                g.drawPanel(font, r, ClientMessage.UI_PREVIEW.component().string)
+                preview.render(g, r, lastMouseX, lastMouseY)
+            },
+            hide = {
+                previewWidgets.forEach { it.shown = false }
+                dropdown.hide()
+                audioTrackDropdown.hide()
+                subtitleDropdown.hide()
+            },
+        )
+        playbackItems += ScrollColumn.Item(
+            measure = { SuggestionsPanel.STRIP_CHROME_H + SuggestionsPanel.FULL_CARD_VIEWPORT_H },
+            draw = { _, r ->
+                suggestionsRect = r
+                suggestions.shown = true
+                suggestions.setVertical(false)
+                suggestions.setCompactCards(false)
+                suggestions.place(r)
+                refreshRelatedVideos()
+            },
+            hide = {
+                suggestionsRect = null
+                suggestions.shown = false
+            },
+            visible = { !displayScreen.errored },
+        )
+        settings.appendTo(playbackItems, nav)
+        playbackColumn.items = playbackItems
+        playbackNav = nav
+
+        val accessItems = mutableListOf<ScrollColumn.Item>()
+        val accessNavList = mutableListOf<SectionNav.Entry>()
+        accessSettings.appendTo(accessItems, accessNavList)
+        accessColumn.items = accessItems
+        accessNav = accessNavList
+    }
+
+    /**
+     * The preview block: the video at 16:9 across the column plus its title and controls rows,
+     * but never more than [PREVIEW_MAX_SHARE] of the column, so the settings below stay in reach.
+     */
+    private fun previewHeight(width: Int): Int {
+        val chrome = UiTheme.PANEL_PADDING_Y * 2 + font.lineHeight + 6 + UiTheme.CONTROL_BUTTON + 6
+        val natural = (width - UiTheme.PANEL_PADDING_X * 2) * 9 / 16 + chrome
+        val cap = max(PREVIEW_MIN_H, columnHeight * PREVIEW_MAX_SHARE / 100)
+        return natural.coerceAtMost(cap)
     }
 
     /**
@@ -968,9 +1088,31 @@ class DisplayMenu private constructor(
         return true
     }
 
-    override fun onMouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean =
-        audioTrackDropdown.handleScroll(mouseX.toInt(), mouseY.toInt(), scrollY) ||
-                subtitleDropdown.handleScroll(mouseX.toInt(), mouseY.toInt(), scrollY)
+    override fun onMouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
+        val mx = mouseX.toInt()
+        val my = mouseY.toInt()
+        if (audioTrackDropdown.handleScroll(mx, my, scrollY) || subtitleDropdown.handleScroll(mx, my, scrollY)) return true
+        if (scrollY == 0.0) return false
+        // The suggestion cards scroll on their own; everywhere else the wheel moves the column.
+        if (suggestionsRect?.contains(mx, my) == true) return false
+        val steps = if (scrollY < 0) 1 else -1
+        return when (tab) {
+            MenuTab.PLAYBACK -> playbackColumn.scroll(mx, my, steps)
+            MenuTab.ACCESS -> accessColumn.scroll(mx, my, steps)
+            else -> false
+        }
+    }
+
+    /** A click on a sidebar setting scrolls the column to it. */
+    private fun handleNavClick(mx: Int, my: Int): Boolean {
+        val target = sectionNav.targetAt(mx, my) ?: return false
+        when (tab) {
+            MenuTab.PLAYBACK -> playbackColumn.scrollTo(target)
+            MenuTab.ACCESS -> accessColumn.scrollTo(target)
+            else -> {}
+        }
+        return true
+    }
 
     //? if >=1.21.11 {
     override fun onMouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
@@ -993,7 +1135,7 @@ class DisplayMenu private constructor(
         ) return true
         val onSubtitleButton = subtitleButton.isMouseOver(mx.toDouble(), my.toDouble())
         if (subtitleDropdown.visible && MouseButtons.isLeft(event.button()) && !onSubtitleButton && subtitleDropdown.handleClick(mx, my)) return true
-        return modLabel.handleClick(mx, my)
+        return handleNavClick(mx, my) || modLabel.handleClick(mx, my)
     }
 
     override fun onMouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean =
@@ -1014,7 +1156,7 @@ class DisplayMenu private constructor(
         if (audioTrackDropdown.visible && button == 0 && !onAudioTrackButton && audioTrackDropdown.handleClick(mx, my)) return true
         val onSubtitleButton = subtitleButton.isMouseOver(mouseX, mouseY)
         if (subtitleDropdown.visible && button == 0 && !onSubtitleButton && subtitleDropdown.handleClick(mx, my)) return true
-        return modLabel.handleClick(mx, my)
+        return handleNavClick(mx, my) || modLabel.handleClick(mx, my)
     }
 
     override fun onMouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean =
@@ -1131,6 +1273,52 @@ class DisplayMenu private constructor(
         /** Rows shown on the Access & sync tab; every other settings row is on the Playback tab. */
         private val ACCESS_TAB_ROWS = setOf(ClientMessage.BUTTON_SYNCHRONIZATION.key, ClientMessage.BUTTON_ACCESS.key)
 
+        private const val SIDEBAR_MIN_W = 90
+        private const val SIDEBAR_MAX_W = 140
+        private const val PREVIEW_MIN_H = 150
+        private const val PREVIEW_MAX_SHARE = 60
+
+        /** Playback tab sections, as in the UI renders: Video, Audio, Queue. */
+        private val PLAYBACK_SECTIONS = listOf(
+            SectionSpec(
+                ClientMessage.UI_SECTION_VIDEO.key, listOf(
+                    CardSpec(ClientMessage.BUTTON_QUALITY.key),
+                    CardSpec(ClientMessage.BUTTON_BRIGHTNESS.key),
+                    CardSpec(ClientMessage.BUTTON_LOOP.key, ClientMessage.UI_SUBTITLE_LOOP.key),
+                    CardSpec(ClientMessage.BUTTON_POWERED.key, ClientMessage.UI_SUBTITLE_POWERED.key),
+                ),
+            ),
+            SectionSpec(
+                ClientMessage.UI_SECTION_AUDIO.key, listOf(
+                    CardSpec(ClientMessage.BUTTON_AUDIO3D.key, ClientMessage.UI_SUBTITLE_AUDIO3D.key),
+                    CardSpec(ClientMessage.BUTTON_AUDIO_RANGE.key, ownerOnly = true),
+                ),
+            ),
+            SectionSpec(ClientMessage.UI_SECTION_QUEUE.key, listOf(CardSpec(ClientMessage.BUTTON_UP_NEXT.key))),
+        )
+
+        /** Access & sync tab sections: Sync (Playback mode) and Permissions (Access). */
+        private val ACCESS_SECTIONS = listOf(
+            SectionSpec(
+                ClientMessage.UI_SECTION_SYNC.key,
+                listOf(CardSpec(ClientMessage.BUTTON_SYNCHRONIZATION.key, ownerOnly = true)),
+            ),
+            SectionSpec(
+                ClientMessage.UI_SECTION_PERMISSIONS.key,
+                listOf(CardSpec(ClientMessage.BUTTON_ACCESS.key, ownerOnly = true)),
+            ),
+        )
+
+        private val ADVANCED_NAV = listOf(
+            SectionNav.Entry(ClientMessage.UI_SECTION_QUEUE.key, null),
+            SectionNav.Entry(ClientMessage.UI_SECTION_SYNC_GROUP.key, null),
+        )
+
+        private val OWNER_NAV = listOf(
+            SectionNav.Entry(ClientMessage.UI_SECTION_THIS_DISPLAY.key, null),
+            SectionNav.Entry(ClientMessage.UI_SETTINGS_MODERATION.key, 0),
+        )
+
         private val SYNC_MODES = [PlaybackMode.LOCAL, PlaybackMode.SYNCED, PlaybackMode.BROADCAST]
 
         private fun accessModesFor(ds: DisplayScreen): List<DisplayAccess> =
@@ -1156,3 +1344,9 @@ class DisplayMenu private constructor(
         }
     }
 }
+
+/** Which section a setting card goes in, with its subtitle and OWNER ONLY badge. */
+private class CardSpec(val labelKey: String, val subtitleKey: String? = null, val ownerOnly: Boolean = false)
+
+/** A card section of a [DisplayMenu] tab: its heading and cards, in order. */
+private class SectionSpec(val titleKey: String, val cards: List<CardSpec>)

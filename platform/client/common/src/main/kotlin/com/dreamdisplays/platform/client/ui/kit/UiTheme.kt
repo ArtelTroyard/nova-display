@@ -17,6 +17,14 @@ object UiTheme {
     const val RESET_W = CONTROL_BUTTON
     const val CONTROL_W = 130
     const val PANEL_BORDER = 0xFFA82A2A.toInt()
+    /** Thin dividers: the sidebar edge, section heading rules. */
+    const val PANEL_BORDER_DIM = 0x80A82A2A.toInt()
+    /** Fill behind a setting card's always-visible hint. */
+    const val HINT_BOX_BG = 0x80000000.toInt()
+    /** Footer bar fill. */
+    const val FOOTER_BG = 0xA0200000.toInt()
+    /** Warning lines on a setting card and the OWNER ONLY badge. */
+    const val TEXT_WARNING = 0xFFFFC447.toInt()
     const val ROW_BG = 0x40000000
     const val CARD_BG = 0x60510000
     const val CARD_BG_HOVER = 0xC0731818.toInt()
