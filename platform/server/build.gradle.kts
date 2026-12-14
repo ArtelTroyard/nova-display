@@ -240,12 +240,24 @@ sourceSets.main {
     resources.exclude("assets/dreamdisplays/lang/client/**")
 }
 
+// The one Paper jar runs on every supported Paper version, and Paper refuses any plugin whose api-version is newer
+// than the server. So paper-plugin.yml declares the oldest paper.minecraft.api in versions.json (1.20), not the
+// pinned build's own (1.21.11), or Paper 1.20.1 and 1.21.1 reject the jar before PaperBootstrap can run.
+val paperApiFloor: String = VersionsJson.load(rootProject.file("versions.json")).let { json ->
+    json.allVersions
+        .mapNotNull { json.propertiesFor(it)["paper.minecraft.api"] }
+        .minWithOrNull(compareBy<String>({ it.split('.').getOrNull(0)?.toIntOrNull() ?: 0 })
+            .thenBy { it.split('.').getOrNull(1)?.toIntOrNull() ?: 0 }
+            .thenBy { it.split('.').getOrNull(2)?.toIntOrNull() ?: 0 })
+        ?: error("No paper.minecraft.api in versions.json")
+}
+
 tasks.processResources {
     from(project(":platform:resources").file("src/main/resources/assets/dreamdisplays/lang/server/config.toml"))
     val projectVersion = version.toString()
     val props = mapOf(
         "version" to projectVersion,
-        "paperMinecraftApi" to scVersion("paper.minecraft.api"),
+        "paperMinecraftApi" to paperApiFloor,
     )
     inputs.properties(props)
     filteringCharset = Charsets.UTF_8.name()
