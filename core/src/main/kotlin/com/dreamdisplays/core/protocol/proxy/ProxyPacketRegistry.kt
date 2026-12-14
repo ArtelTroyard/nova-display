@@ -10,7 +10,7 @@ import kotlinx.serialization.protobuf.ProtoBuf
 import kotlinx.serialization.protobuf.ProtoNumber
 
 /**
- * Wire frame for the `dreamdisplays:proxy` channel: a type ID plus the encoded packet bytes.
+ * Wire frame for the `novadisplay:proxy` channel: a type ID plus the encoded packet bytes.
  */
 @Serializable
 data class ProxyEnvelope(
@@ -24,7 +24,7 @@ data class ProxyEnvelope(
 }
 
 /**
- * Wraps [ProxyPacket]s into [ProxyEnvelope] frames for the `dreamdisplays:proxy` channel.
+ * Wraps [ProxyPacket]s into [ProxyEnvelope] frames for the `novadisplay:proxy` channel.
  */
 object ProxyPacketRegistry {
     private val proto = ProtoBuf { encodeDefaults = false }

@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.client.platform
 
 import com.dreamdisplays.api.platform.capability.PlatformLogger
+import com.dreamdisplays.util.LegacyIdMigration
 import com.dreamdisplays.api.platform.capability.PlatformPaths
 import com.dreamdisplays.api.platform.capability.PlatformScheduler
 import com.dreamdisplays.api.platform.identity.Platform
@@ -36,7 +37,7 @@ object FabricPlatform : Platform {
     override val logger: PlatformLogger = Slf4jLogger("DreamDisplays")
 
     override val paths: PlatformPaths = object : PlatformPaths {
-        override val configDir: Path get() = FabricLoader.getInstance().configDir.resolve(DreamDisplaysInit.MOD_ID)
+        override val configDir: Path get() = LegacyIdMigration.modFolder(FabricLoader.getInstance().configDir)
         override val cacheDir: Path get() = configDir.resolve("yt-cache")
         override val dataDir: Path get() = FabricLoader.getInstance().gameDir.resolve("libs")
         override val modDir: Path get() = FabricLoader.getInstance().gameDir.resolve("mods")

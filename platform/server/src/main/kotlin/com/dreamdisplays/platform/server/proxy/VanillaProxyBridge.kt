@@ -303,7 +303,7 @@ object VanillaProxyBridge {
     }
 
     /**
-     * Decodes and handles one `dreamdisplays:proxy` message that arrived on [player]'s connection.
+     * Decodes and handles one `novadisplay:proxy` message that arrived on [player]'s connection.
      */
     fun onMessage(player: ServerPlayer, server: MinecraftServer, bytes: ByteArray) {
         if (!enabled) return

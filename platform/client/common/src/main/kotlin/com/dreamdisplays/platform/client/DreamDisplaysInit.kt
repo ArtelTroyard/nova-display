@@ -17,6 +17,8 @@ import com.dreamdisplays.platform.client.network.protocol.ProtocolRouter
 import com.dreamdisplays.platform.client.runtime.ClientRuntime
 import com.dreamdisplays.platform.client.runtime.Prewarm
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
+import com.dreamdisplays.shared.NovaIds
+import com.dreamdisplays.util.LegacyIdMigration
 import com.dreamdisplays.util.OsInfo
 import net.minecraft.client.Minecraft
 import org.slf4j.LoggerFactory
@@ -26,7 +28,11 @@ import java.io.File
  * The loader-facing entry point.
  */
 object DreamDisplaysInit {
-    const val MOD_ID: String = "dreamdisplays"
+    /** Mod id and network channel namespace (`novadisplay`, #36). */
+    const val MOD_ID: String = NovaIds.ID
+
+    /** Namespace of the bundled textures, shaders and translations; still `dreamdisplays`. */
+    const val ASSETS: String = NovaIds.ASSETS_NAMESPACE
 
     private val logger = LoggerFactory.getLogger(javaClass)
 
@@ -41,7 +47,7 @@ object DreamDisplaysInit {
         Prewarm,
     ]
 
-    val config: DreamDisplaysConfig = DreamDisplaysConfig(File("./config/$MOD_ID"))
+    val config: DreamDisplaysConfig = DreamDisplaysConfig(LegacyIdMigration.modFolder(File("./config")))
 
     /**
      * Binds the loader's packet sender and starts every client system.
@@ -76,7 +82,7 @@ object DreamDisplaysInit {
     }
 
     /**
-     * Decodes and dispatches v2 envelope [bytes] from the `dreamdisplays:v2` channel.
+     * Decodes and dispatches v2 envelope [bytes] from the `novadisplay:v2` channel.
      */
     fun onV2Packet(bytes: ByteArray) {
         ProtocolRouter.onV2Received(bytes)

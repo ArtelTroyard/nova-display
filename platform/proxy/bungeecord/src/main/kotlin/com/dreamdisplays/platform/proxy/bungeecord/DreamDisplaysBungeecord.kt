@@ -40,7 +40,7 @@ import net.md_5.bungee.api.plugin.Plugin
 import net.md_5.bungee.event.EventHandler
 import java.util.concurrent.TimeUnit
 
-private const val PROXY_CHANNEL = "dreamdisplays:proxy"
+private const val PROXY_CHANNEL = "novadisplay:proxy"
 private const val PRUNE_INTERVAL_MS = 5L * 60L * 1000L
 
 /**

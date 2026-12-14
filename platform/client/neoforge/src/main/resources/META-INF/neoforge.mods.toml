@@ -5,7 +5,7 @@ issueTrackerURL = "https://github.com/ArtelTroyard/nova-display/issues"
 
 [[mods]]
 
-modId = "dreamdisplays"
+modId = "novadisplay"
 version = "${version}"
 displayName = "Nova Display"
 displayURL = "https://github.com/ArtelTroyard/nova-display"
@@ -19,42 +19,42 @@ config = "dreamdisplays.mixins.json"
 [[mixins]]
 config = "dreamdisplays.server.mixins.json"
 
-[[dependencies.dreamdisplays]]
+[[dependencies.novadisplay]]
 modId = "neoforge"
 type = "required"
 versionRange = "${neoforgeLoaderRange}"
 ordering = "NONE"
 side = "BOTH"
 
-[[dependencies.dreamdisplays]]
+[[dependencies.novadisplay]]
 modId = "minecraft"
 type = "required"
 versionRange = "${minecraftRange}"
 ordering = "NONE"
 side = "BOTH"
 
-[[dependencies.dreamdisplays]]
+[[dependencies.novadisplay]]
 modId = "luckperms"
 type = "optional"
 versionRange = "[5,)"
 ordering = "AFTER"
 side = "BOTH"
 
-[[dependencies.dreamdisplays]]
+[[dependencies.novadisplay]]
 modId = "cloth_config"
 type = "optional"
 versionRange = "*"
 ordering = "NONE"
 side = "CLIENT"
 
-[[dependencies.dreamdisplays]]
+[[dependencies.novadisplay]]
 modId = "iris"
 type = "optional"
 versionRange = "*"
 ordering = "NONE"
 side = "CLIENT"
 
-[[dependencies.dreamdisplays]]
+[[dependencies.novadisplay]]
 modId = "sodium"
 type = "optional"
 versionRange = "*"

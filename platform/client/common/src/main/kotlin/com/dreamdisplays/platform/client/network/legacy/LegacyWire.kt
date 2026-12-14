@@ -1,7 +1,7 @@
 package com.dreamdisplays.platform.client.network.legacy
 
 import com.dreamdisplays.platform.client.compat.minecraft.resource.identifier
-import com.dreamdisplays.platform.client.DreamDisplaysInit
+import com.dreamdisplays.shared.NovaIds
 import com.dreamdisplays.platform.client.compat.minecraft.network.CustomPacketPayload
 import com.dreamdisplays.platform.client.compat.minecraft.network.PayloadType
 import com.dreamdisplays.platform.client.compat.minecraft.network.RegistryFriendlyByteBuf
@@ -13,7 +13,7 @@ import com.dreamdisplays.platform.client.compat.minecraft.resource.Identifier
  */
 object LegacyWire {
     private fun <T : CustomPacketPayload> createType(path: String): PayloadType<T> =
-        PayloadType(identifier(DreamDisplaysInit.MOD_ID, path))
+        PayloadType(identifier(NovaIds.LEGACY_ID, path))
 
     /**
      * Serverbound v1 handshake; sent by every client so v1-only servers

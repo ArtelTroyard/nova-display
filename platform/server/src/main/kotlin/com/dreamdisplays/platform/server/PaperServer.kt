@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.server
 
 import com.dreamdisplays.platform.server.api.PaperServerApi
+import com.dreamdisplays.util.LegacyIdMigration
 import com.dreamdisplays.platform.server.datatypes.display.PaperDisplayData
 import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.managers.StorageManager
@@ -36,6 +37,9 @@ class PaperServer : JavaPlugin() {
 
     override fun onLoad() {
         instance = this
+        // The plugin is now named NovaDisplay (#36): carry plugins/DreamDisplays over before the
+        // config or database is read from dataFolder.
+        LegacyIdMigration.pluginFolder(dataFolder.parentFile.toPath())
         Companion.config = Config(this)
         //? if >=1.20.5 {
         lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) { event ->

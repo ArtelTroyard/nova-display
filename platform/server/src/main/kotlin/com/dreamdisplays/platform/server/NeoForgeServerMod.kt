@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.server
 
 import com.dreamdisplays.platform.client.DreamDisplaysInit
+import com.dreamdisplays.util.LegacyIdMigration
 import com.dreamdisplays.platform.server.listeners.NeoForgePlayerConnectionListener
 import com.dreamdisplays.platform.server.listeners.NeoForgeProtectionListener
 import com.dreamdisplays.platform.server.listeners.NeoForgeSelectionListener
@@ -33,7 +34,7 @@ import org.slf4j.LoggerFactory
 class NeoForgeServer(modEventBus: IEventBus) {
     init {
         logger.info("Initializing server-side mod...")
-        configInstance = VanillaConfig(FMLPaths.CONFIGDIR.get().resolve("dreamdisplays").toFile())
+        configInstance = VanillaConfig(LegacyIdMigration.modFolder(FMLPaths.CONFIGDIR.get()).toFile())
         VanillaServerState.config = configInstance
         VanillaServerState.serverVersion = serverVersion
         VanillaServerState.platformName = "neoforge"
@@ -62,8 +63,7 @@ class NeoForgeServer(modEventBus: IEventBus) {
     @SubscribeEvent
     fun onServerStarted(event: ServerStartedEvent) {
         val server = event.server
-        val dataDir = server.getWorldPath(LevelResource.LEVEL_DATA_FILE)
-            .parent.resolve("dreamdisplays").toFile().also { it.mkdirs() }
+        val dataDir = LegacyIdMigration.modFolder(server.getWorldPath(LevelResource.LEVEL_DATA_FILE).parent).toFile().also { it.mkdirs() }
 
         VanillaServerState.server = server
         VanillaBootstrap.onServerStarted(server, dataDir)

@@ -3,6 +3,7 @@
 package com.dreamdisplays.media.player.nativebridge
 
 import com.dreamdisplays.util.OsInfo
+import com.dreamdisplays.util.LegacyIdMigration
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.lang.foreign.*
@@ -27,7 +28,7 @@ object NativeMedia {
 
     private const val LIB_BASE_NAME = "dreamdisplays_native"
     private const val LAV_BASE_NAME = "dreamdisplays_lav"
-    private const val CACHE_ROOT = "./dreamdisplays/native"
+    private val CACHE_ROOT: String = LegacyIdMigration.modFolder(File(".")).path + "/native"
     private const val STDERR_CAP = 128L * 1024L
 
     private lateinit var videoOpenHandle: MethodHandle

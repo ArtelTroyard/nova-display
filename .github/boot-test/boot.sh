@@ -39,7 +39,7 @@ if grep -nE 'Unknown or incomplete command' "$log"; then
   echo "::error::[$label] a /display command was not registered"; fail=1
 fi
 # Fabric/NeoForge log "[thread/ERROR]", Paper/Folia log "[hh:mm:ss ERROR]".
-if grep -nE '[/ ](ERROR|FATAL)\]' "$log" | grep -iE 'dreamdisplays|DreamDisplays|Nova Display|com\.dreamdisplays'; then
+if grep -nE '[/ ](ERROR|FATAL)\]' "$log" | grep -iE 'dreamdisplays|novadisplay|Nova Display|com\.dreamdisplays'; then
   echo "::error::[$label] Dream Displays logged errors"; fail=1
 fi
 # Any stack trace running through our code -- on Folia this is how a wrong-thread access shows up.
@@ -52,5 +52,5 @@ fi
 echo "--- [$label] all ERROR/WARN lines (for review) ---"
 grep -nE '[/ ](ERROR|WARN|FATAL)\]' "$log" | head -n 200 || true
 echo "--- [$label] Dream Displays lines ---"
-grep -niE 'dreamdisplays|dream displays|nova display|\[D \||^D \|' "$log" | head -n 200 || true
+grep -niE 'dreamdisplays|novadisplay|dream displays|nova display|\[D \||^D \|' "$log" | head -n 200 || true
 exit $fail

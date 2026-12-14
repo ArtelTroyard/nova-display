@@ -98,11 +98,11 @@ class IconButton(
         )
 
         val RED_SPRITES = WidgetSprites(
-            identifier(DreamDisplaysInit.MOD_ID, "widgets/red_button"),
-            identifier(DreamDisplaysInit.MOD_ID, "widgets/red_button_disabled"),
-            identifier(DreamDisplaysInit.MOD_ID, "widgets/red_button_highlighted"),
+            identifier(DreamDisplaysInit.ASSETS, "widgets/red_button"),
+            identifier(DreamDisplaysInit.ASSETS, "widgets/red_button_disabled"),
+            identifier(DreamDisplaysInit.ASSETS, "widgets/red_button_highlighted"),
         )
 
-        fun modIcon(name: String): Identifier = identifier(DreamDisplaysInit.MOD_ID, name)
+        fun modIcon(name: String): Identifier = identifier(DreamDisplaysInit.ASSETS, name)
     }
 }

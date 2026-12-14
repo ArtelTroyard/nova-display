@@ -200,7 +200,7 @@ class PipOverlay(
             //?} else
             /*tex = DynamicTexture(img)*/
             textureId = identifier(
-                DreamDisplaysInit.MOD_ID, "pip/${displayScreen.uuid}-${UUID.randomUUID()}"
+                DreamDisplaysInit.ASSETS, "pip/${displayScreen.uuid}-${UUID.randomUUID()}"
             )
             registerTexture(textureId!!, tex)
             dynamicTexture = tex; texW = fw; texH = fh

@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import org.slf4j.LoggerFactory
 
 /**
- * `dreamdisplays:proxy` networking for the `Fabric` flavor. Mirrors [FabricV2Networking]'s shape,
+ * `novadisplay:proxy` networking for the `Fabric` flavor. Mirrors [FabricV2Networking]'s shape,
  * but for the backend <-> proxy channel instead of the player-facing v2 one.
  */
 @FabricOnly

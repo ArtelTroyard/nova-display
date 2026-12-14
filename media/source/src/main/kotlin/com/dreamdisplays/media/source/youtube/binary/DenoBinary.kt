@@ -1,6 +1,7 @@
 package com.dreamdisplays.media.source.youtube.binary
 
 import com.dreamdisplays.media.runtime.download.SourceLoader
+import com.dreamdisplays.util.LegacyIdMigration
 import com.dreamdisplays.util.DreamCoroutines
 import com.dreamdisplays.util.OsInfo
 import kotlinx.atomicfu.atomic
@@ -11,7 +12,7 @@ import java.io.IOException
 
 object DenoBinary {
     private val logger = LoggerFactory.getLogger(javaClass)
-    private const val CACHE_ROOT = "./dreamdisplays/deno"
+    private val CACHE_ROOT: String = LegacyIdMigration.modFolder(File(".")).path + "/deno"
     private const val DENO_VERSION = "2.9.8"
     private const val RELEASE_BASE = "https://github.com/denoland/deno/releases/download/v$DENO_VERSION"
 

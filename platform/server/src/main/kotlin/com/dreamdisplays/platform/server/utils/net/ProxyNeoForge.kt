@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar
 import org.slf4j.LoggerFactory
 
 /**
- * `dreamdisplays:proxy` networking for the `NeoForge` flavor. Mirrors [NeoForgeV2Networking]'s
+ * `novadisplay:proxy` networking for the `NeoForge` flavor. Mirrors [NeoForgeV2Networking]'s
  * shape, but for the backend <-> proxy channel instead of the player-facing v2 one.
  */
 @NeoForgeOnly

@@ -7,5 +7,5 @@
   "entrypoints": {
     "fabric-client-gametest": ["dd.screens.DreamDisplaysScreenshots"]
   },
-  "depends": { "dreamdisplays": "*", "fabric-api": "*" }
+  "depends": { "novadisplay": "*", "fabric-api": "*" }
 }

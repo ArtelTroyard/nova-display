@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.client.platform
 
 import com.dreamdisplays.api.platform.capability.PlatformLogger
+import com.dreamdisplays.util.LegacyIdMigration
 import com.dreamdisplays.api.platform.capability.PlatformPaths
 import com.dreamdisplays.api.platform.capability.PlatformScheduler
 import com.dreamdisplays.api.platform.identity.Platform
@@ -39,7 +40,7 @@ object ForgePlatform : Platform {
     override val logger: PlatformLogger = Slf4jLogger("DreamDisplays")
 
     override val paths: PlatformPaths = object : PlatformPaths {
-        override val configDir: Path get() = FMLPaths.CONFIGDIR.get().resolve(DreamDisplaysInit.MOD_ID)
+        override val configDir: Path get() = LegacyIdMigration.modFolder(FMLPaths.CONFIGDIR.get())
         override val cacheDir: Path get() = configDir.resolve("yt-cache")
         override val dataDir: Path get() = FMLPaths.GAMEDIR.get().resolve("libs")
         override val modDir: Path get() = FMLPaths.MODSDIR.get()

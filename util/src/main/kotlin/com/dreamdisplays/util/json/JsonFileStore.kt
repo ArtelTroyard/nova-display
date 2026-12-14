@@ -1,5 +1,6 @@
 package com.dreamdisplays.util.json
 
+import com.dreamdisplays.util.LegacyIdMigration
 import kotlinx.io.IOException
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationStrategy
@@ -15,7 +16,7 @@ import java.nio.file.StandardCopyOption
  * Shared atomic JSON file helper for small `Dream Displays` stores.
  */
 class JsonFileStore(
-    val dir: File = File("./config/dreamdisplays"),
+    val dir: File = LegacyIdMigration.modFolder(File("./config")),
 ) {
     /**
      * Ensures [dir] exists, logging and returning false if it cannot be created.

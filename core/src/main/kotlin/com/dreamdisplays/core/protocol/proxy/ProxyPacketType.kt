@@ -29,7 +29,7 @@ import kotlinx.serialization.KSerializer
 import kotlin.reflect.KClass
 
 /**
- * Append-only `dreamdisplays:proxy` packet type IDs: the ids are the wire format.
+ * Append-only `novadisplay:proxy` packet type IDs: the ids are the wire format.
  */
 enum class ProxyPacketType(
     override val id: Int,

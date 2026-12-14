@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.server.utils
 
 import com.dreamdisplays.platform.server.utils.net.VanillaDisplayActions
+import com.dreamdisplays.shared.NovaIds
 import net.minecraft.server.level.ServerPlayer
 import java.util.*
 
@@ -24,13 +25,18 @@ object VanillaPermissions {
 
     /**
      * True if [player] holds [node], consulting `LuckPerms` first and [fallback] otherwise.
+     *
+     * A `novadisplay.*` node that `LuckPerms` leaves undefined falls back to its old
+     * `dreamdisplays.*` name, so grants made before the rename (#36) keep working.
      */
     fun has(player: ServerPlayer, node: String, fallback: Fallback): Boolean =
-        checkLuckPerms(player.uuid, node) ?: when (fallback) {
-            Fallback.EVERYONE -> true
-            Fallback.OP -> VanillaDisplayActions.isOpLevel2(player)
-            Fallback.NOBODY -> false
-        }
+        (checkLuckPerms(player.uuid, node)
+            ?: NovaIds.legacyNodeOf(node)?.let { checkLuckPerms(player.uuid, it) })
+            ?: when (fallback) {
+                Fallback.EVERYONE -> true
+                Fallback.OP -> VanillaDisplayActions.isOpLevel2(player)
+                Fallback.NOBODY -> false
+            }
 
     private fun checkLuckPerms(playerId: UUID, node: String): Boolean? {
         if (luckPermsState == ABSENT) return null

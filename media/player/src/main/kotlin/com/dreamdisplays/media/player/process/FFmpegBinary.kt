@@ -1,6 +1,7 @@
 package com.dreamdisplays.media.player.process
 
 import com.dreamdisplays.media.player.util.daemon
+import com.dreamdisplays.util.LegacyIdMigration
 import com.dreamdisplays.media.runtime.download.SourceLoader
 import com.dreamdisplays.util.OsInfo
 import org.slf4j.LoggerFactory
@@ -14,7 +15,7 @@ import java.util.concurrent.TimeUnit
  */
 object FFmpegBinary {
     private val logger = LoggerFactory.getLogger(javaClass)
-    private const val CACHE_ROOT = "./dreamdisplays/ffmpeg"
+    private val CACHE_ROOT: String = LegacyIdMigration.modFolder(File(".")).path + "/ffmpeg"
     internal const val BTBN_RELEASES = "https://github.com/BtbN/FFmpeg-Builds/releases/download"
 
     private const val FFMPEG_VERSION = "9.1"
