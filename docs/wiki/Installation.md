@@ -16,6 +16,12 @@ Every release has one jar per loader and Minecraft version, named
 
 Supported Minecraft versions: **1.18.2, 1.19.4, 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3, 26.4**.
 
+Two 1.0.0 server files don't start yet: the Fabric 1.18.2 jar on a dedicated server
+([#107](https://github.com/ArtelTroyard/nova-display/issues/107)), and the Paper plugin on Paper older
+than 1.21.11 ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)). See
+[Troubleshooting](Troubleshooting#fabric-1182-or-an-older-paper-server-wont-start-nova-display) for
+what to run instead.
+
 Java: **17** up to 1.20.1, **21** for 1.21.x, **25** for 26.x.
 
 > [!IMPORTANT]
