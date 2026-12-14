@@ -252,6 +252,20 @@ object DisplayActions {
 
         runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
         DisplayManager.broadcastUpdate(displayData)
+        mirrorPowerToSibling(player, displayData, powered)
+    }
+
+    /**
+     * Sync Groups: turns a linked sibling on or off along with [displayData], if [player] may
+     * toggle the sibling's power too. Shared by the menu toggle and `/display power`.
+     */
+    fun mirrorPowerToSibling(player: Player, displayData: PaperDisplayData, powered: Boolean) {
+        val sibling = displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData } ?: return
+        if (sibling.powered == powered) return
+        if (!PlaybackPermissions.canTogglePower(lockContext(sibling, player))) return
+        sibling.powered = powered
+        runAsync { PaperServer.getInstance().storage.saveDisplay(sibling) }
+        DisplayManager.broadcastUpdate(sibling)
     }
 
     /**
@@ -416,12 +430,15 @@ object DisplayActions {
      */
     fun playbackCommand(player: Player, displayId: UUID, action: PlaybackAction, positionMs: Long) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
-        TimelineManager.onCommand(displayData, player.uniqueId, action, positionMs)
+        if (!TimelineManager.onCommand(displayData, player.uniqueId, action, positionMs)) return
 
-        // Sync Groups: echo the same intent to a linked sibling. onCommand already no-ops for a
-        // sibling that isn't in SYNCED mode or that the player isn't near, which is what we want.
+        // Sync Groups: echo the applied intent to a linked sibling. onCommand still no-ops for a
+        // sibling that isn't in SYNCED mode or that the player may not control.
         (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData })?.let { sibling ->
-            TimelineManager.onCommand(sibling, player.uniqueId, action, positionMs)
+            if (TimelineManager.onCommand(sibling, player.uniqueId, action, positionMs, syncGroupEcho = true)) {
+                // Same action on both clocks keeps an existing offset; copy the clock instead (#48).
+                TimelineManager.alignLinked(displayData, sibling)
+            }
         }
     }
 
@@ -466,6 +483,8 @@ object DisplayActions {
         runAsync { PaperServer.getInstance().storage.saveDisplay(otherData) }
         DisplayManager.broadcastUpdate(displayData)
         DisplayManager.broadcastUpdate(otherData)
+        // Start the new pair from the same point (#48).
+        TimelineManager.alignLinked(displayData, otherData)
     }
 
     /**

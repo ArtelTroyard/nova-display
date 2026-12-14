@@ -354,6 +354,25 @@ object VanillaDisplayActions {
 
         val receivers = DisplayManager.getReceivers(displayData, server)
         VanillaPacketUtil.sendDisplayInfo(receivers, displayData)
+        mirrorPowerToSibling(player, server, displayData, powered)
+    }
+
+    /**
+     * Sync Groups: turns a linked sibling on or off along with [displayData], if [player] may
+     * toggle the sibling's power too. Shared by the menu toggle and `/display power`.
+     */
+    fun mirrorPowerToSibling(
+        player: ServerPlayer,
+        server: MinecraftServer,
+        displayData: VanillaDisplayData,
+        powered: Boolean,
+    ) {
+        val sibling = displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData } ?: return
+        if (sibling.powered == powered) return
+        if (!PlaybackPermissions.canTogglePower(lockContext(sibling, player))) return
+        sibling.powered = powered
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(sibling) }
+        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(sibling, server), sibling)
     }
 
     /**
@@ -538,12 +557,15 @@ object VanillaDisplayActions {
      */
     fun playbackCommand(player: ServerPlayer, displayId: java.util.UUID, action: PlaybackAction, positionMs: Long) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
-        TimelineManager.onCommand(displayData, player.uuid, action, positionMs)
+        if (!TimelineManager.onCommand(displayData, player.uuid, action, positionMs)) return
 
-        // Sync Groups: echo the same intent to a linked sibling. onCommand already no-ops for a
-        // sibling that isn't in SYNCED mode or that the player isn't near, which is what we want.
+        // Sync Groups: echo the applied intent to a linked sibling. onCommand still no-ops for a
+        // sibling that isn't in SYNCED mode or that the player may not control.
         (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData })?.let { sibling ->
-            TimelineManager.onCommand(sibling, player.uuid, action, positionMs)
+            if (TimelineManager.onCommand(sibling, player.uuid, action, positionMs, syncGroupEcho = true)) {
+                // Same action on both clocks keeps an existing offset; copy the clock instead (#48).
+                TimelineManager.alignLinked(displayData, sibling)
+            }
         }
     }
 
@@ -597,6 +619,8 @@ object VanillaDisplayActions {
         ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(otherData) }
         VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
         VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(otherData, server), otherData)
+        // Start the new pair from the same point (#48).
+        TimelineManager.alignLinked(displayData, otherData)
     }
 
     /**

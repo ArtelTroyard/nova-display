@@ -44,16 +44,30 @@ object TimelineManager {
      * Applies a client playback intent to a `SYNCED` display. Returns true when it was permitted, applied, and
      * rebroadcast;
      * false otherwise.
+     *
+     * [syncGroupEcho] marks the copy of an already-applied intent sent on to a linked Sync Group
+     * sibling. It skips the per-player throttle and the nearby check, which the original intent
+     * already passed: the throttle is keyed by player, so without this the echo, sent in the same
+     * tick, was always dropped and the sibling never followed play / pause / seek (#39). The
+     * sender must still be allowed to control the sibling.
      */
-    fun onCommand(display: DisplayData, senderId: UUID, action: PlaybackAction, positionMs: Long): Boolean {
+    fun onCommand(
+        display: DisplayData,
+        senderId: UUID,
+        action: PlaybackAction,
+        positionMs: Long,
+        syncGroupEcho: Boolean = false,
+    ): Boolean {
         if (display.mode != PlaybackMode.SYNCED || WatchPartyManager.hasSession(display.id)) return false
         val ctx = PlaybackContexts.of(
             display, senderId, transport.isAdmin(senderId),
             { transport.isTerritoryMember(display, senderId) },
         )
         if (!PlaybackPermissions.canPlayPause(ctx)) return false
-        if (!commandThrottle.tryAcquire(senderId, COMMAND_COOLDOWN_MS)) return false
-        if (senderId !in transport.nearbyPlayerIds(display)) return false
+        if (!syncGroupEcho) {
+            if (!commandThrottle.tryAcquire(senderId, COMMAND_COOLDOWN_MS)) return false
+            if (senderId !in transport.nearbyPlayerIds(display)) return false
+        }
 
         val now = transport.nowMs()
         startHolds.remove(display.id)
@@ -66,6 +80,30 @@ object TimelineManager {
         }
         timelines[display.id] = updated
         broadcast(display, updated)
+        return true
+    }
+
+    /**
+     * Sync Groups: copies [leader]'s current clock (position, pause state and any start hold) onto
+     * its linked [follower], so the pair plays from the same point. Each display keeps its own
+     * timeline, so without this a pair that was already playing when it was linked, or that
+     * missed one echoed command, stayed offset until the next video change (#48).
+     *
+     * No-op (false) unless the two are linked to each other, show the same video, both run a
+     * server timeline (`SYNCED` / `BROADCAST`) and neither has a watch party.
+     */
+    fun alignLinked(leader: DisplayData, follower: DisplayData): Boolean {
+        if (leader.linkedTo != follower.id || follower.linkedTo != leader.id) return false
+        if (leader.url != follower.url) return false
+        val source = ensureTimeline(leader) ?: return false
+        ensureTimeline(follower) ?: return false
+        val now = transport.nowMs()
+        val durationMs = if (source.durationMs > 0) source.durationMs else durationMsOf(follower)
+        val aligned = source.anchoredAt(now).copy(durationMs = durationMs, loop = effectiveLoop(follower))
+        val hold = startHolds[leader.id]
+        if (hold != null) startHolds[follower.id] = hold else startHolds.remove(follower.id)
+        timelines[follower.id] = aligned
+        broadcast(follower, aligned)
         return true
     }
 
