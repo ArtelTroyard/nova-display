@@ -13,6 +13,24 @@ Not released yet. These changes are on `main` and ship with the next update.
 
 - Intel Macs get the native video decoder again, built from FFmpeg in CI now that Homebrew no
   longer ships Intel Mac builds ([#5](https://github.com/ArtelTroyard/nova-display/issues/5))
+- The Audio range setting now works with 3D audio set to Basic or Advanced: sound fades out near
+  the edge of the range and stops beyond it
+  ([#37](https://github.com/ArtelTroyard/nova-display/issues/37))
+
+## Server
+
+### Fixes
+
+- Linked displays (Sync Groups) now follow pause, play, seek and power on/off, not only new
+  videos ([#39](https://github.com/ArtelTroyard/nova-display/issues/39))
+- Owners and Server Staff can link displays in Broadcast mode
+  ([#39](https://github.com/ArtelTroyard/nova-display/issues/39))
+- Newly linked displays start in step, and stay together after a pause or seek, instead of keeping
+  an offset until the next video ([#48](https://github.com/ArtelTroyard/nova-display/issues/48))
+- `/display list mine` and `/display list sync` show the requested page on Fabric, NeoForge and
+  Forge ([#30](https://github.com/ArtelTroyard/nova-display/issues/30))
+- `/display help` shows the correct syntax for `video`, `info`, `delete`, `list`, `schedule` and
+  `fullscreen start` in every language ([#31](https://github.com/ArtelTroyard/nova-display/issues/31))
 
 # Nova Display 1.0.0
 
