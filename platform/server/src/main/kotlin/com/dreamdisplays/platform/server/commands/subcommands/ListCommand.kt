@@ -344,7 +344,13 @@ object VanillaListCommand {
             return 1
         }
 
-        val page = (pageStr?.toIntOrNull() ?: 1)
+        // `mine` and `sync` take no value, so the command tree puts their page number in `value`
+        // (`/display list mine 2`); `world` and `owner` carry it in `pageStr`. Matches Paper's parseQuery.
+        val pageToken = when (ListFilter.fromToken(filter)) {
+            ListFilter.MINE, ListFilter.SYNC -> pageStr ?: value
+            else -> pageStr
+        }
+        val page = (pageToken?.toIntOrNull() ?: 1)
         sendPage(ctx, player, filtered, ownerNameCache, page)
         return 1
     }
