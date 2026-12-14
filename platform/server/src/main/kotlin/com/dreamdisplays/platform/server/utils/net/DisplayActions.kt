@@ -435,7 +435,10 @@ object DisplayActions {
         // Sync Groups: echo the applied intent to a linked sibling. onCommand still no-ops for a
         // sibling that isn't in SYNCED mode or that the player may not control.
         (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData })?.let { sibling ->
-            TimelineManager.onCommand(sibling, player.uniqueId, action, positionMs, syncGroupEcho = true)
+            if (TimelineManager.onCommand(sibling, player.uniqueId, action, positionMs, syncGroupEcho = true)) {
+                // Same action on both clocks keeps an existing offset; copy the clock instead (#48).
+                TimelineManager.alignLinked(displayData, sibling)
+            }
         }
     }
 
@@ -480,6 +483,8 @@ object DisplayActions {
         runAsync { PaperServer.getInstance().storage.saveDisplay(otherData) }
         DisplayManager.broadcastUpdate(displayData)
         DisplayManager.broadcastUpdate(otherData)
+        // Start the new pair from the same point (#48).
+        TimelineManager.alignLinked(displayData, otherData)
     }
 
     /**

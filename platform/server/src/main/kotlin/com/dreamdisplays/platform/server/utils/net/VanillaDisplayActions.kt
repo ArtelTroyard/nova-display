@@ -562,7 +562,10 @@ object VanillaDisplayActions {
         // Sync Groups: echo the applied intent to a linked sibling. onCommand still no-ops for a
         // sibling that isn't in SYNCED mode or that the player may not control.
         (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData })?.let { sibling ->
-            TimelineManager.onCommand(sibling, player.uuid, action, positionMs, syncGroupEcho = true)
+            if (TimelineManager.onCommand(sibling, player.uuid, action, positionMs, syncGroupEcho = true)) {
+                // Same action on both clocks keeps an existing offset; copy the clock instead (#48).
+                TimelineManager.alignLinked(displayData, sibling)
+            }
         }
     }
 
@@ -616,6 +619,8 @@ object VanillaDisplayActions {
         ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(otherData) }
         VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
         VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(otherData, server), otherData)
+        // Start the new pair from the same point (#48).
+        TimelineManager.alignLinked(displayData, otherData)
     }
 
     /**

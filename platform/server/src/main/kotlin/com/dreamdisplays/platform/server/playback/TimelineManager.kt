@@ -84,6 +84,30 @@ object TimelineManager {
     }
 
     /**
+     * Sync Groups: copies [leader]'s current clock (position, pause state and any start hold) onto
+     * its linked [follower], so the pair plays from the same point. Each display keeps its own
+     * timeline, so without this a pair that was already playing when it was linked, or that
+     * missed one echoed command, stayed offset until the next video change (#48).
+     *
+     * No-op (false) unless the two are linked to each other, show the same video, both run a
+     * server timeline (`SYNCED` / `BROADCAST`) and neither has a watch party.
+     */
+    fun alignLinked(leader: DisplayData, follower: DisplayData): Boolean {
+        if (leader.linkedTo != follower.id || follower.linkedTo != leader.id) return false
+        if (leader.url != follower.url) return false
+        val source = ensureTimeline(leader) ?: return false
+        ensureTimeline(follower) ?: return false
+        val now = transport.nowMs()
+        val durationMs = if (source.durationMs > 0) source.durationMs else durationMsOf(follower)
+        val aligned = source.anchoredAt(now).copy(durationMs = durationMs, loop = effectiveLoop(follower))
+        val hold = startHolds[leader.id]
+        if (hold != null) startHolds[follower.id] = hold else startHolds.remove(follower.id)
+        timelines[follower.id] = aligned
+        broadcast(follower, aligned)
+        return true
+    }
+
+    /**
      * Server-initiated play / pause for [display], bypassing the sender / nearby checks [onCommand]
      * applies to client intents — used by [ScheduledPlaybackManager] when a scheduled action fires.
      */
