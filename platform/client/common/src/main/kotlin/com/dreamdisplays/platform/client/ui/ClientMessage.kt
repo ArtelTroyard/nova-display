@@ -122,6 +122,7 @@ enum class ClientMessage(val key: String) {
     UI_PREVIEW("dreamdisplays.ui.preview"),
     UI_SCHEDULE_PAUSE("dreamdisplays.ui.schedule_pause"),
     UI_SCHEDULE_PLAY("dreamdisplays.ui.schedule_play"),
+    UI_BADGE_COMING_SOON("dreamdisplays.ui.badge.coming_soon"),
     UI_BADGE_OWNER_ONLY("dreamdisplays.ui.badge.owner_only"),
     UI_FOOTER_CREDIT("dreamdisplays.ui.footer.credit"),
     UI_NAV_PREVIEW("dreamdisplays.ui.nav.preview"),

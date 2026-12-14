@@ -27,14 +27,31 @@ import kotlin.math.min
  *
  * The explanation reuses each [SettingsSection.Row]'s tooltip lines, so the text stays the same
  * translated text the tooltips always showed. The settings search filters cards by name.
+ *
+ * A [Planned] card is a feature the UI is ready for but the code doesn't have yet: no control, a
+ * greyed name, a bright yellow COMING SOON badge with a hammer-and-wrench mark, and a one-line
+ * description of what it will do.
  */
 class SettingsCards(private val sections: List<Section>) {
     /** A setting card: [row] plus the extras the card shows. */
     class Card(
-        val row: SettingsSection.Row,
+        val row: SettingsSection.Row?,
         val subtitleKey: String? = null,
         val ownerOnly: Boolean = false,
-    )
+        val planned: Planned? = null,
+    ) {
+        init {
+            require((row == null) != (planned == null)) { "A card is either a setting row or a planned feature" }
+        }
+
+        val labelKey: String get() = row?.labelKey ?: planned!!.labelKey
+
+        internal fun matches(query: String): Boolean =
+            row?.matches(query) ?: (query.isEmpty() || translatableText(labelKey).string.lowercase().contains(query))
+    }
+
+    /** A planned feature: its name and the translation key of its one-line description. */
+    class Planned(val labelKey: String, val hintKey: String)
 
     /** A titled group of cards. */
     class Section(val titleKey: String, val cards: List<Card>)
@@ -45,7 +62,7 @@ class SettingsCards(private val sections: List<Section>) {
     /** `true` if any card's name contains [query] (case ignored). */
     fun hasMatch(query: String): Boolean {
         val q = query.trim().lowercase()
-        return q.isNotEmpty() && sections.any { s -> s.cards.any { it.row.matches(q) } }
+        return q.isNotEmpty() && sections.any { s -> s.cards.any { it.matches(q) } }
     }
 
     /** `true` when a search is active and no card on this tab matches it. */
@@ -62,14 +79,14 @@ class SettingsCards(private val sections: List<Section>) {
             nav += SectionNav.Entry(section.titleKey, null, sectionVisible)
             items += headingItem(section.titleKey, sectionVisible)
             for ((i, card) in section.cards.withIndex()) {
-                nav += SectionNav.Entry(card.row.labelKey, items.size, cardVisible[i])
+                nav += SectionNav.Entry(card.labelKey, items.size, cardVisible[i])
                 items += cardItem(card, cardVisible[i])
             }
         }
     }
 
     private fun isCardVisible(card: Card): Boolean =
-        card.row.control.shown && card.row.matches(filter.trim().lowercase())
+        (card.row?.control?.shown ?: true) && card.matches(filter.trim().lowercase())
 
     private fun headingItem(titleKey: String, visible: () -> Boolean) = ScrollColumn.Item(
         measure = { Minecraft.getInstance().font.lineHeight + 4 },
@@ -81,8 +98,8 @@ class SettingsCards(private val sections: List<Section>) {
         measure = { w -> layout(card, w).height },
         draw = { g, r -> drawCard(g, r, card) },
         hide = {
-            card.row.control.shown = false
-            card.row.reset.shown = false
+            card.row?.control?.shown = false
+            card.row?.reset?.shown = false
         },
         visible = visible,
     )
@@ -105,7 +122,8 @@ class SettingsCards(private val sections: List<Section>) {
      */
     private fun layout(card: Card, width: Int): CardLayout {
         val font = Minecraft.getInstance().font
-        val lines = card.row.tooltip().drop(1).filter { it.string.isNotBlank() }
+        val lines = card.row?.tooltip()?.drop(1)?.filter { it.string.isNotBlank() }
+            ?: listOf(translatableText(card.planned!!.hintKey))
         val (warnings, hints) = lines.partition { it.style.color == YELLOW }
         return CardLayout(
             warnings.flatMap { wrap(font, it, width - PAD * 2) },
@@ -127,26 +145,42 @@ class SettingsCards(private val sections: List<Section>) {
         val lh = font.lineHeight
         g.fill(r.x, r.y, r.right, r.bottom, UiTheme.CARD_BG)
 
-        // Header line: name, subtitle, badge on the left; control and reset on the right.
+        // Header line: name, subtitle, badges on the left; control and reset on the right.
         val headerY = r.y + PAD / 2
-        var rightEdge = r.right - PAD
-        card.row.reset.place(UiRect(rightEdge - UiTheme.RESET_W, headerY, UiTheme.RESET_W, UiTheme.ROW_H))
-        rightEdge -= UiTheme.RESET_W + 4
-        val controlW = min(UiTheme.CONTROL_W, max(60, (r.w - PAD * 2) / 2))
-        card.row.control.place(UiRect(rightEdge - controlW, headerY, controlW, UiTheme.ROW_H))
-        val textRight = rightEdge - controlW - 8
+        val row = card.row
+        val textRight = if (row != null) {
+            var rightEdge = r.right - PAD
+            row.reset.place(UiRect(rightEdge - UiTheme.RESET_W, headerY, UiTheme.RESET_W, UiTheme.ROW_H))
+            rightEdge -= UiTheme.RESET_W + 4
+            val controlW = min(UiTheme.CONTROL_W, max(60, (r.w - PAD * 2) / 2))
+            row.control.place(UiRect(rightEdge - controlW, headerY, controlW, UiTheme.ROW_H))
+            rightEdge - controlW - 8
+        } else {
+            r.right - PAD
+        }
 
         val textY = headerY + (UiTheme.ROW_H - lh) / 2
         var x = r.x + PAD
-        val label = translatableText(card.row.labelKey)
-        g.drawText(font, UiText.trim(font, label.string, (textRight - x).coerceAtLeast(0)), x, textY, UiTheme.TEXT_PRIMARY, false)
-        card.row.labelHover = UiRect(x, textY, font.width(label), lh)
+        val label = translatableText(card.labelKey)
+        val labelColor = if (row != null) UiTheme.TEXT_PRIMARY else UiTheme.TEXT_SECONDARY
+        g.drawText(font, UiText.trim(font, label.string, (textRight - x).coerceAtLeast(0)), x, textY, labelColor, false)
+        row?.labelHover = UiRect(x, textY, font.width(label), lh)
         x += font.width(label) + 6
         card.subtitleKey?.let { key ->
             val sub = translatableText(key).string
             if (x + font.width(sub) <= textRight) {
                 g.drawText(font, sub, x, textY, UiTheme.TEXT_SECONDARY, false)
                 x += font.width(sub) + 6
+            }
+        }
+        if (card.planned != null) {
+            val badge = ClientMessage.UI_BADGE_COMING_SOON.component().string.uppercase()
+            val badgeW = TOOLS_ICON_SIZE + 3 + font.width(badge) + 6
+            if (x + badgeW <= textRight) {
+                g.drawOutline(UiRect(x, textY - 2, badgeW, lh + 3), UiTheme.COMING_SOON)
+                drawToolsIcon(g, x + 3, textY + (lh - 1 - TOOLS_ICON_SIZE) / 2, UiTheme.COMING_SOON)
+                g.drawText(font, badge, x + 3 + TOOLS_ICON_SIZE + 3, textY, UiTheme.COMING_SOON, false)
+                x += badgeW + 4
             }
         }
         if (card.ownerOnly) {
@@ -180,6 +214,18 @@ class SettingsCards(private val sections: List<Section>) {
     }
 
     /**
+     * Draws the COMING SOON badge's mark: a hammer and a wrench crossed, as a [TOOLS_ICON_SIZE]
+     * square of pixels (plain clip-art, readable at the menu's small size).
+     */
+    private fun drawToolsIcon(g: GuiGraphicsCompat, x: Int, y: Int, color: Int) {
+        for ((row, line) in TOOLS_ICON.withIndex()) {
+            for ((col, c) in line.withIndex()) {
+                if (c == '#') g.fill(x + col, y + row, x + col + 1, y + row + 1, color)
+            }
+        }
+    }
+
+    /**
      * Word-wraps [line] to [maxW]. A line that fits keeps its mixed styles (bold names, colored
      * values); a longer one is re-flowed as plain text in the line's own base style.
      */
@@ -192,6 +238,18 @@ class SettingsCards(private val sections: List<Section>) {
         const val PAD = 6
         const val BOX_PAD = 4
         const val MAX_WRAPPED_LINES = 6
+
+        /** Hammer (head top left) and wrench (jaw top right), crossed. */
+        val TOOLS_ICON = listOf(
+            "###.#.#",
+            "###.###",
+            "..#.#..",
+            "...#...",
+            "..#.#..",
+            ".#...#.",
+            "#.....#",
+        )
+        val TOOLS_ICON_SIZE = TOOLS_ICON.size
         val YELLOW: TextColor? = TextColor.fromLegacyFormat(ChatFormatting.YELLOW)
     }
 }

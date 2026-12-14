@@ -902,7 +902,14 @@ class DisplayMenu private constructor(
             SettingsCards.Section(
                 spec.titleKey,
                 spec.cards.mapNotNull { c ->
-                    byKey[c.labelKey]?.let { SettingsCards.Card(it, c.subtitleKey, c.ownerOnly) }
+                    if (c.planned) {
+                        SettingsCards.Card(
+                            null, c.subtitleKey, c.ownerOnly,
+                            SettingsCards.Planned(c.labelKey, "${c.labelKey}.hint"),
+                        )
+                    } else {
+                        byKey[c.labelKey]?.let { SettingsCards.Card(it, c.subtitleKey, c.ownerOnly) }
+                    }
                 },
             )
         }.toMutableList()
@@ -1286,26 +1293,44 @@ class DisplayMenu private constructor(
                     CardSpec(ClientMessage.BUTTON_BRIGHTNESS.key),
                     CardSpec(ClientMessage.BUTTON_LOOP.key, ClientMessage.UI_SUBTITLE_LOOP.key),
                     CardSpec(ClientMessage.BUTTON_POWERED.key, ClientMessage.UI_SUBTITLE_POWERED.key),
+                    planned("idle_screen", ownerOnly = true),
+                    planned("auto_off", ownerOnly = true),
+                    planned("redstone", ownerOnly = true),
                 ),
             ),
             SectionSpec(
                 ClientMessage.UI_SECTION_AUDIO.key, listOf(
                     CardSpec(ClientMessage.BUTTON_AUDIO3D.key, ClientMessage.UI_SUBTITLE_AUDIO3D.key),
                     CardSpec(ClientMessage.BUTTON_AUDIO_RANGE.key, ownerOnly = true),
+                    planned("nova_volume"),
                 ),
             ),
-            SectionSpec(ClientMessage.UI_SECTION_QUEUE.key, listOf(CardSpec(ClientMessage.BUTTON_UP_NEXT.key))),
+            SectionSpec(
+                ClientMessage.UI_SECTION_QUEUE.key, listOf(
+                    CardSpec(ClientMessage.BUTTON_UP_NEXT.key),
+                    planned("playlists"),
+                    planned("vote_skip"),
+                    planned("requests"),
+                ),
+            ),
         )
 
         /** Access & sync tab sections: Sync (Playback mode) and Permissions (Access). */
         private val ACCESS_SECTIONS = listOf(
             SectionSpec(
                 ClientMessage.UI_SECTION_SYNC.key,
-                listOf(CardSpec(ClientMessage.BUTTON_SYNCHRONIZATION.key, ownerOnly = true)),
+                listOf(
+                    CardSpec(ClientMessage.BUTTON_SYNCHRONIZATION.key, ownerOnly = true),
+                    planned("video_walls", ownerOnly = true),
+                ),
             ),
             SectionSpec(
                 ClientMessage.UI_SECTION_PERMISSIONS.key,
-                listOf(CardSpec(ClientMessage.BUTTON_ACCESS.key, ownerOnly = true)),
+                listOf(
+                    CardSpec(ClientMessage.BUTTON_ACCESS.key, ownerOnly = true),
+                    planned("whitelist", ownerOnly = true),
+                    planned("transfer", ownerOnly = true),
+                ),
             ),
         )
 
@@ -1345,8 +1370,20 @@ class DisplayMenu private constructor(
     }
 }
 
-/** Which section a setting card goes in, with its subtitle and OWNER ONLY badge. */
-private class CardSpec(val labelKey: String, val subtitleKey: String? = null, val ownerOnly: Boolean = false)
+/**
+ * Which section a setting card goes in, with its subtitle and OWNER ONLY badge. A [planned] card is
+ * a feature the code doesn't have yet (COMING SOON); its description is the `<labelKey>.hint` key.
+ */
+private class CardSpec(
+    val labelKey: String,
+    val subtitleKey: String? = null,
+    val ownerOnly: Boolean = false,
+    val planned: Boolean = false,
+)
+
+/** A COMING SOON card for the planned feature `dreamdisplays.ui.planned.<id>`. */
+private fun planned(id: String, ownerOnly: Boolean = false) =
+    CardSpec("dreamdisplays.ui.planned.$id", ownerOnly = ownerOnly, planned = true)
 
 /** A card section of a [DisplayMenu] tab: its heading and cards, in order. */
 private class SectionSpec(val titleKey: String, val cards: List<CardSpec>)
