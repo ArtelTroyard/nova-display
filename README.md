@@ -27,9 +27,9 @@ display on your server from one screen.
 
 > **Status: alpha.** Nova Display 1.0.1, the first bug-fix patch, is out as an **alpha build**
 > (December 14, 2026): it hasn't had a live server test yet, so back up your world before updating.
-> 1.0.0 passed a live server test with a real Fabric 26.3 client on December 11, 2026. Download it
-> from [GitHub Releases](https://github.com/ArtelTroyard/nova-display/releases/latest); new
-> CurseForge files can show up later while CurseForge reviews them. Known bugs are listed under
+> Download 1.0.1 from its [GitHub release](https://github.com/ArtelTroyard/nova-display/releases/tag/1.0.1).
+> 1.0.0 passed a live server test with a real Fabric 26.3 client on December 11, 2026, and is still
+> on [GitHub](https://github.com/ArtelTroyard/nova-display/releases/tag/1.0.0) and CurseForge. Known bugs are listed under
 > [Roadmap](https://github.com/ArtelTroyard/nova-display#roadmap). See
 > [Build status](https://github.com/ArtelTroyard/nova-display#build-status).
 
