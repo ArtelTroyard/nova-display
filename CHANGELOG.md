@@ -1,6 +1,6 @@
-# Nova Display 1.0.1 (unreleased)
+# Nova Display 1.0.1
 
-Not released yet. These changes are on `main` and ship with the next update.
+Released December 14, 2026.
 
 ## Upgrading from 1.0.0
 
