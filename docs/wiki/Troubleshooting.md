@@ -19,7 +19,7 @@ Its **Access** level doesn't include you (see [[Using Displays]]), or it is set 
 which locks out even the owner. Ask a staff member.
 
 ## `/display admin` does nothing
-You need `dreamdisplays.delete.others` (operators have it by default), and the server has to be
+You need `novadisplay.delete.others` (operators have it by default), and the server has to be
 running Nova Display too.
 
 ## Linking two displays fails
@@ -36,22 +36,18 @@ unpause or power, and a **Locked** display refuses the sync. It's fixed for 1.0.
 both displays to a less strict access level and play the video again to bring them back in step.
 
 ## Fabric 1.18.2 or an older Paper server won't start Nova Display
-Two known issues in the 1.0.0 files, found by the automated server boot tests
-([PR 96](https://github.com/ArtelTroyard/nova-display/pull/96)):
-
-- The Fabric 1.18.2 jar stops a dedicated server at startup with a `NoClassDefFoundError` for a
-  Fabric API networking class ([#107](https://github.com/ArtelTroyard/nova-display/issues/107)).
-  Fabric 1.19.4 and newer, and Forge 1.18.2, start normally.
-- The Paper plugin only loads on Paper 1.21.11 and newer
-  ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)). Paper 1.20.1 refuses it because
-  the plugin asks for API version 1.21.11; older Paper versions are expected to refuse it the same way.
-
-Until a fix ships, use Forge for a 1.18.2 server, and run the Paper plugin on Paper 1.21.11 or newer.
+- **Paper older than 1.21.11:** the 1.0.0 plugin asked for API version 1.21.11, so older Paper
+  refused it. 1.0.1 runs on Paper 1.20.1 and newer
+  ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)): update the plugin.
+- **Fabric 1.18.2 dedicated server:** a `NoClassDefFoundError` for a Fabric API networking class at
+  startup means the server has an incomplete Fabric API jar. The `fabric-api-0.77.0+1.18.2` jar on
+  Fabric's own Maven is a small stub without the API modules. Use the full jar from Modrinth or
+  CurseForge ([#107](https://github.com/ArtelTroyard/nova-display/issues/107)).
 
 ## Intel Macs
-Video plays normally, through the bundled FFmpeg player. The 1.0.0 files don't include the faster
-native decoder for Intel Macs. It has been restored and ships with 1.0.1
-([#5](https://github.com/ArtelTroyard/nova-display/issues/5)).
+Since 1.0.1, Intel Macs get the native video decoder again
+([#5](https://github.com/ArtelTroyard/nova-display/issues/5)). On 1.0.0, video still plays through
+the bundled FFmpeg player, just without the faster native decoder: update to 1.0.1.
 
 ## Reporting a bug
 See [[Reporting Bugs]]: report it on the [GitHub issue tracker](https://github.com/ArtelTroyard/nova-display/issues).

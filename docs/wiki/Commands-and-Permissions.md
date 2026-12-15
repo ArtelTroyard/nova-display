@@ -2,7 +2,7 @@
 
 Every command starts with `/display` and works the same on Fabric, NeoForge, Forge, Paper and Folia. How to read them:
 
-- `<display>` is `this` (the display you're looking at) or a display's name or id. A name or id needs the `dreamdisplays.remote` permission (operators by default).
+- `<display>` is `this` (the display you're looking at) or a display's name or id. A name or id needs the `novadisplay.remote` permission (operators by default).
 - `<...>` is required, `[...]` is optional, and `a|b` means type one of them.
 - `[lang]` is an optional two-letter audio language, such as `en` or `de`.
 
@@ -75,34 +75,34 @@ Example: `/display fullscreen start id this target @a forced`
 
 ## Permissions
 
-Permission nodes keep the `dreamdisplays.` prefix, so permission setups from Dream Displays carry over.
+Permission nodes use the `novadisplay.` prefix. Nova Display 1.0.0 and Dream Displays used `dreamdisplays.`: grants on those old nodes still work, so existing permission setups carry over. Move them to `novadisplay.` when convenient; the old names will be dropped in a later release.
 
 Without a permissions plugin such as LuckPerms, each node falls back to "everyone" or "operators". On Fabric, NeoForge and Forge "operators" means op level 2; on Paper it is the server's default for ops.
 
 **Everyone by default**
 
-- `dreamdisplays.create`: `create`
-- `dreamdisplays.video`: `video`, `queue`
-- `dreamdisplays.name`: `name`
-- `dreamdisplays.info`: `info`
-- `dreamdisplays.delete`: `delete` on your own displays
-- `dreamdisplays.lock`: `loop`, `power`, `audiorange`, `link`, `unlink`
-- `dreamdisplays.schedule`: `schedule`
+- `novadisplay.create`: `create`
+- `novadisplay.video`: `video`, `queue`
+- `novadisplay.name`: `name`
+- `novadisplay.info`: `info`
+- `novadisplay.delete`: `delete` on your own displays
+- `novadisplay.lock`: `loop`, `power`, `audiorange`, `link`, `unlink`
+- `novadisplay.schedule`: `schedule`
 - No node: `help`, and `on` / `off` for yourself
 
 **Operators by default**
 
-- `dreamdisplays.remote`: use a name or id instead of `this`
-- `dreamdisplays.delete.others`: `admin`, and `delete` on anyone's display
-- `dreamdisplays.name.others`: rename anyone's display
-- `dreamdisplays.schedule.others`: schedule on anyone's display
-- `dreamdisplays.toggle.others`: `on` / `off` for another player
-- `dreamdisplays.list`: `list`
-- `dreamdisplays.stats`: `stats`
-- `dreamdisplays.reload`: `reload`
-- `dreamdisplays.fullscreen.start`: `fullscreen start`
-- `dreamdisplays.fullscreen.stop`: `fullscreen stop`
-- `dreamdisplays.fullscreen.list`: `fullscreen list`
-- `dreamdisplays.fullscreen.network`: the `server` option
+- `novadisplay.remote`: use a name or id instead of `this`
+- `novadisplay.delete.others`: `admin`, and `delete` on anyone's display
+- `novadisplay.name.others`: rename anyone's display
+- `novadisplay.schedule.others`: schedule on anyone's display
+- `novadisplay.toggle.others`: `on` / `off` for another player
+- `novadisplay.list`: `list`
+- `novadisplay.stats`: `stats`
+- `novadisplay.reload`: `reload`
+- `novadisplay.fullscreen.start`: `fullscreen start`
+- `novadisplay.fullscreen.stop`: `fullscreen stop`
+- `novadisplay.fullscreen.list`: `fullscreen list`
+- `novadisplay.fullscreen.network`: the `server` option
 
-`loop`, `power`, `audiorange`, `link` and `unlink` only change displays you own, unless you have `dreamdisplays.delete.others`.
+`loop`, `power`, `audiorange`, `link` and `unlink` only change displays you own, unless you have `novadisplay.delete.others`.

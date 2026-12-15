@@ -3,7 +3,7 @@
 </div>
 <div align="center">
   <img src="https://img.shields.io/badge/Minecraft-1.18.2--26.4-6c5ce7?style=for-the-badge&logo=minecraft&logoColor=white" alt="Minecraft Version">
-  <img src="https://img.shields.io/badge/Release-1.0.0-510000?style=for-the-badge" alt="Release">
+  <img src="https://img.shields.io/badge/Release-1.0.1-510000?style=for-the-badge" alt="Release">
   <img src="https://img.shields.io/badge/Mod%20Loader-Fabric%20%7C%20NeoForge%20%7C%20Forge%20%7C%20Paper%20%7C%20Folia-0984e3?style=for-the-badge" alt="Platforms">
   <a href="https://github.com/ArtelTroyard/nova-display#ai-disclosure"><img src="https://img.shields.io/badge/AI-Assisted-e67e22?style=for-the-badge" alt="AI-assisted: see AI disclosure"></a>
 </div>
@@ -25,10 +25,10 @@ display on your server from one screen.
 **[Project board](https://github.com/users/ArtelTroyard/projects/3)** ·
 **[Credits](https://github.com/ArtelTroyard/nova-display/wiki/Credits)**
 
-> **Status: released.** Nova Display 1.0.0 is out, after a live server test with a real Fabric 26.3
-> client on December 11, 2026. Download it from
-> [GitHub Releases](https://github.com/ArtelTroyard/nova-display/releases/latest); the CurseForge
-> file is still in review. Known bugs are listed under
+> **Status: released.** Nova Display 1.0.1, the first bug-fix patch, is out (December 14, 2026).
+> 1.0.0 passed a live server test with a real Fabric 26.3 client on December 11, 2026. Download it
+> from [GitHub Releases](https://github.com/ArtelTroyard/nova-display/releases/latest); new
+> CurseForge files can show up later while CurseForge reviews them. Known bugs are listed under
 > [Roadmap](https://github.com/ArtelTroyard/nova-display#roadmap). See
 > [Build status](https://github.com/ArtelTroyard/nova-display#build-status).
 
@@ -94,10 +94,10 @@ The supported sources are the same as in Dream Displays.
 
 Every feature works the same whichever client and server combination you run.
 
-Two 1.0.0 server files don't start yet: Fabric 1.18.2 on a dedicated server
-([#107](https://github.com/ArtelTroyard/nova-display/issues/107)) and the Paper plugin on Paper older
-than 1.21.11 ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)). Use Forge for a 1.18.2
-server, and Paper 1.21.11 or newer for the plugin.
+The Paper plugin runs on Paper 1.20.1 and newer since 1.0.1
+([#106](https://github.com/ArtelTroyard/nova-display/issues/106)). On a Fabric 1.18.2 dedicated
+server, use the full Fabric API jar from Modrinth or CurseForge
+([#107](https://github.com/ArtelTroyard/nova-display/issues/107)).
 
 1. Install the jar for your loader and Minecraft version on the client, and the plugin or mod on the
    server.
@@ -215,7 +215,7 @@ examples.*
 
 Every command starts with `/display` and works the same on Fabric, NeoForge, Forge, Paper and Folia. How to read them:
 
-- `<display>` is `this` (the display you're looking at) or a display's name or id. A name or id needs the `dreamdisplays.remote` permission (operators by default).
+- `<display>` is `this` (the display you're looking at) or a display's name or id. A name or id needs the `novadisplay.remote` permission (operators by default).
 - `<...>` is required, `[...]` is optional, and `a|b` means type one of them.
 - `[lang]` is an optional two-letter audio language, such as `en` or `de`.
 
@@ -288,37 +288,37 @@ Example: `/display fullscreen start id this target @a forced`
 
 ## Permissions
 
-Permission nodes keep the `dreamdisplays.` prefix, so permission setups from Dream Displays carry over.
+Permission nodes use the `novadisplay.` prefix. Nova Display 1.0.0 and Dream Displays used `dreamdisplays.`: grants on those old nodes still work, so existing permission setups carry over. Move them to `novadisplay.` when convenient; the old names will be dropped in a later release.
 
 Without a permissions plugin such as LuckPerms, each node falls back to "everyone" or "operators". On Fabric, NeoForge and Forge "operators" means op level 2; on Paper it is the server's default for ops.
 
 **Everyone by default**
 
-- `dreamdisplays.create`: `create`
-- `dreamdisplays.video`: `video`, `queue`
-- `dreamdisplays.name`: `name`
-- `dreamdisplays.info`: `info`
-- `dreamdisplays.delete`: `delete` on your own displays
-- `dreamdisplays.lock`: `loop`, `power`, `audiorange`, `link`, `unlink`
-- `dreamdisplays.schedule`: `schedule`
+- `novadisplay.create`: `create`
+- `novadisplay.video`: `video`, `queue`
+- `novadisplay.name`: `name`
+- `novadisplay.info`: `info`
+- `novadisplay.delete`: `delete` on your own displays
+- `novadisplay.lock`: `loop`, `power`, `audiorange`, `link`, `unlink`
+- `novadisplay.schedule`: `schedule`
 - No node: `help`, and `on` / `off` for yourself
 
 **Operators by default**
 
-- `dreamdisplays.remote`: use a name or id instead of `this`
-- `dreamdisplays.delete.others`: `admin`, and `delete` on anyone's display
-- `dreamdisplays.name.others`: rename anyone's display
-- `dreamdisplays.schedule.others`: schedule on anyone's display
-- `dreamdisplays.toggle.others`: `on` / `off` for another player
-- `dreamdisplays.list`: `list`
-- `dreamdisplays.stats`: `stats`
-- `dreamdisplays.reload`: `reload`
-- `dreamdisplays.fullscreen.start`: `fullscreen start`
-- `dreamdisplays.fullscreen.stop`: `fullscreen stop`
-- `dreamdisplays.fullscreen.list`: `fullscreen list`
-- `dreamdisplays.fullscreen.network`: the `server` option
+- `novadisplay.remote`: use a name or id instead of `this`
+- `novadisplay.delete.others`: `admin`, and `delete` on anyone's display
+- `novadisplay.name.others`: rename anyone's display
+- `novadisplay.schedule.others`: schedule on anyone's display
+- `novadisplay.toggle.others`: `on` / `off` for another player
+- `novadisplay.list`: `list`
+- `novadisplay.stats`: `stats`
+- `novadisplay.reload`: `reload`
+- `novadisplay.fullscreen.start`: `fullscreen start`
+- `novadisplay.fullscreen.stop`: `fullscreen stop`
+- `novadisplay.fullscreen.list`: `fullscreen list`
+- `novadisplay.fullscreen.network`: the `server` option
 
-`loop`, `power`, `audiorange`, `link` and `unlink` only change displays you own, unless you have `dreamdisplays.delete.others`.
+`loop`, `power`, `audiorange`, `link` and `unlink` only change displays you own, unless you have `novadisplay.delete.others`.
 
 ## Roadmap
 
@@ -327,14 +327,14 @@ Follow every task with its status, priority and target date on the
 [live server test](https://github.com/ArtelTroyard/nova-display/issues/32) on December 11, 2026.
 The fixes below come from that test and earlier reports.
 
-- **1.0.1**, the bug-fix patch: target Sunday, December 20, 2026 ([milestone](https://github.com/ArtelTroyard/nova-display/milestone/1))
+- **1.0.1**, the bug-fix patch: released Monday, December 14, 2026
 - **1.0.2**, a follow-up patch: target Sunday, December 27, 2026
 - **1.1.0**, the next feature release, for players and server staff: each item has its own target date, from January to March 2027
 - **1.2.0**, a later feature release for bigger features that need a lot of testing: no dates yet
 
 Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 
-**In the live build** (1.0.0, as of December 11, 2026)
+**In 1.0.0** (December 11, 2026)
 
 | Change | What it did |
 |---|---|
@@ -343,22 +343,22 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 | [#9](https://github.com/ArtelTroyard/nova-display/pull/9) | Added the AI disclosure to this page |
 | [#16](https://github.com/ArtelTroyard/nova-display/issues/16) | The tabbed display menu: four tabs, the queue list with Skip, and Remove sync |
 
-**Fixes for 1.0.1**
+**In the live build: 1.0.1** (December 14, 2026)
 
 | Issue | What it fixes |
 |---|---|
-| [#1](https://github.com/ArtelTroyard/nova-display/issues/1) | Short or newly uploaded videos can freeze past their end |
-| [#2](https://github.com/ArtelTroyard/nova-display/issues/2) | YouTube "station" streams stutter more than normal live streams |
-| [#5](https://github.com/ArtelTroyard/nova-display/issues/5) | Restore the native video decoder for Intel Macs (fixed, ships with 1.0.1) |
-| [#30](https://github.com/ArtelTroyard/nova-display/issues/30) | `/display list mine` and `list sync` ignore the page number on Fabric, NeoForge and Forge (fixed, ships with 1.0.1) |
-| [#31](https://github.com/ArtelTroyard/nova-display/issues/31) | The in-game `/display help` shows the wrong command syntax (fixed, ships with 1.0.1) |
-| [#36](https://github.com/ArtelTroyard/nova-display/issues/36) | Move the internal `dreamdisplays` folders and permission names to Nova's own, with an automatic migration |
-| [#37](https://github.com/ArtelTroyard/nova-display/issues/37) | Audio range has no effect while 3D audio is on (fixed, ships with 1.0.1) |
-| [#39](https://github.com/ArtelTroyard/nova-display/issues/39) | Linked displays don't follow pause or power, and locked displays refuse a sync (fixed, ships with 1.0.1) |
-| [#40](https://github.com/ArtelTroyard/nova-display/issues/40) | A synced display starts a new video at the previous video's time |
-| [#48](https://github.com/ArtelTroyard/nova-display/issues/48) | A second Sync Group sometimes doesn't stay in sync (a fix ships with 1.0.1; it stays open until a live test confirms it) |
+| [#1](https://github.com/ArtelTroyard/nova-display/issues/1) | Short or newly uploaded videos can freeze past their end (a fix is in 1.0.1; it stays open until a live test confirms it) |
+| [#2](https://github.com/ArtelTroyard/nova-display/issues/2) | YouTube "station" streams stutter more than normal live streams (not fixed yet, needs a reproduction) |
+| [#5](https://github.com/ArtelTroyard/nova-display/issues/5) | Restore the native video decoder for Intel Macs (fixed in 1.0.1) |
+| [#30](https://github.com/ArtelTroyard/nova-display/issues/30) | `/display list mine` and `list sync` ignore the page number on Fabric, NeoForge and Forge (fixed in 1.0.1) |
+| [#31](https://github.com/ArtelTroyard/nova-display/issues/31) | The in-game `/display help` shows the wrong command syntax (fixed in 1.0.1) |
+| [#36](https://github.com/ArtelTroyard/nova-display/issues/36) | Move the internal `dreamdisplays` folders and permission names to Nova's own, with an automatic migration (done in 1.0.1) |
+| [#37](https://github.com/ArtelTroyard/nova-display/issues/37) | Audio range has no effect while 3D audio is on (fixed in 1.0.1) |
+| [#39](https://github.com/ArtelTroyard/nova-display/issues/39) | Linked displays don't follow pause or power, and locked displays refuse a sync (fixed in 1.0.1) |
+| [#40](https://github.com/ArtelTroyard/nova-display/issues/40) | A synced display starts a new video at the previous video's time (fixed in 1.0.1) |
+| [#48](https://github.com/ArtelTroyard/nova-display/issues/48) | A second Sync Group sometimes doesn't stay in sync (a fix is in 1.0.1; it stays open until a live test confirms it) |
 
-1.0.1 also brings the Nova Display branding pass ([#82](https://github.com/ArtelTroyard/nova-display/issues/82)): the new logo, mod icon and page artwork.
+1.0.1 also brought the redesigned display menu, the Nova Display branding pass ([#82](https://github.com/ArtelTroyard/nova-display/issues/82)) with the new logo, mod icon and page artwork, and the Paper 1.20.1 fix ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)).
 
 **Fixes for 1.0.2**
 
@@ -403,7 +403,7 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 |---|---|
 | [#44](https://github.com/ArtelTroyard/nova-display/issues/44) | Powering a display off resets its player instead of only pausing it |
 | [#46](https://github.com/ArtelTroyard/nova-display/issues/46) | Video titles in the queue list |
-| [#47](https://github.com/ArtelTroyard/nova-display/issues/47) | A refreshed loading bar, error screen and menu header (the menu header and loading bar are done for 1.0.1) |
+| [#47](https://github.com/ArtelTroyard/nova-display/issues/47) | A refreshed loading bar, error screen and menu header (the menu header and loading bar are done in 1.0.1) |
 | [#45](https://github.com/ArtelTroyard/nova-display/issues/45) | Owners can whitelist players on a Locked display |
 | [#10](https://github.com/ArtelTroyard/nova-display/issues/10) | UI color presets |
 | [#59](https://github.com/ArtelTroyard/nova-display/issues/59) | An idle screen when nothing is playing |
