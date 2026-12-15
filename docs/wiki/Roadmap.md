@@ -26,7 +26,6 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 | Issue | What it fixes |
 |---|---|
 | [#1](https://github.com/ArtelTroyard/nova-display/issues/1) | Short or newly uploaded videos can freeze past their end (a fix is in 1.0.1; it stays open until a live test confirms it) |
-| [#2](https://github.com/ArtelTroyard/nova-display/issues/2) | YouTube "station" streams stutter more than normal live streams (not fixed yet, needs a reproduction) |
 | [#5](https://github.com/ArtelTroyard/nova-display/issues/5) | Restore the native video decoder for Intel Macs (fixed in 1.0.1) |
 | [#30](https://github.com/ArtelTroyard/nova-display/issues/30) | `/display list mine` and `list sync` ignore the page number on Fabric, NeoForge and Forge (fixed in 1.0.1) |
 | [#31](https://github.com/ArtelTroyard/nova-display/issues/31) | The in-game `/display help` shows the wrong command syntax (fixed in 1.0.1) |
@@ -42,6 +41,7 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 
 | Issue | What it fixes |
 |---|---|
+| [#2](https://github.com/ArtelTroyard/nova-display/issues/2) | YouTube "station" streams stutter more than normal live streams (needs a reproduction) |
 | [#50](https://github.com/ArtelTroyard/nova-display/issues/50) | The video picker's scrollbar jumps while dragging |
 | [#38](https://github.com/ArtelTroyard/nova-display/issues/38) | Enable all on the Admin screen doesn't restart displays that were playing |
 | [#41](https://github.com/ArtelTroyard/nova-display/issues/41) | The Up next row overflows the display settings panel |
