@@ -98,8 +98,13 @@ class TimelineFollower(
             else (System.nanoTime() - lastSeekNanos) / 1_000_000L
             // Always honor the cooldown: re-seeking while a previous correction is still warming up is
             // exactly what makes a cold rejoin thrash. The first correction after a load is exempt
-            // (lastSeekNanos == 0), so joining still snaps to live immediately.
-            if (!initialTimeline && sinceSeekMs < tuning.seekCooldownMs * (1 + missStreak)) return@waitForMFInit
+            // (lastSeekNanos == 0), so joining still snaps to live immediately. A paused target is
+            // exempt too: a paused seek lands exactly with no warm-up to thrash, and gating it let a
+            // fresh "new video, held at 0" timeline be dropped, so the next video started at the
+            // previous one's position (#40, e.g. re-pasting the same link, which doesn't reload).
+            if (!initialTimeline && !packet.paused &&
+                sinceSeekMs < tuning.seekCooldownMs * (1 + missStreak)
+            ) return@waitForMFInit
 
             if (awaitingLanding && !packet.paused) {
                 awaitingLanding = false

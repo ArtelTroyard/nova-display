@@ -25,6 +25,9 @@ object UiTheme {
     const val FOOTER_BG = 0xA0200000.toInt()
     /** Warning lines on a setting card and the OWNER ONLY badge. */
     const val TEXT_WARNING = 0xFFFFC447.toInt()
+
+    /** Bright yellow of the COMING SOON badge on planned-feature cards. */
+    const val COMING_SOON = 0xFFFFE81F.toInt()
     const val ROW_BG = 0x40000000
     const val CARD_BG = 0x60510000
     const val CARD_BG_HOVER = 0xC0731818.toInt()

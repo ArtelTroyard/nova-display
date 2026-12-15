@@ -29,6 +29,10 @@ Nothing is lost. On first start Nova Display moves its folders and keeps your se
 
 - The mod icon is now the official Nova Display logo
   ([#82](https://github.com/ArtelTroyard/nova-display/issues/82))
+- Redesigned display menu: a sidebar to jump between sections, settings grouped under headings
+  (Video, Audio, Queue, Sync, Permissions) as cards that show what each setting does right away
+  instead of on hover, an **Owner only** badge on owner settings, and a credits footer for the
+  original Dream Displays. The **Moderation** tab is now called **Owner**
 
 ### Fixes
 
@@ -37,6 +41,17 @@ Nothing is lost. On first start Nova Display moves its folders and keeps your se
 - The Audio range setting now works with 3D audio set to Basic or Advanced: sound fades out near
   the edge of the range and stops beyond it
   ([#37](https://github.com/ArtelTroyard/nova-display/issues/37))
+- The display menu scrolls when its settings don't fit, so the **Up next** row no longer spills
+  past the bottom of the panel ([#41](https://github.com/ArtelTroyard/nova-display/issues/41))
+- Setting descriptions wrap inside the menu instead of running off the screen
+  ([#42](https://github.com/ArtelTroyard/nova-display/issues/42))
+- A synced display starts a new video from the beginning, also when the same link is pasted
+  again, instead of at the previous video's time
+  ([#40](https://github.com/ArtelTroyard/nova-display/issues/40))
+- A video that gets stuck on its last frame (seen with short, newly uploaded videos) now ends,
+  and loops or stops as set, within a few seconds instead of freezing for half a minute. A video
+  that stops mid-play restarts after 15 seconds instead of 45, and both leave a warning in the
+  client log ([#1](https://github.com/ArtelTroyard/nova-display/issues/1))
 
 ## Server
 
