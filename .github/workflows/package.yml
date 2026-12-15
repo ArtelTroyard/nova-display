@@ -32,6 +32,22 @@ jobs:
         with:
           fetch-depth: 1
 
+      # A run that is still going has not uploaded every build's jars yet, and the download
+      # below would quietly package only the ones that exist (the 1.0.1-beta draft lost its
+      # 1.21.11 and Paper jars that way). Only a finished, green run is packaged.
+      - name: Check the CI run finished green
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.ci_run_id }}
+        run: |
+          set -euo pipefail
+          read -r status conclusion < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" \
+            --jq '"\(.status) \(.conclusion)"')
+          if [ "$status" != "completed" ] || [ "$conclusion" != "success" ]; then
+            echo "::error::CI run $RUN_ID is $status/$conclusion; wait until it finishes green"
+            exit 1
+          fi
+
       - name: Download CI jars
         uses: actions/download-artifact@v8.0.1
         with:
@@ -47,6 +63,18 @@ jobs:
           cd jars
           ls -la
           test -n "$(ls *.jar)"
+          # Every Minecraft version needs its Fabric jar, and the server side needs the Paper
+          # and proxy jars, or the release would ship fewer files than the last one.
+          missing=0
+          for mc in $(jq -r '.versions | keys[]' ../versions.json); do
+            ls novadisplay-fabric-"$mc"-*.jar >/dev/null 2>&1 \
+              || { echo "::error::No Fabric jar for $mc"; missing=1; }
+          done
+          for kind in paper velocity bungeecord; do
+            ls novadisplay-"$kind"-*.jar >/dev/null 2>&1 \
+              || { echo "::error::No $kind jar"; missing=1; }
+          done
+          [ "$missing" = 0 ]
           sha256sum *.jar > SHA256SUMS.txt
           cat SHA256SUMS.txt
           cd ..
