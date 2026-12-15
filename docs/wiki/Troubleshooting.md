@@ -27,13 +27,15 @@ They must touch or sit exactly one wall block apart, neither can already be link
 at your Sync Group limit (2 by default). The chat message says which.
 
 ## Audio range doesn't change how far a display can be heard
-A known issue in 1.0.0 ([#37](https://github.com/ArtelTroyard/nova-display/issues/37)): the range is ignored while **3D audio** is on. It's fixed
-for 1.0.1. Until then, set 3D audio to **Off** in the Playback tab and the range works again.
+A known issue in 1.0.0 ([#37](https://github.com/ArtelTroyard/nova-display/issues/37)): the range is ignored while **3D audio** is on.
+It's fixed in 1.0.1, so update. If you stay on 1.0.0, set 3D audio to **Off** in the Playback tab and
+the range works again.
 
 ## Linked displays don't pause or power off together
 A known issue in 1.0.0 ([#39](https://github.com/ArtelTroyard/nova-display/issues/39)): a Sync Group only follows a newly played video, not pause,
-unpause or power, and a **Locked** display refuses the sync. It's fixed for 1.0.1. Until then, set
-both displays to a less strict access level and play the video again to bring them back in step.
+unpause or power, and a **Locked** display refuses the sync. It's fixed in 1.0.1, so update. If you
+stay on 1.0.0, set both displays to a less strict access level and play the video again to bring
+them back in step.
 
 ## Fabric 1.18.2 or an older Paper server won't start Nova Display
 - **Paper older than 1.21.11:** the 1.0.0 plugin asked for API version 1.21.11, so older Paper
