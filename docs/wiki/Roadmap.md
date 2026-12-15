@@ -5,14 +5,14 @@ Follow every task with its status, priority and target date on the
 [live server test](https://github.com/ArtelTroyard/nova-display/issues/32) on December 11, 2026.
 The fixes below come from that test and earlier reports.
 
-- **1.0.1**, the bug-fix patch: target Sunday, December 20, 2026 ([milestone](https://github.com/ArtelTroyard/nova-display/milestone/1))
+- **1.0.1**, the bug-fix patch: released Monday, December 14, 2026
 - **1.0.2**, a follow-up patch: target Sunday, December 27, 2026
 - **1.1.0**, the next feature release, for players and server staff: each item has its own target date, from January to March 2027
 - **1.2.0**, a later feature release for bigger features that need a lot of testing: no dates yet
 
 Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 
-**In the live build** (1.0.0, as of December 11, 2026)
+**In 1.0.0** (December 11, 2026)
 
 | Change | What it did |
 |---|---|
@@ -21,22 +21,22 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 | [#9](https://github.com/ArtelTroyard/nova-display/pull/9) | Added the AI disclosure to the README |
 | [#16](https://github.com/ArtelTroyard/nova-display/issues/16) | The tabbed display menu: four tabs, the queue list with Skip, and Remove sync |
 
-**Fixes for 1.0.1**
+**In the live build: 1.0.1** (December 14, 2026)
 
 | Issue | What it fixes |
 |---|---|
-| [#1](https://github.com/ArtelTroyard/nova-display/issues/1) | Short or newly uploaded videos can freeze past their end |
-| [#2](https://github.com/ArtelTroyard/nova-display/issues/2) | YouTube "station" streams stutter more than normal live streams |
-| [#5](https://github.com/ArtelTroyard/nova-display/issues/5) | Restore the native video decoder for Intel Macs (fixed, ships with 1.0.1) |
-| [#30](https://github.com/ArtelTroyard/nova-display/issues/30) | `/display list mine` and `list sync` ignore the page number on Fabric, NeoForge and Forge (fixed, ships with 1.0.1) |
-| [#31](https://github.com/ArtelTroyard/nova-display/issues/31) | The in-game `/display help` shows the wrong command syntax (fixed, ships with 1.0.1) |
-| [#36](https://github.com/ArtelTroyard/nova-display/issues/36) | Move the internal `dreamdisplays` folders and permission names to Nova's own, with an automatic migration |
-| [#37](https://github.com/ArtelTroyard/nova-display/issues/37) | Audio range has no effect while 3D audio is on (fixed, ships with 1.0.1) |
-| [#39](https://github.com/ArtelTroyard/nova-display/issues/39) | Linked displays don't follow pause or power, and locked displays refuse a sync (fixed, ships with 1.0.1) |
-| [#40](https://github.com/ArtelTroyard/nova-display/issues/40) | A synced display starts a new video at the previous video's time |
-| [#48](https://github.com/ArtelTroyard/nova-display/issues/48) | A second Sync Group sometimes doesn't stay in sync (a fix ships with 1.0.1; it stays open until a live test confirms it) |
+| [#1](https://github.com/ArtelTroyard/nova-display/issues/1) | Short or newly uploaded videos can freeze past their end (a fix is in 1.0.1; it stays open until a live test confirms it) |
+| [#2](https://github.com/ArtelTroyard/nova-display/issues/2) | YouTube "station" streams stutter more than normal live streams (not fixed yet, needs a reproduction) |
+| [#5](https://github.com/ArtelTroyard/nova-display/issues/5) | Restore the native video decoder for Intel Macs (fixed in 1.0.1) |
+| [#30](https://github.com/ArtelTroyard/nova-display/issues/30) | `/display list mine` and `list sync` ignore the page number on Fabric, NeoForge and Forge (fixed in 1.0.1) |
+| [#31](https://github.com/ArtelTroyard/nova-display/issues/31) | The in-game `/display help` shows the wrong command syntax (fixed in 1.0.1) |
+| [#36](https://github.com/ArtelTroyard/nova-display/issues/36) | Move the internal `dreamdisplays` folders and permission names to Nova's own, with an automatic migration (done in 1.0.1) |
+| [#37](https://github.com/ArtelTroyard/nova-display/issues/37) | Audio range has no effect while 3D audio is on (fixed in 1.0.1) |
+| [#39](https://github.com/ArtelTroyard/nova-display/issues/39) | Linked displays don't follow pause or power, and locked displays refuse a sync (fixed in 1.0.1) |
+| [#40](https://github.com/ArtelTroyard/nova-display/issues/40) | A synced display starts a new video at the previous video's time (fixed in 1.0.1) |
+| [#48](https://github.com/ArtelTroyard/nova-display/issues/48) | A second Sync Group sometimes doesn't stay in sync (a fix is in 1.0.1; it stays open until a live test confirms it) |
 
-1.0.1 also brings the Nova Display branding pass ([#82](https://github.com/ArtelTroyard/nova-display/issues/82)): the new logo, mod icon and page artwork.
+1.0.1 also brought the redesigned display menu, the Nova Display branding pass ([#82](https://github.com/ArtelTroyard/nova-display/issues/82)) with the new logo, mod icon and page artwork, and the Paper 1.20.1 fix ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)).
 
 **Fixes for 1.0.2**
 
@@ -81,7 +81,7 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 |---|---|
 | [#44](https://github.com/ArtelTroyard/nova-display/issues/44) | Powering a display off resets its player instead of only pausing it |
 | [#46](https://github.com/ArtelTroyard/nova-display/issues/46) | Video titles in the queue list |
-| [#47](https://github.com/ArtelTroyard/nova-display/issues/47) | A refreshed loading bar, error screen and menu header (the menu header and loading bar are done for 1.0.1) |
+| [#47](https://github.com/ArtelTroyard/nova-display/issues/47) | A refreshed loading bar, error screen and menu header (the menu header and loading bar are done in 1.0.1) |
 | [#45](https://github.com/ArtelTroyard/nova-display/issues/45) | Owners can whitelist players on a Locked display |
 | [#10](https://github.com/ArtelTroyard/nova-display/issues/10) | UI color presets |
 | [#59](https://github.com/ArtelTroyard/nova-display/issues/59) | An idle screen when nothing is playing |
