@@ -48,6 +48,10 @@ Nothing is lost. On first start Nova Display moves its folders and keeps your se
 - A synced display starts a new video from the beginning, also when the same link is pasted
   again, instead of at the previous video's time
   ([#40](https://github.com/ArtelTroyard/nova-display/issues/40))
+- A video that gets stuck on its last frame (seen with short, newly uploaded videos) now ends,
+  and loops or stops as set, within a few seconds instead of freezing for half a minute. A video
+  that stops mid-play restarts after 15 seconds instead of 45, and both leave a warning in the
+  client log ([#1](https://github.com/ArtelTroyard/nova-display/issues/1))
 
 ## Server
 

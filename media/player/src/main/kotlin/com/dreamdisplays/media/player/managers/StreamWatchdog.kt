@@ -8,12 +8,15 @@ import kotlin.time.Duration.Companion.milliseconds
  * Watches whether frames are arriving. If no frame arrives within the applicable threshold, calls [onStall] and stops
  * itself;
  * the caller decides how to recover.
+ *
+ * [stallThresholdMs] is read on every check, so the caller can shorten it where a long wait would only look broken
+ * (a video on demand, or one sitting at its last frame).
  */
 internal class StreamWatchdog(
     private val debugLabel: String,
     private val isSessionActive: () -> Boolean,
     private val getLastFrameNanos: () -> Long,
-    private val stallThresholdMs: Long = 45_000L,
+    private val stallThresholdMs: () -> Long = { 45_000L },
     private val startupThresholdMs: Long = 20_000L,
     private val checkIntervalMs: Long = 1_000L,
     private val onStall: () -> Unit,
@@ -65,7 +68,7 @@ internal class StreamWatchdog(
                 silentSinceNanos = stamp
             }
             val silenceMs = (System.nanoTime() - silentSinceNanos) / 1_000_000L
-            if (silenceMs < (if (deliveredAFrame) stallThresholdMs else startupThresholdMs)) return true
+            if (silenceMs < (if (deliveredAFrame) stallThresholdMs() else startupThresholdMs)) return true
             val what = if (deliveredAFrame) "No frames for $silenceMs ms" else "No first frame after $silenceMs ms"
             logger.warn("$debugLabel $what. Restarting...")
             onStall()
