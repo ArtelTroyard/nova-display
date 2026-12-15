@@ -77,10 +77,17 @@ class ScrollColumn {
 
         var y = area.y
         var lastDrawnPos = startPos - 1
+        // Once a block doesn't fit, everything after it waits for the next scroll step too: drawing a
+        // smaller later block in its place would silently skip the big one (the video search strip
+        // vanished this way on short windows).
+        var full = false
         for ((pos, index) in shown.withIndex()) {
             val item = items[index]
             val h = heights.getValue(index)
-            if (pos < startPos || y + h > area.bottom) {
+            if (pos < startPos || full || y + h > area.bottom) {
+                // A first block taller than the whole area is skipped as before, so the column
+                // never ends up empty.
+                if (pos > startPos && !full && y + h > area.bottom) full = true
                 item.hide()
                 continue
             }
@@ -126,9 +133,10 @@ class ScrollColumn {
         g.fill(x, top, area.right, bottom.coerceAtLeast(top + 6), UiTheme.SCROLLBAR_THUMB)
     }
 
-    private companion object {
+    companion object {
+        /** Vertical gap between blocks. */
         const val GAP = 6
-        const val SCROLLBAR_W = 3
-        const val SCROLLBAR_GAP = 5
+        private const val SCROLLBAR_W = 3
+        private const val SCROLLBAR_GAP = 5
     }
 }
