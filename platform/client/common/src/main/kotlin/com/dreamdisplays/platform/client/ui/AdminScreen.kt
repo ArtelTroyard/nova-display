@@ -210,7 +210,9 @@ class AdminScreen private constructor(
         var rowY = viewportTop - scrollOffset
         for (row in rows) {
             val visible = rowY + UiTheme.ROW_H >= viewportTop && rowY <= viewportBottom
-            row.inViewport = visible
+            // Switches and the delete button draw after the scissor is lifted, so they only show on
+            // rows that fit whole: a cut-off last row used to draw its controls over the footer.
+            row.inViewport = rowY >= viewportTop && rowY + UiTheme.ROW_H <= viewportBottom
             // syncState() already ran for this frame, so apply it now rather than one frame late.
             row.powered.syncVisibility()
             row.loop.syncVisibility()
