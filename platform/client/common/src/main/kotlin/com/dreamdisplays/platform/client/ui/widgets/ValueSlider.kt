@@ -2,11 +2,10 @@ package com.dreamdisplays.platform.client.ui.widgets
 
 import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
 import com.dreamdisplays.platform.client.compat.minecraft.text.emptyText
-//? if <1.20.2 {
-import com.dreamdisplays.platform.client.ui.blitSprite
-//?}
-import com.dreamdisplays.platform.client.compat.minecraft.resource.vanillaIdentifier
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
+import com.dreamdisplays.platform.client.ui.drawText
+import com.dreamdisplays.platform.client.ui.kit.UiText
+import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.ui.kit.UiWidget
 //? if >=1.21.11 {
 import com.mojang.blaze3d.platform.cursor.CursorTypes
@@ -19,24 +18,15 @@ import net.minecraft.client.gui.narration.NarratedElementType
 import net.minecraft.client.gui.narration.NarrationElementOutput
 //? if >=1.21.11 {
 import net.minecraft.client.input.MouseButtonEvent
-//? if >=26.4 {
-import com.dreamdisplays.platform.client.compat.render.RenderPipelines
-//?}
-//? if <26.4 {
-import net.minecraft.client.renderer.RenderPipelines
-//?}
 //?}
 import net.minecraft.network.chat.Component
 import kotlin.math.abs
 import net.minecraft.network.chat.MutableComponent
-//? if >=1.21.11 {
-import net.minecraft.resources.Identifier
-//?} else
-/*import net.minecraft.resources.ResourceLocation as Identifier*/
 
 /**
- * Vanilla-styled horizontal slider over a fractional value in [0, 1]. The label and the apply action are
- * consumer-supplied.
+ * Flat horizontal slider over a fractional value in [0, 1]: a thin red track with a round knob, and the
+ * [label] (the current value) in a small dark box on the right when the widget is wide enough. Drawn with
+ * plain fills and text only, so it needs no texture. The label and the apply action are consumer-supplied.
  */
 class ValueSlider(
     initial: Double,
@@ -62,11 +52,15 @@ class ValueSlider(
 
     override fun handlesWholeWidgetCursor(): Boolean = false
 
-    private fun trackSprite(): Identifier =
-        if (isFocused && !sliderFocused) TRACK_HIGHLIGHTED else TRACK
+    /** Width of the value box, or 0 when the widget is too narrow for one. */
+    private fun boxW(): Int = if (width >= BOX_MIN_WIDGET_W) BOX_W else 0
 
-    private fun handleSprite(): Identifier =
-        if (!isHovered && !sliderFocused) HANDLE else HANDLE_HIGHLIGHTED
+    /** Left and right x of the track the knob's center travels along. */
+    private fun trackStart(): Int = x + KNOB / 2 + 1
+    private fun trackEnd(): Int {
+        val box = boxW()
+        return (if (box > 0) x + width - box - 6 else x + width) - KNOB / 2 - 1
+    }
 
     override fun createNarrationMessage(): MutableComponent =
         translatableText("gui.narrate.slider", label(value))
@@ -85,17 +79,42 @@ class ValueSlider(
     }
 
     override fun draw(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) {
-        //? if >=1.21.11 {
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, trackSprite(), x, y, width, height)
-        g.blitSprite(
-            RenderPipelines.GUI_TEXTURED, handleSprite(),
-            x + (value * (width - 8).toDouble()).toInt(), y, 8, height,
-        )
-        //?} else
-        /*g.blitSprite(trackSprite(), x, y, width, height)
-        g.blitSprite(handleSprite(), x + (value * (width - 8).toDouble()).toInt(), y, 8, height)*/
-        val color = if (active) 0xFFFFFF else 0xA0A0A0
-        drawScrollingLabel(g, label(value).copy().withStyle { it.withColor(color) }, 2)
+        if (width <= 0 || height <= 0) return
+        val font = Minecraft.getInstance().font
+        val start = trackStart()
+        val end = trackEnd().coerceAtLeast(start)
+        val cy = y + height / 2
+        val knobX = start + (value * (end - start)).toInt()
+        val fillColor = if (active) UiTheme.ACCENT else UiTheme.SWITCH_TRACK_DISABLED
+        // Thin track: red up to the knob, dark after it.
+        g.fill(start, cy - 1, end, cy + 1, UiTheme.SWITCH_TRACK_OFF)
+        g.fill(start, cy - 1, knobX, cy + 1, fillColor)
+        // Round knob: a filled square with its corner pixels cut.
+        val kx = knobX - KNOB / 2
+        val ky = cy - KNOB / 2
+        val knobColor = when {
+            !active -> UiTheme.SWITCH_KNOB_OFF
+            isHovered || sliderFocused -> UiTheme.TEXT_PRIMARY
+            else -> KNOB_IDLE
+        }
+        g.fill(kx + 1, ky, kx + KNOB - 1, ky + KNOB, knobColor)
+        g.fill(kx, ky + 1, kx + KNOB, ky + KNOB - 1, knobColor)
+
+        val box = boxW()
+        if (box > 0) {
+            val bx = x + width - box
+            val by = y + 2
+            val bh = height - 4
+            g.fill(bx, by, bx + box, by + bh, BOX_BG)
+            val border = if ((isHovered || sliderFocused) && active) UiTheme.CARD_BORDER_HOVER else UiTheme.PANEL_BORDER_DIM
+            g.fill(bx, by, bx + box, by + 1, border)
+            g.fill(bx, by + bh - 1, bx + box, by + bh, border)
+            g.fill(bx, by + 1, bx + 1, by + bh - 1, border)
+            g.fill(bx + box - 1, by + 1, bx + box, by + bh - 1, border)
+            val text = UiText.trim(font, label(value).string, box - 4)
+            val color = if (active) UiTheme.TEXT_PRIMARY else UiTheme.TEXT_SECONDARY
+            g.drawText(font, text, bx + (box - font.width(text)) / 2, by + (bh - font.lineHeight) / 2 + 1, color, false)
+        }
         //? if >=1.21.11 {
         if (isHovered) {
             g.requestCursor(if (active) CursorTypes.RESIZE_EW else CursorTypes.NOT_ALLOWED)
@@ -155,7 +174,9 @@ class ValueSlider(
 
     private fun setValueFromMouse(mouseX: Double) {
         val old = value
-        var fraction = (mouseX - (x + 4).toDouble()) / (width - 8).toDouble()
+        val start = trackStart()
+        val span = (trackEnd() - start).coerceAtLeast(1)
+        var fraction = (mouseX - start.toDouble()) / span.toDouble()
         val snap = step
         if (snap != null && snap > 0.0) fraction = Math.round(fraction / snap) * snap
         value = fraction
@@ -164,9 +185,10 @@ class ValueSlider(
     }
 
     companion object {
-        private val TRACK = vanillaIdentifier("widget/slider")
-        private val TRACK_HIGHLIGHTED = vanillaIdentifier("widget/slider_highlighted")
-        private val HANDLE = vanillaIdentifier("widget/slider_handle")
-        private val HANDLE_HIGHLIGHTED = vanillaIdentifier("widget/slider_handle_highlighted")
+        private const val KNOB = 8
+        private const val BOX_W = 36
+        private const val BOX_MIN_WIDGET_W = 100
+        private const val BOX_BG = 0xFF0E0303.toInt()
+        private const val KNOB_IDLE = 0xFFF0E6E6.toInt()
     }
 }

@@ -12,6 +12,7 @@ import com.dreamdisplays.platform.client.ui.kit.UiText
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.ui.kit.drawOutline
 import com.dreamdisplays.platform.client.ui.kit.shown
+import com.dreamdisplays.platform.client.ui.widgets.ModeSlider
 import net.minecraft.ChatFormatting
 import net.minecraft.client.gui.Font
 import net.minecraft.client.Minecraft
@@ -113,13 +114,14 @@ class SettingsCards(
         visible = visible,
     )
 
-    private class CardLayout(val warnings: List<Component>, val hints: List<Component>) {
+    private class CardLayout(val warnings: List<Component>, val hints: List<Component>, val boxed: Boolean) {
         val height: Int
             get() {
                 val lh = Minecraft.getInstance().font.lineHeight
                 var h = UiTheme.ROW_H + PAD
                 if (warnings.isNotEmpty()) h += warnings.size * (lh + 1) + 2
-                if (hints.isNotEmpty()) h += hints.size * (lh + 1) + BOX_PAD * 2 + 2
+                // Plain (unboxed) hint lines skip the box padding.
+                if (hints.isNotEmpty()) h += hints.size * (lh + 1) + if (boxed) BOX_PAD * 2 + 2 else 0
                 return h + PAD
             }
     }
@@ -136,7 +138,9 @@ class SettingsCards(
         val (warnings, hints) = lines.partition { it.style.color == YELLOW }
         return CardLayout(
             warnings.flatMap { wrap(font, it, width - PAD * 2) },
-            if (showHints) hints.flatMap { wrap(font, it, width - PAD * 2 - BOX_PAD * 2) } else emptyList(),
+            // A planned card's description is plain text (no box), so it always shows.
+            if (showHints || card.planned != null) hints.flatMap { wrap(font, it, width - PAD * 2 - BOX_PAD * 2) } else emptyList(),
+            boxed = card.planned == null,
         )
     }
 
@@ -184,7 +188,10 @@ class SettingsCards(
             var rightEdge = r.right - PAD
             row.reset.place(UiRect(rightEdge - UiTheme.RESET_W, headerY, UiTheme.RESET_W, UiTheme.ROW_H))
             rightEdge -= UiTheme.RESET_W + 4
-            val controlW = min(UiTheme.CONTROL_W, max(60, (r.w - PAD * 2) / 2))
+            val maxW = max(60, (r.w - PAD * 2) / 2)
+            val control = row.control
+            // Segmented mode pickers size to their labels; everything else gets the standard width.
+            val controlW = if (control is ModeSlider<*>) min(control.preferredWidth(font), maxW) else min(UiTheme.CONTROL_W, maxW)
             row.control.place(UiRect(rightEdge - controlW, headerY, controlW, UiTheme.ROW_H))
             rightEdge - controlW - 8
         } else {
@@ -232,7 +239,12 @@ class SettingsCards(
             y += lh + 1
         }
         if (layout.warnings.isNotEmpty()) y += 2
-        if (layout.hints.isNotEmpty()) {
+        if (layout.hints.isNotEmpty() && card.planned != null) {
+            for (line in layout.hints) {
+                g.drawText(font, line, r.x + PAD, y, UiTheme.TEXT_SECONDARY, false)
+                y += lh + 1
+            }
+        } else if (layout.hints.isNotEmpty()) {
             val boxH = layout.hints.size * (lh + 1) + BOX_PAD * 2
             val box = UiRect(r.x + PAD, y, r.w - PAD * 2, boxH)
             g.fill(box.x, box.y, box.right, box.bottom, UiTheme.HINT_BOX_BG)

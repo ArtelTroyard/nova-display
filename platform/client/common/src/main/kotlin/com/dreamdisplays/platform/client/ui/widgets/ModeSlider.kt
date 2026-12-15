@@ -1,11 +1,10 @@
 package com.dreamdisplays.platform.client.ui.widgets
 
 import com.dreamdisplays.platform.client.compat.minecraft.text.emptyText
-//? if <1.20.2 {
-import com.dreamdisplays.platform.client.ui.blitSprite
-//?}
-import com.dreamdisplays.platform.client.compat.minecraft.resource.vanillaIdentifier
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
+import com.dreamdisplays.platform.client.ui.drawText
+import com.dreamdisplays.platform.client.ui.kit.UiText
+import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.ui.kit.UiWidget
 import com.dreamdisplays.platform.client.ui.widgets.ModeSlider.Companion.PENDING_TIMEOUT_NANOS
 //? if >=1.21.11 {
@@ -15,25 +14,16 @@ import com.mojang.blaze3d.platform.cursor.CursorTypes
 import net.minecraft.client.InputType
 //?}
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.Font
 //? if >=1.21.11 {
 import net.minecraft.client.input.MouseButtonEvent
-//? if >=26.4 {
-import com.dreamdisplays.platform.client.compat.render.RenderPipelines
-//?}
-//? if <26.4 {
-import net.minecraft.client.renderer.RenderPipelines
-//?}
 //?}
 import net.minecraft.network.chat.Component
-//? if >=1.21.11 {
-import net.minecraft.resources.Identifier
-
-//?} else
-/*import net.minecraft.resources.ResourceLocation as Identifier*/
 
 /**
- * Discrete-mode selector styled like the existing sliders, generic over any small fixed [modes] list (playback mode,
- * quality, etc).
+ * Discrete-mode selector drawn as segmented chips (a dark field with one equal-width chip per mode, the selected
+ * one filled red), generic over any small fixed [modes] list (playback mode, access, 3D audio, etc). Drawn with
+ * plain fills and text only, so it needs no texture and looks the same on every Minecraft version.
  */
 class ModeSlider<T : Any>(
     private val modes: List<T>,
@@ -75,25 +65,43 @@ class ModeSlider<T : Any>(
         }
     }
 
-    private fun trackSprite(): Identifier =
-        if (isFocused && !sliderFocused) TRACK_HIGHLIGHTED else TRACK
-
-    private fun handleSprite(): Identifier =
-        if (!isHovered && !sliderFocused) HANDLE else HANDLE_HIGHLIGHTED
+    /** Width at which every chip fits its label with a little padding. */
+    fun preferredWidth(font: Font): Int {
+        val widest = modes.maxOfOrNull { font.width(label(it)) } ?: 0
+        return (widest + CHIP_PAD * 2) * modes.size + 4
+    }
 
     override fun draw(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) {
-        //? if >=1.21.11 {
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, trackSprite(), x, y, width, height)
-        //?} else
-        /*g.blitSprite(trackSprite(), x, y, width, height)*/
-        val idx = modes.indexOf(mode).coerceAtLeast(0)
-        val handleX = x + ((width - 8) * idx / (modes.size - 1).toDouble()).toInt()
-        //? if >=1.21.11 {
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, handleSprite(), handleX, y, 8, height)
-        //?} else
-        /*g.blitSprite(handleSprite(), handleX, y, 8, height)*/
-        val color = if (active) 0xFFFFFF else 0xA0A0A0
-        drawScrollingLabel(g, label(mode).copy().withStyle { it.withColor(color) }, 2)
+        if (width <= 0 || height <= 0 || modes.isEmpty()) return
+        val font = Minecraft.getInstance().font
+        g.fill(x, y, x + width, y + height, FIELD_BG)
+        val border = if ((isHovered || sliderFocused) && active) UiTheme.CARD_BORDER_HOVER else UiTheme.PANEL_BORDER_DIM
+        g.fill(x, y, x + width, y + 1, border)
+        g.fill(x, y + height - 1, x + width, y + height, border)
+        g.fill(x, y + 1, x + 1, y + height - 1, border)
+        g.fill(x + width - 1, y + 1, x + width, y + height - 1, border)
+
+        val chipW = (width - 4) / modes.size
+        val textY = y + (height - font.lineHeight) / 2 + 1
+        val hovered = if (isHovered && active) modeAt(mouseX.toDouble()) else null
+        modes.forEachIndexed { i, m ->
+            val cx = x + 2 + i * chipW
+            // The last chip takes the rounding remainder so the row ends flush with the field.
+            val cw = if (i == modes.size - 1) x + width - 2 - cx else chipW
+            val selected = m == mode
+            val usable = active && enabledFor(m)
+            when {
+                selected -> g.fill(cx, y + 2, cx + cw, y + height - 2, if (active) UiTheme.ACCENT else UiTheme.SWITCH_TRACK_DISABLED)
+                m == hovered && usable -> g.fill(cx, y + 2, cx + cw, y + height - 2, UiTheme.HOVER_FILL)
+            }
+            val color = when {
+                selected -> UiTheme.TEXT_PRIMARY
+                usable -> UiTheme.TEXT_DIM
+                else -> DISABLED_TEXT
+            }
+            val text = UiText.trim(font, label(m).string, (cw - 4).coerceAtLeast(0))
+            g.drawText(font, text, cx + (cw - font.width(text)) / 2, textY, color, false)
+        }
         //? if >=1.21.11 {
         if (isHovered) {
             g.requestCursor(if (active) CursorTypes.POINTING_HAND else CursorTypes.NOT_ALLOWED)
@@ -150,17 +158,20 @@ class ModeSlider<T : Any>(
         }
     }
 
-    private fun modeFromMouse(mouseX: Double): T {
-        val fraction = (mouseX - x) / (width - 8).toDouble()
-        val idx = Math.round(fraction * (modes.size - 1)).toInt().coerceIn(0, modes.size - 1)
+    private fun modeFromMouse(mouseX: Double): T = modeAt(mouseX) ?: mode
+
+    /** The chip under [mouseX]; clicks and drags past either end clamp to the first / last chip. */
+    private fun modeAt(mouseX: Double): T? {
+        if (modes.isEmpty()) return null
+        val chipW = ((width - 4) / modes.size).coerceAtLeast(1)
+        val idx = ((mouseX - (x + 2)) / chipW).toInt().coerceIn(0, modes.size - 1)
         return modes[idx]
     }
 
     companion object {
-        private val TRACK = vanillaIdentifier("widget/slider")
-        private val TRACK_HIGHLIGHTED = vanillaIdentifier("widget/slider_highlighted")
-        private val HANDLE = vanillaIdentifier("widget/slider_handle")
-        private val HANDLE_HIGHLIGHTED = vanillaIdentifier("widget/slider_handle_highlighted")
+        private const val FIELD_BG = 0xFF0E0303.toInt()
+        private const val DISABLED_TEXT = 0xFF6A5A5A.toInt()
+        private const val CHIP_PAD = 5
         private const val PENDING_TIMEOUT_NANOS = 2_000_000_000L
     }
 }

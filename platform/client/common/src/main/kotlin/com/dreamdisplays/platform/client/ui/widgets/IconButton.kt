@@ -5,6 +5,7 @@ import com.dreamdisplays.platform.client.compat.minecraft.resource.identifier
 import com.dreamdisplays.platform.client.compat.minecraft.resource.vanillaIdentifier
 import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
+import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.ui.kit.UiWidget
 //? if >=1.21.11 {
 import com.mojang.blaze3d.platform.cursor.CursorTypes
@@ -45,6 +46,11 @@ class IconButton(
     private val sprites: WidgetSprites = DEFAULT_SPRITES,
     // 4 px a side: the icon sits a size smaller inside its button than before (#130).
     private val margin: Int = 4,
+    /**
+     * Draws only the icon, tinted Nova red, with a faint highlight on hover instead of the button
+     * box: the setting cards' reset / lock glyph, as in the renders.
+     */
+    private val flat: Boolean = false,
     private val onPress: () -> Unit,
 ) : UiWidget(emptyText()) {
 
@@ -68,20 +74,29 @@ class IconButton(
 
     override fun draw(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) {
         if (width <= 0 || height <= 0) return
-        //? if >=26.4 {
-        val sprite = sprites.get(active, isHighlighted)
-        //?} else
-        /*val sprite = sprites.get(active, isHoveredOrFocused)*/
-        //? if >=1.21.11 {
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height, ARGB.white(alpha))
-        //?} else
-        /*g.blitSprite(sprite, x, y, width, height)*/
+        if (flat) {
+            if (isHovered && active) g.fill(x + 2, y + 2, x + width - 2, y + height - 2, UiTheme.HOVER_FILL)
+        } else {
+            //? if >=26.4 {
+            val sprite = sprites.get(active, isHighlighted)
+            //?} else
+            /*val sprite = sprites.get(active, isHoveredOrFocused)*/
+            //? if >=1.21.11 {
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height, ARGB.white(alpha))
+            //?} else
+            /*g.blitSprite(sprite, x, y, width, height)*/
+        }
 
         val iconSide = min(width - 2 * margin, height - 2 * margin)
         val dx = x + width / 2 - iconSide / 2
         val dy = y + height / 2 - iconSide / 2
         //? if >=1.21.11 {
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, icon(), dx, dy, iconSide, iconSide, ARGB.white(alpha))
+        val tint = when {
+            !flat -> ARGB.white(alpha)
+            active -> UiTheme.ACCENT
+            else -> UiTheme.TEXT_SECONDARY
+        }
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, icon(), dx, dy, iconSide, iconSide, tint)
         //?} else
         /*g.blitSprite(icon(), dx, dy, iconSide, iconSide)*/
         //? if >=1.21.11 {
@@ -105,5 +120,12 @@ class IconButton(
         )
 
         fun modIcon(name: String): Identifier = identifier(DreamDisplaysInit.ASSETS, name)
+
+        /** A setting card's borderless reset (or lock) glyph: see [flat]. */
+        fun flatGlyph(icon: () -> Identifier, onPress: () -> Unit): IconButton =
+            IconButton(icon = icon, margin = 6, flat = true, onPress = onPress)
+
+        /** [flatGlyph] with the refresh (reset to default) icon. */
+        fun resetGlyph(onPress: () -> Unit): IconButton = flatGlyph({ modIcon("refresh") }, onPress)
     }
 }

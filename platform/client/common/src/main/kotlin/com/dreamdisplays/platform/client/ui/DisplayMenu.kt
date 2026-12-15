@@ -248,28 +248,28 @@ class DisplayMenu private constructor(
         access.enabledWhen = { ds.canToggleLockHere }
         access.visibleWhen = { ds.access != null && !ds.errored }
 
-        val qualityReset = addUi(IconButton("refresh") {
+        val qualityReset = addUi(IconButton.resetGlyph {
             playback.setQuality(displayId, VideoQuality.DEFAULT)
             quality.value = qualityFraction(VideoQuality.DEFAULT.serialize())
         })
         qualityReset.enabledWhen = { ds.canChangeQualityHere && ds.quality != VideoQuality.DEFAULT }
         qualityReset.visibleWhen = notErrored
 
-        val brightnessReset = addUi(IconButton("refresh") {
+        val brightnessReset = addUi(IconButton.resetGlyph {
             playback.setBrightness(displayId, 1.0f)
             brightness.value = 1.0
         })
         brightnessReset.enabledWhen = { abs(brightness.value - 1.0) > 0.01 }
         brightnessReset.visibleWhen = notErrored
 
-        val audioRangeReset = addUi(IconButton("refresh") {
+        val audioRangeReset = addUi(IconButton.resetGlyph {
             if (ds.canChangeAudioRangeHere) displays.setAudioRange(displayId, null)
             audioRange.value = 0.0
         })
         audioRangeReset.enabledWhen = { ds.canChangeAudioRangeHere && ds.audioRange != null }
         audioRangeReset.visibleWhen = notErrored
 
-        val audio3dReset = addUi(IconButton("refresh") {
+        val audio3dReset = addUi(IconButton.resetGlyph {
             ClientState.current.config.audioAcoustics = AUDIO_3D_DEFAULT
             ClientState.current.config.save()
             DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.setGlobalQuality(AUDIO_3D_DEFAULT)
@@ -277,13 +277,13 @@ class DisplayMenu private constructor(
         audio3dReset.enabledWhen = { ClientState.current.config.audioAcoustics != AUDIO_3D_DEFAULT }
         audio3dReset.visibleWhen = notErrored
 
-        val syncReset = addUi(IconButton("refresh") {
+        val syncReset = addUi(IconButton.resetGlyph {
             if (ds.canSetModeHere) playback.setMode(displayId, PlaybackMode.LOCAL)
         })
         syncReset.enabledWhen = { ds.canSetModeHere && ds.effectiveMode != PlaybackMode.LOCAL }
         syncReset.visibleWhen = notErrored
 
-        val accessReset = addUi(IconButton("refresh") {
+        val accessReset = addUi(IconButton.resetGlyph {
             if (ds.canToggleLockHere) displays.setAccess(displayId, ds.defaultAccess)
         })
         accessReset.enabledWhen = { ds.canToggleLockHere && ds.access != ds.defaultAccess }
@@ -299,7 +299,7 @@ class DisplayMenu private constructor(
         // Reset-to-default (off). While the current video is live there is no end to loop from, so
         // the whole control locks -- this slot shows a lock icon instead of the usual refresh one.
         val loopReset = addUi(
-            IconButton(
+            IconButton.flatGlyph(
                 icon = { if (ds.isLive) IconButton.modIcon("lock") else IconButton.modIcon("refresh") },
             ) {
                 if (ds.canToggleLoopHere && !ds.isLive) displays.setLoop(displayId, false)
@@ -315,7 +315,7 @@ class DisplayMenu private constructor(
         // while a watch party or broadcast session is live -- those already have their own
         // host-driven notion of when the display is "on".
         val poweredReset = addUi(
-            IconButton(
+            IconButton.flatGlyph(
                 icon = { if (!ds.canTogglePowerHere) IconButton.modIcon("lock") else IconButton.modIcon("refresh") },
             ) {
                 if (ds.canTogglePowerHere) displays.setPowered(displayId, true)
@@ -457,8 +457,9 @@ class DisplayMenu private constructor(
         (queueRemoveButtons + queueSkip).forEach { it.onlyOnTab(MenuTab.QUEUE) }
         unlinkButton.onlyOnTab(MenuTab.ACCESS)
         settings = SettingsCards(cardSections(playbackRows, PLAYBACK_SECTIONS), showHints = false)
-        accessSettings = SettingsCards(cardSections(accessRows, ACCESS_SECTIONS))
-        advancedSettings = SettingsCards(cardSections(advancedRows, ADVANCED_SECTIONS))
+        // Hints show on hover on every tab, as in the renders, so no tab turns into a long scroll.
+        accessSettings = SettingsCards(cardSections(accessRows, ACCESS_SECTIONS), showHints = false)
+        advancedSettings = SettingsCards(cardSections(advancedRows, ADVANCED_SECTIONS), showHints = false)
         comingSoon = SettingsCards(cardSections(emptyList(), COMING_SOON_SECTIONS))
         previewWidgets = listOf(muteButton, volume, popoutButton, audioTrackButton, subtitleButton, pauseButton, progress)
         buildColumns()
@@ -814,8 +815,13 @@ class DisplayMenu private constructor(
             //? if <1.21.11 {
             suggestions.redrawSortDropdownOnTop(g, mouseX, mouseY)
             //?}
-            settings.hoveredTooltip(mouseX, mouseY)?.let { showTooltip(g, it, mouseX, mouseY) }
         }
+        when (tab) {
+            MenuTab.PLAYBACK -> settings
+            MenuTab.ACCESS -> accessSettings
+            MenuTab.ADVANCED -> advancedSettings
+            else -> null
+        }?.hoveredTooltip(mouseX, mouseY)?.let { showTooltip(g, it, mouseX, mouseY) }
         renderButtonTooltip(g, mouseX, mouseY)
     }
 
