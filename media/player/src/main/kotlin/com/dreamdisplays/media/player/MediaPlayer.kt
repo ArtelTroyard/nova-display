@@ -107,7 +107,17 @@ class MediaPlayer(
         debugLabel = debugLabel,
         isSessionActive = { sessionManager.isPlaying && !sessionManager.isParked() && !terminated.get() },
         getLastFrameNanos = { sessionManager.lastFrameNanos.get() },
-        onStall = { handleSessionStall("no frames") },
+        // Live streams buffer in bursts, so they keep the long wait. A video on demand that stops delivering frames
+        // is broken well before that, and one stuck on its last frame (#1: the audio ended but the video's end of
+        // stream never came) should just end, so it loops or stops like any other video within a few seconds.
+        stallThresholdMs = {
+            when {
+                liveStream -> LIVE_STALL_THRESHOLD_MS
+                isAtVodEnd() -> END_STALL_THRESHOLD_MS
+                else -> VOD_STALL_THRESHOLD_MS
+            }
+        },
+        onStall = ::onWatchdogStall,
     )
 
     private val sessionManager = PlaybackSessionManager(
@@ -186,6 +196,9 @@ class MediaPlayer(
         private val STALL_RERESOLVE_BACKOFF_MS = longArrayOf(0L, 2_000L, 5_000L, 15_000L, 30_000L)
         private const val MAX_STALL_RERESOLVES = 6
         private const val AUDIO_EOS_NEAR_END_GUARD_NS = 3_000_000_000L
+        private const val LIVE_STALL_THRESHOLD_MS = 45_000L
+        private const val VOD_STALL_THRESHOLD_MS = 15_000L
+        private const val END_STALL_THRESHOLD_MS = 3_000L
 
         internal val samplesIn = AtomicLong()
         internal val framesToGpu = AtomicLong()
@@ -902,6 +915,24 @@ class MediaPlayer(
         if (!sessionManager.restartAudio(ss, 0L)) {
             handleSessionStall("audio restart not possible in current session state")
         }
+    }
+
+    /** `true` when a video on demand's position is within the last moments of its known duration. */
+    private fun isAtVodEnd(): Boolean =
+        !liveStream && durationHintNanos > 0L && durationHintNanos - clock.currentTime() <= AUDIO_EOS_NEAR_END_GUARD_NS
+
+    private fun onWatchdogStall() {
+        if (!isAtVodEnd()) {
+            handleSessionStall("no frames")
+            return
+        }
+        logger.warn(
+            "$debugLabel No frames at the end of the video (pos=${clock.currentTime() / 1_000_000L} ms, " +
+                    "dur=${durationHintNanos / 1_000_000L} ms); its end of stream never arrived, treating it as ended."
+        )
+        handleStreamEnd("", normalEos = true)
+        // The watchdog stopped itself on this stall; a looping video keeps playing, so keep watching it.
+        if (host.shouldLoopOnEnd) watchdog.start()
     }
 
     private fun handleSessionStall(reason: String): Unit = onControl {
