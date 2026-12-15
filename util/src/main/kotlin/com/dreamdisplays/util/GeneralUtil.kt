@@ -11,6 +11,12 @@ object GeneralUtil {
     private val RELEASE_VERSION = Regex("""^[0-9]+(?:\.[0-9]+)*$""")
 
     /**
+     * Versions published as a pre-release, with the label shown instead of "Release" (#129).
+     * Remove a version here once it becomes a full release.
+     */
+    private val PRERELEASE_CHANNELS = mapOf("1.0.1" to "Alpha")
+
+    /**
      * Reads the classpath resource at [resourcePath] and returns its content
      * as a UTF-8 string.
      */
@@ -36,7 +42,7 @@ object GeneralUtil {
         val version = getModVersion()
         DEV_VERSION.matchEntire(version)?.let { return "${it.groupValues[1]} Developer" }
         PREVIEW_VERSION.matchEntire(version)?.let { return "${it.groupValues[1]} Preview ${it.groupValues[2]}" }
-        if (RELEASE_VERSION.matches(version)) return "$version Release"
+        if (RELEASE_VERSION.matches(version)) return "$version ${PRERELEASE_CHANNELS[version] ?: "Release"}"
         return version
     }
 }

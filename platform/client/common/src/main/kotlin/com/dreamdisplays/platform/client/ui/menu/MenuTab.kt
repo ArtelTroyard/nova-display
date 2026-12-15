@@ -4,17 +4,21 @@ package com.dreamdisplays.platform.client.ui.menu
 import com.dreamdisplays.platform.client.ui.ClientMessage
 
 /**
- * The tabs of the display menu, in the order they are drawn.
+ * The tabs of the display menu, in the order they are drawn (#122).
  *
- * - [PLAYBACK]: the video preview, search and suggestions, plus the per-display video and audio
- *   rows (Quality, Brightness, Loop, Powered, 3D audio, Audio range).
- * - [ACCESS]: Playback mode and Access.
- * - [ADVANCED]: the Queue list (remove, Skip) and the Sync Group (Remove sync).
- * - [MODERATION]: Report and Delete, as labeled rows instead of two bare icons in a corner.
+ * - [PLAYBACK]: the video player and search, plus the basics: Loop and Quality (volume sits on
+ *   the player's own controls).
+ * - [QUEUE]: the Up next list (remove, Skip).
+ * - [ACCESS]: Playback mode, Access, and the Sync Group.
+ * - [ADVANCED]: Brightness, Powered, 3D audio and Audio range.
+ * - [MODERATION]: the owner's actions on this display (Report, Delete); shown as "Owner".
+ * - [COMING_SOON]: planned features that aren't built yet.
  */
 enum class MenuTab(val label: ClientMessage) {
     PLAYBACK(ClientMessage.UI_TAB_PLAYBACK),
+    QUEUE(ClientMessage.UI_TAB_QUEUE),
     ACCESS(ClientMessage.UI_TAB_ACCESS),
     ADVANCED(ClientMessage.UI_TAB_ADVANCED),
     MODERATION(ClientMessage.UI_TAB_MODERATION),
+    COMING_SOON(ClientMessage.UI_TAB_COMING_SOON),
 }

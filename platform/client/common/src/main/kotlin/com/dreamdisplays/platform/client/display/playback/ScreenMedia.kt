@@ -43,6 +43,14 @@ internal class ScreenMedia(private val screen: DisplayScreen) {
      */
     fun load(videoUrl: String, lang: String, preservePausedState: Boolean) {
         if (videoUrl == "") return
+        if (!screen.powered) {
+            // A powered-off display only remembers its video; turning it back on loads it. Without
+            // this, a url change or a cache restore started a player (and its audio) on a display
+            // that still counted as off (#127).
+            shutdown()?.stop()
+            screen.onVideoSwapped(videoUrl, lang)
+            return
+        }
 
         DreamServices.registry.getOrNull(CoreServices.RESOLVER_REGISTRY)?.prefetch(MediaSource.from(videoUrl))
 
@@ -139,7 +147,8 @@ internal class ScreenMedia(private val screen: DisplayScreen) {
 
     private fun reportDurationIfNeeded() {
         val mode = screen.effectiveMode
-        if (mode != PlaybackMode.SYNCED && mode != PlaybackMode.BROADCAST) return
+        // LOCAL reports too: the server needs the length to move a LOCAL display's Queue on (#124).
+        if (mode != PlaybackMode.SYNCED && mode != PlaybackMode.BROADCAST && mode != PlaybackMode.LOCAL) return
         val durationNanos = screen.mediaPlayerDurationNanos
         if (durationNanos <= 0L) return // 0 for live streams and any not-yet-resolved case
         DreamDisplaysInit.sendPacket(ReportDuration(screen.uuid, durationNanos / 1_000_000L))

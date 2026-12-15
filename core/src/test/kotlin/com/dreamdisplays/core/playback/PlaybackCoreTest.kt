@@ -73,8 +73,14 @@ class PlaybackCoreTest {
     fun broadcastLocksEverythingDown() {
         assertFalse(PlaybackPermissions.canPlayPause(ctx(PlaybackMode.BROADCAST, owner = true)))
         assertFalse(PlaybackPermissions.canChangeQuality(ctx(PlaybackMode.BROADCAST, owner = true)))
-        assertFalse(PlaybackPermissions.canToggleLock(ctx(PlaybackMode.BROADCAST, admin = true)))
         assertTrue(PlaybackPermissions.isEffectivelyLocked(PlaybackMode.BROADCAST, baseLocked = false))
+    }
+
+    @Test
+    fun broadcastStillLetsOwnerAndStaffChangeAccess() {
+        assertTrue(PlaybackPermissions.canToggleLock(ctx(PlaybackMode.BROADCAST, admin = true)))
+        assertTrue(PlaybackPermissions.canToggleLock(ctx(PlaybackMode.BROADCAST, owner = true)))
+        assertFalse(PlaybackPermissions.canToggleLock(ctx(PlaybackMode.BROADCAST)))
     }
 
     @Test

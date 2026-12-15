@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Owns the authoritative playback clock for every `SYNCED` and `BROADCAST` display. Clients never report their own
- * position back as truth.
+ * position back as truth. `LOCAL` displays only get a rough start time, so their Queue can advance (see [localStarts]).
  */
 object TimelineManager {
     private const val PERIODIC_BROADCAST_MS = 5_000L
@@ -29,6 +29,15 @@ object TimelineManager {
     private val lastBroadcast = ConcurrentHashMap<UUID, Long>()
     private val startHolds = ConcurrentHashMap<UUID, Long>()
     private const val START_HOLD_MS = 5_000L
+
+    /**
+     * `LOCAL` displays have no shared timeline (each viewer plays on their own), so on its own the
+     * Queue never advanced for them (#124). This keeps a rough server-side clock instead: when the
+     * current video started, by server time. Once a viewer reports the video's length, [tick]
+     * moves on to the next queued video after that long plus [LOCAL_QUEUE_GRACE_MS].
+     */
+    private val localStarts = ConcurrentHashMap<UUID, Long>()
+    private const val LOCAL_QUEUE_GRACE_MS = 3_000L
 
     internal const val MAX_SEEK_MS = 24L * 60 * 60 * 1_000
 
@@ -138,6 +147,8 @@ object TimelineManager {
     fun onModeChanged(display: DisplayData, positionMs: Long = -1) {
         timelines.remove(display.id)
         startHolds.remove(display.id)
+        // A display switched to LOCAL keeps its current video; count it from now (see [localStarts]).
+        if (display.mode == PlaybackMode.LOCAL) localStarts[display.id] = transport.nowMs() else localStarts.remove(display.id)
         val now = transport.nowMs()
         val durationMs = durationMsOf(display)
         val timeline = when (display.mode) {
@@ -159,6 +170,11 @@ object TimelineManager {
      * Resets the clock to 0 when the video changes (`SYNCED` / `BROADCAST` only), held paused for [START_HOLD_MS].
      */
     fun onVideoChanged(display: DisplayData) {
+        if (display.mode == PlaybackMode.LOCAL) {
+            display.duration = null // Fresh video; the first viewer to load it reports its length
+            localStarts[display.id] = transport.nowMs()
+            return
+        }
         if (display.mode != PlaybackMode.SYNCED && display.mode != PlaybackMode.BROADCAST) return
         display.duration = null // Fresh video
         val now = transport.nowMs()
@@ -174,13 +190,17 @@ object TimelineManager {
      * First-report-wins: a no-op once [DisplayData.duration] is already set.
      */
     fun onDurationReported(display: DisplayData, senderId: UUID, durationMs: Long) {
-        if (display.mode != PlaybackMode.SYNCED && display.mode != PlaybackMode.BROADCAST) return
+        val local = display.mode == PlaybackMode.LOCAL
+        if (!local && display.mode != PlaybackMode.SYNCED && display.mode != PlaybackMode.BROADCAST) return
         if (durationMs !in MIN_DURATION_MS..MAX_DURATION_MS) return
-        if ((display.duration ?: 0L) > 0L) return
         if (senderId !in transport.nearbyPlayerIds(display)) return
+        // No video change seen since startup: count a LOCAL display from its first report (see [localStarts]).
+        if (local) localStarts.putIfAbsent(display.id, transport.nowMs())
+        if ((display.duration ?: 0L) > 0L) return
         if (!reportDurationThrottle.tryAcquire(display.id, REPORT_DURATION_COOLDOWN_MS)) return
 
         display.duration = durationMs * 1_000_000L
+        if (local) return
         val current = timelines[display.id] ?: return
         timelines[display.id] = current.copy(durationMs = durationMs, loop = effectiveLoop(display))
         broadcast(display, timelines.getValue(display.id))
@@ -203,6 +223,7 @@ object TimelineManager {
      */
     fun remove(displayId: UUID) {
         timelines.remove(displayId)
+        localStarts.remove(displayId)
         lastBroadcast.remove(displayId)
         startHolds.remove(displayId)
     }
@@ -213,8 +234,9 @@ object TimelineManager {
      * Called once per second.
      */
     fun tick() {
-        if (timelines.isEmpty()) return
+        if (timelines.isEmpty() && localStarts.isEmpty()) return
         val now = transport.nowMs()
+        advanceLocalQueues(now)
         releaseStartHolds(now)
         // A linked sibling is advanced inside the same skipQueue() call (see its doc), so once a
         // pair has been handled this tick, skip it if the loop reaches its other half too -- its
@@ -232,6 +254,29 @@ object TimelineManager {
             }
             if (now - (lastBroadcast[displayId] ?: 0L) < PERIODIC_BROADCAST_MS) continue
             broadcast(display, timeline)
+        }
+    }
+
+    /**
+     * Moves every finished `LOCAL` display (loop off, powered on, something queued) on to its next
+     * queued video. See [localStarts].
+     */
+    private fun advanceLocalQueues(now: Long) {
+        val advanced = mutableSetOf<UUID>()
+        for ((displayId, startedAt) in localStarts) {
+            if (displayId in advanced) continue
+            val display = DisplayManager.getDisplayData(displayId)
+            if (display == null || display.mode != PlaybackMode.LOCAL) {
+                localStarts.remove(displayId)
+                continue
+            }
+            val durationMs = durationMsOf(display)
+            if (durationMs <= 0 || display.loop || !display.powered || display.queue.isEmpty()) continue
+            if (now - startedAt < durationMs + LOCAL_QUEUE_GRACE_MS) continue
+            if (WatchPartyManager.hasSession(displayId)) continue
+            skipQueue(display)
+            advanced.add(displayId)
+            display.linkedTo?.let(advanced::add)
         }
     }
 
