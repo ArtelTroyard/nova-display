@@ -5,7 +5,7 @@ Follow every task with its status, priority and target date on the
 [live server test](https://github.com/ArtelTroyard/nova-display/issues/32) on December 11, 2026.
 The fixes below come from that test and earlier reports.
 
-- **1.0.1**, the bug-fix patch: released Monday, December 14, 2026
+- **1.0.1**, the bug-fix patch: released Monday, December 14, 2026 as an **alpha build** (no live server test yet)
 - **1.0.2**, a follow-up patch: target Sunday, December 27, 2026
 - **1.1.0**, the next feature release, for players and server staff: each item has its own target date, from January to March 2027
 - **1.2.0**, a later feature release for bigger features that need a lot of testing: no dates yet
@@ -21,7 +21,7 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 | [#9](https://github.com/ArtelTroyard/nova-display/pull/9) | Added the AI disclosure to the README |
 | [#16](https://github.com/ArtelTroyard/nova-display/issues/16) | The tabbed display menu: four tabs, the queue list with Skip, and Remove sync |
 
-**In the live build: 1.0.1** (December 14, 2026)
+**In the live build: 1.0.1 Alpha** (December 14, 2026)
 
 | Issue | What it fixes |
 |---|---|

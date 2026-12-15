@@ -1,6 +1,8 @@
-# Nova Display 1.0.1
+# Nova Display 1.0.1 (Alpha build)
 
-Released December 14, 2026.
+Released December 14, 2026 as an **alpha build**: it hasn't had a live server test yet. Back up
+your world and server folders before updating, and report anything that breaks on the
+[issue tracker](https://github.com/ArtelTroyard/nova-display/issues).
 
 ## Upgrading from 1.0.0
 

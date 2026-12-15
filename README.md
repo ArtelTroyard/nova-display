@@ -3,7 +3,7 @@
 </div>
 <div align="center">
   <img src="https://img.shields.io/badge/Minecraft-1.18.2--26.4-6c5ce7?style=for-the-badge&logo=minecraft&logoColor=white" alt="Minecraft Version">
-  <img src="https://img.shields.io/badge/Release-1.0.1-510000?style=for-the-badge" alt="Release">
+  <img src="https://img.shields.io/badge/Release-1.0.1_Alpha-510000?style=for-the-badge" alt="Release">
   <img src="https://img.shields.io/badge/Mod%20Loader-Fabric%20%7C%20NeoForge%20%7C%20Forge%20%7C%20Paper%20%7C%20Folia-0984e3?style=for-the-badge" alt="Platforms">
   <a href="https://github.com/ArtelTroyard/nova-display#ai-disclosure"><img src="https://img.shields.io/badge/AI-Assisted-e67e22?style=for-the-badge" alt="AI-assisted: see AI disclosure"></a>
 </div>
@@ -25,7 +25,8 @@ display on your server from one screen.
 **[Project board](https://github.com/users/ArtelTroyard/projects/3)** ·
 **[Credits](https://github.com/ArtelTroyard/nova-display/wiki/Credits)**
 
-> **Status: released.** Nova Display 1.0.1, the first bug-fix patch, is out (December 14, 2026).
+> **Status: alpha.** Nova Display 1.0.1, the first bug-fix patch, is out as an **alpha build**
+> (December 14, 2026): it hasn't had a live server test yet, so back up your world before updating.
 > 1.0.0 passed a live server test with a real Fabric 26.3 client on December 11, 2026. Download it
 > from [GitHub Releases](https://github.com/ArtelTroyard/nova-display/releases/latest); new
 > CurseForge files can show up later while CurseForge reviews them. Known bugs are listed under
@@ -327,7 +328,7 @@ Follow every task with its status, priority and target date on the
 [live server test](https://github.com/ArtelTroyard/nova-display/issues/32) on December 11, 2026.
 The fixes below come from that test and earlier reports.
 
-- **1.0.1**, the bug-fix patch: released Monday, December 14, 2026
+- **1.0.1**, the bug-fix patch: released Monday, December 14, 2026 as an **alpha build** (no live server test yet)
 - **1.0.2**, a follow-up patch: target Sunday, December 27, 2026
 - **1.1.0**, the next feature release, for players and server staff: each item has its own target date, from January to March 2027
 - **1.2.0**, a later feature release for bigger features that need a lot of testing: no dates yet
@@ -343,7 +344,7 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 | [#9](https://github.com/ArtelTroyard/nova-display/pull/9) | Added the AI disclosure to this page |
 | [#16](https://github.com/ArtelTroyard/nova-display/issues/16) | The tabbed display menu: four tabs, the queue list with Skip, and Remove sync |
 
-**In the live build: 1.0.1** (December 14, 2026)
+**In the live build: 1.0.1 Alpha** (December 14, 2026)
 
 | Issue | What it fixes |
 |---|---|
