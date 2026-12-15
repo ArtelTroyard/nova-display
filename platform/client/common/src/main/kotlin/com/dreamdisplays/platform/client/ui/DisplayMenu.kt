@@ -1015,7 +1015,10 @@ class DisplayMenu private constructor(
             },
         )
         playbackItems += ScrollColumn.Item(
-            measure = { SuggestionsPanel.STRIP_CHROME_H + SuggestionsPanel.FULL_CARD_VIEWPORT_H },
+            // Sized to the room left under the preview (down to the smallest card that still shows a
+            // thumbnail), so the search strip always fits on the first screen: at a full height it
+            // didn't fit at GUI scale 3, and the column skipped it, so search vanished in game.
+            measure = { w -> suggestionsHeight(w) },
             draw = { _, r ->
                 suggestionsRect = r
                 suggestions.shown = true
@@ -1065,6 +1068,13 @@ class DisplayMenu private constructor(
      * The preview block: the video at 16:9 across the column plus its title and controls rows,
      * but never more than [PREVIEW_MAX_SHARE] of the column, so the settings below stay in reach.
      */
+    /** Search strip height: full cards when there's room under the preview, smaller cards when not. */
+    private fun suggestionsHeight(width: Int): Int {
+        val room = columnHeight - previewHeight(width) - ScrollColumn.GAP - SuggestionsPanel.STRIP_CHROME_H
+        val viewport = room.coerceIn(SuggestionsPanel.MIN_CARD_VIEWPORT_H, SuggestionsPanel.FULL_CARD_VIEWPORT_H)
+        return SuggestionsPanel.STRIP_CHROME_H + viewport
+    }
+
     private fun previewHeight(width: Int): Int {
         val chrome = UiTheme.PANEL_PADDING_Y * 2 + font.lineHeight + 6 + UiTheme.CONTROL_BUTTON + 6
         val natural = (width - UiTheme.PANEL_PADDING_X * 2) * 9 / 16 + chrome
