@@ -5,6 +5,7 @@ import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.drawText
+import com.dreamdisplays.platform.client.ui.kit.PixelIcon
 import com.dreamdisplays.platform.client.ui.kit.UiText
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import net.minecraft.client.Minecraft
@@ -15,8 +16,16 @@ import net.minecraft.client.Minecraft
  * highlighted.
  */
 class SectionNav {
-    /** A sidebar line: a section name ([target] = null) or a setting that scrolls to [target]. */
-    class Entry(val labelKey: String, val target: Int?, val visible: () -> Boolean = { true })
+    /**
+     * A sidebar line: a section name ([target] = null) or a setting that scrolls to [target].
+     * [icon] marks a setting as locked for this viewer or as still in development.
+     */
+    class Entry(
+        val labelKey: String,
+        val target: Int?,
+        val visible: () -> Boolean = { true },
+        val icon: () -> PixelIcon? = { null },
+    )
 
     private var hitAreas: List<Pair<UiRect, Int>> = emptyList()
 
@@ -26,6 +35,7 @@ class SectionNav {
      */
     fun render(g: GuiGraphicsCompat, area: UiRect, entries: List<Entry>, active: Int) {
         val font = Minecraft.getInstance().font
+        g.fill(area.x, area.y, area.right, area.bottom, UiTheme.SIDEBAR_BG)
         g.fill(area.right - 1, area.y, area.right, area.bottom, UiTheme.PANEL_BORDER_DIM)
         val shown = entries.filter { it.visible() }
         val highlighted = shown.filter { it.target != null && it.target <= active }.maxByOrNull { it.target!! }
@@ -47,7 +57,15 @@ class SectionNav {
                     g.fill(row.x, row.y, row.right, row.bottom, UiTheme.ACTIVE_ROW_FILL)
                     g.fill(row.x, row.y, row.x + 2, row.bottom, UiTheme.ACCENT)
                 }
-                g.drawText(font, UiText.trim(font, label, textW), area.x + PAD_X, y + 4, UiTheme.TEXT_PRIMARY, false)
+                val icon = entry.icon()
+                var labelW = textW
+                if (icon != null) {
+                    val color = if (icon == PixelIcon.TOOLS) UiTheme.COMING_SOON else UiTheme.TEXT_WARNING
+                    icon.draw(g, row.right - PAD_X - icon.size, y + 4 + (font.lineHeight - 1 - icon.size) / 2, color)
+                    labelW -= icon.size + 4
+                }
+                val labelColor = if (icon == PixelIcon.TOOLS) UiTheme.TEXT_SECONDARY else UiTheme.TEXT_PRIMARY
+                g.drawText(font, UiText.trim(font, label, labelW), area.x + PAD_X, y + 4, labelColor, false)
                 hits += row to entry.target!!
             }
             y += h

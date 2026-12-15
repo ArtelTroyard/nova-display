@@ -40,23 +40,51 @@ class ToggleSwitch(
     override fun draw(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) {
         if (width <= 0 || height <= 0) return
         val on = value()
+        // A pill-shaped track about twice as wide as it is tall, centered in the widget's slot, with
+        // a round-cornered knob: a square slot used to fill almost entirely with the knob, so the
+        // switch read as a blank white box (#123).
+        val trackH = (height - 6).coerceIn(8, 12)
+        val trackW = (trackH * 2 + 2).coerceAtMost(width)
+        // Centered in a narrow slot (Admin columns); right-aligned in a wide one (setting cards).
+        val tx = if (width <= trackW * 2) x + (width - trackW) / 2 else x + width - trackW
+        val ty = y + (height - trackH) / 2
         val trackColor = when {
-            !active -> UiTheme.TEXT_SECONDARY
+            !active -> UiTheme.SWITCH_TRACK_DISABLED
             on -> UiTheme.ACCENT
-            else -> UiTheme.CARD_BG_HOVER
+            else -> UiTheme.SWITCH_TRACK_OFF
         }
-        val pad = 2
-        g.fill(x, y + pad, x + width, y + height - pad, trackColor)
+        roundedFill(g, tx, ty, trackW, trackH, trackColor)
+        if (!on) roundedOutline(g, tx, ty, trackW, trackH, UiTheme.PANEL_BORDER_DIM)
+        if (isHovered && active) roundedOutline(g, tx, ty, trackW, trackH, UiTheme.CARD_BORDER_HOVER)
 
-        val knobSize = (height - 2 * pad - 2).coerceAtLeast(1)
-        val knobY = y + pad + 1
-        val knobX = if (on) x + width - pad - knobSize - 1 else x + pad + 1
-        g.fill(knobX, knobY, knobX + knobSize, knobY + knobSize, UiTheme.TEXT_PRIMARY)
+        val knob = trackH - 4
+        val knobX = if (on) tx + trackW - 2 - knob else tx + 2
+        val knobColor = if (on) UiTheme.TEXT_PRIMARY else UiTheme.SWITCH_KNOB_OFF
+        roundedFill(g, knobX, ty + 2, knob, knob, knobColor)
 
         //? if >=1.21.11 {
         if (isHovered) {
             g.requestCursor(if (active) CursorTypes.POINTING_HAND else CursorTypes.NOT_ALLOWED)
         }
         //?}
+    }
+
+    /** A filled rectangle with its four corner pixels cut, which reads as rounded at GUI scale. */
+    private fun roundedFill(g: GuiGraphicsCompat, x: Int, y: Int, w: Int, h: Int, color: Int) {
+        if (w < 3 || h < 3) {
+            g.fill(x, y, x + w, y + h, color)
+            return
+        }
+        g.fill(x + 1, y, x + w - 1, y + 1, color)
+        g.fill(x, y + 1, x + w, y + h - 1, color)
+        g.fill(x + 1, y + h - 1, x + w - 1, y + h, color)
+    }
+
+    /** A 1 px outline matching [roundedFill]'s shape. */
+    private fun roundedOutline(g: GuiGraphicsCompat, x: Int, y: Int, w: Int, h: Int, color: Int) {
+        g.fill(x + 1, y, x + w - 1, y + 1, color)
+        g.fill(x + 1, y + h - 1, x + w - 1, y + h, color)
+        g.fill(x, y + 1, x + 1, y + h - 1, color)
+        g.fill(x + w - 1, y + 1, x + w, y + h - 1, color)
     }
 }

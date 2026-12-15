@@ -37,6 +37,7 @@ import com.dreamdisplays.platform.client.ui.kit.UiScreenBase
 import com.dreamdisplays.platform.client.ui.kit.UiText
 import com.dreamdisplays.platform.client.ui.kit.UiWidget
 import com.dreamdisplays.platform.client.ui.kit.drawPanel
+import com.dreamdisplays.platform.client.ui.kit.fillVGradient
 import com.dreamdisplays.util.GeneralUtil
 import com.dreamdisplays.platform.client.ui.menu.*
 import com.dreamdisplays.platform.client.ui.widgets.*
@@ -52,9 +53,10 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * The display configuration screen, split into tabs ([MenuTab]): Playback (video preview with
- * playback controls, the video and audio settings rows, and the suggestions panel), Access & sync
- * (Playback mode and Access), and Moderation (Report and Delete).
+ * The display configuration screen, split into tabs ([MenuTab]): Playback (video player, search,
+ * Loop and Quality), Queue (Up next), Access & sync (Playback mode, Access, Sync Group), Advanced
+ * (Brightness, Powered, 3D audio, Audio range), Owner (Report and Delete) and Coming soon (planned
+ * features). Only Advanced and Coming soon have a sidebar; the rest use the full width (#122).
  */
 class DisplayMenu private constructor(
     val displayScreen: DisplayScreen,
@@ -98,11 +100,15 @@ class DisplayMenu private constructor(
     private lateinit var preview: PreviewSection
     private lateinit var settings: SettingsCards
     private lateinit var accessSettings: SettingsCards
+    private lateinit var advancedSettings: SettingsCards
+    private lateinit var comingSoon: SettingsCards
     private val playbackColumn = ScrollColumn()
     private val accessColumn = ScrollColumn()
+    private val advancedColumn = ScrollColumn()
+    private val comingSoonColumn = ScrollColumn()
     private val sectionNav = SectionNav()
-    private var playbackNav: List<SectionNav.Entry> = emptyList()
-    private var accessNav: List<SectionNav.Entry> = emptyList()
+    private var advancedNav: List<SectionNav.Entry> = emptyList()
+    private var comingSoonNav: List<SectionNav.Entry> = emptyList()
     private var previewWidgets: List<UiWidget> = emptyList()
 
     /** Height of the scrolling column last frame; caps the preview so settings stay in reach. */
@@ -110,9 +116,9 @@ class DisplayMenu private constructor(
     private var lastMouseX = 0
     private var lastMouseY = 0
     private lateinit var moderation: ActionSection
-    private lateinit var advanced: AdvancedSection
+    private lateinit var queueSection: QueueSection
     private val tabButtons = mutableListOf<Pair<MenuTab, TabButton>>()
-    private var advancedTooltips: List<Pair<IconButton, ClientMessage>> = emptyList()
+    private var buttonTooltips: List<Pair<IconButton, ClientMessage>> = emptyList()
 
     /** The open tab. Kept across [init] calls (a window resize re-runs it) so resizing never resets it. */
     private var tab: MenuTab = MenuTab.PLAYBACK
@@ -422,28 +428,15 @@ class DisplayMenu private constructor(
             qualityReset, brightnessReset, audio3dReset, syncReset, accessReset,
             loopButton, loopReset, poweredSwitch, poweredReset, audioRangeReset,
         )
-        val (accessRows, basePlaybackRows) = allRows.partition { it.labelKey in ACCESS_TAB_ROWS }
+        val accessRows = allRows.filter { it.labelKey in ACCESS_TAB_ROWS }
+        val advancedRows = allRows.filter { it.labelKey in ADVANCED_TAB_ROWS }
+        val playbackRows = allRows.filter { it.labelKey !in ACCESS_TAB_ROWS && it.labelKey !in ADVANCED_TAB_ROWS }
 
         // Queue and Sync Group controls. Only shown when the server sends queue / link data and
         // accepts the matching packets (DisplayScreen.menuControls); the server re-checks every
         // permission, these enabledWhen rules only keep the buttons honest.
         val queueControls = { !ds.errored && ds.menuControls }
-        val upNextSkip = addUi(IconButton("right") { displays.queueSkip(displayId) })
-        upNextSkip.enabledWhen = { ds.canSetVideoHere && ds.queue.isNotEmpty() }
-        upNextSkip.visibleWhen = queueControls
-        val upNextOpen = addUi(IconButton("filter") { selectTab(MenuTab.ADVANCED) })
-        upNextOpen.visibleWhen = queueControls
-        val upNextRow = SettingsSection.Row(ClientMessage.BUTTON_UP_NEXT.key, upNextSkip, upNextOpen) {
-            [
-                tooltipTitle(ClientMessage.BUTTON_UP_NEXT_TOOLTIP_1.key),
-                tooltipBody(ClientMessage.BUTTON_UP_NEXT_TOOLTIP_2.key),
-                literalText(""),
-                tooltipValue(ClientMessage.BUTTON_UP_NEXT_TOOLTIP_3.key, ds.queue.size),
-            ]
-        }
-        val playbackRows = basePlaybackRows + upNextRow
-
-        val queueRemoveButtons = (0 until AdvancedSection.MAX_VISIBLE_ENTRIES).map { i ->
+        val queueRemoveButtons = (0 until QueueSection.MAX_VISIBLE_ENTRIES).map { i ->
             addUi(IconButton("cross") { displays.queueRemove(displayId, i + 1) }).also {
                 it.enabledWhen = { ds.canSetVideoHere }
                 it.visibleWhen = queueControls
@@ -458,12 +451,15 @@ class DisplayMenu private constructor(
             })
         unlinkButton.enabledWhen = { ds.canLinkHere }
         unlinkButton.visibleWhen = { queueControls() && ds.linkedTo != null }
-        advanced = AdvancedSection(ds, queueRemoveButtons, queueSkip, unlinkButton)
-        advancedTooltips = queueRemoveButtons.map { it to ClientMessage.BUTTON_QUEUE_REMOVE } +
+        queueSection = QueueSection(ds, queueRemoveButtons, queueSkip, unlinkButton)
+        buttonTooltips = queueRemoveButtons.map { it to ClientMessage.BUTTON_QUEUE_REMOVE } +
             listOf(queueSkip to ClientMessage.BUTTON_QUEUE_SKIP, unlinkButton to ClientMessage.BUTTON_UNLINK)
-        (queueRemoveButtons + queueSkip + unlinkButton).forEach { it.onlyOnTab(MenuTab.ADVANCED) }
-        settings = SettingsCards(cardSections(playbackRows, PLAYBACK_SECTIONS))
+        (queueRemoveButtons + queueSkip).forEach { it.onlyOnTab(MenuTab.QUEUE) }
+        unlinkButton.onlyOnTab(MenuTab.ACCESS)
+        settings = SettingsCards(cardSections(playbackRows, PLAYBACK_SECTIONS), showHints = false)
         accessSettings = SettingsCards(cardSections(accessRows, ACCESS_SECTIONS))
+        advancedSettings = SettingsCards(cardSections(advancedRows, ADVANCED_SECTIONS))
+        comingSoon = SettingsCards(cardSections(emptyList(), COMING_SOON_SECTIONS))
         previewWidgets = listOf(muteButton, volume, popoutButton, audioTrackButton, subtitleButton, pauseButton, progress)
         buildColumns()
         moderation = ActionSection(
@@ -489,6 +485,7 @@ class DisplayMenu private constructor(
         ) + playbackRows.flatMap { listOf(it.control, it.reset) }
         playbackTabWidgets.forEach { it.onlyOnTab(MenuTab.PLAYBACK) }
         accessRows.forEach { it.control.onlyOnTab(MenuTab.ACCESS); it.reset.onlyOnTab(MenuTab.ACCESS) }
+        advancedRows.forEach { it.control.onlyOnTab(MenuTab.ADVANCED); it.reset.onlyOnTab(MenuTab.ADVANCED) }
 
         tabButtons.clear()
         for (t in MenuTab.entries) {
@@ -524,7 +521,9 @@ class DisplayMenu private constructor(
         return when (t) {
             MenuTab.PLAYBACK -> settings.hasMatch(query)
             MenuTab.ACCESS -> accessSettings.hasMatch(query)
-            MenuTab.ADVANCED, MenuTab.MODERATION -> false
+            MenuTab.ADVANCED -> advancedSettings.hasMatch(query)
+            MenuTab.COMING_SOON -> comingSoon.hasMatch(query)
+            MenuTab.QUEUE, MenuTab.MODERATION -> false
         }
     }
 
@@ -659,6 +658,12 @@ class DisplayMenu private constructor(
                                 .withStyle { it.withColor(ChatFormatting.YELLOW) },
                         )
                     }
+                    if (ds.effectiveMode == PlaybackMode.BROADCAST) {
+                        add(
+                            ClientMessage.UI_ACCESS_BROADCAST.component()
+                                .withStyle { it.withColor(ChatFormatting.YELLOW) },
+                        )
+                    }
                     add(literalText(""))
                     add(
                         tooltipValue(
@@ -738,8 +743,8 @@ class DisplayMenu private constructor(
     }
 
     override fun drawScreen(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) {
-        drawScreenBackground(g)
         val ds = displayScreen
+        drawWindow(g)
 
         modLabel.draw(g, UiTheme.SCREEN_PADDING, 6)
         resyncQualitySlider()
@@ -759,38 +764,48 @@ class DisplayMenu private constructor(
         val query = settingsSearch.value
         settings.filter = query
         accessSettings.filter = query
+        advancedSettings.filter = query
+        comingSoon.filter = query
 
         lastMouseX = mouseX
         lastMouseY = mouseY
-        val (side, main) = contentAreas(tabStripH)
+        val (side, main) = contentAreas(tabStripH, hasSidebar = tab in SIDEBAR_TABS)
         drawFooter(g)
         if (tab != MenuTab.PLAYBACK) suggestionsRect = null
 
         when (tab) {
             MenuTab.PLAYBACK -> {
                 columnHeight = main.h
-                sectionNav.render(g, side, playbackNav, playbackColumn.firstDrawn)
                 // No "nothing matches" line here: the preview stays at the top of this column.
                 playbackColumn.render(g, main)
             }
 
+            MenuTab.QUEUE -> {
+                g.drawPanel(font, main, ClientMessage.UI_SETTINGS_QUEUE.component().string)
+                queueSection.renderQueue(g, main)
+            }
+
             MenuTab.ACCESS -> {
                 columnHeight = main.h
-                sectionNav.render(g, side, accessNav, accessColumn.firstDrawn)
                 accessColumn.render(g, main)
                 if (accessSettings.nothingMatches()) drawSearchEmpty(g, main)
             }
 
             MenuTab.ADVANCED -> {
-                sectionNav.render(g, side, ADVANCED_NAV, 0)
-                g.drawPanel(font, main, ClientMessage.UI_SETTINGS_ADVANCED.component().string)
-                advanced.render(g, main)
+                sectionNav.render(g, side, advancedNav, advancedColumn.firstDrawn)
+                advancedColumn.render(g, main)
+                if (advancedSettings.nothingMatches()) drawSearchEmpty(g, main)
             }
 
             MenuTab.MODERATION -> {
-                sectionNav.render(g, side, OWNER_NAV, 0)
                 g.drawPanel(font, main, ClientMessage.UI_SETTINGS_MODERATION.component().string)
                 moderation.render(g, main)
+            }
+
+            MenuTab.COMING_SOON -> {
+                sectionNav.render(g, side, comingSoonNav, comingSoonColumn.firstDrawn)
+                comingSoonColumn.render(g, main)
+                if (comingSoon.nothingMatches()) drawSearchEmpty(g, main)
             }
         }
 
@@ -799,17 +814,31 @@ class DisplayMenu private constructor(
             //? if <1.21.11 {
             suggestions.redrawSortDropdownOnTop(g, mouseX, mouseY)
             //?}
-        } else if (tab == MenuTab.ADVANCED) {
-            renderAdvancedTooltip(g, mouseX, mouseY)
+            settings.hoveredTooltip(mouseX, mouseY)?.let { showTooltip(g, it, mouseX, mouseY) }
         }
+        renderButtonTooltip(g, mouseX, mouseY)
     }
 
-    /** Names the hovered Advanced-tab button (remove, Skip, Remove sync), since they're icons only. */
-    private fun renderAdvancedTooltip(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int) {
-        val hovered = advancedTooltips.firstOrNull { (button, _) ->
+    /**
+     * The window behind everything: an opaque Nova red body and a title bar band behind the title
+     * and the tab strip, as in the renders (#122). The world no longer shows through the menu.
+     */
+    private fun drawWindow(g: GuiGraphicsCompat) {
+        g.fill(0, 0, width, height, UiTheme.WINDOW_BG)
+        val bandBottom = tabStripY() + font.lineHeight + 7
+        g.fillVGradient(0, 0, width, bandBottom, UiTheme.TITLE_BAR_TOP, UiTheme.TITLE_BAR_BOTTOM)
+        g.fill(0, bandBottom - 1, width, bandBottom, UiTheme.TITLE_BAR_RULE)
+    }
+
+    /** Names the hovered icon-only button (queue remove, Skip, Remove sync). */
+    private fun renderButtonTooltip(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int) {
+        val hovered = buttonTooltips.firstOrNull { (button, _) ->
             button.shown && button.isMouseOver(mouseX.toDouble(), mouseY.toDouble())
         } ?: return
-        val lines: List<Component> = listOf(tooltipTitle(hovered.second.key))
+        showTooltip(g, listOf(tooltipTitle(hovered.second.key)), mouseX, mouseY)
+    }
+
+    private fun showTooltip(g: GuiGraphicsCompat, lines: List<Component>, mouseX: Int, mouseY: Int) {
         //? if >=1.21.11 {
         g.setComponentTooltipForNextFrame(font, lines, toRealX(mouseX), toRealY(mouseY))
         //?} else
@@ -839,13 +868,15 @@ class DisplayMenu private constructor(
 
     /**
      * Splits the space between the tab strip and the footer into the section sidebar (left) and
-     * the tab's content column (right), as in the UI renders.
+     * the tab's content column (right), as in the UI renders. Without [hasSidebar] the content
+     * column takes the full width and the sidebar rect is empty.
      */
-    private fun contentAreas(stripH: Int): Pair<UiRect, UiRect> {
+    private fun contentAreas(stripH: Int, hasSidebar: Boolean): Pair<UiRect, UiRect> {
         val pad = UiTheme.SCREEN_PADDING
         val top = tabStripY() + stripH + 6
         val bottom = height - footerHeight() - 6
         val h = (bottom - top).coerceAtLeast(0)
+        if (!hasSidebar) return UiRect(pad, top, 0, h) to UiRect(pad, top, (width - pad * 2).coerceAtLeast(0), h)
         val sideW = (width / 6).coerceIn(SIDEBAR_MIN_W, SIDEBAR_MAX_W)
         val side = UiRect(pad, top, sideW, h)
         val mainX = side.right + UiTheme.PANEL_GAP
@@ -926,15 +957,12 @@ class DisplayMenu private constructor(
     }
 
     /**
-     * Builds the Playback and Access & sync columns: on Playback the video preview and the
-     * search/suggestions strip come first, then the setting cards; each tab's sidebar lists the
-     * same blocks.
+     * Builds the scrolling columns: Playback (the video preview, the search/suggestions strip, then
+     * the compact Loop and Quality cards), Access & sync (its cards, then the Sync Group block),
+     * Advanced and Coming soon (their cards, listed in the sidebar too).
      */
     private fun buildColumns() {
         val playbackItems = mutableListOf<ScrollColumn.Item>()
-        val nav = mutableListOf<SectionNav.Entry>()
-        nav += SectionNav.Entry(ClientMessage.UI_SECTION_PLAYER.key, null)
-        nav += SectionNav.Entry(ClientMessage.UI_NAV_PREVIEW.key, playbackItems.size)
         playbackItems += ScrollColumn.Item(
             measure = { w -> previewHeight(w) },
             draw = { g, r ->
@@ -964,15 +992,35 @@ class DisplayMenu private constructor(
             },
             visible = { !displayScreen.errored },
         )
-        settings.appendTo(playbackItems, nav)
+        settings.appendTo(playbackItems, mutableListOf())
         playbackColumn.items = playbackItems
-        playbackNav = nav
 
         val accessItems = mutableListOf<ScrollColumn.Item>()
-        val accessNavList = mutableListOf<SectionNav.Entry>()
-        accessSettings.appendTo(accessItems, accessNavList)
+        accessSettings.appendTo(accessItems, mutableListOf())
+        accessItems += ScrollColumn.Item(
+            measure = { w -> queueSection.syncGroupHeight(w) },
+            draw = { g, r -> queueSection.renderSyncGroup(g, r) },
+            hide = { queueSection.hideSyncGroup() },
+            visible = { settingsSearch.value.isBlank() },
+        )
         accessColumn.items = accessItems
-        accessNav = accessNavList
+
+        val advancedItems = mutableListOf<ScrollColumn.Item>()
+        val advancedNavList = mutableListOf<SectionNav.Entry>()
+        advancedSettings.appendTo(advancedItems, advancedNavList)
+        advancedColumn.items = advancedItems
+        advancedNav = advancedNavList
+
+        val soonItems = mutableListOf<ScrollColumn.Item>()
+        val soonNavList = mutableListOf<SectionNav.Entry>()
+        soonItems += ScrollColumn.Item(
+            measure = { font.lineHeight + 4 },
+            draw = { g, r -> g.drawText(font, ClientMessage.UI_COMING_SOON_INTRO.component().string, r.x, r.y + 2, UiTheme.TEXT_SECONDARY, false) },
+            visible = { settingsSearch.value.isBlank() },
+        )
+        comingSoon.appendTo(soonItems, soonNavList)
+        comingSoonColumn.items = soonItems
+        comingSoonNav = soonNavList
     }
 
     /**
@@ -1103,22 +1151,24 @@ class DisplayMenu private constructor(
         // The suggestion cards scroll on their own; everywhere else the wheel moves the column.
         if (suggestionsRect?.contains(mx, my) == true) return false
         val steps = if (scrollY < 0) 1 else -1
-        return when (tab) {
-            MenuTab.PLAYBACK -> playbackColumn.scroll(mx, my, steps)
-            MenuTab.ACCESS -> accessColumn.scroll(mx, my, steps)
-            else -> false
-        }
+        return columnFor(tab)?.scroll(mx, my, steps) ?: false
     }
 
     /** A click on a sidebar setting scrolls the column to it. */
     private fun handleNavClick(mx: Int, my: Int): Boolean {
+        if (tab !in SIDEBAR_TABS) return false
         val target = sectionNav.targetAt(mx, my) ?: return false
-        when (tab) {
-            MenuTab.PLAYBACK -> playbackColumn.scrollTo(target)
-            MenuTab.ACCESS -> accessColumn.scrollTo(target)
-            else -> {}
-        }
+        columnFor(tab)?.scrollTo(target)
         return true
+    }
+
+    /** The scrolling column of [t], or null for the fixed-panel tabs (Queue, Owner). */
+    private fun columnFor(t: MenuTab): ScrollColumn? = when (t) {
+        MenuTab.PLAYBACK -> playbackColumn
+        MenuTab.ACCESS -> accessColumn
+        MenuTab.ADVANCED -> advancedColumn
+        MenuTab.COMING_SOON -> comingSoonColumn
+        MenuTab.QUEUE, MenuTab.MODERATION -> null
     }
 
     //? if >=1.21.11 {
@@ -1277,40 +1327,31 @@ class DisplayMenu private constructor(
             else -> ClientMessage.MODE_AUDIO_ENHANCED.key
         }
 
-        /** Rows shown on the Access & sync tab; every other settings row is on the Playback tab. */
+        /** Rows shown on the Access & sync tab. */
         private val ACCESS_TAB_ROWS = setOf(ClientMessage.BUTTON_SYNCHRONIZATION.key, ClientMessage.BUTTON_ACCESS.key)
+
+        /** Rows shown on the Advanced tab; every row on neither list is on the Playback tab. */
+        private val ADVANCED_TAB_ROWS = setOf(
+            ClientMessage.BUTTON_BRIGHTNESS.key, ClientMessage.BUTTON_POWERED.key,
+            ClientMessage.BUTTON_AUDIO3D.key, ClientMessage.BUTTON_AUDIO_RANGE.key,
+        )
+
+        /** Tabs long enough to need the section sidebar; the others use the full width. */
+        private val SIDEBAR_TABS = setOf(MenuTab.ADVANCED, MenuTab.COMING_SOON)
 
         private const val SIDEBAR_MIN_W = 90
         private const val SIDEBAR_MAX_W = 140
-        private const val PREVIEW_MIN_H = 150
-        private const val PREVIEW_MAX_SHARE = 60
+        private const val PREVIEW_MIN_H = 130
 
-        /** Playback tab sections, as in the UI renders: Video, Audio, Queue. */
+        /** The player's share of the Playback column, so search and the basics stay in view. */
+        private const val PREVIEW_MAX_SHARE = 45
+
+        /** Playback tab: just the basics under the player and search (volume is on the player). */
         private val PLAYBACK_SECTIONS = listOf(
             SectionSpec(
-                ClientMessage.UI_SECTION_VIDEO.key, listOf(
-                    CardSpec(ClientMessage.BUTTON_QUALITY.key),
-                    CardSpec(ClientMessage.BUTTON_BRIGHTNESS.key),
+                ClientMessage.UI_SECTION_PLAYER.key, listOf(
                     CardSpec(ClientMessage.BUTTON_LOOP.key, ClientMessage.UI_SUBTITLE_LOOP.key),
-                    CardSpec(ClientMessage.BUTTON_POWERED.key, ClientMessage.UI_SUBTITLE_POWERED.key),
-                    planned("idle_screen", ownerOnly = true),
-                    planned("auto_off", ownerOnly = true),
-                    planned("redstone", ownerOnly = true),
-                ),
-            ),
-            SectionSpec(
-                ClientMessage.UI_SECTION_AUDIO.key, listOf(
-                    CardSpec(ClientMessage.BUTTON_AUDIO3D.key, ClientMessage.UI_SUBTITLE_AUDIO3D.key),
-                    CardSpec(ClientMessage.BUTTON_AUDIO_RANGE.key, ownerOnly = true),
-                    planned("nova_volume"),
-                ),
-            ),
-            SectionSpec(
-                ClientMessage.UI_SECTION_QUEUE.key, listOf(
-                    CardSpec(ClientMessage.BUTTON_UP_NEXT.key),
-                    planned("playlists"),
-                    planned("vote_skip"),
-                    planned("requests"),
+                    CardSpec(ClientMessage.BUTTON_QUALITY.key),
                 ),
             ),
         )
@@ -1319,29 +1360,59 @@ class DisplayMenu private constructor(
         private val ACCESS_SECTIONS = listOf(
             SectionSpec(
                 ClientMessage.UI_SECTION_SYNC.key,
-                listOf(
-                    CardSpec(ClientMessage.BUTTON_SYNCHRONIZATION.key, ownerOnly = true),
-                    planned("video_walls", ownerOnly = true),
-                ),
+                listOf(CardSpec(ClientMessage.BUTTON_SYNCHRONIZATION.key, ownerOnly = true)),
             ),
             SectionSpec(
                 ClientMessage.UI_SECTION_PERMISSIONS.key,
-                listOf(
-                    CardSpec(ClientMessage.BUTTON_ACCESS.key, ownerOnly = true),
+                listOf(CardSpec(ClientMessage.BUTTON_ACCESS.key, ownerOnly = true)),
+            ),
+        )
+
+        /** Advanced tab sections: Video (Brightness, Powered) and Audio (3D audio, Audio range). */
+        private val ADVANCED_SECTIONS = listOf(
+            SectionSpec(
+                ClientMessage.UI_SECTION_VIDEO.key, listOf(
+                    CardSpec(ClientMessage.BUTTON_BRIGHTNESS.key),
+                    CardSpec(ClientMessage.BUTTON_POWERED.key, ClientMessage.UI_SUBTITLE_POWERED.key),
+                ),
+            ),
+            SectionSpec(
+                ClientMessage.UI_SECTION_AUDIO.key, listOf(
+                    CardSpec(ClientMessage.BUTTON_AUDIO3D.key, ClientMessage.UI_SUBTITLE_AUDIO3D.key),
+                    CardSpec(ClientMessage.BUTTON_AUDIO_RANGE.key, ownerOnly = true),
+                ),
+            ),
+        )
+
+        /**
+         * Coming soon tab: every planned feature, grouped by the tab it will live on. Each one was
+         * checked against how displays work (#128); Redstone was dropped, since displays are
+         * drawn over ordinary blocks and have no block of their own for redstone to read.
+         */
+        private val COMING_SOON_SECTIONS = listOf(
+            SectionSpec(
+                ClientMessage.UI_SECTION_PLAYER.key, listOf(
+                    planned("idle_screen", ownerOnly = true),
+                    planned("auto_off", ownerOnly = true),
+                    planned("nova_volume"),
+                ),
+            ),
+            SectionSpec(
+                ClientMessage.UI_SECTION_QUEUE.key, listOf(
+                    planned("playlists"),
+                    planned("vote_skip"),
+                    planned("requests"),
+                ),
+            ),
+            SectionSpec(
+                ClientMessage.UI_SECTION_SYNC.key, listOf(planned("video_walls", ownerOnly = true)),
+            ),
+            SectionSpec(
+                ClientMessage.UI_SECTION_PERMISSIONS.key, listOf(
                     planned("whitelist", ownerOnly = true),
                     planned("transfer", ownerOnly = true),
                 ),
             ),
-        )
-
-        private val ADVANCED_NAV = listOf(
-            SectionNav.Entry(ClientMessage.UI_SECTION_QUEUE.key, null),
-            SectionNav.Entry(ClientMessage.UI_SECTION_SYNC_GROUP.key, null),
-        )
-
-        private val OWNER_NAV = listOf(
-            SectionNav.Entry(ClientMessage.UI_SECTION_THIS_DISPLAY.key, null),
-            SectionNav.Entry(ClientMessage.UI_SETTINGS_MODERATION.key, 0),
         )
 
         private val SYNC_MODES = [PlaybackMode.LOCAL, PlaybackMode.SYNCED, PlaybackMode.BROADCAST]

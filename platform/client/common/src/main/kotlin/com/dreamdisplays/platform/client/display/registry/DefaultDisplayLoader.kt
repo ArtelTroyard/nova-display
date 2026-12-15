@@ -132,6 +132,7 @@ class DefaultDisplayLoader : AbstractDisplayLoader() {
             rotation = DisplayRotation.fromQuarterTurns(packet.rotation).quarterTurns,
             qualityCap = packet.qualityCap,
             dimensionKey = dimensionKey,
+            powered = packet.powered,
         )
     }
 
@@ -154,6 +155,8 @@ class DefaultDisplayLoader : AbstractDisplayLoader() {
         displayScreen.quality = VideoQuality.parse(data.quality)
         displayScreen.brightness = data.brightness
         displayScreen.muted = data.muted
+        // Before loadVideo: a display that was turned off must not start playing again (#127).
+        displayScreen.powered = data.powered
 
         displayScreen.createTexture()
         displays.screens[displayScreen.uuid] = displayScreen

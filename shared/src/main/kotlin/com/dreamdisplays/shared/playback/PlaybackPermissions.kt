@@ -46,10 +46,13 @@ object PlaybackPermissions {
         (c.isOwner || c.isAdmin || !c.isLocked) && !c.hasActiveParty
 
     /**
-     * Toggle the base lock. Impossible in watch party / broadcast (forced-locked there).
+     * Toggle the base lock (Access). Owner / admin only; impossible during a watch party. A
+     * broadcast display is still forced-locked for viewers ([isEffectivelyLocked]), but its owner
+     * and staff can change the stored Access level, which applies again once it leaves broadcast.
+     * Before #126 this was blocked in broadcast too, so Access couldn't be changed either way.
      */
     fun canToggleLock(c: PlaybackContext): Boolean =
-        (c.isOwner || c.isAdmin) && c.mode != WATCH_PARTY && c.mode != BROADCAST
+        (c.isOwner || c.isAdmin) && c.mode != WATCH_PARTY
 
     /**
      * Toggle whether the display replays from the start instead of stopping at the end.

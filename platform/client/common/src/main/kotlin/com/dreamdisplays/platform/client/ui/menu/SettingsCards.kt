@@ -7,6 +7,7 @@ import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
 import com.dreamdisplays.platform.client.ui.ClientMessage
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.drawText
+import com.dreamdisplays.platform.client.ui.kit.PixelIcon
 import com.dreamdisplays.platform.client.ui.kit.UiText
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.ui.kit.drawOutline
@@ -32,7 +33,15 @@ import kotlin.math.min
  * greyed name, a bright yellow COMING SOON badge with a hammer-and-wrench mark, and a one-line
  * description of what it will do.
  */
-class SettingsCards(private val sections: List<Section>) {
+class SettingsCards(
+    private val sections: List<Section>,
+    /**
+     * `false` keeps cards to one line plus any warning, with the explanation in a hover tooltip on
+     * the setting's name instead of an always-visible box. The Playback tab uses it so the player
+     * and search stay in view without scrolling.
+     */
+    private val showHints: Boolean = true,
+) {
     /** A setting card: [row] plus the extras the card shows. */
     class Card(
         val row: SettingsSection.Row?,
@@ -79,7 +88,7 @@ class SettingsCards(private val sections: List<Section>) {
             nav += SectionNav.Entry(section.titleKey, null, sectionVisible)
             items += headingItem(section.titleKey, sectionVisible)
             for ((i, card) in section.cards.withIndex()) {
-                nav += SectionNav.Entry(card.labelKey, items.size, cardVisible[i])
+                nav += SectionNav.Entry(card.labelKey, items.size, cardVisible[i], navIcon(card))
                 items += cardItem(card, cardVisible[i])
             }
         }
@@ -127,8 +136,31 @@ class SettingsCards(private val sections: List<Section>) {
         val (warnings, hints) = lines.partition { it.style.color == YELLOW }
         return CardLayout(
             warnings.flatMap { wrap(font, it, width - PAD * 2) },
-            hints.flatMap { wrap(font, it, width - PAD * 2 - BOX_PAD * 2) },
+            if (showHints) hints.flatMap { wrap(font, it, width - PAD * 2 - BOX_PAD * 2) } else emptyList(),
         )
+    }
+
+    /**
+     * The tooltip of the setting whose name is under ([mx], [my]) this frame, or null. Only used
+     * when [showHints] is off, since otherwise the card already shows the same text.
+     */
+    fun hoveredTooltip(mx: Int, my: Int): List<Component>? {
+        if (showHints) return null
+        for (section in sections) for (card in section.cards) {
+            val row = card.row ?: continue
+            if (!row.control.shown) continue
+            if (row.labelHover?.contains(mx, my) == true) return row.tooltip()
+        }
+        return null
+    }
+
+    /** Sidebar mark for [card]: tools for a planned feature, a lock while its control is disabled. */
+    private fun navIcon(card: Card): () -> PixelIcon? = {
+        when {
+            card.planned != null -> PixelIcon.TOOLS
+            card.row != null && !card.row.control.active -> PixelIcon.LOCK
+            else -> null
+        }
     }
 
     private fun drawHeading(g: GuiGraphicsCompat, r: UiRect, titleKey: String) {
@@ -178,7 +210,7 @@ class SettingsCards(private val sections: List<Section>) {
             val badgeW = TOOLS_ICON_SIZE + 3 + font.width(badge) + 6
             if (x + badgeW <= textRight) {
                 g.drawOutline(UiRect(x, textY - 2, badgeW, lh + 3), UiTheme.COMING_SOON)
-                drawToolsIcon(g, x + 3, textY + (lh - 1 - TOOLS_ICON_SIZE) / 2, UiTheme.COMING_SOON)
+                PixelIcon.TOOLS.draw(g, x + 3, textY + (lh - 1 - TOOLS_ICON_SIZE) / 2, UiTheme.COMING_SOON)
                 g.drawText(font, badge, x + 3 + TOOLS_ICON_SIZE + 3, textY, UiTheme.COMING_SOON, false)
                 x += badgeW + 4
             }
@@ -214,18 +246,6 @@ class SettingsCards(private val sections: List<Section>) {
     }
 
     /**
-     * Draws the COMING SOON badge's mark: a hammer and a wrench crossed, as a [TOOLS_ICON_SIZE]
-     * square of pixels (plain clip-art, readable at the menu's small size).
-     */
-    private fun drawToolsIcon(g: GuiGraphicsCompat, x: Int, y: Int, color: Int) {
-        for ((row, line) in TOOLS_ICON.withIndex()) {
-            for ((col, c) in line.withIndex()) {
-                if (c == '#') g.fill(x + col, y + row, x + col + 1, y + row + 1, color)
-            }
-        }
-    }
-
-    /**
      * Word-wraps [line] to [maxW]. A line that fits keeps its mixed styles (bold names, colored
      * values); a longer one is re-flowed as plain text in the line's own base style.
      */
@@ -239,17 +259,7 @@ class SettingsCards(private val sections: List<Section>) {
         const val BOX_PAD = 4
         const val MAX_WRAPPED_LINES = 6
 
-        /** Hammer (head top left) and wrench (jaw top right), crossed. */
-        val TOOLS_ICON = listOf(
-            "###.#.#",
-            "###.###",
-            "..#.#..",
-            "...#...",
-            "..#.#..",
-            ".#...#.",
-            "#.....#",
-        )
-        val TOOLS_ICON_SIZE = TOOLS_ICON.size
+        val TOOLS_ICON_SIZE = PixelIcon.TOOLS.size
         val YELLOW: TextColor? = TextColor.fromLegacyFormat(ChatFormatting.YELLOW)
     }
 }

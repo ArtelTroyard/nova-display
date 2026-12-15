@@ -33,4 +33,6 @@ data class DisplayData(
     var rotation: Int = 0,
     var qualityCap: Int = 0,
     var dimensionKey: String = "",
+    /** Whether the display is turned on; a display restored from the cache must stay off if it was off. */
+    var powered: Boolean = true,
 )

@@ -139,7 +139,8 @@ class AdminScreen private constructor(
     override fun minContentSize(): Pair<Int, Int> = MIN_CONTENT_W to MIN_CONTENT_H
 
     override fun drawScreen(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) {
-        drawScreenBackground(g)
+        // Opaque, like the display menu: the world no longer shows around the panel.
+        g.fill(0, 0, width, height, UiTheme.WINDOW_BG)
         val f = Minecraft.getInstance().font
 
         val panel = UiRect(
@@ -170,17 +171,26 @@ class AdminScreen private constructor(
             innerX, headerY + (UiTheme.CONTROL_BUTTON - f.lineHeight) / 2, UiTheme.TEXT_SECONDARY, false,
         )
 
-        // Column caption for the rows' one-line label; the three controls explain themselves on hover.
+        // Column captions: the rows' one-line label on the left, and one over each control (#123).
         val columnsY = headerY + UiTheme.CONTROL_BUTTON + 6
         if (rows.isNotEmpty()) {
             g.drawText(
-                f, UiText.trim(f, ClientMessage.UI_ADMIN_COLUMNS.component().string, innerW - 6),
+                f, UiText.trim(f, ClientMessage.UI_ADMIN_COLUMNS.component().string, innerW - CONTROLS_W - 12),
                 innerX + 6, columnsY, UiTheme.TEXT_SECONDARY, false,
             )
+            val right = innerX + innerW
+            caption(g, f, ClientMessage.UI_ADMIN_COL_DELETE, right - UiTheme.CONTROL_BUTTON, UiTheme.CONTROL_BUTTON, columnsY)
+            caption(g, f, ClientMessage.UI_ADMIN_COL_LOOP, right - UiTheme.CONTROL_BUTTON - 4 - SWITCH_W, SWITCH_W, columnsY)
+            caption(g, f, ClientMessage.UI_ADMIN_COL_POWERED, right - UiTheme.CONTROL_BUTTON - 8 - SWITCH_W * 2, SWITCH_W, columnsY)
         }
 
+        // Footer line: how this screen was opened and what its actions reach.
+        val footer = ClientMessage.UI_ADMIN_FOOTER.component().string
+        val footerY = panel.bottom - UiTheme.PANEL_PADDING_Y - f.lineHeight
+        g.drawText(f, UiText.trim(f, footer, innerW), innerX, footerY, UiTheme.TEXT_SECONDARY, false)
+
         viewportTop = columnsY + f.lineHeight + 4
-        viewportBottom = panel.bottom - UiTheme.PANEL_PADDING_Y
+        viewportBottom = footerY - 6
 
         if (rows.isEmpty()) {
             g.drawText(f, ClientMessage.UI_ADMIN_EMPTY.component().string, innerX, viewportTop, UiTheme.TEXT_SECONDARY, false)
@@ -230,17 +240,22 @@ class AdminScreen private constructor(
     private fun drawRow(g: GuiGraphicsCompat, f: Font, row: Row, x: Int, y: Int, w: Int) {
         g.fill(x, y, x + w, y + UiTheme.ROW_H, UiTheme.ROW_BG)
 
-        val controlsW = UiTheme.CONTROL_BUTTON * 3 + 8
-        val textW = (w - controlsW - 8).coerceAtLeast(20)
+        val textW = (w - CONTROLS_W - 8).coerceAtLeast(20)
         val trimmed = row.trimmed(f, textW)
         g.drawText(f, trimmed, x + 6, y + UiTheme.ROW_H / 2 - f.lineHeight / 2, UiTheme.TEXT_PRIMARY, false)
 
         var rightEdge = x + w
         row.delete.place(UiRect(rightEdge - UiTheme.CONTROL_BUTTON, y, UiTheme.CONTROL_BUTTON, UiTheme.ROW_H))
         rightEdge -= UiTheme.CONTROL_BUTTON + 4
-        row.loop.place(UiRect(rightEdge - UiTheme.CONTROL_BUTTON, y, UiTheme.CONTROL_BUTTON, UiTheme.ROW_H))
-        rightEdge -= UiTheme.CONTROL_BUTTON + 4
-        row.powered.place(UiRect(rightEdge - UiTheme.CONTROL_BUTTON, y, UiTheme.CONTROL_BUTTON, UiTheme.ROW_H))
+        row.loop.place(UiRect(rightEdge - SWITCH_W, y, SWITCH_W, UiTheme.ROW_H))
+        rightEdge -= SWITCH_W + 4
+        row.powered.place(UiRect(rightEdge - SWITCH_W, y, SWITCH_W, UiTheme.ROW_H))
+    }
+
+    /** A column caption centered over a control slot [w] wide starting at [x]. */
+    private fun caption(g: GuiGraphicsCompat, f: Font, key: ClientMessage, x: Int, w: Int, y: Int) {
+        val text = key.component().string.uppercase()
+        g.drawText(f, text, x + (w - f.width(text)) / 2, y, UiTheme.TEXT_SECONDARY, false)
     }
 
     private fun drawScrollbar(g: GuiGraphicsCompat, barX: Int, top: Int, bottom: Int, maxOff: Int) {
@@ -303,6 +318,9 @@ class AdminScreen private constructor(
     }
 
     companion object {
+        /** Slot width of a row's Powered / Loop switch: wide enough for a captioned track. */
+        private const val SWITCH_W = 44
+        private const val CONTROLS_W = SWITCH_W * 2 + UiTheme.CONTROL_BUTTON + 8
         private const val MIN_CONTENT_W = 420
         private const val MIN_CONTENT_H = 260
 

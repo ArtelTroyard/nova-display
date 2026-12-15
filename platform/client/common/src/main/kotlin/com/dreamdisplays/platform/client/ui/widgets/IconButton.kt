@@ -43,7 +43,8 @@ import kotlin.math.min
 class IconButton(
     private val icon: () -> Identifier,
     private val sprites: WidgetSprites = DEFAULT_SPRITES,
-    private val margin: Int = 2,
+    // 4 px a side: the icon sits a size smaller inside its button than before (#130).
+    private val margin: Int = 4,
     private val onPress: () -> Unit,
 ) : UiWidget(emptyText()) {
 

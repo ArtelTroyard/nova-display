@@ -71,4 +71,5 @@ internal fun DisplayScreen.toFullDisplayData(): DisplayData = DisplayData(
     rotation = rotation.quarterTurns,
     qualityCap = qualityCap,
     dimensionKey = dimensionKey,
+    powered = powered,
 )
