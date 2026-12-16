@@ -378,7 +378,7 @@ object DisplayManager {
             runCatching {
                 ReporterUtil.sendReport(
                     displayData.pos1, displayData.url, displayData.id, player,
-                    config.settings.webhookUrl, getOfflinePlayer(displayData.ownerId).name,
+                    config.settings.webhookUrl, getOfflinePlayer(displayData.ownerId).name ?: OwnerNames.stored(displayData.ownerId),
                 )
             }.onSuccess {
                 runSync { ServerMessage.REPORT_SENT.sendTo(player) }
@@ -582,7 +582,8 @@ object DisplayManager {
         }
         if (cfg.settings.webhookUrl.isEmpty()) return
 
-        val ownerName = server.playerList.players.find { it.uuid == displayData.ownerId }?.name?.string ?: "Unknown"
+        val ownerName = server.playerList.players.find { it.uuid == displayData.ownerId }?.name?.string
+            ?: OwnerNames.stored(displayData.ownerId) ?: "Unknown"
         val locationStr =
             "${displayData.worldKey} (x=${displayData.minX}, y=${displayData.minY}, z=${displayData.minZ})"
 

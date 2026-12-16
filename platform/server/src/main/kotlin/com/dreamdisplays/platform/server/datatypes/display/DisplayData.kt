@@ -31,6 +31,12 @@ interface DisplayData {
     val customData: MutableMap<String, ByteArray>
     var lang: String
     var name: String?
+
+    /**
+     * The owner's last known player name, so an offline owner still shows by name (#101).
+     * `null` until the owner creates the display or next joins.
+     */
+    var ownerName: String?
     var mode: PlaybackMode
     var access: DisplayAccess
 
@@ -106,6 +112,7 @@ abstract class BaseDisplayData(override val virtual: Boolean = false) : DisplayD
     override val customData: MutableMap<String, ByteArray> = ConcurrentHashMap()
     override var lang: String = ""
     override var name: String? = null
+    override var ownerName: String? = null
     override var mode: PlaybackMode = PlaybackMode.LOCAL
     override var access: DisplayAccess = DisplayAccess.DEFAULT
     override var loop: Boolean = false
