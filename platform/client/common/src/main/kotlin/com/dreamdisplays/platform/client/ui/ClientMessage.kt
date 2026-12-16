@@ -19,6 +19,7 @@ enum class ClientMessage(val key: String) {
     BUTTON_ACCESS_TOOLTIP_4("dreamdisplays.button.access.tooltip.4"),
     BUTTON_ACCESS_TOOLTIP_5("dreamdisplays.button.access.tooltip.5"),
     BUTTON_ACCESS_TOOLTIP_6("dreamdisplays.button.access.tooltip.6"),
+    BUTTON_ACCESS_TOOLTIP_EVERYONE("dreamdisplays.button.access.tooltip.everyone"),
     BUTTON_ACCESS_TOOLTIP_NO_REGION("dreamdisplays.button.access.tooltip.no_region"),
     BUTTON_AUDIO3D("dreamdisplays.button.audio3d"),
     BUTTON_AUDIO3D_TOOLTIP_1("dreamdisplays.button.audio3d.tooltip.1"),

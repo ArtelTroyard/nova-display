@@ -181,6 +181,7 @@
   "dreamdisplays.button.access.tooltip.4": "only members of the region the display stands in",
   "dreamdisplays.button.access.tooltip.5": "only you and server staff",
   "dreamdisplays.button.access.tooltip.6": "Now: %s",
+  "dreamdisplays.button.access.tooltip.everyone": "any player can change it",
   "dreamdisplays.button.access.tooltip.no_region": "This display is not inside a region, so the region level lets nobody in but you.",
   "dreamdisplays.access.everyone": "Everyone",
   "dreamdisplays.access.staff": "Server Staff",
