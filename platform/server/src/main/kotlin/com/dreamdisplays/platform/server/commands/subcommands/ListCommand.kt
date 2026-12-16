@@ -1,7 +1,6 @@
 package com.dreamdisplays.platform.server.commands.subcommands
 
 //? if <1.19 {
-import com.dreamdisplays.platform.server.managers.OwnerNames
 import com.dreamdisplays.platform.server.utils.sendSystemMessage
 //?}
 import com.dreamdisplays.core.server.commands.ListFilter
@@ -12,6 +11,7 @@ import com.dreamdisplays.platform.server.datatypes.display.PaperDisplayData
 import com.dreamdisplays.platform.server.datatypes.display.VanillaDisplayData
 import com.dreamdisplays.platform.server.datatypes.display.shortLabel
 import com.dreamdisplays.platform.server.managers.DisplayManager
+import com.dreamdisplays.platform.server.managers.OwnerNames
 import com.dreamdisplays.platform.server.utils.MessageUtil
 import com.dreamdisplays.core.server.utils.ServerMessage
 import com.dreamdisplays.platform.server.utils.sendTo

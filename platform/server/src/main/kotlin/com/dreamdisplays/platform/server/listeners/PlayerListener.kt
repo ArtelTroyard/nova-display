@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.server.listeners
 
 import com.dreamdisplays.platform.server.ModLoaderOnly
+import com.dreamdisplays.platform.server.PaperServer
 import com.dreamdisplays.platform.server.PaperServer.Companion.config
 import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.platform.server.managers.DisplayManager
