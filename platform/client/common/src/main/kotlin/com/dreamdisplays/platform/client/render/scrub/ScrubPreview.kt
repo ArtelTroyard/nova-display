@@ -21,6 +21,7 @@ import org.slf4j.LoggerFactory
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -35,6 +36,15 @@ object ScrubPreview {
     private const val MIN_SAMPLE_SPACING_NANOS = 5_000_000_000L
     private const val EXTRACT_CONCURRENCY = 2
     private const val THIRD_PARTY_CONCURRENCY = 1
+
+    /**
+     * Past this length a preview frame means a deep range read into a multi-GB file, which competes
+     * with the displays playing the same video (#139), so frames are read one at a time.
+     */
+    private const val LONG_VIDEO_NANOS = 3_600_000_000_000L
+
+    /** Stop sampling after this many failures in a row: the rest would fail the same way (#139). */
+    private const val MAX_CONSECUTIVE_FAILURES = 3
 
     const val FRAME_WIDTH = 256
     const val FRAME_HEIGHT = 144
@@ -104,23 +114,29 @@ object ScrubPreview {
         }
         val firstParty = MediaHosts.isFirstParty(sourceUrl)
         val samples = if (firstParty) SAMPLE_COUNT else THIRD_PARTY_SAMPLE_COUNT
-        val concurrency = if (firstParty) EXTRACT_CONCURRENCY else THIRD_PARTY_CONCURRENCY
+        val concurrency =
+            if (firstParty && durationNanos < LONG_VIDEO_NANOS) EXTRACT_CONCURRENCY else THIRD_PARTY_CONCURRENCY
         val spacing = (durationNanos / samples).coerceAtLeast(MIN_SAMPLE_SPACING_NANOS)
         val timestamps = generateSequence(spacing / 2) { it + spacing }.takeWhile { it < durationNanos }.toList()
         logger.info("Generating $key: ${timestamps.size} sample(s), concurrency=$concurrency, ffmpeg=$ffmpeg.")
 
         val collected = Collections.synchronizedList(ArrayList<Frame>(timestamps.size))
         val semaphore = Semaphore(concurrency)
+        val failuresInARow = AtomicInteger()
         FRAMES.put(key, [])
         val outcomes = coroutineScope {
             timestamps.map { ts ->
                 async {
                     semaphore.withPermit {
+                        if (failuresInARow.get() >= MAX_CONSECUTIVE_FAILURES) return@withPermit false
                         val bytes = ScrubFrameExtractor.extract(key, ffmpeg, sourceUrl, ts, seekByDecoding)
                         val id = bytes?.let { registerFrame(key, ts, it) }
                         if (id != null) {
+                            failuresInARow.set(0)
                             collected.add(Frame(ts, id))
                             FRAMES.put(key, collected.sortedBy { it.timestampNanos })
+                        } else if (failuresInARow.incrementAndGet() == MAX_CONSECUTIVE_FAILURES) {
+                            logger.warn("Scrub preview for $key stopped after $MAX_CONSECUTIVE_FAILURES failed frames in a row.")
                         }
                         id != null
                     }
