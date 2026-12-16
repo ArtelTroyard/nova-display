@@ -1170,9 +1170,8 @@ class DisplayScreen(
     private fun isLocalPlayer(id: UUID): Boolean = Minecraft.getInstance().player?.gameProfile?.id == id
 
     private fun lockedForMe(): Boolean = when (access) {
-        // EVERYONE is retired and unreachable post-migration (see DisplayAccess.fromWire) --
-        // kept only so this stays exhaustive -- but treat it the same as STAFF defensively.
-        DisplayAccess.EVERYONE, DisplayAccess.STAFF -> !isAdmin
+        DisplayAccess.EVERYONE -> false
+        DisplayAccess.STAFF -> !isAdmin
         DisplayAccess.REGION -> !viewerInRegion
         DisplayAccess.LOCKED -> true
         null -> isLocked == true // Pre-hello, or a server too old to send a level

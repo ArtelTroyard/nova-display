@@ -647,6 +647,7 @@ class DisplayMenu private constructor(
                     add(tooltipTitle(ClientMessage.BUTTON_ACCESS_TOOLTIP_1.key))
                     add(tooltipBody(ClientMessage.BUTTON_ACCESS_TOOLTIP_2.key))
                     add(literalText(""))
+                    add(tooltipModeBullet(ClientMessage.ACCESS_EVERYONE.key, ClientMessage.BUTTON_ACCESS_TOOLTIP_EVERYONE.key))
                     add(tooltipModeBullet(ClientMessage.ACCESS_STAFF.key, ClientMessage.BUTTON_ACCESS_TOOLTIP_3.key))
                     if (ds.supportsRegionAccess) {
                         add(tooltipModeBullet(ClientMessage.ACCESS_REGION.key, ClientMessage.BUTTON_ACCESS_TOOLTIP_4.key))
@@ -1468,15 +1469,14 @@ class DisplayMenu private constructor(
 
         private fun accessModesFor(ds: DisplayScreen): List<DisplayAccess> =
             if (ds.supportsRegionAccess || ds.access == DisplayAccess.REGION) {
-                [DisplayAccess.STAFF, DisplayAccess.REGION, DisplayAccess.LOCKED]
+                [DisplayAccess.EVERYONE, DisplayAccess.STAFF, DisplayAccess.REGION, DisplayAccess.LOCKED]
             } else {
-                [DisplayAccess.STAFF, DisplayAccess.LOCKED]
+                [DisplayAccess.EVERYONE, DisplayAccess.STAFF, DisplayAccess.LOCKED]
             }
 
         private fun accessLevelLabel(access: DisplayAccess): String = when (access) {
-            // EVERYONE is retired and unreachable post-migration (see DisplayAccess.fromWire) --
-            // handled here only so this stays exhaustive.
-            DisplayAccess.EVERYONE, DisplayAccess.STAFF -> ClientMessage.ACCESS_STAFF.key
+            DisplayAccess.EVERYONE -> ClientMessage.ACCESS_EVERYONE.key
+            DisplayAccess.STAFF -> ClientMessage.ACCESS_STAFF.key
             DisplayAccess.REGION -> ClientMessage.ACCESS_REGION.key
             DisplayAccess.LOCKED -> ClientMessage.ACCESS_LOCKED.key
         }

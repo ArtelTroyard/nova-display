@@ -67,11 +67,9 @@ enum class PlaybackMode {
 @Serializable
 enum class DisplayAccess {
     /**
-     * Legacy: historically "any player may change the display, whether or not they belong to
-     * the region it stands in." Retired -- no longer offered in the menu, and no longer
-     * produced by [fromWire] / [fromLegacyLocked] for new or re-read data (see [STAFF]). Kept
-     * only so old wire values still decode to *something* and `when` blocks over this enum
-     * stay exhaustive; a display can no longer end up here going forward.
+     * Any player may change the display, whether or not they belong to the region it stands in.
+     * Nova Display 1.0.0 retired this level by mistake (it decoded as [STAFF]); it is offered
+     * again since 1.0.1 (#140), as in Dream Displays.
      */
     EVERYONE,
 
@@ -91,8 +89,7 @@ enum class DisplayAccess {
      * owner is unreachable, uncooperative, or the one causing the problem; the owner cannot
      * toggle this back off themselves once set (only staff can), by design.
      *
-     * Added after [EVERYONE] / [REGION] / [LOCKED], so it gets a new wire value -- old data
-     * never has it on disk, it only arrives via the [EVERYONE]-retirement remap below.
+     * Added after [EVERYONE] / [REGION] / [LOCKED], so it gets a new wire value.
      */
     STAFF,
 
@@ -109,21 +106,15 @@ enum class DisplayAccess {
         val DEFAULT: DisplayAccess = LOCKED
 
         /**
-         * [wire] decoded to a level. [EVERYONE]'s old wire value is remapped to [STAFF]: true
-         * wide-open access was retired as a concept, not just hidden from the UI, so a display
-         * saved under the old "Everyone" level behaves as staff-only from here on.
+         * [wire] decoded to a level; an unknown value falls back to [DEFAULT].
          */
-        fun fromWire(wire: Int): DisplayAccess = when (byWire[wire] ?: DEFAULT) {
-            EVERYONE -> STAFF
-            else -> byWire[wire] ?: DEFAULT
-        }
+        fun fromWire(wire: Int): DisplayAccess = byWire[wire] ?: DEFAULT
 
         /**
          * For data saved before the access level existed at all, back when only a boolean
-         * "locked" column did. Mirrors [fromWire]'s retirement of open access: `false` now
-         * means [STAFF], not [EVERYONE].
+         * "locked" column did: unlocked meant any player, as in Dream Displays.
          */
-        fun fromLegacyLocked(locked: Boolean): DisplayAccess = if (locked) LOCKED else STAFF
+        fun fromLegacyLocked(locked: Boolean): DisplayAccess = if (locked) LOCKED else EVERYONE
     }
 }
 
