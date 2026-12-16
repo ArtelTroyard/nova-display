@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.server.commands.subcommands
 
+import com.dreamdisplays.platform.server.managers.OwnerNames
 import com.dreamdisplays.platform.server.api.ServerApiHost
 import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.shared.geometry.SurfaceCensus
@@ -90,6 +91,7 @@ class CreateCommand : SubCommand {
         }
 
         val displayData = sel.generateDisplayData()
+        displayData.ownerName = player.name.take(OwnerNames.MAX_LENGTH)
         val pos1 = sel.pos1
         val pos2 = sel.pos2
         if (pos1 != null && pos2 != null &&
@@ -229,6 +231,7 @@ object VanillaCreateCommand {
         }
 
         val displayData = sel.generateDisplayData(player.uuid)
+        displayData.ownerName = player.name.string.take(OwnerNames.MAX_LENGTH)
         ServerApiHost.current?.askCreate(displayData, player.uuid)?.let { reason ->
             if (reason.isNotEmpty()) MessageUtil.sendColoredMessage(player, reason)
             return 0

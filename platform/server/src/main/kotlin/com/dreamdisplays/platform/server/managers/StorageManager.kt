@@ -148,6 +148,12 @@ class DisplaysTable(prefix: String = "") : Table("${prefix}displays") {
     val name = varchar("name", 32).nullable()
 
     /**
+     * The owner's last known player name (#101). Added in 1.0.1; older rows start empty and fill
+     * in when the owner next joins.
+     */
+    val ownerName = varchar("ownerName", OwnerNames.MAX_LENGTH).nullable()
+
+    /**
      * Data addons keep on the display.
      */
     val customData = text("customData").nullable()
@@ -339,6 +345,7 @@ class StorageManager(
                 it[queue] = QueueCodec.encode(data.queue)
                 it[mode] = data.mode.wire
                 it[name] = data.name
+                it[ownerName] = data.ownerName
                 it[scheduledStart] = data.scheduledStart?.toEpochMilliseconds()
                 it[scheduledAction] = data.scheduledAction?.wire
                 it[customData] = CustomDataCodec.encode(data.customData)
@@ -366,6 +373,7 @@ class StorageManager(
         linkedTo = row[table.linkedTo]?.toUUIDOrNull()
         queue.addAll(QueueCodec.decode(row[table.queue]))
         name = row[table.name]
+        ownerName = row[table.ownerName]
         scheduledStart = row[table.scheduledStart]?.let(Instant::fromEpochMilliseconds)
         scheduledAction = row[table.scheduledAction]?.let(PlaybackAction::fromWire)
         customData.putAll(CustomDataCodec.decode(row[table.customData]))

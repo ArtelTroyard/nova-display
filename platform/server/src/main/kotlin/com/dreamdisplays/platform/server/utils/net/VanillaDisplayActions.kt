@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.server.utils.net
 
+import com.dreamdisplays.platform.server.managers.OwnerNames
 import com.dreamdisplays.core.server.utils.net.CustomMediaGate
 
 //? if >=1.21.11 {
@@ -436,6 +437,7 @@ object VanillaDisplayActions {
                     ownerId = d.ownerId,
                     ownerName = ownerNameCache.getOrPut(d.ownerId) {
                         server.playerList.players.find { it.uuid == d.ownerId }?.name?.string
+                            ?: OwnerNames.stored(d.ownerId)
                     } ?: "",
                     world = d.worldKey.substringAfterLast(':'),
                     x = d.minX, y = d.minY, z = d.minZ,

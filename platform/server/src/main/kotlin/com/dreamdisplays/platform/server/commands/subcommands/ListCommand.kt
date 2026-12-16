@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.server.commands.subcommands
 
 //? if <1.19 {
+import com.dreamdisplays.platform.server.managers.OwnerNames
 import com.dreamdisplays.platform.server.utils.sendSystemMessage
 //?}
 import com.dreamdisplays.core.server.commands.ListFilter
@@ -254,7 +255,7 @@ class ListCommand : SubCommand {
     }
 
     private fun getOwnerName(ownerId: UUID, ownerNameCache: MutableMap<UUID, String?>): String? {
-        return ownerNameCache.getOrPut(ownerId) { Bukkit.getOfflinePlayer(ownerId).name }
+        return ownerNameCache.getOrPut(ownerId) { Bukkit.getOfflinePlayer(ownerId).name ?: OwnerNames.stored(ownerId) }
     }
 
     private fun sortedDisplays(): List<PaperDisplayData> {
@@ -311,6 +312,7 @@ object VanillaListCommand {
         fun getOwnerName(ownerId: UUID): String? =
             ownerNameCache.getOrPut(ownerId) {
                 server.playerList.players.find { it.uuid == ownerId }?.name?.string
+                    ?: OwnerNames.stored(ownerId)
             }
 
         val filtered: List<VanillaDisplayData> = when (ListFilter.fromToken(filter)) {
@@ -366,6 +368,7 @@ object VanillaListCommand {
         fun getOwnerName(ownerId: UUID): String? =
             ownerNameCache.getOrPut(ownerId) {
                 server.playerList.players.find { it.uuid == ownerId }?.name?.string
+                    ?: OwnerNames.stored(ownerId)
             }
 
         val totalPages = max(1, (displays.size + PAGE_SIZE - 1) / PAGE_SIZE)

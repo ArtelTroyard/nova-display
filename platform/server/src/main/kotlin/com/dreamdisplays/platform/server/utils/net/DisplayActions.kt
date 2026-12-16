@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.server.utils.net
 
+import com.dreamdisplays.platform.server.managers.OwnerNames
 import com.dreamdisplays.core.server.utils.net.CustomMediaGate
 
 import com.dreamdisplays.api.playback.model.AudioRange
@@ -316,7 +317,7 @@ object DisplayActions {
                 AdminDisplaySummary(
                     id = d.id,
                     ownerId = d.ownerId,
-                    ownerName = ownerNameCache.getOrPut(d.ownerId) { Bukkit.getOfflinePlayer(d.ownerId).name } ?: "",
+                    ownerName = ownerNameCache.getOrPut(d.ownerId) { Bukkit.getOfflinePlayer(d.ownerId).name ?: OwnerNames.stored(d.ownerId) } ?: "",
                     world = d.pos1.world?.name ?: "",
                     x = d.pos1.blockX, y = d.pos1.blockY, z = d.pos1.blockZ,
                     url = d.url,

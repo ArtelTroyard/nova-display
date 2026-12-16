@@ -4,6 +4,12 @@ import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.platform.server.PaperServer.Companion.config
 import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.platform.server.managers.DisplayManager
+import com.dreamdisplays.core.server.meta.ServerCoroutines
+import com.dreamdisplays.platform.server.datatypes.display.PaperDisplayData
+import com.dreamdisplays.platform.server.datatypes.display.VanillaDisplayData
+import com.dreamdisplays.platform.server.managers.OwnerNames
+import com.dreamdisplays.platform.server.meta.Scheduler.runAsync
+import kotlinx.coroutines.launch
 import com.dreamdisplays.platform.server.managers.PlayerManager
 import com.dreamdisplays.platform.server.managers.SelectionManager
 import com.dreamdisplays.platform.server.meta.Scheduler
@@ -50,6 +56,9 @@ class PlayerListener : Listener {
         val player = event.player
         Scheduler.trackPlayer(player)
         WatchPartyManager.onPlayerJoin(player.uniqueId)
+        OwnerNames.update(player.uniqueId, player.name)
+            .filterIsInstance<PaperDisplayData>()
+            .forEach { d -> runAsync { PaperServer.getInstance().storage.saveDisplay(d) } }
 
         if (!PlatformUtil.isFolia && !hasValidatedWorld && DisplayManager.getDisplays().isNotEmpty()) {
             hasValidatedWorld = true
@@ -96,6 +105,10 @@ object VanillaPlayerListener {
      */
     fun onJoin(player: ServerPlayer, server: MinecraftServer) {
         WatchPartyManager.onPlayerJoin(player.uuid)
+        val renamed = OwnerNames.update(player.uuid, player.name.string).filterIsInstance<VanillaDisplayData>()
+        if (renamed.isNotEmpty()) {
+            ServerCoroutines.io.launch { renamed.forEach { VanillaServerState.storage?.saveDisplay(it) } }
+        }
         if (!hasValidatedWorld && DisplayManager.getDisplays().isNotEmpty()) {
             hasValidatedWorld = true
             VanillaServerScheduler.runLater(server, 40L) { DisplayManager.validateDisplaysAndCleanup(server) }

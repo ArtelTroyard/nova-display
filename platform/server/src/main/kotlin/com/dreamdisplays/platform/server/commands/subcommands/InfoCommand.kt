@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.server.commands.subcommands
 
+import com.dreamdisplays.platform.server.managers.OwnerNames
 import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.api.playback.model.PlaybackAction
@@ -33,7 +34,8 @@ class InfoCommand : SubCommand {
         val data = resolvePaperDisplayTarget(sender, player, token) as? PaperDisplayData ?: return
 
         val ownerName =
-            Bukkit.getOfflinePlayer(data.ownerId).name ?: MessageUtil.messageFor(player, ServerMessage.DISPLAY_INFO_UNKNOWN_OWNER)
+            Bukkit.getOfflinePlayer(data.ownerId).name ?: OwnerNames.stored(data.ownerId)
+                ?: MessageUtil.messageFor(player, ServerMessage.DISPLAY_INFO_UNKNOWN_OWNER)
         val worldName = data.pos1.world?.name ?: MessageUtil.messageFor(player, ServerMessage.DISPLAY_INFO_UNKNOWN_WORLD)
         val displayUrl = data.url.ifBlank { MessageUtil.messageFor(player, ServerMessage.DISPLAY_INFO_UNAVAILABLE_URL) }
         val displayLang = data.lang.ifBlank { MessageUtil.messageFor(player, ServerMessage.DISPLAY_INFO_AUTO_LANG) }
@@ -117,6 +119,7 @@ object VanillaInfoCommand {
         val server = ctx.source.server
 
         val ownerName = server.playerList.players.find { it.uuid == data.ownerId }?.name?.string
+            ?: OwnerNames.stored(data.ownerId)
             ?: MessageUtil.messageFor(player, ServerMessage.DISPLAY_INFO_UNKNOWN_OWNER)
         val worldName = data.worldKey
         val displayUrl = data.url.ifBlank { MessageUtil.messageFor(player, ServerMessage.DISPLAY_INFO_UNAVAILABLE_URL) }
