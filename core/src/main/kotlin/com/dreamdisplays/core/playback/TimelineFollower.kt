@@ -1,5 +1,7 @@
 package com.dreamdisplays.core.playback
 
+import org.slf4j.LoggerFactory
+
 /**
  * Follows server-authoritative playback timeline with drift correction and
  * optional seek cooldown.
@@ -7,10 +9,19 @@ package com.dreamdisplays.core.playback
 class TimelineFollower(
     private val player: TimelineTarget,
     private val tuning: TimelineTuning,
+    private val nanoTime: () -> Long = System::nanoTime,
 ) {
     private var lastSeekNanos = 0L
     private var learnedLeadMs = tuning.seekLeadMs
     private var missStreak = 0
+
+    /**
+     * Corrections in a row, in either direction, with no in-sync packet between them. [missStreak]
+     * only counts missed forward landings, so a display that keeps needing a correction for any
+     * other reason (a stream that keeps stalling, a reopen that lands behind) never backed off:
+     * it reopened its stream every 10 s (5 s packets, 7 s cooldown) and never got to play (#139).
+     */
+    private var repeatStreak = 0
     private var awaitingLanding = false
     private var lastServerTimeMs = Long.MIN_VALUE
     private var nextSeq = 0L
@@ -31,6 +42,7 @@ class TimelineFollower(
     fun reset() {
         lastSeekNanos = 0L
         missStreak = 0
+        repeatStreak = 0
         awaitingLanding = false
         lastServerTimeMs = Long.MIN_VALUE
         pending = null
@@ -54,7 +66,7 @@ class TimelineFollower(
     fun apply(targetMs: Long, serverTimeMs: Long, paused: Boolean, loop: Boolean) {
         if (serverTimeMs in 1..<lastServerTimeMs) return
         if (serverTimeMs > 0L) lastServerTimeMs = serverTimeMs
-        val packet = Pending(++nextSeq, targetMs, serverTimeMs, paused, loop, System.nanoTime())
+        val packet = Pending(++nextSeq, targetMs, serverTimeMs, paused, loop, nanoTime())
         pending = packet
         applyPending(packet)
     }
@@ -95,15 +107,16 @@ class TimelineFollower(
             // driftMs > 0 => player is behind the server; < 0 => player is ahead
 
             val sinceSeekMs = if (lastSeekNanos == 0L) Long.MAX_VALUE
-            else (System.nanoTime() - lastSeekNanos) / 1_000_000L
+            else (nanoTime() - lastSeekNanos) / 1_000_000L
             // Always honor the cooldown: re-seeking while a previous correction is still warming up is
             // exactly what makes a cold rejoin thrash. The first correction after a load is exempt
             // (lastSeekNanos == 0), so joining still snaps to live immediately. A paused target is
             // exempt too: a paused seek lands exactly with no warm-up to thrash, and gating it let a
             // fresh "new video, held at 0" timeline be dropped, so the next video started at the
             // previous one's position (#40, e.g. re-pasting the same link, which doesn't reload).
+            val backoff = backoffSteps()
             if (!initialTimeline && !packet.paused &&
-                sinceSeekMs < tuning.seekCooldownMs * (1 + missStreak)
+                sinceSeekMs < tuning.seekCooldownMs * (1 + backoff)
             ) return@waitForMFInit
 
             if (awaitingLanding && !packet.paused) {
@@ -111,10 +124,11 @@ class TimelineFollower(
                 learnFromLanding(driftMs)
             }
 
-            val catchUpToleranceMs = (tuning.catchUpToleranceMs shl missStreak.coerceAtMost(tuning.maxBackoffShift))
+            val catchUpToleranceMs = (tuning.catchUpToleranceMs shl backoffSteps().coerceAtMost(tuning.maxBackoffShift))
                 .coerceAtMost(tuning.maxBackoffToleranceMs)
             val needsSeek = driftMs > catchUpToleranceMs || -driftMs > tuning.aheadToleranceMs
             if (!needsSeek) {
+                if (!packet.paused) repeatStreak = 0
                 player.markInitialTimelineReady()
                 pending = null
                 return@waitForMFInit
@@ -131,14 +145,27 @@ class TimelineFollower(
                 )
             } else target
 
+            if (!packet.paused && !initialTimeline) {
+                repeatStreak = (repeatStreak + 1).coerceAtMost(MAX_REPEAT_STREAK)
+                if (repeatStreak >= WARN_REPEAT_STREAK) {
+                    logger.warn(
+                        "Timeline correction {} in a row: {} ms {} the server (local {} ms, target {} ms); " +
+                            "next correction waits at least {} s.",
+                        repeatStreak, kotlin.math.abs(driftMs), if (driftMs > 0) "behind" else "ahead of",
+                        localMs, target, tuning.seekCooldownMs * (1 + backoffSteps()) / 1_000L,
+                    )
+                }
+            }
             if (!packet.paused) player.clearRenderedFrameForTimeline()
             player.seekVideoTo(seekMs * 1_000_000L)
-            lastSeekNanos = System.nanoTime()
+            lastSeekNanos = nanoTime()
             awaitingLanding = catchUp
             player.markInitialTimelineReady()
             pending = null
         }
     }
+
+    private fun backoffSteps(): Int = maxOf(missStreak, repeatStreak - 1, 0)
 
     private fun learnFromLanding(landingDriftMs: Long) {
         when {
@@ -155,7 +182,7 @@ class TimelineFollower(
     }
 
     private fun projectTargetMs(packet: Pending): Long {
-        val elapsedMs = if (packet.paused) 0L else (System.nanoTime() - packet.receivedAtNanos) / 1_000_000L
+        val elapsedMs = if (packet.paused) 0L else (nanoTime() - packet.receivedAtNanos) / 1_000_000L
         return packet.targetMs + elapsedMs
     }
 
@@ -166,5 +193,15 @@ class TimelineFollower(
         if (!loop || durationMs <= 0) return rawDiff
         val half = durationMs / 2
         return ((rawDiff % durationMs) + durationMs + half) % durationMs - half
+    }
+
+    private companion object {
+        private val logger = LoggerFactory.getLogger(TimelineFollower::class.java)
+
+        /** Caps the backoff at 8 extra cooldowns (about a minute at the client's 7 s cooldown). */
+        const val MAX_REPEAT_STREAK = 9
+
+        /** Log from the second correction in a row, so normal one-off corrections stay quiet. */
+        const val WARN_REPEAT_STREAK = 2
     }
 }
