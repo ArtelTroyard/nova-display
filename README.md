@@ -353,6 +353,10 @@ The fixes below come from that test and earlier reports.
 
 Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 
+Every Nova Display update is listed in the [changelog](https://github.com/ArtelTroyard/nova-display/blob/main/CHANGELOG.md). The last few
+Dream Displays updates, which Nova Display was built from, are kept separately in the
+[Dream Displays update history](https://github.com/ArtelTroyard/nova-display/blob/main/docs/dream-displays-changelog.md).
+
 **In 1.0.0** (December 11, 2026)
 
 | Change | What it did |
