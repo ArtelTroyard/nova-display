@@ -114,6 +114,20 @@ class ValueSlider(
             val text = UiText.trim(font, label(value).string, box - 4)
             val color = if (active) UiTheme.TEXT_PRIMARY else UiTheme.TEXT_SECONDARY
             g.drawText(font, text, bx + (box - font.width(text)) / 2, by + (bh - font.lineHeight) / 2 + 1, color, false)
+        } else if (active && (isHovered || sliderFocused)) {
+            // Too narrow for the value box (e.g. the player's volume slider, #150): show the
+            // value in a small tag above the knob while the slider is hovered or being dragged.
+            val text = label(value).string
+            val tw = font.width(text) + 6
+            val th = font.lineHeight + 3
+            val tx = (knobX - tw / 2).coerceIn(x, (x + width - tw).coerceAtLeast(x))
+            val ty = y - th - 1
+            g.fill(tx, ty, tx + tw, ty + th, BOX_BG)
+            g.fill(tx, ty, tx + tw, ty + 1, UiTheme.CARD_BORDER_HOVER)
+            g.fill(tx, ty + th - 1, tx + tw, ty + th, UiTheme.CARD_BORDER_HOVER)
+            g.fill(tx, ty + 1, tx + 1, ty + th - 1, UiTheme.CARD_BORDER_HOVER)
+            g.fill(tx + tw - 1, ty + 1, tx + tw, ty + th - 1, UiTheme.CARD_BORDER_HOVER)
+            g.drawText(font, text, tx + 3, ty + 2, UiTheme.TEXT_PRIMARY, false)
         }
         //? if >=1.21.11 {
         if (isHovered) {

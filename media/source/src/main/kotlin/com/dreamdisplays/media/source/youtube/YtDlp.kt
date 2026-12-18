@@ -199,7 +199,7 @@ object YtDlp {
             }
 
             viaYtDlp.isNotEmpty() -> viaYtDlp
-            else -> throw IOException("All yt-dlp clients failed for $videoUrl.")
+            else -> throw YtUnavailability.verdictFor(videoUrl) ?: IOException("All yt-dlp clients failed for $videoUrl.")
         }
     }
 }

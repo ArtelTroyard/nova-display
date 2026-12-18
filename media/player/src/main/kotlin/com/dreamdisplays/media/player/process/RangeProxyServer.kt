@@ -14,6 +14,7 @@ import java.util.HexFormat
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
+import java.util.concurrent.atomic.AtomicInteger
 
 // TODO: this is shit, rewrite in future
 
@@ -48,10 +49,19 @@ internal class RangeProxyServer(
     private val maxEntries: Int = DEFAULT_MAX_ENTRIES,
     private val streamer: UpstreamStreamer? = null,
     private val retryDelayMs: Long = DEFAULT_RETRY_DELAY_MS,
+    /**
+     * Called with an entry's upstream URL once its follow-up chunks have failed
+     * [FOLLOW_UP_FAILURE_LIMIT] responses in a row, so the player can resolve the media again
+     * instead of letting `FFmpeg` reconnect to a URL the host keeps cutting short.
+     */
+    private val onUpstreamRefusing: ((String) -> Unit)? = null,
 ) : AutoCloseable {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    internal class Entry(@Volatile var url: String, @Volatile var total: Long?, val streaming: Boolean = false)
+    internal class Entry(@Volatile var url: String, @Volatile var total: Long?, val streaming: Boolean = false) {
+        /** Responses in a row that ended early because a follow-up chunk failed; reset by any follow-up that succeeds. */
+        val failedResponses = AtomicInteger()
+    }
 
     private val entries = object : LinkedHashMap<String, Entry>(64, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Entry>?): Boolean = size > maxEntries
@@ -286,16 +296,43 @@ internal class RangeProxyServer(
                 current = try {
                     pending.get()
                 } catch (e: ExecutionException) {
-                    throw (e.cause as? IOException) ?: IOException(e.cause)
+                    val cause = (e.cause as? IOException) ?: IOException(e.cause)
+                    next = null
+                    retryFollowUp(entry, pos, end, total, cause)
                 } catch (e: InterruptedException) {
                     Thread.currentThread().interrupt()
                     throw IOException(e)
                 }
                 next = null
                 if (current.isEmpty()) throw IOException("Upstream returned an empty chunk at $pos.")
+                entry.failedResponses.set(0)
             }
         } finally {
             next?.cancel(true)
+        }
+    }
+
+    /**
+     * A follow-up chunk failed at [pos]. Tries once more with a first-chunk-sized range (the host
+     * may only refuse larger ranges, or a 2 MiB chunk may outlast the request timeout when the
+     * stream is throttled). If that fails too, the response ends early as before, but the failure
+     * is logged at WARN and counted, and repeated failures are reported through [onUpstreamRefusing].
+     */
+    private fun retryFollowUp(entry: Entry, pos: Long, end: Long, total: Long, cause: IOException): ByteArray {
+        logger.warn("Range proxy: follow-up chunk at byte {} failed ({}); retrying with a smaller range.", pos, cause.message)
+        try {
+            sleepBeforeRetry(1)
+            return fetchFollowUp(entry, pos, chunkEnd(pos, firstChunkBytes, end, total))
+        } catch (retry: IOException) {
+            val failures = entry.failedResponses.incrementAndGet()
+            logger.warn(
+                "Range proxy: follow-up chunk at byte {} of {} failed again ({}); ending this response early ({} in a row).",
+                pos, total, retry.message, failures,
+            )
+            if (failures == FOLLOW_UP_FAILURE_LIMIT) {
+                onUpstreamRefusing?.let { notify -> runCatching { notify(entry.url) } }
+            }
+            throw retry
         }
     }
 
@@ -310,6 +347,9 @@ internal class RangeProxyServer(
         const val DEFAULT_CHUNK_BYTES = 2L * 1024L * 1024L
 
         const val DEFAULT_RETRY_DELAY_MS = 500L
+
+        /** Early-ended responses in a row before [onUpstreamRefusing] is told the URL is failing. */
+        const val FOLLOW_UP_FAILURE_LIMIT = 3
 
         private const val DEFAULT_MAX_ENTRIES = 512
         private const val STREAM_BUFFER_BYTES = 64 * 1024

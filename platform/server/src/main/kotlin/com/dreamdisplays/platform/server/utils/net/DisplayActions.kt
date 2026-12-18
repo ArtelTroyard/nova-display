@@ -236,6 +236,15 @@ object DisplayActions {
         runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
         TimelineManager.onLoopChanged(displayData)
         DisplayManager.broadcastUpdate(displayData)
+        mirrorToSibling(
+            player, displayData, "loop",
+            allowed = { PlaybackPermissions.canToggleLoop(lockContext(it, player)) },
+        ) { sibling ->
+            if (sibling.loop == loop) return@mirrorToSibling false
+            sibling.loop = loop
+            TimelineManager.onLoopChanged(sibling)
+            true
+        }
     }
 
     /**
@@ -261,10 +270,38 @@ object DisplayActions {
      * toggle the sibling's power too. Shared by the menu toggle and `/display power`.
      */
     fun mirrorPowerToSibling(player: Player, displayData: PaperDisplayData, powered: Boolean) {
+        mirrorToSibling(
+            player, displayData, "power",
+            allowed = { PlaybackPermissions.canTogglePower(lockContext(it, player)) },
+        ) { sibling ->
+            if (sibling.powered == powered) return@mirrorToSibling false
+            sibling.powered = powered
+            true
+        }
+    }
+
+    /**
+     * Sync Groups (#149): applies a setting change to [displayData]'s linked sibling too, so a
+     * linked pair behaves as one display (each keeps its own name). [allowed] is the same
+     * permission check the player passed on [displayData]; when the sibling refuses it, the skip
+     * is logged instead of happening silently. [apply] returns `false` when nothing changed.
+     */
+    private fun mirrorToSibling(
+        player: Player,
+        displayData: PaperDisplayData,
+        setting: String,
+        allowed: (PaperDisplayData) -> Boolean,
+        apply: (PaperDisplayData) -> Boolean,
+    ) {
         val sibling = displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData } ?: return
-        if (sibling.powered == powered) return
-        if (!PlaybackPermissions.canTogglePower(lockContext(sibling, player))) return
-        sibling.powered = powered
+        if (!allowed(sibling)) {
+            logger.info(
+                "Sync Group: ${player.name} changed $setting on display ${displayData.id}, " +
+                        "but may not change its linked display ${sibling.id}; left it as is."
+            )
+            return
+        }
+        if (!apply(sibling)) return
         runAsync { PaperServer.getInstance().storage.saveDisplay(sibling) }
         DisplayManager.broadcastUpdate(sibling)
     }
@@ -280,10 +317,19 @@ object DisplayActions {
         if (!PlaybackPermissions.canChangeAudioRange(lockContext(displayData, player))) return
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
 
-        displayData.audioRange = AudioRange.clamp(range)
+        val clamped = AudioRange.clamp(range)
+        displayData.audioRange = clamped
 
         runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
         DisplayManager.broadcastUpdate(displayData)
+        mirrorToSibling(
+            player, displayData, "audio range",
+            allowed = { PlaybackPermissions.canChangeAudioRange(lockContext(it, player)) },
+        ) { sibling ->
+            if (sibling.audioRange == clamped) return@mirrorToSibling false
+            sibling.audioRange = clamped
+            true
+        }
     }
 
     /**
@@ -349,6 +395,11 @@ object DisplayActions {
         displayData.powered = powered
         runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
         DisplayManager.broadcastUpdate(displayData)
+        mirrorToSibling(player, displayData, "power", allowed = { true }) { sibling ->
+            if (sibling.powered == powered) return@mirrorToSibling false
+            sibling.powered = powered
+            true
+        }
     }
 
     /**
@@ -363,6 +414,12 @@ object DisplayActions {
         runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
         TimelineManager.onLoopChanged(displayData)
         DisplayManager.broadcastUpdate(displayData)
+        mirrorToSibling(player, displayData, "loop", allowed = { true }) { sibling ->
+            if (sibling.loop == loop) return@mirrorToSibling false
+            sibling.loop = loop
+            TimelineManager.onLoopChanged(sibling)
+            true
+        }
     }
 
     /**

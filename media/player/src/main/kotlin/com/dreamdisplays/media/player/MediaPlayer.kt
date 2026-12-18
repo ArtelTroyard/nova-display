@@ -18,6 +18,7 @@ import com.dreamdisplays.media.player.pipeline.PlaybackClock
 import com.dreamdisplays.media.player.policy.RetryPolicy
 import com.dreamdisplays.media.player.preparation.MediaPreparationService
 import com.dreamdisplays.media.player.preparation.PreparedMedia
+import com.dreamdisplays.media.player.process.GoogleVideoRangeProxy
 import com.dreamdisplays.media.player.process.HwAccelBackend
 import com.dreamdisplays.media.player.process.MediaProcess
 import com.dreamdisplays.media.player.stream.ActiveStreams
@@ -217,7 +218,11 @@ class MediaPlayer(
         var prepared: PreparedMedia? = null
     }
 
+    /** Hears the loopback range proxy report a stream URL whose follow-up chunks keep failing (#147). */
+    private val upstreamRefusalListener: (String) -> Unit = { key -> onUpstreamRefusing(key) }
+
     init {
+        GoogleVideoRangeProxy.addRefusalListener(upstreamRefusalListener)
         this.replayBootstrap?.let { boot -> safeExecute { startReplayBootstrapVideo(boot) } }
         dispatchInitialize()
     }
@@ -304,6 +309,7 @@ class MediaPlayer(
      */
     fun stop() {
         if (terminated.getAndSet(true)) return
+        GoogleVideoRangeProxy.removeRefusalListener(upstreamRefusalListener)
         val submitted = runCatching {
             controlExecutor.submit {
                 try {
@@ -935,15 +941,33 @@ class MediaPlayer(
         if (host.shouldLoopOnEnd) watchdog.start()
     }
 
-    private fun handleSessionStall(reason: String): Unit = onControl {
+    /**
+     * The proxy reports that the host keeps cutting short one of the stream URLs this player
+     * reads. `FFmpeg`'s own reconnect hides that from us, so go straight to a re-resolve
+     * instead of seeking on the same URL again.
+     */
+    private fun onUpstreamRefusing(key: String): Unit = onControl {
+        if (terminated.get()) return@onControl
+        val ss = streams ?: return@onControl
+        val ours = GoogleVideoRangeProxy.streamKey(ss.currentVideo.url) == key ||
+                GoogleVideoRangeProxy.streamKey(ss.currentAudio.url) == key
+        if (!ours) return@onControl
+        handleSessionStall("the video host keeps cutting the stream short", forceReResolve = true)
+    }
+
+    private fun handleSessionStall(reason: String, forceReResolve: Boolean = false): Unit = onControl {
         if (terminated.get()) return@onControl
         val ss = streams ?: return@onControl
         val now = System.nanoTime()
         val repeated = lastStallNanos != 0L && now - lastStallNanos < REPEATED_STALL_WINDOW_NS
         lastStallNanos = now
         if (!repeated) stallReResolves = 0
-        if (repeated || liveStream) {
-            val kind = if (liveStream) "Live stall" else "Repeated stall"
+        if (repeated || liveStream || forceReResolve) {
+            val kind = when {
+                liveStream -> "Live stall"
+                repeated -> "Repeated stall"
+                else -> "Stream cut short"
+            }
             val attempt = ++stallReResolves
             if (attempt > MAX_STALL_RERESOLVES) {
                 logger.error("$debugLabel $kind ($reason); giving up after $MAX_STALL_RERESOLVES re-resolves.")

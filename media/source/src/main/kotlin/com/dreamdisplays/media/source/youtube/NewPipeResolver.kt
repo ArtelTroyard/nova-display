@@ -69,7 +69,8 @@ object NewPipeResolver : MediaResolverService {
         val url = source.toResolvableUrl()
             ?: throw UnsupportedOperationException("Twitch not supported by NewPipeResolver.")
         val resolved = resolveCached(url, overlapFallback = true)
-            ?: throw IllegalStateException("NewPipe could not resolve $url; deferring to yt-dlp")
+            ?: throw YtUnavailability.verdictFor(url)
+                ?: IllegalStateException("NewPipe could not resolve $url; deferring to yt-dlp")
         // YouTube often exposes only the muxed 360p track to this client (adaptive tracks are
         // SABR / DASH-only); failing here lets the resolver chain fall through to yt-dlp, which
         // still gets the full quality ladder.

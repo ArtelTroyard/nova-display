@@ -7,6 +7,7 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Puts googlevideo VOD URLs and Google Drive downloads that an `FFmpeg` process reads behind the
@@ -26,7 +27,44 @@ internal object GoogleVideoRangeProxy {
             .build()
     }
 
-    private val server: RangeProxyServer by lazy { RangeProxyServer(::cachedFetch, streamer = ::open) }
+    private val server: RangeProxyServer by lazy {
+        RangeProxyServer(::cachedFetch, streamer = ::open, onUpstreamRefusing = ::notifyRefusing)
+    }
+
+    private val refusalListeners = CopyOnWriteArrayList<(String) -> Unit>()
+
+    /**
+     * Registers [listener] to hear the [streamKey] of an upstream URL whose follow-up chunks keep
+     * failing, so a player reading it can resolve the media again. Remove it with [removeRefusalListener].
+     */
+    fun addRefusalListener(listener: (String) -> Unit) {
+        refusalListeners += listener
+    }
+
+    fun removeRefusalListener(listener: (String) -> Unit) {
+        refusalListeners -= listener
+    }
+
+    /**
+     * A key for [url] that survives host changes and query reordering: googlevideo's `id` and
+     * `itag` when present, otherwise the URL itself. Lets a player match a refused proxy entry to
+     * the stream URLs it resolved.
+     */
+    internal fun streamKey(url: String): String {
+        val params = runCatching { URI(url).rawQuery }.getOrNull()
+            ?.split('&')
+            ?.mapNotNull { part -> part.indexOf('=').takeIf { it > 0 }?.let { part.substring(0, it) to part.substring(it + 1) } }
+            ?.toMap()
+            .orEmpty()
+        val id = params["id"]
+        val itag = params["itag"]
+        return if (id != null && itag != null) "id=$id&itag=$itag" else url
+    }
+
+    private fun notifyRefusing(url: String) {
+        val key = streamKey(url)
+        refusalListeners.forEach { listener -> runCatching { listener(key) } }
+    }
 
     private val chunks = object : LinkedHashMap<String, UpstreamChunk>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, UpstreamChunk>?) = size > MAX_CACHED_CHUNKS

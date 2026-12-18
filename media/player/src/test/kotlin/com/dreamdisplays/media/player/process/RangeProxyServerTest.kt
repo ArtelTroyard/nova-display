@@ -106,6 +106,46 @@ class RangeProxyServerTest {
         assertEquals("HTTP/1.1 416 Range Not Satisfiable", get(url, "bytes=${file.size}-").first)
     }
 
+    private fun followUpServer(refuse: (from: Long, to: Long) -> Boolean, refused: MutableList<String>) = RangeProxyServer(
+        upstream = { _, from, to ->
+            if (refuse(from, to)) {
+                UpstreamChunk(403, null, null, ByteArray(0))
+            } else {
+                val end = minOf(to, file.size - 1L)
+                UpstreamChunk(206, file.size.toLong(), "video/mp4", file.copyOfRange(from.toInt(), end.toInt() + 1))
+            }
+        },
+        firstChunkBytes = 4_096,
+        chunkBytes = 100_000,
+        retryDelayMs = 1,
+        onUpstreamRefusing = { url -> refused += url },
+    )
+
+    @Test
+    fun `a refused follow-up chunk is retried with a smaller range`() {
+        val refused = CopyOnWriteArrayList<String>()
+        followUpServer(refuse = { from, to -> from > 0 && to - from + 1 > 4_096 }, refused = refused).use { server ->
+            val url = assertNotNull(server.register("https://example.invalid/media", file.size.toLong()))
+            val (_, _, body) = get(url, "bytes=0-")
+            assertContentEquals(file, body)
+            assertTrue(refused.isEmpty(), "A host that only refuses big ranges must not be reported.")
+        }
+    }
+
+    @Test
+    fun `repeatedly refused follow-ups end early and are reported once`() {
+        val refused = CopyOnWriteArrayList<String>()
+        followUpServer(refuse = { from, _ -> from > 0 }, refused = refused).use { server ->
+            val url = assertNotNull(server.register("https://example.invalid/media", file.size.toLong()))
+            repeat(RangeProxyServer.FOLLOW_UP_FAILURE_LIMIT + 1) {
+                val (status, _, body) = get(url, "bytes=0-")
+                assertEquals("HTTP/1.1 206 Partial Content", status)
+                assertEquals(4_096, body.size, "Only the first chunk can be sent.")
+            }
+            assertEquals(["https://example.invalid/media"], refused.toList())
+        }
+    }
+
     private fun streamingServer(breakAfter: Int? = null, status: Int = 206) = RangeProxyServer(
         upstream = { _, _, _ -> error("A streaming entry must not be fetched in chunks.") },
         streamer = { _, from, to ->
@@ -187,5 +227,14 @@ class RangeProxyServerTest {
         assertTrue(!GoogleVideoRangeProxy.eligible("https://drive.usercontent.google.com/other?id=abc"))
         assertTrue(!GoogleVideoRangeProxy.eligible("https://evil.example/download?id=abc"))
         assertTrue(!GoogleVideoRangeProxy.eligible("http://drive.usercontent.google.com/download?id=abc"))
+    }
+
+    @Test
+    fun `stream keys match the same googlevideo stream across hosts`() {
+        val a = "https://rr2---sn-abc.googlevideo.com/videoplayback?expire=1&id=o-AB12&itag=140&clen=5"
+        val b = "https://rr5---sn-xyz.googlevideo.com/videoplayback?itag=140&clen=5&id=o-AB12&expire=2"
+        assertEquals(GoogleVideoRangeProxy.streamKey(a), GoogleVideoRangeProxy.streamKey(b))
+        assertTrue(GoogleVideoRangeProxy.streamKey(a) != GoogleVideoRangeProxy.streamKey(a.replace("itag=140", "itag=251")))
+        assertEquals("https://example.invalid/x", GoogleVideoRangeProxy.streamKey("https://example.invalid/x"))
     }
 }
