@@ -57,8 +57,15 @@ jobs:
           with open("CHANGELOG.md") as f:
               content = f.read()
 
+          version = "${{ needs.build.outputs.version }}"
           pretty_version = "${{ needs.build.outputs.pretty_version }}"
-          pattern = rf"^# {re.escape(pretty_version)}\s*\n(.*?)(?=\n# \S|\Z)"
+          # Nova's own headings read "# Nova Display 1.0.1" or "# Nova Display 1.0.1 (Alpha build)";
+          # the inherited "# 1.0.1 Release" form still works.
+          heading = (
+              rf"(?:{re.escape(pretty_version)}|Nova Display {re.escape(pretty_version)}"
+              rf"|Nova Display {re.escape(version)}(?:[ \t]+\([^)\n]*\))?)"
+          )
+          pattern = rf"^# {heading}[ \t]*\n(.*?)(?=\n# \S|\Z)"
           match = re.search(pattern, content, re.DOTALL | re.MULTILINE)
 
           if not match:
@@ -69,6 +76,11 @@ jobs:
           block = match.group(1)
           sections = re.split(r"^## ", block, flags=re.MULTILINE)
           lines = []
+
+          # Text above the first "## " (Nova's "Released ..." line) stays plain, not a heading.
+          intro = sections.pop(0).strip()
+          if intro:
+              lines.extend([intro, ""])
 
           for section in sections:
               if not section.strip():
@@ -168,7 +180,13 @@ jobs:
           pretty_version = "${{ needs.build.outputs.pretty_version }}"
           is_preview = "${{ needs.build.outputs.is_preview }}" == "true"
 
-          pattern = rf"^# {re.escape(pretty_version)}\s*\n(.*?)(?=\n# \S|\Z)"
+          # Nova's own headings read "# Nova Display 1.0.1" or "# Nova Display 1.0.1 (Alpha build)";
+          # the inherited "# 1.0.1 Release" form still works.
+          heading = (
+              rf"(?:{re.escape(pretty_version)}|Nova Display {re.escape(pretty_version)}"
+              rf"|Nova Display {re.escape(version)}(?:[ \t]+\([^)\n]*\))?)"
+          )
+          pattern = rf"^# {heading}[ \t]*\n(.*?)(?=\n# \S|\Z)"
           match = re.search(pattern, content, re.DOTALL | re.MULTILINE)
 
           if not match:
@@ -182,6 +200,11 @@ jobs:
           block = match.group(1)
           sections = re.split(r"^## ", block, flags=re.MULTILINE)
           lines = []
+
+          # Text above the first "## " (Nova's "Released ..." line) stays plain, not a heading.
+          intro = sections.pop(0).strip()
+          if intro:
+              lines.extend([intro, ""])
 
           for section in sections:
               if not section.strip():
@@ -400,7 +423,13 @@ jobs:
           pretty_version = "${{ needs.build.outputs.pretty_version }}"
           is_preview = "${{ needs.build.outputs.is_preview }}" == "true"
 
-          pattern = rf"^# {re.escape(pretty_version)}\s*\n(.*?)(?=\n# \S|\Z)"
+          # Nova's own headings read "# Nova Display 1.0.1" or "# Nova Display 1.0.1 (Alpha build)";
+          # the inherited "# 1.0.1 Release" form still works.
+          heading = (
+              rf"(?:{re.escape(pretty_version)}|Nova Display {re.escape(pretty_version)}"
+              rf"|Nova Display {re.escape(version)}(?:[ \t]+\([^)\n]*\))?)"
+          )
+          pattern = rf"^# {heading}[ \t]*\n(.*?)(?=\n# \S|\Z)"
           match = re.search(pattern, content, re.DOTALL | re.MULTILINE)
 
           if not match:
@@ -414,6 +443,11 @@ jobs:
           block = match.group(1)
           sections = re.split(r"^## ", block, flags=re.MULTILINE)
           lines = []
+
+          # Text above the first "## " (Nova's "Released ..." line) stays plain, not a heading.
+          intro = sections.pop(0).strip()
+          if intro:
+              lines.extend([intro, ""])
 
           for section in sections:
               if not section.strip():
@@ -587,7 +621,13 @@ jobs:
           with open("CHANGELOG.md") as f:
               content = f.read()
 
-          pattern = rf"^# {re.escape(pretty_version)}\s*\n(.*?)(?=\n# \S|\Z)"
+          # Nova's own headings read "# Nova Display 1.0.1" or "# Nova Display 1.0.1 (Alpha build)";
+          # the inherited "# 1.0.1 Release" form still works.
+          heading = (
+              rf"(?:{re.escape(pretty_version)}|Nova Display {re.escape(pretty_version)}"
+              rf"|Nova Display {re.escape(version)}(?:[ \t]+\([^)\n]*\))?)"
+          )
+          pattern = rf"^# {heading}[ \t]*\n(.*?)(?=\n# \S|\Z)"
           match = re.search(pattern, content, re.DOTALL | re.MULTILINE)
           if not match:
               sys.exit(f"Version {version} not found in CHANGELOG.md.")
