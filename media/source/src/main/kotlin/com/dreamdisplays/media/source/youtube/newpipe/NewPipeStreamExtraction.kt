@@ -1,6 +1,7 @@
 package com.dreamdisplays.media.source.youtube.newpipe
 
 import com.dreamdisplays.api.media.stream.SubtitleTrack
+import com.dreamdisplays.media.source.youtube.YtUnavailability
 import com.dreamdisplays.media.source.youtube.model.Durations
 import com.dreamdisplays.media.source.youtube.model.YtStream
 import org.schabi.newpipe.extractor.MediaFormat
@@ -72,6 +73,7 @@ object NewPipeStreamExtraction {
             )
         }.onFailure { e ->
             logger.debug("NewPipeExtractor fetch failed for {}: {}", url, e.message)
+            YtUnavailability.record(url, e)
         }.getOrNull()
     }
 

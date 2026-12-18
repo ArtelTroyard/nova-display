@@ -91,8 +91,12 @@ class DefaultMediaResolverRegistry : MediaResolverRegistry {
                 }
                 if (remaining.decrementAndGet() == 0 && !winner.isCompleted) {
                     winner.completeExceptionally(
-                        errors.filterNotNull().firstOrNull()
-                            ?: DreamMediaException.Unknown("All resolvers failed for source: $source")
+                        // A resolver that knows *why* the video can't play (private, removed,
+                        // region-blocked: #148) beats a generic failure from the others.
+                        errors.filterNotNull().let { all ->
+                            all.firstOrNull { it is DreamMediaException.NotFound || it is DreamMediaException.GeoBlocked }
+                                ?: all.firstOrNull()
+                        } ?: DreamMediaException.Unknown("All resolvers failed for source: $source")
                     )
                 }
             }
