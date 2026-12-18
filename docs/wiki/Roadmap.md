@@ -21,7 +21,7 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 | [#9](https://github.com/ArtelTroyard/nova-display/pull/9) | Added the AI disclosure to the README |
 | [#16](https://github.com/ArtelTroyard/nova-display/issues/16) | The tabbed display menu: four tabs, the queue list with Skip, and Remove sync |
 
-**In the live build: 1.0.1 Alpha** (December 14, 2026)
+**In the live build: 1.0.1 Alpha** (December 15, 2026)
 
 | Issue | What it fixes |
 |---|---|
@@ -37,6 +37,24 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 
 1.0.1 also brought the redesigned display menu, the Nova Display branding pass ([#82](https://github.com/ArtelTroyard/nova-display/issues/82)) with the new logo, mod icon and page artwork, and the Paper 1.20.1 fix ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)).
 
+**Coming in the next 1.0.1 build** (to be packaged Monday, December 21, 2026)
+
+These fixes are merged but aren't in the live build yet. The issues that are still open stay open until the fix is checked in game.
+
+| Issue | What it fixes |
+|---|---|
+| [#122](https://github.com/ArtelTroyard/nova-display/issues/122) to [#131](https://github.com/ArtelTroyard/nova-display/issues/131) | The display menu doesn't match the renders, plus menu bugs: the Queue, Admin switches, Broadcast Access and powered-off displays playing audio |
+| [#41](https://github.com/ArtelTroyard/nova-display/issues/41) | The Up next row overflows the menu (it now has its own Queue tab; needs an in-game check) |
+| [#42](https://github.com/ArtelTroyard/nova-display/issues/42) | Long hover hints run off the screen (needs an in-game check, see [#137](https://github.com/ArtelTroyard/nova-display/issues/137)) |
+| [#136](https://github.com/ArtelTroyard/nova-display/issues/136) | Video search is missing from the Playback tab at large GUI scales |
+| [#139](https://github.com/ArtelTroyard/nova-display/issues/139) | A synced display freezes and keeps reopening the stream on long videos |
+| [#140](https://github.com/ArtelTroyard/nova-display/issues/140) | The Everyone access level is missing |
+| [#101](https://github.com/ArtelTroyard/nova-display/issues/101) | The server remembers display owners' names, so the Admin screen's owner column is never blank |
+| [#147](https://github.com/ArtelTroyard/nova-display/issues/147) | YouTube streams stall and restart because each reconnect only gets 256 KB |
+| [#148](https://github.com/ArtelTroyard/nova-display/issues/148) | Private or removed YouTube videos don't say why they can't play |
+| [#149](https://github.com/ArtelTroyard/nova-display/issues/149) | Sync Groups don't share Loop, Audio range or the Admin screen's switches |
+| [#150](https://github.com/ArtelTroyard/nova-display/issues/150) | The volume slider doesn't show its level as a number |
+
 **Fixes for 1.0.2**
 
 | Issue | What it fixes |
@@ -44,17 +62,19 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 | [#2](https://github.com/ArtelTroyard/nova-display/issues/2) | YouTube "station" streams stutter more than normal live streams (needs a reproduction) |
 | [#50](https://github.com/ArtelTroyard/nova-display/issues/50) | The video picker's scrollbar jumps while dragging |
 | [#38](https://github.com/ArtelTroyard/nova-display/issues/38) | Enable all on the Admin screen doesn't restart displays that were playing |
-| [#41](https://github.com/ArtelTroyard/nova-display/issues/41) | The Up next row overflows the display settings panel |
-| [#42](https://github.com/ArtelTroyard/nova-display/issues/42) | Long hover hints run off the screen |
 | [#100](https://github.com/ArtelTroyard/nova-display/issues/100) | A black screen shows at the end of a looping video before it restarts |
+| [#137](https://github.com/ArtelTroyard/nova-display/issues/137) | Hover info panels don't show in game |
 
-1.0.2 also makes the Admin screen easier to use:
+1.0.2 also makes the Admin screen and menu easier to use:
 
 | Issue | What it adds |
 |---|---|
 | [#43](https://github.com/ArtelTroyard/nova-display/issues/43) | An easier-to-read Admin screen: display names first, clearer on/off controls, clickable rows |
-| [#101](https://github.com/ArtelTroyard/nova-display/issues/101) | The server remembers display owners' names, so the owner column is never blank |
 | [#102](https://github.com/ArtelTroyard/nova-display/issues/102) | Open a display's details from the Admin screen |
+| [#138](https://github.com/ArtelTroyard/nova-display/issues/138) | Turn the server-wide lockout for display changes on or off from the Admin screen |
+| [#141](https://github.com/ArtelTroyard/nova-display/issues/141) | Make Loop and Quality easier to find on the Playback tab |
+| [#142](https://github.com/ArtelTroyard/nova-display/issues/142) | Show the full video title when hovering a search result |
+| [#143](https://github.com/ArtelTroyard/nova-display/issues/143) | A tip when adding to the queue while Loop is on |
 
 **New features for 1.1.0** (the scope isn't final; ratings and dates are on the project board)
 
