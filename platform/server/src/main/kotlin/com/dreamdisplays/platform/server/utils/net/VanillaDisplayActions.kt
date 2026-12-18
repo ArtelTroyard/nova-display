@@ -330,6 +330,15 @@ object VanillaDisplayActions {
         TimelineManager.onLoopChanged(displayData)
         val receivers = DisplayManager.getReceivers(displayData, server)
         VanillaPacketUtil.sendDisplayInfo(receivers, displayData)
+        mirrorToSibling(
+            player, server, displayData, "loop",
+            allowed = { PlaybackPermissions.canToggleLoop(lockContext(it, player)) },
+        ) { sibling ->
+            if (sibling.loop == loop) return@mirrorToSibling false
+            sibling.loop = loop
+            TimelineManager.onLoopChanged(sibling)
+            true
+        }
     }
 
     /**
@@ -368,10 +377,39 @@ object VanillaDisplayActions {
         displayData: VanillaDisplayData,
         powered: Boolean,
     ) {
+        mirrorToSibling(
+            player, server, displayData, "power",
+            allowed = { PlaybackPermissions.canTogglePower(lockContext(it, player)) },
+        ) { sibling ->
+            if (sibling.powered == powered) return@mirrorToSibling false
+            sibling.powered = powered
+            true
+        }
+    }
+
+    /**
+     * Sync Groups (#149): applies a setting change to [displayData]'s linked sibling too, so a
+     * linked pair behaves as one display (each keeps its own name). [allowed] is the same
+     * permission check the player passed on [displayData]; when the sibling refuses it, the skip
+     * is logged instead of happening silently. [apply] returns `false` when nothing changed.
+     */
+    private fun mirrorToSibling(
+        player: ServerPlayer,
+        server: MinecraftServer,
+        displayData: VanillaDisplayData,
+        setting: String,
+        allowed: (VanillaDisplayData) -> Boolean,
+        apply: (VanillaDisplayData) -> Boolean,
+    ) {
         val sibling = displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData } ?: return
-        if (sibling.powered == powered) return
-        if (!PlaybackPermissions.canTogglePower(lockContext(sibling, player))) return
-        sibling.powered = powered
+        if (!allowed(sibling)) {
+            logger.info(
+                "Sync Group: ${player.name.string} changed $setting on display ${displayData.id}, " +
+                        "but may not change its linked display ${sibling.id}; left it as is."
+            )
+            return
+        }
+        if (!apply(sibling)) return
         ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(sibling) }
         VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(sibling, server), sibling)
     }
@@ -394,11 +432,20 @@ object VanillaDisplayActions {
         }
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
 
-        displayData.audioRange = AudioRange.clamp(range)
+        val clamped = AudioRange.clamp(range)
+        displayData.audioRange = clamped
         ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
 
         val receivers = DisplayManager.getReceivers(displayData, server)
         VanillaPacketUtil.sendDisplayInfo(receivers, displayData)
+        mirrorToSibling(
+            player, server, displayData, "audio range",
+            allowed = { PlaybackPermissions.canChangeAudioRange(lockContext(it, player)) },
+        ) { sibling ->
+            if (sibling.audioRange == clamped) return@mirrorToSibling false
+            sibling.audioRange = clamped
+            true
+        }
     }
 
     /**
@@ -470,6 +517,11 @@ object VanillaDisplayActions {
         displayData.powered = powered
         ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
         VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
+        mirrorToSibling(player, server, displayData, "power", allowed = { true }) { sibling ->
+            if (sibling.powered == powered) return@mirrorToSibling false
+            sibling.powered = powered
+            true
+        }
     }
 
     /**
@@ -484,6 +536,12 @@ object VanillaDisplayActions {
         ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
         TimelineManager.onLoopChanged(displayData)
         VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
+        mirrorToSibling(player, server, displayData, "loop", allowed = { true }) { sibling ->
+            if (sibling.loop == loop) return@mirrorToSibling false
+            sibling.loop = loop
+            TimelineManager.onLoopChanged(sibling)
+            true
+        }
     }
 
     /**
