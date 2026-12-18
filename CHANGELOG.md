@@ -31,10 +31,23 @@ Nothing is lost. On first start Nova Display moves its folders and keeps your se
 
 - The mod icon is now the official Nova Display logo
   ([#82](https://github.com/ArtelTroyard/nova-display/issues/82))
-- Redesigned display menu: a sidebar to jump between sections, settings grouped under headings
-  (Video, Audio, Queue, Sync, Permissions) as cards that show what each setting does right away
-  instead of on hover, an **Owner only** badge on owner settings, and a credits footer for the
+- Redesigned display menu with tabs: **Playback** (player, video search, Loop and Quality),
+  **Queue** (Up next list with Skip and remove), **Access & sync**, **Advanced**, **Owner** and
+  **Coming soon** (features planned for later releases). The search box sits at the end of the tab
+  row, settings show what they do when you hover their name, and a credits footer links the
   original Dream Displays. The **Moderation** tab is now called **Owner**
+  ([#122](https://github.com/ArtelTroyard/nova-display/issues/122),
+  [#125](https://github.com/ArtelTroyard/nova-display/issues/125),
+  [#128](https://github.com/ArtelTroyard/nova-display/issues/128),
+  [#131](https://github.com/ArtelTroyard/nova-display/issues/131))
+- Smaller icons on the menu's buttons ([#130](https://github.com/ArtelTroyard/nova-display/issues/130))
+- The menu footer says **1.0.1 Alpha** for this build
+  ([#129](https://github.com/ArtelTroyard/nova-display/issues/129))
+- The volume slider shows the volume as a number while you hover or drag it
+  ([#150](https://github.com/ArtelTroyard/nova-display/issues/150))
+- A private, removed, age-restricted, members-only or region-blocked YouTube video now says why it
+  can't play instead of showing a general error
+  ([#148](https://github.com/ArtelTroyard/nova-display/issues/148))
 
 ### Fixes
 
@@ -43,10 +56,19 @@ Nothing is lost. On first start Nova Display moves its folders and keeps your se
 - The Audio range setting now works with 3D audio set to Basic or Advanced: sound fades out near
   the edge of the range and stops beyond it
   ([#37](https://github.com/ArtelTroyard/nova-display/issues/37))
-- The display menu scrolls when its settings don't fit, so the **Up next** row no longer spills
-  past the bottom of the panel ([#41](https://github.com/ArtelTroyard/nova-display/issues/41))
-- Setting descriptions wrap inside the menu instead of running off the screen
-  ([#42](https://github.com/ArtelTroyard/nova-display/issues/42))
+- The **Up next** list has its own **Queue** tab, so it no longer spills past the bottom of the
+  menu ([#41](https://github.com/ArtelTroyard/nova-display/issues/41))
+- Video search is back on the **Playback** tab at every GUI scale
+  ([#136](https://github.com/ArtelTroyard/nova-display/issues/136))
+- The Admin screen's switches show as switches again instead of blank white boxes
+  ([#123](https://github.com/ArtelTroyard/nova-display/issues/123))
+- A YouTube stream that the video host keeps cutting short is retried in smaller pieces, and if
+  that keeps failing the video link is fetched again, instead of the video stalling and restarting
+  over and over. These failures are now logged as warnings
+  ([#147](https://github.com/ArtelTroyard/nova-display/issues/147))
+- A synced display playing a long video no longer freezes and keeps reopening the stream: repeated
+  time corrections back off, and seek-bar previews load one at a time
+  ([#139](https://github.com/ArtelTroyard/nova-display/issues/139))
 - A synced display starts a new video from the beginning, also when the same link is pasted
   again, instead of at the previous video's time
   ([#40](https://github.com/ArtelTroyard/nova-display/issues/40))
@@ -59,6 +81,18 @@ Nothing is lost. On first start Nova Display moves its folders and keeps your se
 
 ### Fixes
 
+- A display's queue moves on to the next video in Local mode too. Broadcast displays always loop,
+  so their queue only moves with **Skip** ([#124](https://github.com/ArtelTroyard/nova-display/issues/124))
+- Owners and Server Staff can change a Broadcast display's Access setting
+  ([#126](https://github.com/ArtelTroyard/nova-display/issues/126))
+- The **Everyone** access level is back
+  ([#140](https://github.com/ArtelTroyard/nova-display/issues/140))
+- A powered-off display stays off, without audio, after its video changes or it comes back into
+  view ([#127](https://github.com/ArtelTroyard/nova-display/issues/127))
+- The Admin screen always shows each display's owner by name
+  ([#101](https://github.com/ArtelTroyard/nova-display/issues/101))
+- Sync Groups also share Loop, Audio range and the Admin screen's Powered and Loop switches with
+  the linked display ([#149](https://github.com/ArtelTroyard/nova-display/issues/149))
 - Linked displays (Sync Groups) now follow pause, play, seek and power on/off, not only new
   videos ([#39](https://github.com/ArtelTroyard/nova-display/issues/39))
 - Owners and Server Staff can link displays in Broadcast mode
