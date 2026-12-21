@@ -6,4 +6,5 @@ package com.dreamdisplays.platform.client.render.screen.surface
 internal enum class ClipSlot {
     SUBTITLE,
     TRACK,
+    FAILED_LOAD,
 }

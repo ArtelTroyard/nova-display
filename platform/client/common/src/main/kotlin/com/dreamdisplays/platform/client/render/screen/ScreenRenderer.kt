@@ -9,6 +9,7 @@ import com.dreamdisplays.platform.client.render.screen.draw.DrawTarget
 import com.dreamdisplays.platform.client.render.screen.draw.ImmediateTarget
 import com.dreamdisplays.platform.client.render.screen.layer.LayerCanvas
 import com.dreamdisplays.platform.client.render.screen.layer.PictureLayer
+import com.dreamdisplays.platform.client.render.screen.layer.FailedLoadLayer
 import com.dreamdisplays.platform.client.render.screen.layer.PlaceholderLayer
 import com.dreamdisplays.platform.client.render.screen.layer.ScreenLayer
 import com.dreamdisplays.platform.client.render.screen.layer.SubtitleLayer
@@ -24,7 +25,7 @@ import net.minecraft.client.Camera
  * with one draw per render type.
  */
 object ScreenRenderer {
-    private val layers: List<ScreenLayer> = [PictureLayer, PlaceholderLayer, SubtitleLayer]
+    private val layers: List<ScreenLayer> = [PictureLayer, PlaceholderLayer, FailedLoadLayer, SubtitleLayer]
     private val visibility: List<VisibilityTest> = [FrustumTest, OcclusionTest]
     private val batch = QuadBatch()
     private val placement = ScreenPlacement()

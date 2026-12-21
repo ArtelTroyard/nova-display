@@ -34,6 +34,8 @@ Nothing is lost. On first start Nova Display moves its folders and keeps your se
 
 ### Improvements
 
+- A display whose video fails to load now says **Failed to load** on the screen, with the reason
+  and how to try again, instead of showing only a yellow bar on a blank screen
 - The mod icon is now the official Nova Display logo
   ([#82](https://github.com/ArtelTroyard/nova-display/issues/82))
 - Redesigned display menu with tabs: **Playback** (player, video search, Loop and Quality),

@@ -19,6 +19,8 @@
   "dreamdisplays.error.loadingerror.4": "Please do not enter YouTube Kids videos",
   "dreamdisplays.error.loadingerror.5": "because it's not possible due to limitations from YouTube.",
   "dreamdisplays.error.loadingerror.hint": "Try again, or close this menu, the display stays.",
+  "dreamdisplays.screen.failed": "Failed to load",
+  "dreamdisplays.screen.failed.hint": "Open the display's menu to try again",
   "dreamdisplays.error.kind.network": "Network error",
   "dreamdisplays.error.kind.decode": "Playback error",
   "dreamdisplays.error.kind.notfound": "Video not found",

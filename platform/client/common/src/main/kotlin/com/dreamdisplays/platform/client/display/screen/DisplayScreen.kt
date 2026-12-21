@@ -111,6 +111,9 @@ class DisplayScreen(
     private var subtitleOverlayCache: SubtitleOverlayTexture? = null
 
     @Transient
+    private var failedLoadOverlayCache: SubtitleOverlayTexture? = null
+
+    @Transient
     private var blockPos: BlockPos? = null
 
     private var viewerInRegion: Boolean = false
@@ -397,6 +400,8 @@ class DisplayScreen(
         previewFrameCache = null
         subtitleOverlayCache?.dispose()
         subtitleOverlayCache = null
+        failedLoadOverlayCache?.dispose()
+        failedLoadOverlayCache = null
 
         val mc = Minecraft.getInstance()
         val screen = Screens.currentScreen(mc)
@@ -997,6 +1002,12 @@ class DisplayScreen(
      */
     internal fun subtitleOverlayTexture(): SubtitleOverlayTexture =
         subtitleOverlayCache ?: SubtitleOverlayTexture().also { subtitleOverlayCache = it }
+
+    /**
+     * The "Failed to load" text drawn on the screen while its video has failed; same rasterizer as subtitles.
+     */
+    internal fun failedLoadOverlayTexture(): SubtitleOverlayTexture =
+        failedLoadOverlayCache ?: SubtitleOverlayTexture().also { failedLoadOverlayCache = it }
 
     /**
      * Re-attaches the popout sink chain to a freshly created [player].

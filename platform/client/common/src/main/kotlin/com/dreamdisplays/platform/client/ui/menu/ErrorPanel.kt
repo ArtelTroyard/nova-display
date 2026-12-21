@@ -95,7 +95,8 @@ class ErrorPanel(
         private const val BUTTON_GAP = 6
         private const val MAX_DETAIL_LINES = 3
 
-        private fun headlineKey(kind: MediaFailureKind?): String = when (kind) {
+        /** The lang key naming [kind] of failure; also used by the in-world "Failed to load" text. */
+        internal fun headlineKey(kind: MediaFailureKind?): String = when (kind) {
             MediaFailureKind.NETWORK -> ClientMessage.ERROR_KIND_NETWORK.key
             MediaFailureKind.DECODE -> ClientMessage.ERROR_KIND_DECODE.key
             MediaFailureKind.NOT_FOUND -> ClientMessage.ERROR_KIND_NOTFOUND.key
