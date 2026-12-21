@@ -76,6 +76,8 @@ enum class ClientMessage(val key: String) {
     ERROR_KIND_TIMEOUT("dreamdisplays.error.kind.timeout"),
     ERROR_KIND_UNKNOWN("dreamdisplays.error.kind.unknown"),
     ERROR_LOADINGERROR_HINT("dreamdisplays.error.loadingerror.hint"),
+    SCREEN_FAILED("dreamdisplays.screen.failed"),
+    SCREEN_FAILED_HINT("dreamdisplays.screen.failed.hint"),
     MESSAGE_OUTDATED_SERVER("dreamdisplays.message.outdated_server"),
     MODE_AUDIO_ADVANCED("dreamdisplays.mode.audio_advanced"),
     MODE_AUDIO_ENHANCED("dreamdisplays.mode.audio_enhanced"),

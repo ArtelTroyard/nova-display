@@ -111,6 +111,13 @@ class DisplayScreen(
     private var subtitleOverlayCache: SubtitleOverlayTexture? = null
 
     @Transient
+    private var failedLoadOverlayCache: SubtitleOverlayTexture? = null
+
+    /** When this display started waiting for its first frame (0 = not waiting); see [checkLoadTimeout]. */
+    private var loadWaitStartNanos = 0L
+    private var loadWaitLastTickNanos = 0L
+
+    @Transient
     private var blockPos: BlockPos? = null
 
     private var viewerInRegion: Boolean = false
@@ -397,6 +404,8 @@ class DisplayScreen(
         previewFrameCache = null
         subtitleOverlayCache?.dispose()
         subtitleOverlayCache = null
+        failedLoadOverlayCache?.dispose()
+        failedLoadOverlayCache = null
 
         val mc = Minecraft.getInstance()
         val screen = Screens.currentScreen(mc)
@@ -665,6 +674,7 @@ class DisplayScreen(
         val distance = getDistanceToScreen(pos)
         val maxRadius = maxAudibleRadius()
         mediaPlayer?.tick(distance, maxRadius)
+        checkLoadTimeout()
         restoreAudioTrackIfPending()
         restoreSubtitleTrackIfPending()
         publishStartedFlip()
@@ -695,6 +705,30 @@ class DisplayScreen(
                 environment = probed,
             ),
         )
+    }
+
+    /**
+     * Gives up on a video that never shows a picture: after [LOAD_TIMEOUT_NANOS] of loading (playing, powered,
+     * no frame yet) the player is stopped and the display shows "Failed to load" with a timeout reason, instead
+     * of the loading bar running forever. Paused time doesn't count, and a gap in ticks (out of range, world
+     * paused) restarts the wait rather than failing the moment ticks resume.
+     */
+    private fun checkLoadTimeout() {
+        val now = System.nanoTime()
+        val waiting = mediaPlayer != null && powered && !paused && !errored && !isVideoStarted
+        if (!waiting || now - loadWaitLastTickNanos > LOAD_WAIT_TICK_GAP_NANOS) loadWaitStartNanos = 0L
+        loadWaitLastTickNanos = now
+        if (!waiting) return
+        if (loadWaitStartNanos == 0L) {
+            loadWaitStartNanos = now
+            return
+        }
+        if (now - loadWaitStartNanos < LOAD_TIMEOUT_NANOS) return
+        loadWaitStartNanos = 0L
+        val seconds = LOAD_TIMEOUT_NANOS / 1_000_000_000L
+        logger.warn("Display {} showed no picture after {} s of loading {}; giving up.", uuid, seconds, videoUrl)
+        mediaError = DreamMediaException.Timeout("The video didn't start within $seconds seconds.")
+        media.shutdown()?.stop()
     }
 
     /**
@@ -999,6 +1033,12 @@ class DisplayScreen(
         subtitleOverlayCache ?: SubtitleOverlayTexture().also { subtitleOverlayCache = it }
 
     /**
+     * The "Failed to load" text drawn on the screen while its video has failed; same rasterizer as subtitles.
+     */
+    internal fun failedLoadOverlayTexture(): SubtitleOverlayTexture =
+        failedLoadOverlayCache ?: SubtitleOverlayTexture().also { failedLoadOverlayCache = it }
+
+    /**
      * Re-attaches the popout sink chain to a freshly created [player].
      */
     internal fun attachPopout(player: MediaPlayer) {
@@ -1181,6 +1221,12 @@ class DisplayScreen(
         private val logger = LoggerFactory.getLogger(javaClass)
 
         private val ERROR_RETRY_COOLDOWN = 15.seconds
+
+        /** How long a display may load without showing a picture before it counts as failed. */
+        private const val LOAD_TIMEOUT_NANOS = 60_000_000_000L
+
+        /** A longer gap between ticks than this restarts the load wait (the display wasn't ticking). */
+        private const val LOAD_WAIT_TICK_GAP_NANOS = 2_000_000_000L
 
         private const val DEFAULT_QUALITY = 1080
         private const val RESTORE_SEEK_TOLERANCE_NS = 250_000_000L
