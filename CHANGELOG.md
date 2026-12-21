@@ -36,6 +36,9 @@ Nothing is lost. On first start Nova Display moves its folders and keeps your se
 
 - A display whose video fails to load now says **Failed to load** on the screen, with the reason
   and how to try again, instead of showing only a yellow bar on a blank screen
+- A display that loads for a full minute without showing a picture now stops and counts as
+  **Failed to load** (Timed out), instead of showing the loading bar forever. Open its menu to try
+  again; paused time doesn't count
 - The mod icon is now the official Nova Display logo
   ([#82](https://github.com/ArtelTroyard/nova-display/issues/82))
 - Redesigned display menu with tabs: **Playback** (player, video search, Loop and Quality),
