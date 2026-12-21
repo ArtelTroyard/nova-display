@@ -5,7 +5,7 @@ Follow every task with its status, priority and target date on the
 [live server test](https://github.com/ArtelTroyard/nova-display/issues/32) on December 11, 2026.
 The fixes below come from that test and earlier reports.
 
-- **1.0.1**, the bug-fix patch: released Monday, December 14, 2026 as an **alpha build** (no live server test yet)
+- **1.0.1**, the bug-fix patch: first released Monday, December 14, 2026 as an **alpha build**; the current build is from Monday, December 21, 2026 (no live server test yet)
 - **1.0.2**, a follow-up patch: target Sunday, December 27, 2026
 - **1.1.0**, the next feature release, for players and server staff: each item has its own target date, from January to March 2027
 - **1.2.0**, a later feature release for bigger features that need a lot of testing: no dates yet
@@ -21,7 +21,7 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 | [#9](https://github.com/ArtelTroyard/nova-display/pull/9) | Added the AI disclosure to the README |
 | [#16](https://github.com/ArtelTroyard/nova-display/issues/16) | The tabbed display menu: four tabs, the queue list with Skip, and Remove sync |
 
-**In the live build: 1.0.1 Alpha** (December 15, 2026)
+**In the live build: 1.0.1 Alpha** (December 21, 2026)
 
 | Issue | What it fixes |
 |---|---|
@@ -34,15 +34,6 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 | [#39](https://github.com/ArtelTroyard/nova-display/issues/39) | Linked displays don't follow pause or power, and locked displays refuse a sync (fixed in 1.0.1) |
 | [#40](https://github.com/ArtelTroyard/nova-display/issues/40) | A synced display starts a new video at the previous video's time (fixed in 1.0.1) |
 | [#48](https://github.com/ArtelTroyard/nova-display/issues/48) | A second Sync Group sometimes doesn't stay in sync (a fix is in 1.0.1; it stays open until a live test confirms it) |
-
-1.0.1 also brought the redesigned display menu, the Nova Display branding pass ([#82](https://github.com/ArtelTroyard/nova-display/issues/82)) with the new logo, mod icon and page artwork, and the Paper 1.20.1 fix ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)).
-
-**Coming in the next 1.0.1 build** (to be packaged Monday, December 21, 2026)
-
-These fixes are merged but aren't in the live build yet. The issues that are still open stay open until the fix is checked in game.
-
-| Issue | What it fixes |
-|---|---|
 | [#122](https://github.com/ArtelTroyard/nova-display/issues/122) to [#131](https://github.com/ArtelTroyard/nova-display/issues/131) | The display menu doesn't match the renders, plus menu bugs: the Queue, Admin switches, Broadcast Access and powered-off displays playing audio |
 | [#41](https://github.com/ArtelTroyard/nova-display/issues/41) | The Up next row overflows the menu (it now has its own Queue tab; needs an in-game check) |
 | [#42](https://github.com/ArtelTroyard/nova-display/issues/42) | Long hover hints run off the screen (needs an in-game check, see [#137](https://github.com/ArtelTroyard/nova-display/issues/137)) |
@@ -54,6 +45,11 @@ These fixes are merged but aren't in the live build yet. The issues that are sti
 | [#148](https://github.com/ArtelTroyard/nova-display/issues/148) | Private or removed YouTube videos don't say why they can't play |
 | [#149](https://github.com/ArtelTroyard/nova-display/issues/149) | Sync Groups don't share Loop, Audio range or the Admin screen's switches |
 | [#150](https://github.com/ArtelTroyard/nova-display/issues/150) | The volume slider doesn't show its level as a number |
+| [#157](https://github.com/ArtelTroyard/nova-display/pull/157) | A display that fails to load now says **Failed to load** on screen, and a video that hasn't started after a minute counts as failed instead of loading forever |
+
+The December 21 build replaces the December 15 build. Issues marked "needs an in-game check" and fixes that still need a live test stay open until they are checked in game.
+
+1.0.1 also brought the redesigned display menu, the Nova Display branding pass ([#82](https://github.com/ArtelTroyard/nova-display/issues/82)) with the new logo, mod icon and page artwork, and the Paper 1.20.1 fix ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)).
 
 **Fixes for 1.0.2**
 
