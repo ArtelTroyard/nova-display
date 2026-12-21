@@ -1,6 +1,6 @@
 # Nova Display 1.0.1 (Alpha build)
 
-Released December 14, 2026 as an **alpha build**: it hasn't had a live server test yet. Back up
+Released December 21, 2026 as an **alpha build**: it hasn't had a live server test yet. Back up
 your world and server folders before updating, and report anything that breaks on the
 [issue tracker](https://github.com/ArtelTroyard/nova-display/issues).
 
@@ -24,6 +24,11 @@ Nothing is lost. On first start Nova Display moves its folders and keeps your se
   later release.
 - The Velocity proxy plugin id is now `novadisplay-proxy`; update the proxy together with the
   servers.
+- Access: 1.0.0 treated displays set to **Everyone** as **Server Staff**. Everyone is back in this
+  build ([#140](https://github.com/ArtelTroyard/nova-display/issues/140)), and displays that still
+  have their old setting return to it by themselves. A display that was changed while it showed
+  Server Staff keeps Server Staff, and its owner can't switch it back: server staff can set it to
+  Everyone again on the display menu's **Access & sync** tab.
 
 ## Client
 
