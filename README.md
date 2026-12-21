@@ -526,8 +526,9 @@ and the original Dream Displays project and contributors. Both are licensed unde
 
 The full list of credits is on the **[Credits](https://github.com/ArtelTroyard/nova-display/wiki/Credits)** wiki page.
 
-Internally the mod still uses the `dreamdisplays` id (permission nodes, data and config folders,
-network channels), so worlds and servers that ran Dream Displays keep working when they switch.
+Since 1.0.1 the mod uses its own `novadisplay` id for its data and config folders and permission
+nodes. It moves the old `dreamdisplays` folders over on first start and still honors the old
+permission nodes, so worlds and servers that ran Dream Displays keep working when they switch.
 
 Links for the original mod and its creator. Please don't report Nova Display bugs there, since
 those channels belong to the original project.

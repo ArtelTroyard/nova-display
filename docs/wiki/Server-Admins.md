@@ -47,9 +47,8 @@ max_queue_size = 25
 Left out, they default to the values above.
 
 Everything else in the file (selection tool, base block, size limits, permissions, custom media
-hosts, fullscreen broadcasts, storage) works as in Dream Displays; the original wiki's
-[Server admins](https://github.com/arnodoelinger/dreamdisplays/wiki/%C2%A74.-Server-admins) page
-describes those sections.
+hosts, fullscreen broadcasts, storage) is explained by the comments in the file itself. If
+something is unclear, ask in [Discussions](https://github.com/ArtelTroyard/nova-display/discussions).
 
 ## Paper and Folia
 
