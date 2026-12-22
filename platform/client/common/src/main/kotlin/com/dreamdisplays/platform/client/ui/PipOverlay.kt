@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.client.ui
 
 import com.dreamdisplays.platform.client.feature.pip.PipOverlays
+import com.dreamdisplays.platform.client.feature.popout.Popouts
 import com.dreamdisplays.platform.client.compat.render.texture.registerTexture
 import com.dreamdisplays.core.overlay.PipCorner
 import com.dreamdisplays.core.overlay.PipAnchor
@@ -422,7 +423,9 @@ class PipOverlay(
                 pressedInClose -> {
                     val s = buttonClickUiSound(1.0f)
                     Minecraft.getInstance().soundManager.play(s)
-                    displayScreen.deactivatePopout()
+                    // Through the popouts service, which also forgets the pin. Closing only the overlay
+                    // left it saved, so it opened again by itself when the display next loaded.
+                    Popouts.current.close(displayId)
                 }
 
                 pressedInBody -> if (interactive) DisplayMenu.open(displayScreen)

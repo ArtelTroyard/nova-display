@@ -53,6 +53,9 @@ There are no config or database changes.
 - Volume, mute, quality and brightness changed on one linked display also change on the other. They
   are still your own settings: other players keep theirs
   ([#149](https://github.com/ArtelTroyard/nova-display/issues/149))
+- A picture-in-picture video closed with its own X stays closed. It used to open again by itself
+  the next time its display loaded, for example when flying past it. One that was closed this way
+  before updating can still open one last time
 - **Quality** and **Loop** moved to the top of the **Playback** tab, next to the Preview title, so
   the tab no longer needs scrolling ([#141](https://github.com/ArtelTroyard/nova-display/issues/141))
 - The **Owner** tab has an **Unlink display** button while a display is linked
