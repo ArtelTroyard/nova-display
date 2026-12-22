@@ -41,6 +41,7 @@ import com.dreamdisplays.core.protocol.common.packets.*
 import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.core.watchparty.WatchPartyCommands
 import com.dreamdisplays.media.player.MediaPlayer
+import com.dreamdisplays.media.runtime.download.SourceLoader
 import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.acoustics.CLIENT_ACOUSTIC_PROBE_TUNING
 import com.dreamdisplays.platform.client.acoustics.CameraListener
@@ -700,12 +701,13 @@ class DisplayScreen(
     /**
      * Gives up on a video that never shows a picture: after [LOAD_TIMEOUT_NANOS] of loading (playing, powered,
      * no frame yet) the player is stopped and the display shows "Failed to load" with a timeout reason, instead
-     * of the loading bar running forever. Paused time doesn't count, and a gap in ticks (out of range, world
-     * paused) restarts the wait rather than failing the moment ticks resume.
+     * of the loading bar running forever. Paused time and tool downloads on the first launch don't count, and a gap
+     * in ticks (out of range, world paused) restarts the wait rather than failing the moment ticks resume.
      */
     private fun checkLoadTimeout() {
         val now = System.nanoTime()
-        val waiting = mediaPlayer != null && powered && !paused && !errored && !isVideoStarted
+        val waiting = mediaPlayer != null && powered && !paused && !errored && !isVideoStarted &&
+            !SourceLoader.isInstalling
         if (!waiting || now - loadWaitLastTickNanos > LOAD_WAIT_TICK_GAP_NANOS) loadWaitStartNanos = 0L
         loadWaitLastTickNanos = now
         if (!waiting) return
