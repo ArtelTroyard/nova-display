@@ -266,12 +266,14 @@ class SettingsCards(
         return UiText.wrap(font, line.string, maxW, MAX_WRAPPED_LINES).map { literalText(it).withStyle(line.style) }
     }
 
-    private companion object {
-        const val PAD = 6
-        const val BOX_PAD = 4
-        const val MAX_WRAPPED_LINES = 6
+    companion object {
+        private const val PAD = 6
+        private const val BOX_PAD = 4
+        private const val MAX_WRAPPED_LINES = 6
 
-        val TOOLS_ICON_SIZE = PixelIcon.TOOLS.size
-        val YELLOW: TextColor? = TextColor.fromLegacyFormat(ChatFormatting.YELLOW)
+        private val TOOLS_ICON_SIZE = PixelIcon.TOOLS.size
+
+        /** The color that marks a tooltip line as a warning. */
+        internal val YELLOW: TextColor? = TextColor.fromLegacyFormat(ChatFormatting.YELLOW)
     }
 }

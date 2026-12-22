@@ -28,7 +28,8 @@ class TimelineFollowerTest {
         override val isPaused = false
         override val isLive = false
         override val currentTimeNanos get() = positionMs * 1_000_000L
-        override val mediaPlayerDurationNanos = 36_000_000L * 1_000_000L
+        var durationMs = 36_000_000L
+        override val mediaPlayerDurationNanos get() = durationMs * 1_000_000L
         override fun markInitialTimelineReady() {}
         override fun primeTimelineStart(positionNanos: Long) {}
         override fun beginPlaybackPaused(desiredPaused: Boolean) {}
@@ -80,5 +81,43 @@ class TimelineFollowerTest {
     fun inSyncDisplayNeverSeeks() {
         val player = run(60) { serverMs -> serverMs + 200L }
         assertEquals(0, player.seeks.size)
+    }
+
+    /** A 10 s clip on loop whose every pass takes [passMs] because reopening it costs time. */
+    private fun runShortLoop(seconds: Int, passMs: Long, seekAtSecond: Int = -1): FakePlayer {
+        var now = 0L
+        val player = FakePlayer().also { it.durationMs = 10_000L }
+        val follower = TimelineFollower(player, tuning) { now }
+        var originMs = 0L // when the local pass that is playing started
+        var handled = 0
+        for (t in 0..seconds) {
+            now = 1_000_000_000L + t * 1_000_000_000L
+            val nowMs = t * 1_000L
+            while (nowMs - originMs >= passMs) originMs += passMs
+            player.positionMs = (nowMs - originMs).coerceAtMost(9_999L)
+            if (t % 5 != 0 && t != seekAtSecond) continue
+            val shift = if (seekAtSecond in 0..t) 4_000L else 0L
+            follower.apply((nowMs + shift) % 10_000L, serverTimeMs = 0L, paused = false, loop = true)
+            if (player.seeks.size > handled) {
+                handled = player.seeks.size
+                originMs = nowMs + 1_500L - player.seeks.last() // lands after the reopen
+            }
+        }
+        return player
+    }
+
+    @Test
+    fun shortLoopingClipIsNotRestartedOnEveryPass() {
+        // #1: a 10 s clip was sent back to about 2 s from about 7 s again and again.
+        val player = runShortLoop(120, passMs = 11_000L)
+        assertTrue(player.seeks.size <= 3, "corrected ${player.seeks.size} times: ${player.seeks}")
+    }
+
+    @Test
+    fun seekOnShortLoopingClipAppliesAtOnce() {
+        val still = runShortLoop(22, passMs = 10_000L)
+        val sought = runShortLoop(22, passMs = 10_000L, seekAtSecond = 22)
+        assertEquals(0, still.seeks.size)
+        assertEquals(1, sought.seeks.size)
     }
 }

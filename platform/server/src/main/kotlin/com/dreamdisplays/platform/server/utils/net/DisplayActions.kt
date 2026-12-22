@@ -481,6 +481,44 @@ object DisplayActions {
         runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
         DisplayManager.broadcastUpdate(displayData)
         TimelineManager.onModeChanged(displayData, positionMs)
+        mirrorModeToSibling(player, displayData)
+    }
+
+    /**
+     * Sync Groups (#149): gives a linked sibling [displayData]'s playback mode. A pair with two
+     * different modes looked linked but wasn't: a `BROADCAST` sibling ignores play / pause / seek.
+     */
+    private fun mirrorModeToSibling(player: Player, displayData: PaperDisplayData) {
+        val sibling = displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData } ?: return
+        val mode = displayData.mode
+        if (sibling.mode == mode) return
+        mirrorToSibling(
+            player, displayData, "playback mode",
+            allowed = { PlaybackPermissions.canSetMode(context(it, player)) && canAccessMode(player, mode) },
+        ) {
+            it.mode = mode
+            true
+        }
+        if (sibling.mode != mode) return
+        TimelineManager.onModeChanged(sibling)
+        TimelineManager.alignLinked(displayData, sibling)
+    }
+
+    /**
+     * Finishes linking [first] and [second] (their [PaperDisplayData.linkedTo] already set): switches
+     * both to `SYNCED`, the mode a Sync Group needs for play / pause / seek to reach both sides,
+     * saves and rebroadcasts them, and starts them from the same point (#48, #149). The modes are
+     * left alone when [player] may not use `SYNCED`. Shared by the menu and `/display link`.
+     */
+    fun startSyncGroup(player: Player, first: PaperDisplayData, second: PaperDisplayData) {
+        val pair = listOf(first, second)
+        val switched = if (canAccessMode(player, PlaybackMode.SYNCED)) pair.filter { it.mode != PlaybackMode.SYNCED } else emptyList()
+        switched.forEach { it.mode = PlaybackMode.SYNCED }
+        pair.forEach { display ->
+            runAsync { PaperServer.getInstance().storage.saveDisplay(display) }
+            DisplayManager.broadcastUpdate(display)
+        }
+        TimelineManager.startSyncGroup(first, second, switched)
     }
 
     /**
@@ -490,6 +528,8 @@ object DisplayActions {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
         if (!TimelineManager.onCommand(displayData, player.uniqueId, action, positionMs)) return
 
+        // Pairs linked before 1.0.1 may still have two different modes; put them right first.
+        mirrorModeToSibling(player, displayData)
         // Sync Groups: echo the applied intent to a linked sibling. onCommand still no-ops for a
         // sibling that isn't in SYNCED mode or that the player may not control.
         (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData })?.let { sibling ->
@@ -502,8 +542,8 @@ object DisplayActions {
 
     /**
      * Links [displayId] and [otherId] into a Sync Group: from now on, a video change or playback
-     * command (play / pause / seek / restart) applied to either echoes onto the other. Each display
-     * still keeps its own independent mode and timeline otherwise -- this is not a shared timeline.
+     * command (play / pause / seek / restart) applied to either echoes onto the other. The pair
+     * also shares one playback mode, see [startSyncGroup].
      * Requires [player] to be allowed to lock *both* displays, requires the two displays to be
      * physically adjacent (see [DisplayManager.areAdjacent]), requires neither is already linked to
      * something else, and -- unless [player] is staff -- counts against their
@@ -537,12 +577,7 @@ object DisplayActions {
 
         displayData.linkedTo = otherData.id
         otherData.linkedTo = displayData.id
-        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
-        runAsync { PaperServer.getInstance().storage.saveDisplay(otherData) }
-        DisplayManager.broadcastUpdate(displayData)
-        DisplayManager.broadcastUpdate(otherData)
-        // Start the new pair from the same point (#48).
-        TimelineManager.alignLinked(displayData, otherData)
+        startSyncGroup(player, displayData, otherData)
     }
 
     /**

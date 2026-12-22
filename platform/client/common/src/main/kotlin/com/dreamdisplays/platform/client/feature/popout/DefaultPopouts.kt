@@ -18,24 +18,22 @@ import com.dreamdisplays.shared.playback.FullscreenMode
  */
 class DefaultPopouts : AbstractPopouts() {
     override fun openWindow(displayId: DisplayId, config: WindowConfig): VideoFrameSink? {
-        screen(displayId)?.activateWindowMode()
+        unpinIfReplaced(displayId) { screen(displayId)?.activateWindowMode() }
         return null
     }
 
     override fun openPip(displayId: DisplayId): VideoFrameSink? {
         screen(displayId)?.activatePipMode()
-        pin(displayId, pinned = true)
+        if (isPipOpen(displayId)) pin(displayId, pinned = true)
         return null
     }
 
     override fun close(displayId: DisplayId) {
-        val wasPip = isPipOpen(displayId)
-        screen(displayId)?.deactivatePopout()
-        if (wasPip) pin(displayId, pinned = false)
+        unpinIfReplaced(displayId) { screen(displayId)?.deactivatePopout() }
     }
 
     override fun openFullscreen(displayId: DisplayId, mode: FullscreenMode) {
-        screen(displayId)?.activateFullscreenMode(mode)
+        unpinIfReplaced(displayId) { screen(displayId)?.activateFullscreenMode(mode) }
     }
 
     override fun closeFullscreen(displayId: DisplayId) {
@@ -54,6 +52,16 @@ class DefaultPopouts : AbstractPopouts() {
     override fun isPipOpen(displayId: DisplayId): Boolean = screen(displayId)?.displayMode is DisplayMode.Pip
 
     private fun screen(displayId: DisplayId) = LiveDisplays.current.screens[displayId.uuid]
+
+    /**
+     * Runs [change] and forgets the PiP pin if it closed the display's PiP overlay. A pin that
+     * outlives its overlay reopens it the next time the display loads.
+     */
+    private fun unpinIfReplaced(displayId: DisplayId, change: () -> Unit) {
+        val wasPip = isPipOpen(displayId)
+        change()
+        if (wasPip && !isPipOpen(displayId)) pin(displayId, pinned = false)
+    }
 
     private fun pin(displayId: DisplayId, pinned: Boolean) {
         Stores.settings.setPipOpen(displayId.uuid, pinned)

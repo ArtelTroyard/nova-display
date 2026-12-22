@@ -10,4 +10,10 @@ fun interface CacheInvalidator {
      * Invalidate cache.
      */
     fun invalidate(url: String)
+
+    /**
+     * Like [invalidate], for a [url] whose resolved streams the host cut off partway: the next
+     * resolve should also prefer a different source over the one that was cut off.
+     */
+    fun invalidateCutShort(url: String) = invalidate(url)
 }

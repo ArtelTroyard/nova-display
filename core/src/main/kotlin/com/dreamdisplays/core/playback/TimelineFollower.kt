@@ -27,6 +27,9 @@ class TimelineFollower(
     private var nextSeq = 0L
     private var pending: Pending? = null
 
+    /** The last packet acted on; where it says the timeline should be now tells a seek from a routine update. */
+    private var anchor: Pending? = null
+
     private data class Pending(
         val seq: Long,
         val targetMs: Long,
@@ -46,6 +49,7 @@ class TimelineFollower(
         awaitingLanding = false
         lastServerTimeMs = Long.MIN_VALUE
         pending = null
+        anchor = null
     }
 
     /**
@@ -106,6 +110,14 @@ class TimelineFollower(
             val driftMs = signedDrift(target - localMs, packet.loop, durationMs)
             // driftMs > 0 => player is behind the server; < 0 => player is ahead
 
+            // A short looping clip reopens its stream every time around, which costs about a second the
+            // server's timeline doesn't have, so it is always a bit off. Chasing that restarted a 10 s
+            // clip in the middle of nearly every pass (#1), so it is only pulled back in when well out
+            // of phase, and rarely. A real seek or a resume still applies at once.
+            val shortLoop = packet.loop && durationMs in 1..tuning.shortLoopMs &&
+                !packet.paused && !initialTimeline && !isJump(target, durationMs)
+            anchor = packet
+
             val sinceSeekMs = if (lastSeekNanos == 0L) Long.MAX_VALUE
             else (nanoTime() - lastSeekNanos) / 1_000_000L
             // Always honor the cooldown: re-seeking while a previous correction is still warming up is
@@ -116,17 +128,18 @@ class TimelineFollower(
             // previous one's position (#40, e.g. re-pasting the same link, which doesn't reload).
             val backoff = backoffSteps()
             if (!initialTimeline && !packet.paused &&
-                sinceSeekMs < tuning.seekCooldownMs * (1 + backoff)
+                sinceSeekMs < (if (shortLoop) tuning.shortLoopCooldownMs else tuning.seekCooldownMs * (1 + backoff))
             ) return@waitForMFInit
 
             if (awaitingLanding && !packet.paused) {
                 awaitingLanding = false
-                learnFromLanding(driftMs)
+                if (!shortLoop) learnFromLanding(driftMs)
             }
 
             val catchUpToleranceMs = (tuning.catchUpToleranceMs shl backoffSteps().coerceAtMost(tuning.maxBackoffShift))
                 .coerceAtMost(tuning.maxBackoffToleranceMs)
-            val needsSeek = driftMs > catchUpToleranceMs || -driftMs > tuning.aheadToleranceMs
+            val needsSeek = if (shortLoop) kotlin.math.abs(driftMs) > durationMs / SHORT_LOOP_DRIFT_DIVISOR
+            else driftMs > catchUpToleranceMs || -driftMs > tuning.aheadToleranceMs
             if (!needsSeek) {
                 if (!packet.paused) repeatStreak = 0
                 player.markInitialTimelineReady()
@@ -137,7 +150,7 @@ class TimelineFollower(
             // on the live point. Clamp shy of the end so we never seek past EOS (which would loop to 0).
             val catchUp = driftMs > 0 && !packet.paused
             val seekMs = if (catchUp) {
-                val lead = target + learnedLeadMs
+                val lead = target + if (shortLoop) tuning.seekLeadMs.coerceAtMost(durationMs / 4) else learnedLeadMs
                 wrap(
                     if (!packet.loop && durationMs > 0) lead.coerceAtMost(durationMs - tuning.endMarginMs) else lead,
                     packet.loop,
@@ -163,6 +176,13 @@ class TimelineFollower(
             player.markInitialTimelineReady()
             pending = null
         }
+    }
+
+    /** `true` when [target] isn't where the last packet said playback would be by now. */
+    private fun isJump(target: Long, durationMs: Long): Boolean {
+        val last = anchor ?: return true
+        val expected = wrap(projectTargetMs(last), last.loop, durationMs)
+        return kotlin.math.abs(signedDrift(target - expected, loop = true, durationMs)) > TIMELINE_JUMP_MS
     }
 
     private fun backoffSteps(): Int = maxOf(missStreak, repeatStreak - 1, 0)
@@ -200,6 +220,12 @@ class TimelineFollower(
 
         /** Caps the backoff at 8 extra cooldowns (about a minute at the client's 7 s cooldown). */
         const val MAX_REPEAT_STREAK = 9
+
+        /** How far off the last packet's prediction a target must be to count as a seek, not network jitter. */
+        const val TIMELINE_JUMP_MS = 1_000L
+
+        /** A short loop is left alone while it is within this fraction of its length of the server. */
+        const val SHORT_LOOP_DRIFT_DIVISOR = 3
 
         /** Log from the second correction in a row, so normal one-off corrections stay quiet. */
         const val WARN_REPEAT_STREAK = 2

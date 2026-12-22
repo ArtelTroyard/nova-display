@@ -80,6 +80,9 @@ class PreviewSection(
     // survive closing and reopening the menu instead of needing a fresh push before showing anything.
     private val yuvPreview: PreviewFrameTexture = ds.previewFrameTexture()
     private val ambientSampler = AmbientFrameSampler(ds)
+    /** The settings shown at the right of the header row, left to right (Quality and Loop). */
+    var headerRows: List<SettingsSection.Row> = emptyList()
+
     private var frameSinkAttached = false
     private var lastVideoUrl: String? = null
 
@@ -93,16 +96,19 @@ class PreviewSection(
     companion object {
         private const val THUMBNAIL_RATIO = 16f / 9f
         private const val VOLUME_W = 76
+
+        /** Height of the header row, down to where the video starts: the title, Quality and Loop. */
+        const val HEADER_H = 5 + UiTheme.ROW_H + 5
     }
 
     /**
      * Draws the panel content into [panel] and lays out the controls row along its bottom edge.
      */
     fun render(g: GuiGraphicsCompat, panel: UiRect, mouseX: Int, mouseY: Int) {
-        val font = Minecraft.getInstance().font
+        drawHeader(g, panel)
         val btn = UiTheme.CONTROL_BUTTON
         val innerX = panel.x + UiTheme.PANEL_PADDING_X
-        val innerY = panel.y + UiTheme.PANEL_PADDING_Y + font.lineHeight + 6
+        val innerY = panel.y + HEADER_H
         val innerW = panel.w - UiTheme.PANEL_PADDING_X * 2
 
         val controlsRowY = panel.bottom - UiTheme.PANEL_PADDING_Y - btn
@@ -158,6 +164,37 @@ class PreviewSection(
         if (audioPresence > 0.01f) audioTrackDropdown.draw(g, audioBtnFinalCenterX, controlsRowY, mouseX, mouseY)
         val subtitleBtnFinalCenterX = subtitleSlotRight - btn / 2
         if (subtitlePresence > 0.01f) subtitleDropdown.draw(g, subtitleBtnFinalCenterX, controlsRowY, mouseX, mouseY)
+    }
+
+    /**
+     * The row above the video: the panel's title on the left, [headerRows] on the right. They sit
+     * here instead of in cards under the search strip, so the tab fits without scrolling (#141).
+     */
+    private fun drawHeader(g: GuiGraphicsCompat, panel: UiRect) {
+        val font = Minecraft.getInstance().font
+        val y = panel.y + (HEADER_H - UiTheme.ROW_H) / 2
+        val textY = y + (UiTheme.ROW_H - font.lineHeight) / 2
+        val left = panel.x + UiTheme.PANEL_PADDING_X
+        var x = panel.right - UiTheme.PANEL_PADDING_X
+        for (row in headerRows.asReversed()) {
+            row.reset.place(UiRect(x - UiTheme.RESET_W, y, UiTheme.RESET_W, UiTheme.ROW_H))
+            x -= UiTheme.RESET_W + 4
+            // An on / off button only needs its icon; a slider needs room to be dragged.
+            val controlW = if (row.control is IconButton) UiTheme.CONTROL_BUTTON else UiTheme.CONTROL_W
+            row.control.place(UiRect(x - controlW, y, controlW, UiTheme.ROW_H))
+            x -= controlW + 6
+            val label = translatableText(row.labelKey).string
+            val labelW = font.width(label)
+            // Yellow marks a warning in the tooltip, as the cards' own warning line did.
+            val warned = row.tooltip().any { it.style.color == SettingsCards.YELLOW }
+            g.drawText(font, label, x - labelW, textY, if (warned) UiTheme.TEXT_WARNING else UiTheme.TEXT_PRIMARY, false)
+            row.labelHover = UiRect(x - labelW, textY, labelW, font.lineHeight)
+            x -= labelW + 14
+        }
+        g.drawText(
+            font, UiText.trim(font, ClientMessage.UI_PREVIEW.component().string, (x - left).coerceAtLeast(0)),
+            left, textY, UiTheme.TEXT_PRIMARY, false,
+        )
     }
 
     private fun drawVideoArea(g: GuiGraphicsCompat, x: Int, y: Int, w: Int, h: Int) {

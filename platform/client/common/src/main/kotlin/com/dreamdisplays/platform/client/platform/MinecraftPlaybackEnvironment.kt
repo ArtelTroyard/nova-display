@@ -36,11 +36,18 @@ object MinecraftPlaybackEnvironment : PlaybackEnvironment {
 
     override val uploaderFactory: FrameUploaderFactory = FrameUploaderFactory { GpuFrameUploader() as FrameUploader }
 
-    override val cacheInvalidator: CacheInvalidator = CacheInvalidator { url ->
-        NewPipeResolver.invalidate(url)
-        YtDlp.invalidateCache(url)
-        Platforms.invalidate(url)
-        DirectStreamResolver.invalidate(url)
+    override val cacheInvalidator: CacheInvalidator = object : CacheInvalidator {
+        override fun invalidate(url: String) {
+            NewPipeResolver.invalidate(url)
+            YtDlp.invalidateCache(url)
+            Platforms.invalidate(url)
+            DirectStreamResolver.invalidate(url)
+        }
+
+        override fun invalidateCutShort(url: String) {
+            NewPipeResolver.markCutShort(url)
+            invalidate(url)
+        }
     }
 
     override fun resolverChain(): MediaResolverRegistry = DreamServices.registry.get(CoreServices.RESOLVER_REGISTRY)

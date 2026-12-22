@@ -196,6 +196,16 @@ class MediaPlayer(
         private const val REPEATED_STALL_WINDOW_NS = 90_000_000_000L
         private val STALL_RERESOLVE_BACKOFF_MS = longArrayOf(0L, 2_000L, 5_000L, 15_000L, 30_000L)
         private const val MAX_STALL_RERESOLVES = 6
+        private const val MAX_CUT_RERESOLVES = 3
+        private const val CUT_SHORT_MIN_REMAINING_NS = 10_000_000_000L
+
+        /**
+         * `true` when playback stopping at [positionNanos] of [durationNanos] can't be the real end:
+         * more than 10 s, and more than a tenth of the video, is still missing.
+         */
+        internal fun isCutShort(positionNanos: Long, durationNanos: Long): Boolean =
+            durationNanos > 0L && durationNanos - positionNanos > maxOf(CUT_SHORT_MIN_REMAINING_NS, durationNanos / 10)
+
         private const val AUDIO_EOS_NEAR_END_GUARD_NS = 3_000_000_000L
         private const val LIVE_STALL_THRESHOLD_MS = 45_000L
         private const val VOD_STALL_THRESHOLD_MS = 15_000L
@@ -823,6 +833,13 @@ class MediaPlayer(
             return@onControl
         }
 
+        if (endedEarly()) {
+            handleSessionStall(
+                "the video ended at ${ms(clock.currentTime())} of ${ms(durationHintNanos)} ms", forceReResolve = true,
+            )
+            return@onControl
+        }
+
         val decision = retryPolicy.evaluate(stderr, normalEos, liveStream)
         if (decision != null) {
             scheduleRetry(decision.invalidateCache)
@@ -845,6 +862,17 @@ class MediaPlayer(
         }
         lifecycle = PlayerState.Error
         host.mediaError = DreamMediaException.Decode("Unrecoverable stream failure", isFatal = true)
+    }
+
+    /**
+     * `true` when a YouTube video on demand stopped well short of its known length. `FFmpeg` exits
+     * normally on a stream the host cut off, so without this a cut looked like the end: a looping
+     * video started over about a minute in, and a queue skipped ahead (#147).
+     */
+    private fun endedEarly(): Boolean {
+        if (liveStream || !clock.isRunning) return false
+        val url = streams?.currentVideo?.url ?: return false
+        return GoogleVideoRangeProxy.isGoogleVideo(url) && isCutShort(clock.currentTime(), durationHintNanos)
     }
 
     private fun restartFromBeginning() {
@@ -874,6 +902,8 @@ class MediaPlayer(
             env.cacheInvalidator.invalidate(url)
             forgetResolvedStreamUrls()
         }
+        // Pick up where the picture stopped instead of at the position this player first started from.
+        if (!liveStream && clock.isRunning) primedStartPositionNanos = clock.currentTime()
         lifecycle = PlayerState.Restarting
         RETRY_SCHEDULER.schedule({ dispatchInitialize() }, delayMs, TimeUnit.MILLISECONDS)
     }
@@ -969,18 +999,25 @@ class MediaPlayer(
                 else -> "Stream cut short"
             }
             val attempt = ++stallReResolves
-            if (attempt > MAX_STALL_RERESOLVES) {
-                logger.error("$debugLabel $kind ($reason); giving up after $MAX_STALL_RERESOLVES re-resolves.")
+            // A refusal is final for that URL, so once a second source is cut off too, waiting won't help.
+            val limit = if (forceReResolve) MAX_CUT_RERESOLVES else MAX_STALL_RERESOLVES
+            if (attempt > limit) {
+                logger.error("$debugLabel $kind ($reason); giving up after $limit re-resolves.")
+                stopSession()
                 lifecycle = PlayerState.Error
-                host.mediaError = DreamMediaException.Decode("Stream keeps stalling", isFatal = true)
+                host.mediaError = if (forceReResolve) {
+                    DreamMediaException.Network("YouTube stopped sending this video partway through. Try again later.", isFatal = true)
+                } else {
+                    DreamMediaException.Decode("Stream keeps stalling", isFatal = true)
+                }
                 return@onControl
             }
             val delayMs = STALL_RERESOLVE_BACKOFF_MS[(attempt - 1).coerceAtMost(STALL_RERESOLVE_BACKOFF_MS.lastIndex)]
             logger.warn(
                 "$debugLabel $kind ($reason); invalidating cached URLs and re-resolving " +
-                        "($attempt/$MAX_STALL_RERESOLVES, in $delayMs ms)."
+                        "($attempt/$limit, in $delayMs ms)."
             )
-            env.cacheInvalidator.invalidate(url)
+            if (forceReResolve) env.cacheInvalidator.invalidateCutShort(url) else env.cacheInvalidator.invalidate(url)
             forgetResolvedStreamUrls()
             primedStartPositionNanos = if (liveStream) 0L else clock.currentTime()
             lifecycle = PlayerState.Restarting

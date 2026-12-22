@@ -13,4 +13,8 @@ data class TimelineTuning(
     val maxBackoffShift: Int,
     val maxBackoffToleranceMs: Long,
     val endMarginMs: Long,
+    /** Looping videos up to this long are only re-aligned rarely; see [shortLoopCooldownMs]. */
+    val shortLoopMs: Long = 30_000L,
+    /** Least time between two corrections of a short looping video that is merely drifting. */
+    val shortLoopCooldownMs: Long = 60_000L,
 )

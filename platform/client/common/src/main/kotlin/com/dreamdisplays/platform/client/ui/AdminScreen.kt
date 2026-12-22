@@ -121,9 +121,17 @@ class AdminScreen private constructor(
             delete = addUi(IconButton(
                 icon = { IconButton.modIcon("delete") },
                 sprites = IconButton.RED_SPRITES,
-            ) { send(AdminDeleteDisplay(d.id)) }),
+            ) {
+                confirmDelete(d.linked, onCancel = ::reopen) {
+                    reopen()
+                    send(AdminDeleteDisplay(d.id))
+                }
+            }),
         )
     }
+
+    /** Back to the same listing. A new screen, because this one's widgets are only added once. */
+    private fun reopen() = Screens.setScreen(Minecraft.getInstance(), AdminScreen(displays))
 
     private val enableAllButton = addUi(
         TextButton(ClientMessage.UI_ADMIN_ENABLE_ALL) { send(AdminSetAllPowered(true)) }

@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.services.youtube.YoutubeJavaScriptPlayerManager
 import org.slf4j.LoggerFactory
+import java.util.concurrent.TimeUnit
 
 /**
  * In-process YouTube stream resolver backed by `NewPipeExtractor`; fast path before `yt-dlp`
@@ -37,6 +38,7 @@ object NewPipeResolver : MediaResolverService {
     private const val LIVE_TTL_NANOS = 60_000_000_000L
     private const val NEGATIVE_TTL_NANOS = 20_000_000_000L
     private const val MAX_CACHE_ENTRIES = 256
+    private const val CUT_SHORT_TTL_MINUTES = 60L
     private val cache: Cache<String, CacheEntry> = Caffeine.newBuilder()
         .maximumSize(MAX_CACHE_ENTRIES.toLong())
         .expireAfter(object : Expiry<String, CacheEntry> {
@@ -59,6 +61,13 @@ object NewPipeResolver : MediaResolverService {
         })
         .build()
 
+    /** Videos playback was cut off on although the probe passed; NewPipe steps aside for these. */
+    private val cutShort: Cache<String, Boolean> = Caffeine.newBuilder()
+        .maximumSize(MAX_CACHE_ENTRIES.toLong())
+        .expireAfterWrite(CUT_SHORT_TTL_MINUTES, TimeUnit.MINUTES)
+        .build()
+    private val cutShortProbe = YtCutShortProbe()
+
     override val priority: Int = 10
 
     override fun canResolve(source: MediaSource): Boolean = source is MediaSource.YouTube
@@ -71,6 +80,7 @@ object NewPipeResolver : MediaResolverService {
         val resolved = resolveCached(url, overlapFallback = true)
             ?: throw YtUnavailability.verdictFor(url)
                 ?: IllegalStateException("NewPipe could not resolve $url; deferring to yt-dlp")
+        if (isCutShort(url)) throw IllegalStateException("YouTube cuts NewPipe's streams for $url short; deferring to yt-dlp")
         // YouTube often exposes only the muxed 360p track to this client (adaptive tracks are
         // SABR / DASH-only); failing here lets the resolver chain fall through to yt-dlp, which
         // still gets the full quality ladder.
@@ -100,6 +110,21 @@ object NewPipeResolver : MediaResolverService {
      */
     fun invalidate(url: String) {
         cache.invalidate(YouTubeUrls.extractVideoId(url) ?: url)
+    }
+
+    /**
+     * Records that playback of [url] was cut off partway, so the next resolves use `yt-dlp`'s streams.
+     */
+    fun markCutShort(url: String) {
+        cutShort.put(YouTubeUrls.extractVideoId(url) ?: url, true)
+    }
+
+    /**
+     * `true` when YouTube is known to serve only the start of the streams this resolver found for [url].
+     */
+    internal fun isCutShort(url: String): Boolean {
+        val key = YouTubeUrls.extractVideoId(url) ?: url
+        return cutShort.getIfPresent(key) != null || cache.getIfPresent(key)?.cutShort == true
     }
 
     /**
@@ -163,7 +188,7 @@ object NewPipeResolver : MediaResolverService {
         if (!initialized.value) return false
         val url = source.toResolvableUrl() ?: return false
         val resolved = runCatching { resolveCached(url, overlapFallback = true) }.getOrNull() ?: return false
-        return resolved.isLive || YtStreams.offersQualityLadder(resolved.streams)
+        return resolved.isLive || (YtStreams.offersQualityLadder(resolved.streams) && !isCutShort(url))
     }
 
     private fun resolveCached(url: String, overlapFallback: Boolean = false): NewPipeResolved? {
@@ -174,7 +199,9 @@ object NewPipeResolver : MediaResolverService {
         }
         return cache.get(key) {
             val resolved = NewPipeStreamExtraction.extract(url)
-            val laddered = resolved != null && YtStreams.offersQualityLadder(resolved.streams)
+            val ladder = resolved != null && YtStreams.offersQualityLadder(resolved.streams)
+            val cut = ladder && !resolved.isLive && cutShortProbe.withoutCutShort(resolved.streams).size < resolved.streams.size
+            val laddered = ladder && !cut
             val ttl = when {
                 resolved == null -> NEGATIVE_TTL_NANOS
                 resolved.isLive -> LIVE_TTL_NANOS
@@ -182,9 +209,9 @@ object NewPipeResolver : MediaResolverService {
                 else -> PARTIAL_TTL_NANOS
             }
             if (resolved == null || !resolved.isLive) NewPipeLadderTracker.recordLadderOutcome(laddered)
-            CacheEntry(value = resolved, ttlNanos = ttl)
+            CacheEntry(value = resolved, ttlNanos = ttl, cutShort = cut)
         }.value
     }
 
-    private class CacheEntry(val value: NewPipeResolved?, val ttlNanos: Long)
+    private class CacheEntry(val value: NewPipeResolved?, val ttlNanos: Long, val cutShort: Boolean)
 }

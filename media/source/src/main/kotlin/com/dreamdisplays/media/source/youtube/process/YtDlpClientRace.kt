@@ -1,6 +1,8 @@
 package com.dreamdisplays.media.source.youtube.process
 
 import com.dreamdisplays.media.runtime.system.Processes
+import com.dreamdisplays.media.source.youtube.YtCutShortProbe
+import com.dreamdisplays.media.source.youtube.YtUnavailability
 import com.dreamdisplays.media.source.youtube.binary.YtDlpBinary
 import com.dreamdisplays.media.source.youtube.binary.YtDlpJsRuntime
 import com.dreamdisplays.media.source.youtube.binary.YtDlpOutputParser
@@ -36,13 +38,19 @@ class YtDlpClientRace(private val cookies: YtCookieManager) {
          */
         const val FETCH_TIMEOUT_SECONDS: Long = 25L
 
-        private const val PRIMARY_CLIENT = "visionos"
-        private val FALLBACK_CLIENTS: List<String?> = ["android_vr", "ios", "tv", "android"]
+        /**
+         * yt-dlp's own first choice since Dec 2026; [com.dreamdisplays.media.source.youtube.NewPipeResolver]
+         * already signs in as `visionos`, so by the time yt-dlp is asked that one has usually failed.
+         */
+        private const val PRIMARY_CLIENT = "tv_samsung"
+        private val FALLBACK_CLIENTS: List<String?> = ["visionos", "web_embedded", "tv", "ios"]
     }
 
+    private val cutShortProbe = YtCutShortProbe()
+
     /**
-     * Resolves [videoUrl] via `yt-dlp`. Tries [PRIMARY_CLIENT] alone first (one request, fast, the only client that
-     * isn't PO-token gated), then races [FALLBACK_CLIENTS] in parallel if that fails. [onProcess] receives every
+     * Resolves [videoUrl] via `yt-dlp`. Tries [PRIMARY_CLIENT] alone first (one request, no PO token
+     * needed), then races [FALLBACK_CLIENTS] in parallel if that fails. [onProcess] receives every
      * spawned subprocess so the caller can kill stragglers once it no longer needs this branch.
      */
     suspend fun resolve(videoUrl: String, onProcess: (Process) -> Unit): List<YtStream>? {
@@ -57,6 +65,7 @@ class YtDlpClientRace(private val cookies: YtCookieManager) {
         runCatching {
             runClientFetch(videoUrl, client, onProcess)
         }.onFailure { e ->
+            YtUnavailability.recordMessage(videoUrl, e.message)
             logger.debug("yt-dlp client {} failed for {}: {}.", client ?: "cookies", videoUrl, e.message?.take(200))
         }.getOrNull()
 
@@ -87,6 +96,7 @@ class YtDlpClientRace(private val cookies: YtCookieManager) {
                             }
                         }.onFailure { e ->
                             if (e is CancellationException) throw e
+                            YtUnavailability.recordMessage(videoUrl, e.message)
                             logger.debug(
                                 "yt-dlp client {} failed for {}: {}",
                                 client ?: "cookies",
@@ -177,6 +187,7 @@ class YtDlpClientRace(private val cookies: YtCookieManager) {
         if (process.exitValue() != 0) {
             throw IOException("Exited with code ${process.exitValue()}: ${stderr.toString().trim()}.")
         }
-        return YtDlpOutputParser.parseFormats(stdout.toString())
+        // Streams YouTube would cut off after the first minute count as not found, so another client gets a turn.
+        return cutShortProbe.withoutCutShort(YtDlpOutputParser.parseFormats(stdout.toString()))
     }
 }

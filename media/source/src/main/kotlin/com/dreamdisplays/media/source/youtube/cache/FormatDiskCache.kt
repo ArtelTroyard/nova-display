@@ -31,7 +31,7 @@ object FormatDiskCache {
     const val LIVE_TTL_MS = 5L * 60L * 1_000L
     const val PARTIAL_TTL_MS = 15L * 60L * 1_000L
 
-    private const val SCHEMA_VERSION = 4
+    private const val SCHEMA_VERSION = 5
 
     /**
      * Reads the cached streams for [videoUrl] from disk; returns `null` if absent,
