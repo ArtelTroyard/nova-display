@@ -201,8 +201,8 @@ class DisplayMenu private constructor(
         audio3d = addUi(
             ModeSlider(
                 modes = AUDIO_3D_MODES,
-                initial = ClientState.current.config.audioAcoustics,
-                current = { ClientState.current.config.audioAcoustics },
+                initial = audio3dMode(),
+                current = ::audio3dMode,
                 enabledFor = { true },
                 label = { translatableText(audio3dModeLabel(it)) },
             ) { quality ->
@@ -276,7 +276,7 @@ class DisplayMenu private constructor(
             ClientState.current.config.save()
             DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.setGlobalQuality(AUDIO_3D_DEFAULT)
         })
-        audio3dReset.enabledWhen = { ClientState.current.config.audioAcoustics != AUDIO_3D_DEFAULT }
+        audio3dReset.enabledWhen = { audio3dMode() != AUDIO_3D_DEFAULT }
         audio3dReset.visibleWhen = notErrored
 
         val syncReset = addUi(IconButton.resetGlyph {
@@ -629,11 +629,10 @@ class DisplayMenu private constructor(
                     tooltipBody(ClientMessage.BUTTON_AUDIO3D_TOOLTIP_2.key),
                     literalText(""),
                     tooltipModeBullet(ClientMessage.MODE_AUDIO_OFF.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_3.key),
-                    tooltipModeBullet(ClientMessage.MODE_AUDIO_ENHANCED.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_4.key),
-                    tooltipModeBullet(ClientMessage.MODE_AUDIO_ADVANCED.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_5.key),
+                    tooltipModeBullet(ClientMessage.MODE_AUDIO_ON.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_4.key),
                     literalText(""),
                     tooltipValue(
-                        ClientMessage.BUTTON_AUDIO3D_TOOLTIP_6.key,
+                        ClientMessage.BUTTON_AUDIO3D_TOOLTIP_5.key,
                         translatableText(audio3dModeLabel(audio3d.mode)),
                     ),
                 ]
@@ -1391,14 +1390,16 @@ class DisplayMenu private constructor(
             PlaybackMode.BROADCAST -> ClientMessage.MODE_BROADCAST.key
         }
 
-        private val AUDIO_3D_MODES = [AcousticQuality.OFF, AcousticQuality.ADVANCED, AcousticQuality.ULTRA]
+        // ULTRA behaves exactly like ADVANCED so far, so the menu only offers off and on (#163, #169).
+        private val AUDIO_3D_MODES = [AcousticQuality.OFF, AcousticQuality.ADVANCED]
         private val AUDIO_3D_DEFAULT = AcousticQuality.ADVANCED
 
-        private fun audio3dModeLabel(quality: AcousticQuality): String = when (quality) {
-            AcousticQuality.OFF -> ClientMessage.MODE_AUDIO_OFF.key
-            AcousticQuality.ULTRA -> ClientMessage.MODE_AUDIO_ADVANCED.key
-            else -> ClientMessage.MODE_AUDIO_ENHANCED.key
-        }
+        /** The menu's view of the saved setting: any level other than off, such as an earlier ULTRA, counts as on. */
+        private fun audio3dMode(): AcousticQuality =
+            if (ClientState.current.config.audioAcoustics == AcousticQuality.OFF) AcousticQuality.OFF else AcousticQuality.ADVANCED
+
+        private fun audio3dModeLabel(quality: AcousticQuality): String =
+            if (quality == AcousticQuality.OFF) ClientMessage.MODE_AUDIO_OFF.key else ClientMessage.MODE_AUDIO_ON.key
 
         /** Rows shown on the Access & sync tab. */
         private val ACCESS_TAB_ROWS = setOf(ClientMessage.BUTTON_SYNCHRONIZATION.key, ClientMessage.BUTTON_ACCESS.key)
