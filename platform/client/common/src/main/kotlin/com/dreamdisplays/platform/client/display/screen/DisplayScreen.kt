@@ -95,8 +95,6 @@ class DisplayScreen(
 ) {
     private var clientUrlOverride: Boolean = false
 
-    @Volatile
-
     private val media = ScreenMedia(this)
     private val popoutManager = ScreenPopout(this)
     private val textureResource = DisplayTextureResource(uuid)
@@ -1211,7 +1209,6 @@ class DisplayScreen(
 
     companion object {
         private val logger = LoggerFactory.getLogger(javaClass)
-
 
         /** How long a display may load without showing a picture before it counts as failed. */
         private const val LOAD_TIMEOUT_NANOS = 60_000_000_000L
