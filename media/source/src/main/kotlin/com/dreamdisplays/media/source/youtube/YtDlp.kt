@@ -167,7 +167,7 @@ object YtDlp {
             .getOrElse { [] }
 
         if (YtStreams.usable(viaNewPipe) && YtStreams.offersQualityLadder(viaNewPipe) &&
-            viaNewPipe.none { it.isLive }
+            viaNewPipe.none { it.isLive } && !NewPipeResolver.isCutShort(videoUrl)
         ) {
             abandonYtDlp()
             return viaNewPipe
@@ -189,6 +189,7 @@ object YtDlp {
 
         return when {
             YtStreams.usable(viaYtDlp) && YtStreams.offersQualityLadder(viaYtDlp) -> viaYtDlp
+            YtStreams.usable(viaYtDlp) && NewPipeResolver.isCutShort(videoUrl) -> viaYtDlp
             viaNewPipe.isNotEmpty() -> {
                 logger.warn(
                     "yt-dlp only produced a non-ladder fallback-client result for $videoUrl " +

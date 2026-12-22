@@ -65,8 +65,8 @@ interface DisplayData {
     /**
      * The display it is linked to for Sync Groups, or `null` when unlinked. Always mutual: when
      * this is set, the other display's [linkedTo] points back here. Playing, pausing, seeking, or
-     * changing the video on either display echoes the same action to its sibling -- each keeps its
-     * own independent mode/timeline otherwise, this is not a shared timeline. Displays may only be
+     * changing the video or the playback mode on either display does the same to its sibling. Each
+     * still has its own timeline, kept aligned with the other's. Displays may only be
      * linked while physically adjacent (see `DisplayManager.areAdjacent`), which is what keeps a
      * group capped at two.
      */

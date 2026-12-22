@@ -28,6 +28,7 @@ import com.dreamdisplays.media.source.youtube.cache.VideoMetadataCache
 import com.dreamdisplays.media.source.youtube.cache.VideoTitleCache
 import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.compat.minecraft.input.MouseButtons
+import com.dreamdisplays.platform.client.display.registry.LiveDisplays
 import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.platform.client.runtime.ClientState
 import com.dreamdisplays.core.popout.PopoutManager
@@ -37,6 +38,7 @@ import com.dreamdisplays.platform.client.ui.kit.UiScreenBase
 import com.dreamdisplays.platform.client.ui.kit.UiText
 import com.dreamdisplays.platform.client.ui.kit.UiWidget
 import com.dreamdisplays.platform.client.ui.kit.drawPanel
+import com.dreamdisplays.platform.client.ui.kit.drawPanelSprite
 import com.dreamdisplays.platform.client.ui.kit.fillVGradient
 import com.dreamdisplays.util.GeneralUtil
 import com.dreamdisplays.platform.client.ui.menu.*
@@ -393,8 +395,15 @@ class DisplayMenu private constructor(
                 icon = { IconButton.modIcon("delete") },
                 sprites = IconButton.RED_SPRITES,
             ) {
-                displays.delete(displayId)
-                onClose()
+                val backToMenu = {
+                    // The display can be removed by someone else while the question is open.
+                    val stillThere = LiveDisplays.current.screens[ds.uuid] === ds
+                    Screens.setScreen(Minecraft.getInstance(), if (stillThere) this else null)
+                }
+                confirmDelete(ds.linkedTo != null, onCancel = backToMenu) {
+                    displays.delete(displayId)
+                    Screens.setScreen(Minecraft.getInstance(), null)
+                }
             })
         deleteButton.enabledWhen = { ds.owner || ds.isAdmin }
         // Placed by the Moderation tab, or by the error panel when the display has failed.
@@ -451,6 +460,14 @@ class DisplayMenu private constructor(
             })
         unlinkButton.enabledWhen = { ds.canLinkHere }
         unlinkButton.visibleWhen = { queueControls() && ds.linkedTo != null }
+        // The same action again on the Owner tab, next to Delete, where owners look for it.
+        val ownerUnlinkButton = addUi(
+            IconButton(icon = { IconButton.modIcon("cross") }, sprites = IconButton.RED_SPRITES) {
+                displays.unlink(displayId)
+            })
+        ownerUnlinkButton.enabledWhen = { ds.canLinkHere }
+        ownerUnlinkButton.visibleWhen = { queueControls() && ds.linkedTo != null }
+        ownerUnlinkButton.onlyOnTab(MenuTab.MODERATION)
         queueSection = QueueSection(ds, queueRemoveButtons, queueSkip, unlinkButton)
         buttonTooltips = queueRemoveButtons.map { it to ClientMessage.BUTTON_QUEUE_REMOVE } +
             listOf(queueSkip to ClientMessage.BUTTON_QUEUE_SKIP, unlinkButton to ClientMessage.BUTTON_UNLINK)
@@ -461,7 +478,9 @@ class DisplayMenu private constructor(
         accessSettings = SettingsCards(cardSections(accessRows, ACCESS_SECTIONS), showHints = false)
         advancedSettings = SettingsCards(cardSections(advancedRows, ADVANCED_SECTIONS), showHints = false)
         comingSoon = SettingsCards(cardSections(emptyList(), COMING_SOON_SECTIONS))
-        previewWidgets = listOf(muteButton, volume, popoutButton, audioTrackButton, subtitleButton, pauseButton, progress)
+        preview.headerRows = playbackRows
+        previewWidgets = listOf(muteButton, volume, popoutButton, audioTrackButton, subtitleButton, pauseButton, progress) +
+            playbackRows.flatMap { listOf(it.control, it.reset) }
         buildColumns()
         moderation = ActionSection(
             listOfNotNull(
@@ -470,6 +489,9 @@ class DisplayMenu private constructor(
                         "${ClientMessage.BUTTON_REPORT.key}.tooltip.1", "${ClientMessage.BUTTON_REPORT.key}.tooltip.2", it,
                     )
                 },
+                ActionSection.Row(
+                    ClientMessage.BUTTON_UNLINK_TOOLTIP_1.key, ClientMessage.BUTTON_UNLINK_TOOLTIP_2.key, ownerUnlinkButton,
+                ),
                 ActionSection.Row(
                     "${ClientMessage.BUTTON_DELETE.key}.tooltip.1", "${ClientMessage.BUTTON_DELETE.key}.tooltip.2", deleteButton,
                 ),
@@ -996,8 +1018,8 @@ class DisplayMenu private constructor(
     }
 
     /**
-     * Builds the scrolling columns: Playback (the video preview, the search/suggestions strip, then
-     * the compact Loop and Quality cards), Access & sync (its cards, then the Sync Group block),
+     * Builds the scrolling columns: Playback (the video preview with Quality and Loop in its header,
+     * then the search/suggestions strip), Access & sync (its cards, then the Sync Group block),
      * Advanced and Coming soon (their cards, listed in the sidebar too).
      */
     private fun buildColumns() {
@@ -1005,7 +1027,7 @@ class DisplayMenu private constructor(
         playbackItems += ScrollColumn.Item(
             measure = { w -> previewHeight(w) },
             draw = { g, r ->
-                g.drawPanel(font, r, ClientMessage.UI_PREVIEW.component().string)
+                g.drawPanelSprite(r)
                 preview.render(g, r, lastMouseX, lastMouseY)
             },
             hide = {
@@ -1034,7 +1056,6 @@ class DisplayMenu private constructor(
             },
             visible = { !displayScreen.errored },
         )
-        settings.appendTo(playbackItems, mutableListOf())
         playbackColumn.items = playbackItems
 
         val accessItems = mutableListOf<ScrollColumn.Item>()
@@ -1065,10 +1086,6 @@ class DisplayMenu private constructor(
         comingSoonNav = soonNavList
     }
 
-    /**
-     * The preview block: the video at 16:9 across the column plus its title and controls rows,
-     * but never more than [PREVIEW_MAX_SHARE] of the column, so the settings below stay in reach.
-     */
     /** Search strip height: full cards when there's room under the preview, smaller cards when not. */
     private fun suggestionsHeight(width: Int): Int {
         val room = columnHeight - previewHeight(width) - ScrollColumn.GAP - SuggestionsPanel.STRIP_CHROME_H
@@ -1076,10 +1093,17 @@ class DisplayMenu private constructor(
         return SuggestionsPanel.STRIP_CHROME_H + viewport
     }
 
+    /**
+     * The preview block: the video at 16:9 across the column plus its header and controls rows,
+     * but never so tall that the search strip below doesn't fit, so the tab never needs scrolling.
+     */
     private fun previewHeight(width: Int): Int {
-        val chrome = UiTheme.PANEL_PADDING_Y * 2 + font.lineHeight + 6 + UiTheme.CONTROL_BUTTON + 6
+        val chrome = PreviewSection.HEADER_H + UiTheme.PANEL_PADDING_Y + UiTheme.CONTROL_BUTTON + 6
         val natural = (width - UiTheme.PANEL_PADDING_X * 2) * 9 / 16 + chrome
-        val cap = max(PREVIEW_MIN_H, columnHeight * PREVIEW_MAX_SHARE / 100)
+        // What's left once the search strip has its full-size cards, but never below its own share.
+        val besideSearch = columnHeight - ScrollColumn.GAP -
+            SuggestionsPanel.STRIP_CHROME_H - SuggestionsPanel.FULL_CARD_VIEWPORT_H
+        val cap = maxOf(PREVIEW_MIN_H, columnHeight * PREVIEW_MIN_SHARE / 100, besideSearch)
         return natural.coerceAtMost(cap)
     }
 
@@ -1393,10 +1417,10 @@ class DisplayMenu private constructor(
         private const val PREVIEW_MIN_H = 130
         private const val TOOLTIP_PAD = 4
 
-        /** The player's share of the Playback column, so search and the basics stay in view. */
-        private const val PREVIEW_MAX_SHARE = 45
+        /** The player's share of the Playback column when there's no room for full-size search cards. */
+        private const val PREVIEW_MIN_SHARE = 45
 
-        /** Playback tab: just the basics under the player and search (volume is on the player). */
+        /** Playback tab: just the basics, in the player's header row (volume is on the player). */
         private val PLAYBACK_SECTIONS = listOf(
             SectionSpec(
                 ClientMessage.UI_SECTION_PLAYER.key, listOf(

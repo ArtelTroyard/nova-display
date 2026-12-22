@@ -55,6 +55,23 @@ object MediaHosts {
     fun refererFor(url: String): String? = platformOf(url)?.let { PLATFORM_REFERERS[it] }
 
     /**
+     * YouTube signs a stream URL for the app that asked for it (`c=VISIONOS` for the one
+     * NewPipeExtractor signs in as) and may refuse other apps, so requests for such a URL must name
+     * the same app. Has to match the pinned NewPipeExtractor's own value; `YtUserAgentTest` checks it.
+     */
+    const val YOUTUBE_VISIONOS_USER_AGENT =
+        "com.google.visionos.youtube/1.04(RealityDevice17,1; U; CPU visionOS 26_6_0 like Mac OS X; GB)"
+
+    /**
+     * The `User-Agent` [url] was signed for, or `null` when any will do.
+     */
+    fun userAgentFor(url: String): String? {
+        if (hostOf(url)?.let { covers(it, "googlevideo.com") } != true) return null
+        val query = runCatching { URI(url.trim()).rawQuery }.getOrNull() ?: return null
+        return YOUTUBE_VISIONOS_USER_AGENT.takeIf { "c=VISIONOS" in query.split('&') }
+    }
+
+    /**
      * Host of [url] in lower case, without IPv6 literal brackets, or `null` when it has none.
      */
     fun hostOf(url: String): String? = runCatching {

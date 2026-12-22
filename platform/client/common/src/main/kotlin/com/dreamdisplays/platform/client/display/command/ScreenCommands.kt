@@ -117,10 +117,10 @@ class ScreenCommands : DisplayExecutor {
         update(SEEK_RELATIVE, displayId) { it.seekVideoRelative(deltaMs / 1000.0) }
 
     override fun setVolume(displayId: DisplayId, volume: Float): DisplayInfo? =
-        update(SET_VOLUME, displayId) { it.volume = volume }
+        update(SET_VOLUME, displayId) { screen -> onSyncGroup(screen) { it.volume = volume } }
 
     override fun setQuality(displayId: DisplayId, quality: VideoQuality): DisplayInfo? =
-        update(SET_QUALITY, displayId) { it.setQualityByViewer(quality) }
+        update(SET_QUALITY, displayId) { screen -> onSyncGroup(screen) { it.setQualityByViewer(quality) } }
 
     override fun setAudioTrack(displayId: DisplayId, trackUrl: String): DisplayInfo? = update(SET_AUDIO_TRACK, displayId) { screen ->
         screen.audioTrack = trackUrl
@@ -134,10 +134,10 @@ class ScreenCommands : DisplayExecutor {
     }
 
     override fun setBrightness(displayId: DisplayId, brightness: Float): DisplayInfo? =
-        update(SET_BRIGHTNESS, displayId) { it.brightness = brightness }
+        update(SET_BRIGHTNESS, displayId) { screen -> onSyncGroup(screen) { it.brightness = brightness } }
 
     override fun mute(displayId: DisplayId, muted: Boolean): DisplayInfo? =
-        update(MUTE, displayId) { it.mute(muted) }
+        update(MUTE, displayId) { screen -> onSyncGroup(screen) { it.mute(muted) } }
 
     override fun restart(displayId: DisplayId): DisplayInfo? = update(RESTART, displayId) { screen ->
         val url = screen.videoUrl
@@ -169,6 +169,16 @@ class ScreenCommands : DisplayExecutor {
 
     override fun closeWatchParty(displayId: DisplayId): DisplayInfo? =
         update(CLOSE_WATCH_PARTY, displayId) { it.closeWatchParty() }
+
+    /**
+     * Sync Groups (#149): applies one of the viewer's own settings (volume, mute, quality,
+     * brightness) to [screen] and to the display it is linked with. These never reach the server,
+     * so a linked pair can only share them here.
+     */
+    private inline fun onSyncGroup(screen: DisplayScreen, block: (DisplayScreen) -> Unit) {
+        block(screen)
+        screen.linkedTo?.let { LiveDisplays.current.screens[it] }?.let(block)
+    }
 
     private fun screen(id: DisplayId): DisplayScreen? = LiveDisplays.current.screens[id.uuid]
 

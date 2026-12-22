@@ -69,7 +69,7 @@ internal class ScreenMedia(private val screen: DisplayScreen) {
         val shouldBePaused = preservePausedState && screen.paused
         val audioStage = DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.registerSource(screen.uuid)
         val newPlayer = MediaPlayer(
-            videoUrl, lang, ScreenHost(screen), MinecraftPlaybackEnvironment,
+            videoUrl, lang, ScreenHost(screen) { expected == generation.value }, MinecraftPlaybackEnvironment,
             screen.takeReplayBootstrap(videoUrl), audioStage,
         )
         player = newPlayer

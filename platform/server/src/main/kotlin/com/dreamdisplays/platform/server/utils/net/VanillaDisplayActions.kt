@@ -610,6 +610,44 @@ object VanillaDisplayActions {
         ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
         VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
         TimelineManager.onModeChanged(displayData, positionMs)
+        mirrorModeToSibling(player, server, displayData)
+    }
+
+    /**
+     * Sync Groups (#149): gives a linked sibling [displayData]'s playback mode. A pair with two
+     * different modes looked linked but wasn't: a `BROADCAST` sibling ignores play / pause / seek.
+     */
+    private fun mirrorModeToSibling(player: ServerPlayer, server: MinecraftServer, displayData: VanillaDisplayData) {
+        val sibling = displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData } ?: return
+        val mode = displayData.mode
+        if (sibling.mode == mode) return
+        mirrorToSibling(
+            player, server, displayData, "playback mode",
+            allowed = { PlaybackPermissions.canSetMode(context(it, player)) && canAccessMode(player, mode) },
+        ) {
+            it.mode = mode
+            true
+        }
+        if (sibling.mode != mode) return
+        TimelineManager.onModeChanged(sibling)
+        TimelineManager.alignLinked(displayData, sibling)
+    }
+
+    /**
+     * Finishes linking [first] and [second] (their [VanillaDisplayData.linkedTo] already set): switches
+     * both to `SYNCED`, the mode a Sync Group needs for play / pause / seek to reach both sides,
+     * saves and rebroadcasts them, and starts them from the same point (#48, #149). The modes are
+     * left alone when [player] may not use `SYNCED`. Shared by the menu and `/display link`.
+     */
+    fun startSyncGroup(player: ServerPlayer, server: MinecraftServer, first: VanillaDisplayData, second: VanillaDisplayData) {
+        val pair = listOf(first, second)
+        val switched = if (canAccessMode(player, PlaybackMode.SYNCED)) pair.filter { it.mode != PlaybackMode.SYNCED } else emptyList()
+        switched.forEach { it.mode = PlaybackMode.SYNCED }
+        pair.forEach { display ->
+            ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(display) }
+            VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(display, server), display)
+        }
+        TimelineManager.startSyncGroup(first, second, switched)
     }
 
     /**
@@ -619,6 +657,8 @@ object VanillaDisplayActions {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
         if (!TimelineManager.onCommand(displayData, player.uuid, action, positionMs)) return
 
+        // Pairs linked before 1.0.1 may still have two different modes; put them right first.
+        mirrorModeToSibling(player, RegionUtil.playerServer(player), displayData)
         // Sync Groups: echo the applied intent to a linked sibling. onCommand still no-ops for a
         // sibling that isn't in SYNCED mode or that the player may not control.
         (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData })?.let { sibling ->
@@ -631,8 +671,8 @@ object VanillaDisplayActions {
 
     /**
      * Links [displayId] and [otherId] into a Sync Group: from now on, a video change or playback
-     * command (play / pause / seek / restart) applied to either echoes onto the other. Each display
-     * still keeps its own independent mode and timeline otherwise -- this is not a shared timeline.
+     * command (play / pause / seek / restart) applied to either echoes onto the other. The pair
+     * also shares one playback mode, see [startSyncGroup].
      * Requires [player] to be allowed to lock *both* displays, requires the two displays to be
      * physically adjacent (see [DisplayManager.areAdjacent]), requires neither is already linked to
      * something else, and -- unless [player] is staff -- counts against their
@@ -675,12 +715,7 @@ object VanillaDisplayActions {
 
         displayData.linkedTo = otherData.id
         otherData.linkedTo = displayData.id
-        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
-        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(otherData) }
-        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
-        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(otherData, server), otherData)
-        // Start the new pair from the same point (#48).
-        TimelineManager.alignLinked(displayData, otherData)
+        startSyncGroup(player, server, displayData, otherData)
     }
 
     /**

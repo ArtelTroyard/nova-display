@@ -41,9 +41,11 @@ object MediaProcess {
         "Error opening input", "Unknown error", "I/O error", "HTTP error",
     ]
 
+    internal fun userAgentFor(url: String): String = MediaHosts.userAgentFor(url) ?: USER_AGENT
+
     private fun headerArgs(url: String): List<String> {
         val referer = MediaHosts.refererFor(url)?.let { "Referer: $it\r\n" }.orEmpty()
-        return ["-headers", "User-Agent: $USER_AGENT\r\n$referer"]
+        return ["-headers", "User-Agent: ${userAgentFor(url)}\r\n$referer"]
     }
 
     /**

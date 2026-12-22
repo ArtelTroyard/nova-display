@@ -80,6 +80,10 @@ internal object GoogleVideoRangeProxy {
         return server.register(url, contentLength(url), streaming = needsProxy(url)) ?: url
     }
 
+    /** `true` for a YouTube video-on-demand stream, the only kind YouTube cuts off partway. */
+    internal fun isGoogleVideo(url: String): Boolean =
+        runCatching { URI(url) }.getOrNull()?.host?.lowercase()?.endsWith(GOOGLEVIDEO_SUFFIX) == true
+
     fun needsProxy(url: String): Boolean =
         runCatching { URI(url) }.getOrNull()?.let(::isDrive) == true
 
@@ -132,7 +136,7 @@ internal object GoogleVideoRangeProxy {
             connection.connectTimeout = STREAM_CONNECT_TIMEOUT_MS
             connection.readTimeout = STREAM_READ_TIMEOUT_MS
             connection.setRequestProperty("Range", "bytes=$from-${to ?: ""}")
-            connection.setRequestProperty("User-Agent", MediaProcess.USER_AGENT)
+            connection.setRequestProperty("User-Agent", MediaProcess.userAgentFor(target))
             MediaHosts.refererFor(target)?.let { connection.setRequestProperty("Referer", it) }
             val status = try {
                 connection.responseCode
@@ -171,7 +175,7 @@ internal object GoogleVideoRangeProxy {
             val request = HttpRequest.newBuilder(URI(target))
                 .timeout(java.time.Duration.ofSeconds(15))
                 .header("Range", "bytes=$from-$to")
-                .header("User-Agent", MediaProcess.USER_AGENT)
+                .header("User-Agent", MediaProcess.userAgentFor(target))
                 .apply { MediaHosts.refererFor(target)?.let { header("Referer", it) } }
                 .GET()
                 .build()

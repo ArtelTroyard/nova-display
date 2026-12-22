@@ -30,6 +30,35 @@ Nothing is lost. On first start Nova Display moves its folders and keeps your se
   Server Staff keeps Server Staff, and its owner can't switch it back: server staff can set it to
   Everyone again on the display menu's **Access & sync** tab.
 
+## New since the December 21 build
+
+These fixes came after the December 21 alpha files and will be in the next 1.0.1 build. The server
+and every client need the new files, and the server needs a full restart (`/reload` isn't enough).
+There are no config or database changes.
+
+- YouTube videos no longer stop and start over about every minute. YouTube now cuts some streams
+  off after roughly 60 seconds; Nova Display checks for that before playing, asks for the video
+  another way, and continues from where it stopped if a stream is still cut off
+  ([#147](https://github.com/ArtelTroyard/nova-display/issues/147))
+- A short looping video on a synced display no longer reloads during every loop
+  ([#1](https://github.com/ArtelTroyard/nova-display/issues/1),
+  [#139](https://github.com/ArtelTroyard/nova-display/issues/139))
+- Private and age-restricted YouTube videos show their own reason right away, also after pressing
+  Retry, instead of a general error or a minute of loading
+  ([#148](https://github.com/ArtelTroyard/nova-display/issues/148))
+- Linking two displays now sets both to **Synced**, and changing the playback mode on one changes
+  the other, so pause and play work from either side. A pair that was linked earlier with two
+  different modes is put right the next time someone plays, pauses, seeks or changes the mode
+  ([#149](https://github.com/ArtelTroyard/nova-display/issues/149))
+- Volume, mute, quality and brightness changed on one linked display also change on the other. They
+  are still your own settings: other players keep theirs
+  ([#149](https://github.com/ArtelTroyard/nova-display/issues/149))
+- **Quality** and **Loop** moved to the top of the **Playback** tab, next to the Preview title, so
+  the tab no longer needs scrolling ([#141](https://github.com/ArtelTroyard/nova-display/issues/141))
+- The **Owner** tab has an **Unlink display** button while a display is linked
+- Deleting a display now asks first, in the display menu and on the Admin screen. Deleting a linked
+  display removes only that one and unlinks the other
+
 ## Client
 
 ### Improvements

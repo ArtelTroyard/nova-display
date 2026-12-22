@@ -14,6 +14,7 @@ import java.util.HexFormat
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 // TODO: this is shit, rewrite in future
@@ -50,8 +51,9 @@ internal class RangeProxyServer(
     private val streamer: UpstreamStreamer? = null,
     private val retryDelayMs: Long = DEFAULT_RETRY_DELAY_MS,
     /**
-     * Called with an entry's upstream URL once its follow-up chunks have failed
-     * [FOLLOW_UP_FAILURE_LIMIT] responses in a row, so the player can resolve the media again
+     * Called once per entry with its upstream URL when the host refuses (403) a range past the start
+     * even after a smaller retry, or when its follow-up chunks have failed
+     * [FOLLOW_UP_FAILURE_LIMIT] responses in a row for any other reason, so the player can resolve the media again
      * instead of letting `FFmpeg` reconnect to a URL the host keeps cutting short.
      */
     private val onUpstreamRefusing: ((String) -> Unit)? = null,
@@ -61,6 +63,9 @@ internal class RangeProxyServer(
     internal class Entry(@Volatile var url: String, @Volatile var total: Long?, val streaming: Boolean = false) {
         /** Responses in a row that ended early because a follow-up chunk failed; reset by any follow-up that succeeds. */
         val failedResponses = AtomicInteger()
+
+        /** Set once [onUpstreamRefusing] has been told about this entry. */
+        val refusalReported = AtomicBoolean()
     }
 
     private val entries = object : LinkedHashMap<String, Entry>(64, 0.75f, true) {
@@ -267,6 +272,8 @@ internal class RangeProxyServer(
             return writeStatus(out, 502, "Bad Gateway")
         }
         if (first.status != 206) {
+            // `FFmpeg` reconnecting where the last response was cut off, or a seek past that point.
+            if (first.status == 403 && from > 0L) reportRefusing(entry)
             val code = if (first.status in 200..299) 502 else first.status
             return writeStatus(out, code, reasonFor(code))
         }
@@ -317,6 +324,10 @@ internal class RangeProxyServer(
      * may only refuse larger ranges, or a 2 MiB chunk may outlast the request timeout when the
      * stream is throttled). If that fails too, the response ends early as before, but the failure
      * is logged at WARN and counted, and repeated failures are reported through [onUpstreamRefusing].
+     *
+     * A 403 on both tries is reported at once: YouTube refuses every byte past the first minute or
+     * so of some URLs, while `FFmpeg`'s reconnects keep re-reading the part it does serve, which
+     * reset the count each time and so never reached the limit (#147).
      */
     private fun retryFollowUp(entry: Entry, pos: Long, end: Long, total: Long, cause: IOException): ByteArray {
         logger.warn("Range proxy: follow-up chunk at byte {} failed ({}); retrying with a smaller range.", pos, cause.message)
@@ -329,18 +340,27 @@ internal class RangeProxyServer(
                 "Range proxy: follow-up chunk at byte {} of {} failed again ({}); ending this response early ({} in a row).",
                 pos, total, retry.message, failures,
             )
-            if (failures == FOLLOW_UP_FAILURE_LIMIT) {
-                onUpstreamRefusing?.let { notify -> runCatching { notify(entry.url) } }
-            }
+            val refused = (cause as? UpstreamStatusException)?.status == 403 &&
+                (retry as? UpstreamStatusException)?.status == 403
+            if (refused || failures >= FOLLOW_UP_FAILURE_LIMIT) reportRefusing(entry)
             throw retry
         }
     }
 
+    private fun reportRefusing(entry: Entry) {
+        val notify = onUpstreamRefusing ?: return
+        if (!entry.refusalReported.compareAndSet(false, true)) return
+        runCatching { notify(entry.url) }.onFailure { e -> logger.warn("Range proxy: refusal listener failed.", e) }
+    }
+
     private fun fetchFollowUp(entry: Entry, from: Long, to: Long): ByteArray {
         val chunk = upstream.fetch(entry.url, from, to)
-        if (chunk.status != 206) throw IOException("Upstream answered ${chunk.status} mid-stream at $from.")
+        if (chunk.status != 206) throw UpstreamStatusException(chunk.status, from)
         return chunk.bytes
     }
+
+    private class UpstreamStatusException(val status: Int, from: Long) :
+        IOException("Upstream answered $status mid-stream at $from.")
 
     companion object {
         const val DEFAULT_FIRST_CHUNK_BYTES = 256L * 1024L

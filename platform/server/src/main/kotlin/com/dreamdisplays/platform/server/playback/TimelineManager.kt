@@ -117,6 +117,18 @@ object TimelineManager {
     }
 
     /**
+     * Sync Groups: restarts the clocks of the [switched] displays of a freshly linked pair (those
+     * whose mode was just changed to `SYNCED`) from where they were, then puts both on one clock.
+     * The display that was already on a server clock leads, so a running video keeps its place.
+     */
+    fun startSyncGroup(first: DisplayData, second: DisplayData, switched: List<DisplayData>): Boolean {
+        val secondLeads = timelines[first.id] == null && timelines[second.id] != null
+        val now = transport.nowMs()
+        switched.forEach { display -> onModeChanged(display, timelines[display.id]?.positionAt(now) ?: -1) }
+        return if (secondLeads) alignLinked(second, first) else alignLinked(first, second)
+    }
+
+    /**
      * Server-initiated play / pause for [display], bypassing the sender / nearby checks [onCommand]
      * applies to client intents — used by [ScheduledPlaybackManager] when a scheduled action fires.
      */

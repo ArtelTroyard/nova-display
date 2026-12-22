@@ -73,8 +73,6 @@ import org.slf4j.LoggerFactory
 import java.nio.ByteBuffer
 import java.util.*
 import kotlin.math.abs
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeSource
 
 /**
  * Represents a video display screen in the game world.
@@ -98,7 +96,6 @@ class DisplayScreen(
     private var clientUrlOverride: Boolean = false
 
     @Volatile
-    private var lastRetryMark: TimeSource.Monotonic.ValueTimeMark? = null
 
     private val media = ScreenMedia(this)
     private val popoutManager = ScreenPopout(this)
@@ -322,10 +319,6 @@ class DisplayScreen(
 
     @Volatile
     var mediaError: DreamMediaException? = null
-        set(value) {
-            if (value != null && lastRetryMark?.elapsedNow()?.let { it < ERROR_RETRY_COOLDOWN } == true) return
-            field = value
-        }
 
     val suggestionsController = SuggestionsController()
     val defaultAccess: DisplayAccess get() = if (inRegion) DisplayAccess.REGION else DisplayAccess.DEFAULT
@@ -374,7 +367,6 @@ class DisplayScreen(
      */
     fun retryVideo() {
         val url = videoUrl ?: return
-        lastRetryMark = TimeSource.Monotonic.markNow()
         media.load(url, lang ?: "", preservePausedState = true)
     }
 
@@ -1220,7 +1212,6 @@ class DisplayScreen(
     companion object {
         private val logger = LoggerFactory.getLogger(javaClass)
 
-        private val ERROR_RETRY_COOLDOWN = 15.seconds
 
         /** How long a display may load without showing a picture before it counts as failed. */
         private const val LOAD_TIMEOUT_NANOS = 60_000_000_000L

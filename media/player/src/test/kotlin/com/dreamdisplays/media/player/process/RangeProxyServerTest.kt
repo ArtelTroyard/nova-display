@@ -1,5 +1,7 @@
 package com.dreamdisplays.media.player.process
 
+import com.dreamdisplays.media.player.MediaPlayer
+import com.dreamdisplays.shared.policy.MediaHosts
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -146,6 +148,33 @@ class RangeProxyServerTest {
         }
     }
 
+    @Test
+    fun `a stream cut off past a point is reported although earlier parts keep loading`() {
+        // What YouTube does (#147): everything up to about a minute in is served, nothing after it.
+        val cutAt = 210_000L
+        val refused = CopyOnWriteArrayList<String>()
+        followUpServer(refuse = { _, to -> to >= cutAt }, refused = refused).use { server ->
+            val url = assertNotNull(server.register("https://example.invalid/media", file.size.toLong()))
+            val (_, _, body) = get(url, "bytes=0-")
+            assertTrue(body.size in 200_000..210_000, "Everything the host serves still gets through (${body.size}).")
+            assertEquals(["https://example.invalid/media"], refused.toList())
+            assertEquals("HTTP/1.1 403 Forbidden", get(url, "bytes=$cutAt-").first)
+            assertEquals(1, refused.size, "One URL is reported once.")
+        }
+    }
+
+    @Test
+    fun `reconnecting where the host refuses is reported but a dead URL is not`() {
+        val refused = CopyOnWriteArrayList<String>()
+        followUpServer(refuse = { _, _ -> true }, refused = refused).use { server ->
+            val url = assertNotNull(server.register("https://example.invalid/media", file.size.toLong()))
+            get(url, "bytes=0-")
+            assertTrue(refused.isEmpty(), "A URL that never worked is FFmpeg's own error to report.")
+            get(url, "bytes=500000-")
+            assertEquals(1, refused.size)
+        }
+    }
+
     private fun streamingServer(breakAfter: Int? = null, status: Int = 206) = RangeProxyServer(
         upstream = { _, _, _ -> error("A streaming entry must not be fetched in chunks.") },
         streamer = { _, from, to ->
@@ -219,6 +248,23 @@ class RangeProxyServerTest {
         assertTrue(!GoogleVideoRangeProxy.eligible("https://manifest.googlevideo.com/api/manifest/hls_playlist/x"))
         assertTrue(!GoogleVideoRangeProxy.eligible("https://evil.example/videoplayback?clen=5"))
         assertTrue(!GoogleVideoRangeProxy.eligible("http://rr2---sn-abc.googlevideo.com/videoplayback?clen=5"))
+    }
+
+    @Test
+    fun `YouTube URLs are fetched as the app they were signed for`() {
+        val vod = "https://rr2---sn-abc.googlevideo.com/videoplayback?expire=1&itag=140&clen=12345"
+        assertEquals(MediaHosts.YOUTUBE_VISIONOS_USER_AGENT, MediaProcess.userAgentFor("$vod&c=VISIONOS"))
+        assertEquals(MediaProcess.USER_AGENT, MediaProcess.userAgentFor("$vod&c=TVHTML5"))
+        assertEquals(MediaProcess.USER_AGENT, MediaProcess.userAgentFor("https://evil.example/v?c=VISIONOS"))
+    }
+
+    @Test
+    fun `only a stop well before the end counts as cut short`() {
+        val second = 1_000_000_000L
+        assertTrue(MediaPlayer.isCutShort(60 * second, 200 * second))
+        assertTrue(!MediaPlayer.isCutShort(195 * second, 200 * second))
+        assertTrue(!MediaPlayer.isCutShort(4 * second, 10 * second), "A short clip is never cut.")
+        assertTrue(!MediaPlayer.isCutShort(60 * second, 0L), "Unknown length.")
     }
 
     @Test

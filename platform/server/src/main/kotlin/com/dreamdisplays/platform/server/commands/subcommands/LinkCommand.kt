@@ -12,7 +12,7 @@ import com.dreamdisplays.platform.server.meta.Scheduler.runAsync
 import com.dreamdisplays.core.server.meta.ServerCoroutines
 import com.dreamdisplays.core.server.utils.ServerMessage
 import com.dreamdisplays.platform.server.playback.PlaybackContexts
-import com.dreamdisplays.platform.server.playback.TimelineManager
+import com.dreamdisplays.platform.server.utils.net.DisplayActions
 import com.dreamdisplays.platform.server.utils.net.VanillaDisplayActions
 import com.dreamdisplays.platform.server.utils.net.VanillaPacketUtil
 import com.dreamdisplays.platform.server.utils.sendTo
@@ -76,12 +76,7 @@ class LinkCommand : SubCommand {
 
         data.linkedTo = other.id
         other.linkedTo = data.id
-        runAsync { PaperServer.getInstance().storage.saveDisplay(data) }
-        runAsync { PaperServer.getInstance().storage.saveDisplay(other) }
-        DisplayManager.broadcastUpdate(data)
-        DisplayManager.broadcastUpdate(other)
-        // Start the new pair from the same point (#48).
-        TimelineManager.alignLinked(data, other)
+        DisplayActions.startSyncGroup(player, data, other)
         ServerMessage.SETTED_LINK.sendTo(player)
     }
 }
@@ -164,12 +159,7 @@ object VanillaLinkCommand {
 
         data.linkedTo = other.id
         other.linkedTo = data.id
-        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(data) }
-        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(other) }
-        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(data, ctx.source.server), data)
-        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(other, ctx.source.server), other)
-        // Start the new pair from the same point (#48).
-        TimelineManager.alignLinked(data, other)
+        VanillaDisplayActions.startSyncGroup(player, ctx.source.server, data, other)
         ServerMessage.SETTED_LINK.sendTo(player)
         return 1
     }

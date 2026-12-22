@@ -15,7 +15,11 @@ import java.util.*
  * Keeps the player decoupled from the screen's full surface;
  * all calls delegate to [screen].
  */
-class ScreenHost(private val screen: DisplayScreen) : PlaybackHost {
+class ScreenHost(
+    private val screen: DisplayScreen,
+    /** `false` once the player this host was made for has been replaced; its late errors are dropped. */
+    private val isCurrent: () -> Boolean,
+) : PlaybackHost {
     override val uuid: UUID get() = screen.uuid
 
     override val quality: VideoQuality get() = screen.playbackQuality
@@ -40,6 +44,7 @@ class ScreenHost(private val screen: DisplayScreen) : PlaybackHost {
     override var mediaError: DreamMediaException?
         get() = screen.mediaError
         set(value) {
+            if (value != null && !isCurrent()) return
             screen.mediaError = value
         }
 
