@@ -227,6 +227,9 @@ object DisplayManager {
      */
     @PaperOnly
     fun sendUpdate(display: PaperDisplayData, players: List<Player>, forced: Boolean = false) {
+        // The once-a-second refresh gets here for every display, so one that nobody is near must cost
+        // nothing: no WorldGuard lookup and no packet to encode.
+        if (players.isEmpty()) return
         PacketUtil.sendDisplayInfo(
             players,
             display.id, display.ownerId, display.box.min, display.width, display.height,
