@@ -102,8 +102,8 @@ no config or database changes.
 
 - Intel Macs get the native video decoder again, built from FFmpeg in CI now that Homebrew no
   longer ships Intel Mac builds ([#5](https://github.com/ArtelTroyard/nova-display/issues/5))
-- The Audio range setting now works with 3D audio set to Basic or Advanced: sound fades out near
-  the edge of the range and stops beyond it
+- The Audio range setting now works while 3D audio is on: sound fades out near the edge of the
+  range and stops beyond it
   ([#37](https://github.com/ArtelTroyard/nova-display/issues/37))
 - The **Up next** list has its own **Queue** tab, so it no longer spills past the bottom of the
   menu ([#41](https://github.com/ArtelTroyard/nova-display/issues/41))

@@ -38,7 +38,7 @@ title, and search and suggestion cards.
 |---|---|
 | Quality | The resolution to play at, from what the video actually offers |
 | Brightness | How bright the screen is |
-| 3D audio | Off / Enhanced / Advanced: flat stereo up to full binaural sound with walls muffling it and room reverb |
+| 3D audio | Off / On: plain stereo, or 3D sound that comes from the screen's direction, with walls muffling it and room echo |
 | Playback mode | **Local**: each player controls their own copy. **Synced**: everyone watching sees the same play / pause / position, kept in step by the server. **Broadcast**: a locked ambient mode for lobby screens; nobody can pause or seek it. **Watch Party** shows here while one is running |
 | Access | Who may control the display: see below |
 | **Loop** *(new)* | Replay from the start when the video ends. Off by default; locked while a live stream plays |

@@ -131,7 +131,7 @@ The December 22 build replaces the December 21 build. Issues marked "needs an in
 | [#77](https://github.com/ArtelTroyard/nova-display/issues/77) | One shared decoder for synced displays |
 | [#58](https://github.com/ArtelTroyard/nova-display/issues/58) | Captions under the screen |
 | [#73](https://github.com/ArtelTroyard/nova-display/issues/73) | Floor and ceiling screens (angled screens moved to 1.2.0) |
-| [#13](https://github.com/ArtelTroyard/nova-display/issues/13) | Optional speakers, placed by command, that play a display's audio from another spot (normal audio stays the default) |
+| [#13](https://github.com/ArtelTroyard/nova-display/issues/13) | Sound from more than two points per display, so the planned add-on [Nova Audio](https://github.com/ArtelTroyard/nova-audio) can add speakers you place in the world (normal audio stays as it is) |
 
 **New features for 1.2.0** (bigger work that needs a lot of testing; no dates yet)
 
