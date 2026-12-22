@@ -1,6 +1,6 @@
 # Nova Display 1.0.1 (Alpha build)
 
-Released December 21, 2026 as an **alpha build**: it hasn't had a live server test yet. Back up
+Released December 22, 2026 as an **alpha build**: it hasn't had a live server test yet. Back up
 your world and server folders before updating, and report anything that breaks on the
 [issue tracker](https://github.com/ArtelTroyard/nova-display/issues).
 
@@ -30,11 +30,11 @@ Nothing is lost. On first start Nova Display moves its folders and keeps your se
   Server Staff keeps Server Staff, and its owner can't switch it back: server staff can set it to
   Everyone again on the display menu's **Access & sync** tab.
 
-## New since the December 21 build
+## New in the December 22 build
 
-These fixes came after the December 21 alpha files and will be in the next 1.0.1 build. The server
-and every client need the new files, and the server needs a full restart (`/reload` isn't enough).
-There are no config or database changes.
+This build replaces the December 21 alpha files. If you already run that one, the server and every
+client need the new files, and the server needs a full restart (`/reload` isn't enough). There are
+no config or database changes.
 
 - YouTube videos no longer stop and start over about every minute. YouTube now cuts some streams
   off after roughly 60 seconds; Nova Display checks for that before playing, asks for the video

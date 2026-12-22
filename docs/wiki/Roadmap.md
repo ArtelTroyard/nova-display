@@ -5,7 +5,7 @@ Follow every task with its status, priority and target date on the
 [live server test](https://github.com/ArtelTroyard/nova-display/issues/32) on December 11, 2026.
 The fixes below come from that test and earlier reports.
 
-- **1.0.1**, the bug-fix patch: first released Monday, December 14, 2026 as an **alpha build**; the current build is from Monday, December 21, 2026 (no live server test yet)
+- **1.0.1**, the bug-fix patch: first released Monday, December 14, 2026 as an **alpha build**; the current build is from Tuesday, December 22, 2026 (no live server test yet)
 - **1.0.2**, a follow-up patch: target Sunday, December 27, 2026
 - **1.1.0**, the next feature release, for players and server staff: each item has its own target date, from January to March 2027
 - **1.2.0**, a later feature release for bigger features that need a lot of testing: no dates yet
@@ -21,7 +21,7 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 | [#9](https://github.com/ArtelTroyard/nova-display/pull/9) | Added the AI disclosure to the README |
 | [#16](https://github.com/ArtelTroyard/nova-display/issues/16) | The tabbed display menu: four tabs, the queue list with Skip, and Remove sync |
 
-**In the live build: 1.0.1 Alpha** (December 21, 2026)
+**In the live build: 1.0.1 Alpha** (December 22, 2026)
 
 | Issue | What it fixes |
 |---|---|
@@ -38,16 +38,17 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 | [#41](https://github.com/ArtelTroyard/nova-display/issues/41) | The Up next row overflows the menu (it now has its own Queue tab; needs an in-game check) |
 | [#42](https://github.com/ArtelTroyard/nova-display/issues/42) | Long hover hints run off the screen (needs an in-game check, see [#137](https://github.com/ArtelTroyard/nova-display/issues/137)) |
 | [#136](https://github.com/ArtelTroyard/nova-display/issues/136) | Video search is missing from the Playback tab at large GUI scales |
-| [#139](https://github.com/ArtelTroyard/nova-display/issues/139) | A synced display freezes and keeps reopening the stream on long videos |
+| [#139](https://github.com/ArtelTroyard/nova-display/issues/139) | A synced display freezes or keeps reopening the stream |
 | [#140](https://github.com/ArtelTroyard/nova-display/issues/140) | The Everyone access level is missing |
 | [#101](https://github.com/ArtelTroyard/nova-display/issues/101) | The server remembers display owners' names, so the Admin screen's owner column is never blank |
-| [#147](https://github.com/ArtelTroyard/nova-display/issues/147) | YouTube streams stall and restart because each reconnect only gets 256 KB |
-| [#148](https://github.com/ArtelTroyard/nova-display/issues/148) | Private or removed YouTube videos don't say why they can't play |
-| [#149](https://github.com/ArtelTroyard/nova-display/issues/149) | Sync Groups don't share Loop, Audio range or the Admin screen's switches |
+| [#141](https://github.com/ArtelTroyard/nova-display/issues/141) | Loop and Quality are hard to reach on the Playback tab (now next to the Preview title) |
+| [#147](https://github.com/ArtelTroyard/nova-display/issues/147) | YouTube videos stall, or stop and start over about every minute |
+| [#148](https://github.com/ArtelTroyard/nova-display/issues/148) | Private, removed or age-restricted YouTube videos don't say why they can't play |
+| [#149](https://github.com/ArtelTroyard/nova-display/issues/149) | Sync Groups don't share the playback mode, volume, quality, brightness, Loop, Audio range or the Admin screen's switches |
 | [#150](https://github.com/ArtelTroyard/nova-display/issues/150) | The volume slider doesn't show its level as a number |
 | [#157](https://github.com/ArtelTroyard/nova-display/pull/157) | A display that fails to load now says **Failed to load** on screen, and a video that hasn't started after a minute counts as failed instead of loading forever |
 
-The December 21 build replaces the December 15 build. Issues marked "needs an in-game check" and fixes that still need a live test stay open until they are checked in game.
+The December 22 build replaces the December 21 build. Issues marked "needs an in-game check" and fixes that still need a live test stay open until they are checked in game.
 
 1.0.1 also brought the redesigned display menu, the Nova Display branding pass ([#82](https://github.com/ArtelTroyard/nova-display/issues/82)) with the new logo, mod icon and page artwork, and the Paper 1.20.1 fix ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)).
 
@@ -68,7 +69,7 @@ The December 21 build replaces the December 15 build. Issues marked "needs an in
 | [#43](https://github.com/ArtelTroyard/nova-display/issues/43) | An easier-to-read Admin screen: display names first, clearer on/off controls, clickable rows |
 | [#102](https://github.com/ArtelTroyard/nova-display/issues/102) | Open a display's details from the Admin screen |
 | [#138](https://github.com/ArtelTroyard/nova-display/issues/138) | Turn the server-wide lockout for display changes on or off from the Admin screen |
-| [#141](https://github.com/ArtelTroyard/nova-display/issues/141) | Make Loop and Quality easier to find on the Playback tab |
+| [#163](https://github.com/ArtelTroyard/nova-display/issues/163) | Audio range by exact number with a softer fade, and a real difference between Enhanced and Advanced 3D audio |
 | [#142](https://github.com/ArtelTroyard/nova-display/issues/142) | Show the full video title when hovering a search result |
 | [#143](https://github.com/ArtelTroyard/nova-display/issues/143) | A tip when adding to the queue while Loop is on |
 
