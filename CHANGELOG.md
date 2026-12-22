@@ -59,6 +59,8 @@ no config or database changes.
 - **Quality** and **Loop** moved to the top of the **Playback** tab, next to the Preview title, so
   the tab no longer needs scrolling ([#141](https://github.com/ArtelTroyard/nova-display/issues/141))
 - The **Owner** tab has an **Unlink display** button while a display is linked
+- Paper: a display with no players nearby no longer costs the server anything. Its details used to be
+  put together once a second, WorldGuard check included, even with nobody there to receive them
 - Deleting a display now asks first, in the display menu and on the Admin screen. Deleting a linked
   display removes only that one and unlinks the other
 
