@@ -60,6 +60,9 @@ no config or database changes.
   downloading its video tools on a slow connection; the one-minute limit starts once they are ready
 - **Quality** and **Loop** moved to the top of the **Playback** tab, next to the Preview title, so
   the tab no longer needs scrolling ([#141](https://github.com/ArtelTroyard/nova-display/issues/141))
+- **3D audio** is now simply **Off** or **On**. Enhanced and Advanced did exactly the same thing; an
+  Advanced level will return once it sounds different
+  ([#169](https://github.com/ArtelTroyard/nova-display/issues/169))
 - The **Owner** tab has an **Unlink display** button while a display is linked
 - Paper: a display with no players nearby no longer costs the server anything. Its details used to be
   put together once a second, WorldGuard check included, even with nobody there to receive them
