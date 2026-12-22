@@ -12,6 +12,7 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.HexFormat
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.ZipInputStream
 import kotlin.io.path.deleteIfExists
 import kotlin.io.path.name
@@ -25,11 +26,28 @@ object SourceLoader {
     private const val USER_AGENT = "NovaDisplay-bootstrap"
     private const val MIB = 1_048_576.0
 
+    private val activeInstalls = AtomicInteger()
+
+    /**
+     * `true` while a tool is being downloaded or unpacked. A video that needs it can't start until that is done, which
+     * on a slow connection takes minutes on the first launch.
+     */
+    val isInstalling: Boolean get() = activeInstalls.get() > 0
+
     /**
      * Downloads [url] to [dest], refusing it unless it hashes to [sha256] (hex) when one is given.
      */
     @Throws(IOException::class)
     fun download(url: String, dest: Path, label: String, readTimeoutMs: Long = 300_000, sha256: String? = null) {
+        activeInstalls.incrementAndGet()
+        try {
+            downloadTo(url, dest, label, readTimeoutMs, sha256)
+        } finally {
+            activeInstalls.decrementAndGet()
+        }
+    }
+
+    private fun downloadTo(url: String, dest: Path, label: String, readTimeoutMs: Long, sha256: String?) {
         Files.createDirectories(dest.parent)
         val part = dest.resolveSibling("${dest.name}.part")
         logger.info("Downloading $label from $url...")
@@ -97,10 +115,12 @@ object SourceLoader {
         url: String, destDir: Path, label: String, sha256: String? = null, select: (entryName: String) -> String?,
     ): Int {
         val archive = destDir.resolve("_download" + if (url.endsWith(".zip")) ".zip" else ".tar.xz")
+        activeInstalls.incrementAndGet()
         try {
             download(url, archive, label, sha256 = sha256)
             return extract(archive, destDir, select).also { logger.info("$label ready ($it files unpacked).") }
         } finally {
+            activeInstalls.decrementAndGet()
             archive.deleteIfExists()
         }
     }

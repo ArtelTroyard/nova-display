@@ -56,6 +56,8 @@ no config or database changes.
 - A picture-in-picture video closed with its own X stays closed. It used to open again by itself
   the next time its display loaded, for example when flying past it. One that was closed this way
   before updating can still open one last time
+- The first video after installing no longer shows "Failed to load" while Nova Display is still
+  downloading its video tools on a slow connection; the one-minute limit starts once they are ready
 - **Quality** and **Loop** moved to the top of the **Playback** tab, next to the Preview title, so
   the tab no longer needs scrolling ([#141](https://github.com/ArtelTroyard/nova-display/issues/141))
 - The **Owner** tab has an **Unlink display** button while a display is linked
