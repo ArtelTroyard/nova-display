@@ -14,17 +14,17 @@ Server admins can change the block and the tool, so yours may differ. Sizes run 
 
 Sneak + right-click a display. The menu has six tabs:
 
-- **Playback**: the video preview (play / pause, seek bar, volume, popout), search and suggestions,
-  and the Loop and Quality settings.
+- **Playback**: the video preview (play / pause, seek bar, volume, popout) with
+  Quality and Loop above it, then search and suggestions.
 - **Queue**: the videos lined up to play next (see below).
 - **Access & sync**: Playback mode, Access and the Sync Group.
 - **Advanced**: Brightness, Powered, 3D audio and Audio range.
-- **Owner**: Report and Delete.
+- **Owner**: Report, Unlink (while linked) and Delete.
 - **Coming soon**: features planned for a later release. They aren't in this version yet.
 
 ### Playback tab
-The video preview with play / pause, seek bar, volume and popout, search and suggestion cards, and
-the Loop and Quality settings.
+The video preview with play / pause, seek bar, volume and popout, Quality and Loop next to its
+title, and search and suggestion cards.
 
 <img alt="UI render of the Playback tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-playback-render.png" width="760">
 
@@ -81,7 +81,9 @@ A queue holds 25 videos by default.
 
 Two displays that **touch, or sit one wall block apart** (back-to-back screens, for example) can be
 linked so they always show the same thing: playback, seeking, video changes and the queue mirror
-across both. Each display keeps its own audio range, loop setting and access rules.
+across both. Linking sets both displays to **Synced**, and they share the playback mode, Loop and
+Audio range. Your own volume, quality and brightness also apply to both. Each display keeps its own
+access rules.
 
 ```
 /display link this <other display's name or id>
@@ -89,7 +91,8 @@ across both. Each display keeps its own audio range, loop setting and access rul
 ```
 
 The menu's **Access & sync** tab shows which display this one is linked with, and its **Remove sync**
-button unlinks them (anyone allowed to link here can use it). Linking itself stays in chat, where
+button unlinks them (anyone allowed to link here can use it). The **Owner** tab has the same button,
+called **Unlink display**. Linking itself stays in chat, where
 the adjacency rule is checked.
 
 Give displays short names with `/display name this <name>` to make linking easier. A player can
