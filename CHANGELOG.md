@@ -49,6 +49,10 @@ Found in the first live test. Update the server and the clients; the server need
 - The **Access & sync**, **Advanced** and **Coming soon** tabs use the same red panel as the other
   tabs, and the empty part of a slider is easier to see
 - On the **Playback** tab, the Quality slider sits on the left with its text on the right
+- Linked displays that loop the same short video no longer keep cutting each other off. Each one told
+  the server to go back to the start whenever it looped, which made the other one jump ahead
+- A video that has played to its end no longer sometimes sits on its last picture for about 3 seconds
+  before it loops or stops
 - Displays that start playing at the same moment no longer cause an error while saving the list of
   watched videos
 
