@@ -26,7 +26,8 @@ does and adds:
 | Page | For |
 |---|---|
 | [[Installation]] | Picking the right file for your loader and Minecraft version, and upgrading from Dream Displays |
-| [[Using Displays]] | Building a display, the menu, the queue, loop, power, audio range, Sync Groups |
+| [[Quick Start]] | Building your first display, playing a video, the queue, linking two screens |
+| [[Using Displays]] | Every menu tab and setting: the queue, loop, power, audio range, access, Sync Groups |
 | [[Server Admins]] | The Admin screen, access levels, configuration, Paper / Folia notes |
 | [[Commands and Permissions]] | Every `/display` command and the permission node behind it |
 | [[Troubleshooting]] | Frozen or stuttering video, missing menus |
@@ -42,4 +43,4 @@ Every display on the server in one list, with remote power, loop and delete cont
 
 <img alt="UI render of the Nova Display Admin screen (a mockup, not an in-game screenshot)" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/admin-render.png" width="760">
 
-*UI render of the Admin screen: a design mockup, not an in-game screenshot. Owners, coordinates and links are examples, and in game the screen uses Minecraft's own panel and button art.*
+*UI render of the Admin screen: a design mockup, not an in-game screenshot. Owners, coordinates and links are examples.*

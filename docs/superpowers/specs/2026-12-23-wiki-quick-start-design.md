@@ -1,6 +1,6 @@
 # Wiki: quick start page and renders that match 1.0.1
 
-Status: waiting for Artel Troyard's approval.
+Status: built from the outline; Artel Troyard reviews it in the pull request.
 
 ## Why
 

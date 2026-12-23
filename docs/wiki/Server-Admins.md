@@ -6,7 +6,7 @@
 
 <img alt="UI render of the Nova Display Admin screen (a mockup, not an in-game screenshot)" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/admin-render.png" width="760">
 
-*UI render of the Admin screen: a design mockup, not an in-game screenshot. Owners, coordinates and links are examples, and in game the screen uses Minecraft's own panel and button art.*
+*UI render of the Admin screen: a design mockup, not an in-game screenshot. Owners, coordinates and links are examples.*
 
 Each row shows the display's name, its owner, the display it's linked with, its world and
 coordinates, its playback mode and its video link. Per row you can switch **power** and **loop**, or **delete** the display. **Enable all** /
