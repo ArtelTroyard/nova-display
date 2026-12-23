@@ -1,8 +1,7 @@
-# Nova Display 1.0.1 (Alpha build)
+# Nova Display 1.0.1
 
-Released December 23, 2026 as an **alpha build**: its live server test is still going on. Back up
-your world and server folders before updating, and report anything that breaks on the
-[issue tracker](https://github.com/ArtelTroyard/nova-display/issues).
+Released December 23, 2026. Back up your world and server folders before updating, and report
+anything that breaks on the [issue tracker](https://github.com/ArtelTroyard/nova-display/issues).
 
 ## Upgrading from 1.0.0
 
@@ -131,8 +130,6 @@ no config or database changes.
   [#128](https://github.com/ArtelTroyard/nova-display/issues/128),
   [#131](https://github.com/ArtelTroyard/nova-display/issues/131))
 - Smaller icons on the menu's buttons ([#130](https://github.com/ArtelTroyard/nova-display/issues/130))
-- The menu footer says **1.0.1 Alpha** for this build
-  ([#129](https://github.com/ArtelTroyard/nova-display/issues/129))
 - The volume slider shows the volume as a number while you hover or drag it
   ([#150](https://github.com/ArtelTroyard/nova-display/issues/150))
 - A private, removed, age-restricted, members-only or region-blocked YouTube video now says why it

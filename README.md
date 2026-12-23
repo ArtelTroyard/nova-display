@@ -3,7 +3,7 @@
 </div>
 <div align="center">
   <img src="https://img.shields.io/badge/Minecraft-1.18.2--26.4-6c5ce7?style=for-the-badge&logo=minecraft&logoColor=white" alt="Minecraft Version">
-  <img src="https://img.shields.io/badge/Release-1.0.1_Alpha-510000?style=for-the-badge" alt="Release">
+  <img src="https://img.shields.io/badge/Release-1.0.1-510000?style=for-the-badge" alt="Release">
   <img src="https://img.shields.io/badge/Mod%20Loader-Fabric%20%7C%20NeoForge%20%7C%20Forge%20%7C%20Paper%20%7C%20Folia-0984e3?style=for-the-badge" alt="Platforms">
   <a href="https://github.com/ArtelTroyard/nova-display#ai-disclosure"><img src="https://img.shields.io/badge/AI-Assisted-e67e22?style=for-the-badge" alt="AI-assisted: see AI disclosure"></a>
 </div>
@@ -25,11 +25,10 @@ display on your server from one screen.
 **[Project board](https://github.com/users/ArtelTroyard/projects/3)** ·
 **[Credits](https://github.com/ArtelTroyard/nova-display/wiki/Credits)**
 
-> **Status: alpha.** Nova Display 1.0.1, the first bug-fix patch, is out as an **alpha build**
-> (rebuilt December 23, 2026): its live server test is still going on, so back up your world before updating.
+> **Status: released.** Nova Display 1.0.1, the first bug-fix patch, came out on December 23, 2026.
+> Back up your world before updating, and update the server and every client together.
 > Download 1.0.1 from its [GitHub release](https://github.com/ArtelTroyard/nova-display/releases/tag/1.0.1).
-> 1.0.0 passed a live server test with a real Fabric 26.3 client on December 11, 2026, and is still
-> on [GitHub](https://github.com/ArtelTroyard/nova-display/releases/tag/1.0.0) and CurseForge. Known bugs are listed under
+> CurseForge still has 1.0.0. Known bugs are listed under
 > [Roadmap](https://github.com/ArtelTroyard/nova-display#roadmap). See
 > [Build status](https://github.com/ArtelTroyard/nova-display#build-status).
 
@@ -347,7 +346,7 @@ Follow every task with its status, priority and target date on the
 [live server test](https://github.com/ArtelTroyard/nova-display/issues/32) on December 11, 2026.
 The fixes below come from that test and earlier reports.
 
-- **1.0.1**, the bug-fix patch: first released Monday, December 14, 2026 as an **alpha build**; the current build is from Wednesday, December 23, 2026 (live server test still going on)
+- **1.0.1**, the bug-fix patch: released Wednesday, December 23, 2026, after alpha builds from December 14
 - **1.0.2**, a follow-up patch: target Friday, January 15, 2027, or earlier if it is ready
 - **1.0.3** and **1.0.4**: only if more fixes are needed after 1.0.2. No dates yet
 - **1.0.5**: behind-the-scenes work that prepares 1.1.0. No date yet
@@ -369,7 +368,7 @@ Dream Displays updates, which Nova Display was built from, are kept separately i
 | [#9](https://github.com/ArtelTroyard/nova-display/pull/9) | Added the AI disclosure to this page |
 | [#16](https://github.com/ArtelTroyard/nova-display/issues/16) | The tabbed display menu: four tabs, the queue list with Skip, and Remove sync |
 
-**In the live build: 1.0.1 Alpha** (December 23, 2026)
+**In 1.0.1** (December 23, 2026)
 
 | Issue | What it fixes |
 |---|---|
@@ -396,7 +395,7 @@ Dream Displays updates, which Nova Display was built from, are kept separately i
 | [#150](https://github.com/ArtelTroyard/nova-display/issues/150) | The volume slider doesn't show its level as a number |
 | [#157](https://github.com/ArtelTroyard/nova-display/pull/157) | A display that fails to load now says **Failed to load** on screen, and a video that hasn't started after a minute counts as failed instead of loading forever |
 
-The December 23 build replaces the December 22 build. Issues marked "needs an in-game check" and fixes that still need a live test stay open until they are checked in game.
+The December 23 release replaces the earlier alpha builds. Issues marked "needs an in-game check" and fixes that still need a live test stay open until they are checked in game.
 
 1.0.1 also brought the redesigned display menu, the Nova Display branding pass ([#82](https://github.com/ArtelTroyard/nova-display/issues/82)) with the new logo, mod icon and page artwork, and the Paper 1.20.1 fix ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)).
 
