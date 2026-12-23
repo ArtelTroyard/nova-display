@@ -17,7 +17,8 @@ does and adds:
 - A **Server Staff** access level for moderating displays
 
 > [!NOTE]
-> This wiki covers **Nova Display**. Its bugs belong on
+> This wiki covers **Nova Display 1.0.1**. On an older version, some tabs and settings look different or
+> are missing. Bugs belong on
 > [this fork's issue tracker](https://github.com/ArtelTroyard/nova-display/issues), not on the
 > original project.
 
@@ -33,7 +34,7 @@ does and adds:
 | [[Troubleshooting]] | Frozen or stuttering video, missing menus |
 | [[Roadmap]] | What's planned next, with target dates |
 | [[Reporting Bugs]] | Where to report a bug (GitHub issues) and what to include |
-| [[Credits]] | Who made what |
+| [[Credits]] | Who made what, the AI disclosure and the license |
 
 <br>
 

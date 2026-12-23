@@ -1,6 +1,6 @@
 # Using displays
 
-New to Nova Display? [[Quick Start]] covers building a display and playing your first video. This
+This page describes the menu in **Nova Display 1.0.1**. New to the mod? [[Quick Start]] covers building a display and playing your first video. This
 page explains every tab and setting.
 
 ## The display menu
@@ -30,7 +30,7 @@ that match. Every setting has a **↺** button that resets it.
 | Setting | What it does |
 |---|---|
 | Quality | The resolution to play at, from what the video actually offers |
-| **Loop** *(new)* | Replay from the start when the video ends. Off by default; locked while a live stream plays |
+| **Loop** | Replay from the start when the video ends. Off by default; locked while a live stream plays |
 
 - **Player:** play / pause, the seek bar, volume and popout sit under the video.
 - **Search:** paste a link or type to search, then click a card to play it straight away.
@@ -41,7 +41,7 @@ that match. Every setting has a **↺** button that resets it.
 
 ## Queue tab
 
-Each display can line videos up to play one after another *(new)*.
+Each display can line videos up to play one after another.
 
 <img alt="UI render of the Queue tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-queue-render.png" width="760">
 
@@ -79,11 +79,24 @@ Loop off or use Skip to move on.
 | Access | Who can change it |
 |---|---|
 | Everyone | Any player |
-| Region members | Members of the WorldGuard region it stands in (shown when the server has WorldGuard) |
+| Region members | Paper servers with WorldGuard only: players who belong to the protected area around the display ([details](#region-members-and-worldguard)) |
 | Locked | Only the owner and server staff |
-| **Server Staff** *(new)* | Only staff. Deliberately **excludes the owner**, so staff can take over a display; only staff can switch it back |
+| **Server Staff** | Only staff. Deliberately **excludes the owner**, so staff can take over a display; only staff can switch it back |
 
-### Sync Groups *(new)*
+#### Region members and WorldGuard
+
+[WorldGuard](https://enginehub.org/worldguard) is a separate plugin that server admins use to protect
+areas, called *regions*. It isn't part of Nova Display, and you don't need it.
+
+- **With WorldGuard on a Paper server:** the menu adds **Region members**. The owners and members of the
+  WorldGuard region the display stands in can control it, along with the display's owner and server
+  staff. A display created inside a region starts on this level.
+- **Without WorldGuard, or on Fabric, NeoForge and Forge:** the level isn't in the menu.
+
+Nova Display only asks WorldGuard who belongs to the region. It never changes regions, and choosing
+**Region members** doesn't protect the display's blocks.
+
+### Sync Groups
 
 Two displays that **touch, or sit one wall block apart** (back-to-back screens, for example) can be
 linked so they always show the same thing.
@@ -117,9 +130,9 @@ the `novadisplay.remote` permission (operators by default).
 | Setting | What it does |
 |---|---|
 | Brightness | How bright the screen is |
-| **Powered** *(new)* | Turn the display off without losing its place. Locked during a watch party or broadcast |
+| **Powered** | Turn the display off without losing its place. Locked during a watch party or broadcast |
 | 3D audio | Off / On: plain stereo, or 3D sound that comes from the screen's direction, with walls muffling it and room echo |
-| **Audio range** *(new)* | How far away the display can be heard, 8 to 128 blocks, or **Auto** for each player's own setting |
+| **Audio range** | How far away the display can be heard, 8 to 128 blocks, or **Auto** for each player's own setting |
 
 The sidebar jumps between them.
 
@@ -131,8 +144,9 @@ The sidebar jumps between them.
 
 *UI render of the Owner tab: a design mockup, not an in-game screenshot. Names and videos are examples.*
 
-- **Report** flags the display to server staff. Any player can use it when the server has reporting
-  turned on.
+- **Report** sends the display's details to the server's own Discord channel. The button only appears if
+  the server's admin has [set that up](Server-Admins#player-reports); it's off by default. Reports never
+  go to Nova Display's developer. To report a bug in the mod, see [[Reporting Bugs]].
 - **Unlink display** ends the Sync Group. It shows while the display is linked and does the same as
   **Remove sync**.
 - **Delete display** removes it for good. It needs the display's owner or server staff.

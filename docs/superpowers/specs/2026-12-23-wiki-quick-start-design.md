@@ -33,7 +33,17 @@ image style and tone stay unless the split needs a change.
   issue link and version history.
 - **Home.** One new row for Quick Start.
 - **Server Admins.** Admin render and its caption only.
-- **Installation, Commands and Permissions, Credits, Reporting Bugs, Roadmap.** No changes.
+- **Commands and Permissions, Roadmap.** No changes.
+
+After the first review, on the preview:
+
+- **Region members and WorldGuard** are explained on Using Displays and Server Admins: WorldGuard is a
+  separate, optional Paper plugin. Installation, Troubleshooting and the README match.
+- **Report** is described as what it is: off by default, and only a message to the server's own Discord
+  channel. Server Admins has the setup steps.
+- **1.0.1:** Home, Using Displays and Troubleshooting name the version, the "(new)" tags are gone, and
+  problems that 1.0.1 fixed moved into one short table.
+- **Credits** includes the AI disclosure from the README.
 
 ## Wording rules
 

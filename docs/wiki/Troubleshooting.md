@@ -1,11 +1,23 @@
 # Troubleshooting
 
-## A display freezes, then catches up on its own
-**Update to 1.0.1.** It recovers much faster and no longer hangs on the last frame.
+Fixes for **Nova Display 1.0.1**. On an older version, update the server and every client first: see
+[Fixed in 1.0.1](#fixed-in-101).
 
-If it still happens, [report it](Reporting-Bugs) with your client's `logs/latest.log`. Freshly uploaded
+## A display stays on its loading bar
+**Open its menu and press Play.** This can happen the first time you see a display
+([#192](https://github.com/ArtelTroyard/nova-display/issues/192)).
+
+## A display freezes, then catches up on its own
+**Wait about 15 seconds.** A video that stops partway restarts by itself.
+
+If it keeps happening, [report it](Reporting-Bugs) with your client's `logs/latest.log`. Freshly uploaded
 YouTube videos are a known trigger: YouTube is still processing them, and some of the links it hands
 out are unreliable for a while. Details: [#1](https://github.com/ArtelTroyard/nova-display/issues/1).
+
+## My displays are gone after updating from 1.0.0
+**Don't delete anything: the old file isn't lost.** If another program had the old database open during
+the first start, the server can start with an empty one.
+[#184](https://github.com/ArtelTroyard/nova-display/issues/184) explains how to get your displays back.
 
 ## YouTube "station" videos buffer more than normal live streams
 **Use a regular live channel that plays the same content**, which is usually smoother.
@@ -21,6 +33,11 @@ This is a known issue, planned for 1.0.2 ([#2](https://github.com/ArtelTroyard/n
 [[Using Displays]]). If it is set to **Server Staff**, even the owner is locked out, so only staff
 can help.
 
+## I don't see Region members or Report in the menu
+**Both depend on the server.** Region members needs a Paper server with the separate WorldGuard plugin
+([details](Using-Displays#region-members-and-worldguard)). Report needs an admin to turn it on
+([details](Server-Admins#player-reports)).
+
 ## `/display admin` does nothing
 **Check that you have `novadisplay.delete.others`** (operators have it by default) and that the server
 is running Nova Display too.
@@ -34,19 +51,6 @@ is running Nova Display too.
 - Naming the other display needs `novadisplay.remote` (operators by default), and you must be allowed to
   link both displays.
 
-## Audio range doesn't change how far a display can be heard
-**Update to 1.0.1.** If you stay on 1.0.0, set 3D audio to **Off** in the Playback tab and the range
-works again.
-
-In 1.0.0, the range is ignored while **3D audio** is on ([#37](https://github.com/ArtelTroyard/nova-display/issues/37)).
-
-## Linked displays don't pause or power off together
-**Update to 1.0.1.** If you stay on 1.0.0, set both displays to a less strict access level and play the
-video again to bring them back in step.
-
-In 1.0.0, a Sync Group only follows a newly played video, not pause, unpause or power, and a **Locked**
-display refuses the sync ([#39](https://github.com/ArtelTroyard/nova-display/issues/39)).
-
 ## Fabric 1.18.2 or an older Paper server won't start Nova Display
 - **Paper older than 1.21.11:** update the plugin. 1.0.1 runs on Paper 1.20.1 and newer. The 1.0.0
   plugin asked for API version 1.21.11, so older Paper refused it ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)).
@@ -55,9 +59,17 @@ display refuses the sync ([#39](https://github.com/ArtelTroyard/nova-display/iss
   `fabric-api-0.77.0+1.18.2` jar on Fabric's own Maven is a small stub without the API modules
   ([#107](https://github.com/ArtelTroyard/nova-display/issues/107)).
 
-## Intel Macs
-**Update to 1.0.1**, which brings back the faster native video decoder ([#5](https://github.com/ArtelTroyard/nova-display/issues/5)). On 1.0.0, video
-still plays through the bundled FFmpeg player, just without that decoder.
+## Fixed in 1.0.1
+If you see one of these, you're on an older version. Update the server and every client together.
+
+| Problem in 1.0.0 | Details |
+|---|---|
+| Audio range is ignored while 3D audio is on | [#37](https://github.com/ArtelTroyard/nova-display/issues/37) |
+| Linked displays don't pause or power off together | [#39](https://github.com/ArtelTroyard/nova-display/issues/39) |
+| Intel Macs play video without the faster native decoder | [#5](https://github.com/ArtelTroyard/nova-display/issues/5) |
+
+The [changelog](https://github.com/ArtelTroyard/nova-display/blob/main/CHANGELOG.md) lists every fix and
+the known issues in 1.0.1.
 
 ## Reporting a bug
 See [[Reporting Bugs]]: report it on the [GitHub issue tracker](https://github.com/ArtelTroyard/nova-display/issues).

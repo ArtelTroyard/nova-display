@@ -31,7 +31,9 @@ Java: **17** up to 1.20.1, **21** for 1.21.x, **25** for 26.x.
 ### Optional mods
 - **Mod Menu** + **Cloth Config** (Fabric): adds a settings screen for the client-side options.
 - **LuckPerms**: fine-grained permissions (see [[Commands and Permissions]]).
-- **WorldGuard** (Paper): enables the *Region members* access level.
+- **[WorldGuard](https://enginehub.org/worldguard)** (Paper only): a separate plugin that protects areas of a world. Nova Display
+  doesn't need it. If your server already has it, displays get one more access level,
+  [Region members](Using-Displays#region-members-and-worldguard).
 
 ## Upgrading from Nova Display 1.0.0
 

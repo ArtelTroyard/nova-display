@@ -171,7 +171,8 @@ Brightness, Powered, 3D audio and Audio range, with a sidebar to jump between th
 ---
 
 #### Owner tab
-**Report** flags the display to server staff, **Unlink** shows while the display is linked, and
+**Report** sends the display's details to the server's own Discord channel; it's off, and hidden, until
+the server's admin sets that up. **Unlink** shows while the display is linked, and
 **Delete** removes it (owner or staff only).
 
 <div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-owner-render.png" width="760" alt="UI render of the Owner tab"></div>
@@ -215,7 +216,7 @@ manage it, except under Server Staff.
 | Access mode | Who can control the display |
 |---|---|
 | Everyone | Any player |
-| Region members | Members (or owners) of the WorldGuard region the display stands in |
+| Region members | Paper servers with the separate WorldGuard plugin only: owners and members of the WorldGuard region the display stands in. Nova Display doesn't need WorldGuard |
 | Locked | Only the display's owner and server staff |
 | Server Staff | Only players with the staff permission. This **deliberately locks out the owner**, so staff can moderate a display while its owner is away. Only staff can switch it back. |
 
