@@ -87,6 +87,7 @@ class MediaPlayer(
     private val events = PlayerEvents(
         onError = { e -> onControl { lifecycle = PlayerState.Error }; host.mediaError = e },
         onSeek = { host.afterSeek() },
+        onLoopRestart = { host.afterLoopRestart() },
     )
 
     private val stats = StatsReporter(
@@ -114,10 +115,12 @@ class MediaPlayer(
         stallThresholdMs = {
             when {
                 liveStream -> LIVE_STALL_THRESHOLD_MS
+                isPastVodEnd() -> PAST_END_STALL_THRESHOLD_MS
                 isAtVodEnd() -> END_STALL_THRESHOLD_MS
                 else -> VOD_STALL_THRESHOLD_MS
             }
         },
+        checkIntervalMs = WATCHDOG_CHECK_INTERVAL_MS,
         onStall = ::onWatchdogStall,
     )
 
@@ -210,6 +213,10 @@ class MediaPlayer(
         private const val LIVE_STALL_THRESHOLD_MS = 45_000L
         private const val VOD_STALL_THRESHOLD_MS = 15_000L
         private const val END_STALL_THRESHOLD_MS = 3_000L
+
+        /** Once the whole length has played, a second without a new frame is the end, not a hiccup. */
+        private const val PAST_END_STALL_THRESHOLD_MS = 1_000L
+        private const val WATCHDOG_CHECK_INTERVAL_MS = 250L
 
         internal val samplesIn = AtomicLong()
         internal val framesToGpu = AtomicLong()
@@ -887,7 +894,7 @@ class MediaPlayer(
                         clock.reset(0)
                         startStreams(ss, 0)
                     }
-                    events.onSeek()
+                    events.onLoopRestart()
                 }
             } finally {
                 restartPending = false
@@ -956,6 +963,13 @@ class MediaPlayer(
     /** `true` when a video on demand's position is within the last moments of its known duration. */
     private fun isAtVodEnd(): Boolean =
         !liveStream && durationHintNanos > 0L && durationHintNanos - clock.currentTime() <= AUDIO_EOS_NEAR_END_GUARD_NS
+
+    /**
+     * `true` once a video on demand has played its whole known duration. `FFmpeg` sometimes keeps its
+     * output open for seconds after the last frame, which held a looping clip on a still picture.
+     */
+    private fun isPastVodEnd(): Boolean =
+        !liveStream && clock.isRunning && durationHintNanos > 0L && clock.currentTime() >= durationHintNanos
 
     private fun onWatchdogStall() {
         if (!isAtVodEnd()) {

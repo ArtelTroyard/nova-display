@@ -372,6 +372,8 @@ object DisplayActions {
                     locked = d.isLocked,
                     linked = d.linkedTo != null,
                     modeLabel = d.mode.name,
+                    name = d.name.orEmpty(),
+                    linkedName = d.linkedTo?.let { DisplayManager.getDisplayData(it)?.shortLabel }.orEmpty(),
                 )
             }
     }

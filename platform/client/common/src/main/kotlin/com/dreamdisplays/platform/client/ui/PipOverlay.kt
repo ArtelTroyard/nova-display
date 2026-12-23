@@ -423,8 +423,6 @@ class PipOverlay(
                 pressedInClose -> {
                     val s = buttonClickUiSound(1.0f)
                     Minecraft.getInstance().soundManager.play(s)
-                    // Through the popouts service, which also forgets the pin. Closing only the overlay
-                    // left it saved, so it opened again by itself when the display next loaded.
                     Popouts.current.close(displayId)
                 }
 

@@ -50,6 +50,8 @@ class ScreenHost(
 
     override fun afterSeek() = screen.afterSeek()
 
+    override fun afterLoopRestart() = screen.afterLoopRestart()
+
     override fun beginQualityHandoff() = screen.beginQualityHandoff()
 
     override fun cancelQualityHandoff() = screen.cancelQualityHandoff()

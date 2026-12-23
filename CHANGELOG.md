@@ -30,6 +30,32 @@ Nothing is lost. On first start Nova Display moves its folders and keeps your se
   Server Staff keeps Server Staff, and its owner can't switch it back: server staff can set it to
   Everyone again on the display menu's **Access & sync** tab.
 
+## Fixed since the December 22 build
+
+Found in the first live test. Update the server and the clients; the server needs a full restart
+(`/reload` isn't enough). There are no config or database changes.
+
+- Picture-in-picture only opens when you open it. It could still reopen by itself when you joined a
+  server near a display that had it open earlier. If you leave a server with it open, open it again
+  from the display menu after you rejoin
+- Windows: updating Nova Display no longer turns off its faster video decoder. The new version
+  couldn't replace the decoder file of the one before it, so videos fell back to a slower way of
+  playing
+- When a video fails to load, the menu now also shows the search strip, so you can pick another video
+  right there. It used to show only the error each time you opened it
+- The Admin screen shows each display's name, whether it's linked and with which display. The old
+  "SYNCED" label only meant the playback mode, so it now reads "Playback: Synced". Its Delete buttons
+  no longer cover the scrollbar, and the texts fit the panel
+- The **Access & sync**, **Advanced** and **Coming soon** tabs use the same red panel as the other
+  tabs, and the empty part of a slider is easier to see
+- On the **Playback** tab, the Quality slider sits on the left with its text on the right
+- Linked displays that loop the same short video no longer keep cutting each other off. Each one told
+  the server to go back to the start whenever it looped, which made the other one jump ahead
+- A video that has played to its end no longer sometimes sits on its last picture for about 3 seconds
+  before it loops or stops
+- Displays that start playing at the same moment no longer cause an error while saving the list of
+  watched videos
+
 ## New in the December 22 build
 
 This build replaces the December 21 alpha files. If you already run that one, the server and every

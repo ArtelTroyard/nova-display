@@ -6,8 +6,10 @@ import com.dreamdisplays.api.media.source.MediaSource
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.core.display.acceptedCustomData
 import com.dreamdisplays.core.protocol.common.packets.DisplayInfo
+import com.dreamdisplays.core.protocol.common.packets.PipPin
 import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.core.storage.DisplayStorage
+import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.platform.client.runtime.ClientState
 import com.dreamdisplays.platform.client.runtime.DreamServices
@@ -98,8 +100,17 @@ class DefaultDisplayLoader : AbstractDisplayLoader() {
         if (code != "") displayScreen.loadVideo(code, lang)
 
         if (Stores.settings.getSettings(uuid, DisplayScreen.defaultVolume()).pipOpen) {
-            displayScreen.activatePipMode()
+            forgetSavedPip(uuid)
         }
+    }
+
+    /**
+     * Clears a PiP pin saved by an older version. A PiP overlay only opens when the player asks for
+     * it, so the pin is dropped here and on the server instead of reopening the overlay on join.
+     */
+    private fun forgetSavedPip(uuid: UUID) {
+        Stores.settings.setPipOpen(uuid, false)
+        DreamDisplaysInit.sendPacket(PipPin(uuid, pinned = false))
     }
 
     override fun restoreVisibleUnloadedScreens(playerPos: BlockPos) {

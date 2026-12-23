@@ -80,7 +80,10 @@ class PreviewSection(
     // survive closing and reopening the menu instead of needing a fresh push before showing anything.
     private val yuvPreview: PreviewFrameTexture = ds.previewFrameTexture()
     private val ambientSampler = AmbientFrameSampler(ds)
-    /** The settings shown at the right of the header row, left to right (Quality and Loop). */
+    /**
+     * The settings shown in the header row (Quality and Loop): sliders on the left after the title,
+     * buttons on the right.
+     */
     var headerRows: List<SettingsSection.Row> = emptyList()
 
     private var frameSinkAttached = false
@@ -96,6 +99,9 @@ class PreviewSection(
     companion object {
         private const val THUMBNAIL_RATIO = 16f / 9f
         private const val VOLUME_W = 76
+
+        /** Space between the header row's title and each of its settings. */
+        private const val HEADER_GAP = 14
 
         /** Height of the header row, down to where the video starts: the title, Quality and Loop. */
         const val HEADER_H = 5 + UiTheme.ROW_H + 5
@@ -167,34 +173,56 @@ class PreviewSection(
     }
 
     /**
-     * The row above the video: the panel's title on the left, [headerRows] on the right. They sit
-     * here instead of in cards under the search strip, so the tab fits without scrolling (#141).
+     * The row above the video: the panel's title and the Quality slider on the left, Loop on the
+     * right. They sit here instead of in cards under the search strip, so the tab fits without
+     * scrolling (#141).
      */
     private fun drawHeader(g: GuiGraphicsCompat, panel: UiRect) {
         val font = Minecraft.getInstance().font
         val y = panel.y + (HEADER_H - UiTheme.ROW_H) / 2
         val textY = y + (UiTheme.ROW_H - font.lineHeight) / 2
         val left = panel.x + UiTheme.PANEL_PADDING_X
-        var x = panel.right - UiTheme.PANEL_PADDING_X
-        for (row in headerRows.asReversed()) {
-            row.reset.place(UiRect(x - UiTheme.RESET_W, y, UiTheme.RESET_W, UiTheme.ROW_H))
-            x -= UiTheme.RESET_W + 4
-            // An on / off button only needs its icon; a slider needs room to be dragged.
-            val controlW = if (row.control is IconButton) UiTheme.CONTROL_BUTTON else UiTheme.CONTROL_W
-            row.control.place(UiRect(x - controlW, y, controlW, UiTheme.ROW_H))
-            x -= controlW + 6
-            val label = translatableText(row.labelKey).string
-            val labelW = font.width(label)
-            // Yellow marks a warning in the tooltip, as the cards' own warning line did.
-            val warned = row.tooltip().any { it.style.color == SettingsCards.YELLOW }
-            g.drawText(font, label, x - labelW, textY, if (warned) UiTheme.TEXT_WARNING else UiTheme.TEXT_PRIMARY, false)
-            row.labelHover = UiRect(x - labelW, textY, labelW, font.lineHeight)
-            x -= labelW + 14
+        val (buttons, sliders) = headerRows.partition { it.control is IconButton }
+
+        // Buttons from the right edge: [label][button][reset].
+        var right = panel.right - UiTheme.PANEL_PADDING_X
+        for (row in buttons.asReversed()) {
+            row.reset.place(UiRect(right - UiTheme.RESET_W, y, UiTheme.RESET_W, UiTheme.ROW_H))
+            right -= UiTheme.RESET_W + 4 + UiTheme.CONTROL_BUTTON
+            row.control.place(UiRect(right, y, UiTheme.CONTROL_BUTTON, UiTheme.ROW_H))
+            right -= 6 + headerLabelW(row)
+            drawHeaderLabel(g, row, right, textY)
+            right -= HEADER_GAP
         }
-        g.drawText(
-            font, UiText.trim(font, ClientMessage.UI_PREVIEW.component().string, (x - left).coerceAtLeast(0)),
-            left, textY, UiTheme.TEXT_PRIMARY, false,
-        )
+
+        // The title gives way first when the row is narrow.
+        val slidersW = sliders.sumOf { HEADER_GAP + UiTheme.CONTROL_W + 6 + headerLabelW(it) + 4 + UiTheme.RESET_W }
+        val title = UiText.trim(font, ClientMessage.UI_PREVIEW.component().string, (right - left - slidersW).coerceAtLeast(0))
+        g.drawText(font, title, left, textY, UiTheme.TEXT_PRIMARY, false)
+
+        // Sliders after the title: [slider][label][reset].
+        var x = left + font.width(title)
+        for (row in sliders) {
+            x += HEADER_GAP
+            row.control.place(UiRect(x, y, UiTheme.CONTROL_W, UiTheme.ROW_H))
+            x += UiTheme.CONTROL_W + 6
+            drawHeaderLabel(g, row, x, textY)
+            x += headerLabelW(row) + 4
+            row.reset.place(UiRect(x, y, UiTheme.RESET_W, UiTheme.ROW_H))
+            x += UiTheme.RESET_W
+        }
+    }
+
+    private fun headerLabelW(row: SettingsSection.Row): Int =
+        Minecraft.getInstance().font.width(translatableText(row.labelKey).string)
+
+    private fun drawHeaderLabel(g: GuiGraphicsCompat, row: SettingsSection.Row, x: Int, y: Int) {
+        val font = Minecraft.getInstance().font
+        // Yellow marks a warning in the tooltip, as the cards' own warning line did.
+        val warned = row.tooltip().any { it.style.color == SettingsCards.YELLOW }
+        val color = if (warned) UiTheme.TEXT_WARNING else UiTheme.TEXT_PRIMARY
+        g.drawText(font, translatableText(row.labelKey).string, x, y, color, false)
+        row.labelHover = UiRect(x, y, headerLabelW(row), font.lineHeight)
     }
 
     private fun drawVideoArea(g: GuiGraphicsCompat, x: Int, y: Int, w: Int, h: Int) {

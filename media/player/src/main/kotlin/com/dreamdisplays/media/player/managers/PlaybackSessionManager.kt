@@ -498,7 +498,8 @@ internal class PlaybackSessionManager(
             MediaProcess.gracefulDestroy(ap)
             discardHalvesAsync(null, oldAudio)
         } else {
-            logger.warn(
+            // Normal for streams decoded by an FFmpeg process, which includes YouTube.
+            logger.info(
                 "$debugLabel Seek can't go in place (inProcess=${old.inProcess}, " +
                         "pipe=${old.nativePipe?.expectedW}x${old.nativePipe?.expectedH}, target=${w} x $h); " +
                         "reopening the channel."

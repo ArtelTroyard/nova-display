@@ -16,4 +16,9 @@ internal data class PlayerEvents(
      * Called after a seek completes so the screen can reset its overlay state.
      */
     val onSeek: () -> Unit,
+
+    /**
+     * Called instead of [onSeek] when a looping video started over by itself.
+     */
+    val onLoopRestart: () -> Unit,
 )

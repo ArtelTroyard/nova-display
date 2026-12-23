@@ -8,8 +8,8 @@
 
 *UI render of the Admin screen: a design mockup, not an in-game screenshot. Owners, coordinates and links are examples, and in game the screen uses Minecraft's own panel and button art.*
 
-Each row shows the owner, world and coordinates, playback mode, whether it is in a Sync Group, and
-its link. Per row you can switch **power** and **loop**, or **delete** the display. **Enable all** /
+Each row shows the display's name, its owner, the display it's linked with, its world and
+coordinates, its playback mode and its video link. Per row you can switch **power** and **loop**, or **delete** the display. **Enable all** /
 **Disable all** power every display on or off at once, for example before an announcement or
 while a build area is closed.
 

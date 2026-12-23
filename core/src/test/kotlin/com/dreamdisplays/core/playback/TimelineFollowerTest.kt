@@ -1,6 +1,7 @@
 // Nova Display: written by Artel Troyard (ArtelTroyard). Builds on Dream Displays by arnodoelinger; LGPL-3.0.
 package com.dreamdisplays.core.playback
 
+import com.dreamdisplays.api.playback.model.PlaybackMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -119,5 +120,57 @@ class TimelineFollowerTest {
         val sought = runShortLoop(22, passMs = 10_000L, seekAtSecond = 22)
         assertEquals(0, still.seeks.size)
         assertEquals(1, sought.seeks.size)
+    }
+
+    /**
+     * Two linked displays looping a 10 s clip, [offsetMs] out of step, each following its own copy of
+     * the server's clock. With [reportLoops] a display that starts over also moves both clocks to 0,
+     * as the client did before. Returns how many passes were cut short by a correction.
+     */
+    private fun runLinkedPair(seconds: Int, offsetMs: Long, reportLoops: Boolean): Int {
+        val durationMs = 10_000L
+        var now = 1_000_000_000L
+        val players = List(2) { FakePlayer().also { p -> p.durationMs = durationMs } }
+        val followers = players.map { TimelineFollower(it, tuning) { now } }
+        val handled = IntArray(2)
+        var clockStartMs = 0L
+        players[1].positionMs = offsetMs
+        for (ms in 0L..seconds * 1_000L step 50L) {
+            now = 1_000_000_000L + ms * 1_000_000L
+            var send = ms % 5_000L == 0L
+            for (player in players) {
+                player.positionMs += 50L
+                if (player.positionMs < durationMs) continue
+                player.positionMs = 0L
+                if (reportLoops) {
+                    clockStartMs = ms
+                    send = true
+                }
+            }
+            if (!send) continue
+            followers.forEachIndexed { i, follower ->
+                follower.apply((ms - clockStartMs) % durationMs, serverTimeMs = 0L, paused = false, loop = true)
+                if (players[i].seeks.size > handled[i]) {
+                    handled[i] = players[i].seeks.size
+                    players[i].positionMs = players[i].seeks.last()
+                }
+            }
+        }
+        return players.sumOf { it.seeks.size }
+    }
+
+    @Test
+    fun linkedLoopingPairDoesNotKeepRestartingEachOther() {
+        val before = runLinkedPair(120, offsetMs = 2_500L, reportLoops = true)
+        assertTrue(before >= 10, "the old behavior should reproduce, but only corrected $before times")
+        val now = runLinkedPair(120, offsetMs = 2_500L, reportLoops = false)
+        assertTrue(now <= 2, "corrected $now times")
+    }
+
+    @Test
+    fun onlyASyncedLoopKeepsItsRestartToItself() {
+        assertEquals(false, LoopRestart.movesServerClock(PlaybackMode.SYNCED, displayLoops = true))
+        assertEquals(true, LoopRestart.movesServerClock(PlaybackMode.SYNCED, displayLoops = false))
+        assertEquals(true, LoopRestart.movesServerClock(PlaybackMode.WATCH_PARTY, displayLoops = true))
     }
 }

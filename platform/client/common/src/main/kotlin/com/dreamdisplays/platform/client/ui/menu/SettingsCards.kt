@@ -179,7 +179,7 @@ class SettingsCards(
     private fun drawCard(g: GuiGraphicsCompat, r: UiRect, card: Card) {
         val font = Minecraft.getInstance().font
         val lh = font.lineHeight
-        g.fill(r.x, r.y, r.right, r.bottom, UiTheme.CARD_BG)
+        g.fill(r.x, r.y, r.right, r.bottom, UiTheme.ROW_BG)
 
         // Header line: name, subtitle, badges on the left; control and reset on the right.
         val headerY = r.y + PAD / 2
