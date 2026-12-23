@@ -1,11 +1,10 @@
-# Next reliability release: brainstorm notes (paused)
+# Reliability release (1.0.1): early brainstorm notes
 
 > "The next reliability release" below is 1.0.1, the first patch after Nova Display 1.0.0, and
 > "the next feature release" is 1.1.0.
 
-Status: paused. 1.0.0 is out and passed its live-server test, and Problems 1 and 2 are tracked for
-1.0.1 as #1 and #2. Not yet a design: approaches still to be laid out and picked. Resume from
-"Next step" below.
+Status: history, kept for reference. Problem 1 (#1) was fixed for 1.0.1; Problem 2 (#2) moved to
+1.0.2. What 1.0.1 changed is in the [changelog](../../../CHANGELOG.md).
 
 ## Versioning (decided)
 - Patch releases for fixes and tweaks; minor releases for feature drops.

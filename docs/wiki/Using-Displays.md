@@ -46,7 +46,7 @@ title, and search and suggestion cards.
 | **Audio range** *(new)* | How far away the display can be heard, 8 to 128 blocks, or **Auto** for each player's own setting |
 
 The **search box** at the end of the tab row filters the rows as you type and marks other tabs that
-match. Every setting has a **↺** button that resets it, and hovering its name shows what it does.
+match. Every setting has a **↺** button that resets it.
 
 ### Advanced tab
 Brightness, Powered, 3D audio and Audio range, with a sidebar to jump between them.
@@ -126,7 +126,8 @@ The **Owner** tab has **Report**, which any player can use to flag a display to 
 server staff.
 
 ### Owner tab
-**Report** flags the display to server staff, and **Delete** removes it.
+**Report** flags the display to server staff, **Unlink** shows while the display is linked, and
+**Delete** removes it.
 
 <img alt="UI render of the Owner tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-owner-render.png" width="760">
 

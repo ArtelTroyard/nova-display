@@ -46,8 +46,9 @@ Nova Display 1.0.1 uses its own internal id, `novadisplay`, instead of the origi
    - `config/dreamdisplays/` to `config/novadisplay/` (servers and clients)
    - `world/dreamdisplays/dreamdisplays.db` to `world/novadisplay/novadisplay.db`
    - `plugins/DreamDisplays/` to `plugins/NovaDisplay/` (the Paper plugin is now called `NovaDisplay`)
-4. Permission nodes are now `novadisplay.*`. Grants on the old `dreamdisplays.*` nodes still work;
-   see [[Commands and Permissions]].
+4. Permission nodes are now `novadisplay.*`. Grants on the old `dreamdisplays.*` nodes still work.
+   On Paper, if you granted the wildcard `dreamdisplays.*`, also grant `novadisplay.*`.
+   See [[Commands and Permissions]].
 5. On Velocity, update the proxy plugin too. Its id is now `novadisplay-proxy`.
 
 ## Upgrading from Dream Displays

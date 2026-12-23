@@ -27,18 +27,17 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 
 | Issue | What it fixes |
 |---|---|
-| [#1](https://github.com/ArtelTroyard/nova-display/issues/1) | Short or newly uploaded videos can freeze past their end (a fix is in 1.0.1; it stays open until a live test confirms it) |
-| [#5](https://github.com/ArtelTroyard/nova-display/issues/5) | Restore the native video decoder for Intel Macs (fixed in 1.0.1) |
-| [#30](https://github.com/ArtelTroyard/nova-display/issues/30) | `/display list mine` and `list sync` ignore the page number on Fabric, NeoForge and Forge (fixed in 1.0.1) |
-| [#31](https://github.com/ArtelTroyard/nova-display/issues/31) | The in-game `/display help` shows the wrong command syntax (fixed in 1.0.1) |
-| [#36](https://github.com/ArtelTroyard/nova-display/issues/36) | Move the internal `dreamdisplays` folders and permission names to Nova's own, with an automatic migration (done in 1.0.1) |
-| [#37](https://github.com/ArtelTroyard/nova-display/issues/37) | Audio range has no effect while 3D audio is on (fixed in 1.0.1) |
-| [#39](https://github.com/ArtelTroyard/nova-display/issues/39) | Linked displays don't follow pause or power, and locked displays refuse a sync (fixed in 1.0.1) |
-| [#40](https://github.com/ArtelTroyard/nova-display/issues/40) | A synced display starts a new video at the previous video's time (fixed in 1.0.1) |
-| [#48](https://github.com/ArtelTroyard/nova-display/issues/48) | A second Sync Group sometimes doesn't stay in sync (a fix is in 1.0.1; it stays open until a live test confirms it) |
+| [#1](https://github.com/ArtelTroyard/nova-display/issues/1) | Short or newly uploaded videos can freeze past their end |
+| [#5](https://github.com/ArtelTroyard/nova-display/issues/5) | Restore the native video decoder for Intel Macs |
+| [#30](https://github.com/ArtelTroyard/nova-display/issues/30) | `/display list mine` and `list sync` ignore the page number on Fabric, NeoForge and Forge |
+| [#31](https://github.com/ArtelTroyard/nova-display/issues/31) | The in-game `/display help` shows the wrong command syntax |
+| [#36](https://github.com/ArtelTroyard/nova-display/issues/36) | Move the internal `dreamdisplays` folders and permission names to Nova's own, with an automatic migration |
+| [#37](https://github.com/ArtelTroyard/nova-display/issues/37) | Audio range has no effect while 3D audio is on |
+| [#39](https://github.com/ArtelTroyard/nova-display/issues/39) | Linked displays don't follow pause or power, and locked displays refuse a sync |
+| [#40](https://github.com/ArtelTroyard/nova-display/issues/40) | A synced display starts a new video at the previous video's time |
+| [#48](https://github.com/ArtelTroyard/nova-display/issues/48) | A second Sync Group sometimes doesn't stay in sync |
 | [#122](https://github.com/ArtelTroyard/nova-display/issues/122) to [#131](https://github.com/ArtelTroyard/nova-display/issues/131) | The display menu doesn't match the renders, plus menu bugs: the Queue, Admin switches, Broadcast Access and powered-off displays playing audio |
-| [#41](https://github.com/ArtelTroyard/nova-display/issues/41) | The Up next row overflows the menu (it now has its own Queue tab; needs an in-game check) |
-| [#42](https://github.com/ArtelTroyard/nova-display/issues/42) | Long hover hints run off the screen (needs an in-game check, see [#137](https://github.com/ArtelTroyard/nova-display/issues/137)) |
+| [#41](https://github.com/ArtelTroyard/nova-display/issues/41) | The Up next row overflows the menu (it now has its own Queue tab) |
 | [#136](https://github.com/ArtelTroyard/nova-display/issues/136) | Video search is missing from the Playback tab at large GUI scales |
 | [#139](https://github.com/ArtelTroyard/nova-display/issues/139) | A synced display freezes or keeps reopening the stream |
 | [#140](https://github.com/ArtelTroyard/nova-display/issues/140) | The Everyone access level is missing |
@@ -50,9 +49,9 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 | [#150](https://github.com/ArtelTroyard/nova-display/issues/150) | The volume slider doesn't show its level as a number |
 | [#157](https://github.com/ArtelTroyard/nova-display/pull/157) | A display that fails to load now says **Failed to load** on screen, and a video that hasn't started after a minute counts as failed instead of loading forever |
 
-The December 23 release replaces the earlier alpha builds. Issues marked "needs an in-game check" and fixes that still need a live test stay open until they are checked in game.
+The December 23 release replaces the earlier alpha builds. If one of these still happens on 1.0.1, please say so on its issue.
 
-1.0.1 also brought the redesigned display menu, the Nova Display branding pass ([#82](https://github.com/ArtelTroyard/nova-display/issues/82)) with the new logo, mod icon and page artwork, and the Paper 1.20.1 fix ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)).
+1.0.1 also brought the redesigned display menu, the Nova Display branding pass ([#82](https://github.com/ArtelTroyard/nova-display/issues/82)) with the new logo, mod icon and page artwork, the Paper 1.20.1 fix ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)), complete translations in 11 more languages, and the fixes from its own live test: picture-in-picture no longer opens by itself, and Windows keeps its faster video decoder after an update. The [changelog](https://github.com/ArtelTroyard/nova-display/blob/main/CHANGELOG.md) has the full list.
 
 **Fixes for 1.0.2**
 
@@ -63,17 +62,26 @@ The December 23 release replaces the earlier alpha builds. Issues marked "needs 
 | [#38](https://github.com/ArtelTroyard/nova-display/issues/38) | Enable all on the Admin screen doesn't restart displays that were playing |
 | [#100](https://github.com/ArtelTroyard/nova-display/issues/100) | A black screen shows at the end of a looping video before it restarts |
 | [#137](https://github.com/ArtelTroyard/nova-display/issues/137) | Hover info panels don't show in game |
+| [#42](https://github.com/ArtelTroyard/nova-display/issues/42) | Long hover hints run off the screen (can only be checked once #137 is fixed) |
+| [#179](https://github.com/ArtelTroyard/nova-display/issues/179) | `/display video`, `loop` and `audiorange` don't change the linked display |
+| [#180](https://github.com/ArtelTroyard/nova-display/issues/180) | Linked displays show slightly different pictures while paused |
+| [#181](https://github.com/ArtelTroyard/nova-display/issues/181) | The menu preview shows a slightly later picture than the display while paused |
+| [#175](https://github.com/ArtelTroyard/nova-display/issues/175) | The pop-out close and resize buttons are hard to see on some videos |
+| [#183](https://github.com/ArtelTroyard/nova-display/issues/183) | One YouTube cut-off can use up all the recovery tries |
+| [#184](https://github.com/ArtelTroyard/nova-display/issues/184) | Displays seem missing if the old database can't be renamed during the update to 1.0.1 |
+| [#185](https://github.com/ArtelTroyard/nova-display/issues/185) | Old `dreamdisplays.*` wildcard grants may not work on Paper |
 
 1.0.2 also makes the Admin screen and menu easier to use:
 
 | Issue | What it adds |
 |---|---|
-| [#43](https://github.com/ArtelTroyard/nova-display/issues/43) | An easier-to-read Admin screen: display names first, clearer on/off controls, clickable rows |
+| [#43](https://github.com/ArtelTroyard/nova-display/issues/43) | Clickable rows on the Admin screen (display names and working switches are already in 1.0.1) |
 | [#102](https://github.com/ArtelTroyard/nova-display/issues/102) | Open a display's details from the Admin screen |
 | [#138](https://github.com/ArtelTroyard/nova-display/issues/138) | Turn the server-wide lockout for display changes on or off from the Admin screen |
 | [#163](https://github.com/ArtelTroyard/nova-display/issues/163) | Audio range by exact number with a softer fade, and correct 3D audio for displays behind you |
 | [#142](https://github.com/ArtelTroyard/nova-display/issues/142) | Show the full video title when hovering a search result |
 | [#143](https://github.com/ArtelTroyard/nova-display/issues/143) | A tip when adding to the queue while Loop is on |
+| [#158](https://github.com/ArtelTroyard/nova-display/issues/158) | Playback tab controls that match the UI renders |
 
 **New features for 1.1.0** (the scope isn't final; ratings and dates are on the project board)
 
@@ -123,6 +131,14 @@ The December 23 release replaces the earlier alpha builds. Issues marked "needs 
 | [#66](https://github.com/ArtelTroyard/nova-display/issues/66) | Limits for video length and livestreams |
 | [#70](https://github.com/ArtelTroyard/nova-display/issues/70) | Display setting presets |
 | [#78](https://github.com/ArtelTroyard/nova-display/issues/78) | A debug overlay for displays |
+
+*Audio and file size*
+
+| Issue | What it adds |
+|---|---|
+| [#169](https://github.com/ArtelTroyard/nova-display/issues/169) | An Advanced 3D audio level that sounds clearly better than today's |
+| [#167](https://github.com/ArtelTroyard/nova-display/issues/167) | Walls and doors that block a display's sound, depending on the material |
+| [#151](https://github.com/ArtelTroyard/nova-display/issues/151) | A smaller mod file |
 
 *Large, may move to a later release*
 

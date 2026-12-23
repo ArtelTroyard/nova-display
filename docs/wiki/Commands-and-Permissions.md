@@ -75,7 +75,7 @@ Example: `/display fullscreen start id this target @a forced`
 
 ## Permissions
 
-Permission nodes use the `novadisplay.` prefix. Nova Display 1.0.0 and Dream Displays used `dreamdisplays.`: grants on those old nodes still work, so existing permission setups carry over. Move them to `novadisplay.` when convenient; the old names will be dropped in a later release.
+Permission nodes use the `novadisplay.` prefix. Nova Display 1.0.0 and Dream Displays used `dreamdisplays.`: grants on those old nodes still work, so existing permission setups carry over. On Paper, if you granted the wildcard `dreamdisplays.*`, also grant `novadisplay.*`. Move old grants to `novadisplay.` when convenient; the old names will be dropped in a later release.
 
 Without a permissions plugin such as LuckPerms, each node falls back to "everyone" or "operators". On Fabric, NeoForge and Forge "operators" means op level 2; on Paper it is the server's default for ops.
 
