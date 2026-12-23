@@ -3,11 +3,12 @@
 ## A display freezes, then catches up on its own
 The player on your client detects stalls and recovers, but it can take long enough to look broken.
 Freshly uploaded YouTube videos are a known trigger: YouTube is still processing them, and some of
-the links it hands out are unreliable for a while. Improving this is the focus of the next
-release ([#1](https://github.com/ArtelTroyard/nova-display/issues/1)). If it happens, send your client's `logs/latest.log` with the report.
+the links it hands out are unreliable for a while. 1.0.1 recovers much faster and no longer hangs on
+the last frame ([#1](https://github.com/ArtelTroyard/nova-display/issues/1)), so update first. If it still happens, send your client's
+`logs/latest.log` with the report.
 
 ## YouTube "station" videos buffer more than normal live streams
-A known issue, also planned for the next release ([#2](https://github.com/ArtelTroyard/nova-display/issues/2)).
+A known issue, planned for 1.0.2 ([#2](https://github.com/ArtelTroyard/nova-display/issues/2)).
 Until then, a regular live channel playing the same content is usually smoother.
 
 ## Nobody else sees my display / players are told to install the mod
