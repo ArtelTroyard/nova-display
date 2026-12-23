@@ -13,12 +13,6 @@ import java.util.concurrent.locks.LockSupport
  */
 internal interface FramePipe {
     val lastFrameReceivedNanos: AtomicLong
-
-    /**
-     * Size of the frames this pipe delivers; a texture of any other size gets none of them.
-     */
-    val expectedW: Int
-    val expectedH: Int
     var popoutFrameSink: ((ByteBuffer, Int, Int, FramePixelFormat) -> Unit)?
 
     /**

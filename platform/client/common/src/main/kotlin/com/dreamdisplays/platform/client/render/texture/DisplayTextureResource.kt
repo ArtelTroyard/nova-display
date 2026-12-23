@@ -122,17 +122,8 @@ class DisplayTextureResource(private val uuid: UUID) {
      * Render thread only.
      */
     fun allocate(blockWidth: Int, blockHeight: Int, qualityHeight: Int) {
-        prepareDimensions(blockWidth, blockHeight, qualityHeight)
-        allocatePrepared()
-    }
-
-    /**
-     * Replaces every allocation with fresh textures of the current [width] x [height].
-     *
-     * Render thread only.
-     */
-    fun allocatePrepared() {
         discardPending()
+        prepareDimensions(blockWidth, blockHeight, qualityHeight)
         current?.release()
         current = build(width, height)
     }

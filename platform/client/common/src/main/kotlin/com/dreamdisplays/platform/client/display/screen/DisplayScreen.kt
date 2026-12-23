@@ -767,15 +767,6 @@ class DisplayScreen(
     }
 
     /**
-     * Allocates the GPU texture at the size [prepareTextureDimensions] set.
-     */
-    internal fun createPreparedTexture() {
-        hasEverRendered = false
-        firstFrameNanos = 0L
-        textureResource.allocatePrepared()
-    }
-
-    /**
      * Uploads the latest decoded frame to the GPU texture(s).
      *
      * Called on the render thread once per frame.

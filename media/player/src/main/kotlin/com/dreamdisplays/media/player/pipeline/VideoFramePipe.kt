@@ -45,10 +45,10 @@ internal class VideoFramePipe(
         }
 
     @Volatile
-    override var expectedW = 0; private set
+    var expectedW = 0; private set
 
     @Volatile
-    override var expectedH = 0; private set
+    var expectedH = 0; private set
 
     private val surface = FrameSurface(debugLabel, uploaderFactory)
 

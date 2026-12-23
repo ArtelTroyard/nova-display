@@ -1141,11 +1141,6 @@ class MediaPlayer(
                 safeExecute {
                     // A direct swap is done the moment it returns: there is no handoff to wait out.
                     qualitySwitch = null
-                    if (sessionManager.isPlaying && !sessionManager.isParked() && sessionManager.missesTextureSize()) {
-                        // The session was still opening when the texture was swapped, so it decodes for the old one.
-                        startStreams(newSs, getCurrentTime())
-                        return@safeExecute
-                    }
                     clock.moveTo(getCurrentTime())
                 }
             }
