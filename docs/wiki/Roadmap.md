@@ -75,7 +75,7 @@ The December 23 release replaces the earlier alpha builds. If one of these still
 
 | Issue | What it adds |
 |---|---|
-| [#43](https://github.com/ArtelTroyard/nova-display/issues/43) | An easier-to-read Admin screen: display names first, clearer on/off controls, clickable rows |
+| [#43](https://github.com/ArtelTroyard/nova-display/issues/43) | Clickable rows on the Admin screen (display names and working switches are already in 1.0.1) |
 | [#102](https://github.com/ArtelTroyard/nova-display/issues/102) | Open a display's details from the Admin screen |
 | [#138](https://github.com/ArtelTroyard/nova-display/issues/138) | Turn the server-wide lockout for display changes on or off from the Admin screen |
 | [#163](https://github.com/ArtelTroyard/nova-display/issues/163) | Audio range by exact number with a softer fade, and correct 3D audio for displays behind you |
