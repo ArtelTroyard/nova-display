@@ -165,6 +165,11 @@ Fixes for these are planned for 1.0.2.
 - `/display video`, `loop` and `audiorange` change only the display you name, not the one it's linked
   with. Use the display menu to change both
   ([#179](https://github.com/ArtelTroyard/nova-display/issues/179))
+- Players without operator rights can't link their own displays, because naming the second display
+  needs the `novadisplay.remote` permission. Ask a staff member to link them
+  ([#189](https://github.com/ArtelTroyard/nova-display/issues/189))
+- The Queue tab's hint shows `/display queue add <url>`, which doesn't work. Use
+  `/display queue this add <url>` ([#190](https://github.com/ArtelTroyard/nova-display/issues/190))
 - Two linked displays can be up to about a second apart, which shows when they're paused
   ([#180](https://github.com/ArtelTroyard/nova-display/issues/180)), and a paused display's menu
   preview can show a slightly later picture than the display
