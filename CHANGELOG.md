@@ -162,9 +162,17 @@ Fixes for these are planned for 1.0.2.
 - If another program has the old database open during the first start after updating, the server can
   start with an empty one, and your displays seem to be missing. The old file isn't lost;
   [#184](https://github.com/ArtelTroyard/nova-display/issues/184) explains how to get them back
+- A display you see for the first time can sometimes stay on its loading bar. Pressing Play in its
+  menu should start the video
+  ([#192](https://github.com/ArtelTroyard/nova-display/issues/192))
 - `/display video`, `loop` and `audiorange` change only the display you name, not the one it's linked
   with. Use the display menu to change both
   ([#179](https://github.com/ArtelTroyard/nova-display/issues/179))
+- Players without operator rights can't link their own displays, because naming the second display
+  needs the `novadisplay.remote` permission. Ask a staff member to link them
+  ([#189](https://github.com/ArtelTroyard/nova-display/issues/189))
+- The Queue tab's hint shows `/display queue add <url>`, which doesn't work. Use
+  `/display queue this add <url>` ([#190](https://github.com/ArtelTroyard/nova-display/issues/190))
 - Two linked displays can be up to about a second apart, which shows when they're paused
   ([#180](https://github.com/ArtelTroyard/nova-display/issues/180)), and a paused display's menu
   preview can show a slightly later picture than the display
