@@ -14,7 +14,7 @@ object GeneralUtil {
      * Versions published as a pre-release, with the label shown instead of "Release" (#129).
      * Remove a version here once it becomes a full release.
      */
-    private val PRERELEASE_CHANNELS = mapOf("1.0.1" to "Alpha")
+    private val PRERELEASE_CHANNELS = emptyMap<String, String>()
 
     /**
      * Reads the classpath resource at [resourcePath] and returns its content

@@ -9,7 +9,7 @@ can't fix Nova Display), or only in CurseForge comments, where they're easy to m
 ## What to include
 
 - **Versions:** mod loader (Fabric, NeoForge, Forge, Paper or Folia), Minecraft version, and
-  Nova Display version (shown in the mod list and in the display menu's title)
+  Nova Display version (shown in the mod list and at the bottom right of the display menu)
 - **The client log:** `.minecraft/logs/latest.log` from the session where it happened
 - **The server log** as well, if it involves commands, Sync Groups, the queue or the Admin screen
 - **The video link**, if it's about playback (freezing, stutter, no sound)
