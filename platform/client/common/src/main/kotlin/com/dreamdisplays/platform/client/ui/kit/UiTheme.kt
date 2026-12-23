@@ -59,6 +59,8 @@ object UiTheme {
 
     /** Toggle switch: the track while off, while disabled, and the knob while off. */
     const val SWITCH_TRACK_OFF = 0xFF2A0C0C.toInt()
+    /** A slider's empty track: lighter than the switch track, so it shows on the dark rows. */
+    const val SLIDER_TRACK = 0xFF8A5252.toInt()
     const val SWITCH_TRACK_DISABLED = 0xFF4A4040.toInt()
     const val SWITCH_KNOB_OFF = 0xFFB8A8A8.toInt()
 
@@ -70,8 +72,6 @@ object UiTheme {
     const val TITLE_BAR_TOP = 0xFF510000.toInt()
     const val TITLE_BAR_BOTTOM = 0xFF3A0000.toInt()
     const val TITLE_BAR_RULE = 0xFF4A1515.toInt()
-    /** The sidebar's own, slightly darker fill. */
-    const val SIDEBAR_BG = 0xFF120404.toInt()
     const val ACCENT_VERSION = 0xFFFF8A8A.toInt()
     const val ACCENT_UPDATE = 0xFFFFC447.toInt()
 }

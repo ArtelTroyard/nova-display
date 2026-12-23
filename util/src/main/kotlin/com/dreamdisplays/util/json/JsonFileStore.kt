@@ -19,6 +19,11 @@ class JsonFileStore(
     val dir: File = LegacyIdMigration.modFolder(File("./config")),
 ) {
     /**
+     * Held for each write: two threads saving the same store would share its temporary file.
+     */
+    private val writeLock = Any()
+
+    /**
      * Ensures [dir] exists, logging and returning false if it cannot be created.
      */
     fun ensureDir(logger: Logger): Boolean {
@@ -136,11 +141,11 @@ class JsonFileStore(
         return payload
     }
 
-    private fun writeJsonElement(file: File, element: JsonElement, logger: Logger) {
+    private fun writeJsonElement(file: File, element: JsonElement, logger: Logger): Unit = synchronized(writeLock) {
         val parent = file.parentFile ?: dir
         if (!parent.exists() && !parent.mkdirs()) {
             logger.error("Failed to create JSON store directory.")
-            return
+            return@synchronized
         }
         runCatching {
             val tmp = File(parent, "${file.name}.tmp")

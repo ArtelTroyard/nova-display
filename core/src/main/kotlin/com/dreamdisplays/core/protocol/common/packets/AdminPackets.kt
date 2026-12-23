@@ -33,6 +33,10 @@ data class AdminDisplaySummary(
     // different concept (nearby-player playback sync, not a linked pair).
     @ProtoNumber(12) val linked: Boolean = false,
     @ProtoNumber(13) val modeLabel: String = "",
+    // The name set with `/display name`; blank when it has none, or from a server older than this field.
+    @ProtoNumber(14) val name: String = "",
+    // The Sync Group partner's name (or short id); blank when unlinked or from an older server.
+    @ProtoNumber(15) val linkedName: String = "",
 )
 
 /**

@@ -43,7 +43,7 @@ class WatchedVideoStore(
      */
     fun markWatched(videoId: String) {
         if (videoId.isBlank()) return
-        val snapshot = synchronized(lock) {
+        synchronized(lock) {
             watched.remove(videoId)
             watched.add(videoId)
             while (watched.size > MAX_ENTRIES) {
@@ -52,9 +52,9 @@ class WatchedVideoStore(
                 oldest.next()
                 oldest.remove()
             }
-            watched.toList()
+            // Saved under the lock, so an older list can't overwrite a newer one.
+            save(watched.toList())
         }
-        save(snapshot)
     }
 
     private fun save(snapshot: List<String>) {

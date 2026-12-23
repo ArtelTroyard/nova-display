@@ -35,7 +35,7 @@ class SectionNav {
      */
     fun render(g: GuiGraphicsCompat, area: UiRect, entries: List<Entry>, active: Int) {
         val font = Minecraft.getInstance().font
-        g.fill(area.x, area.y, area.right, area.bottom, UiTheme.SIDEBAR_BG)
+        g.fill(area.x, area.y, area.right, area.bottom, UiTheme.ROW_BG)
         g.fill(area.right - 1, area.y, area.right, area.bottom, UiTheme.PANEL_BORDER_DIM)
         val shown = entries.filter { it.visible() }
         val highlighted = shown.filter { it.target != null && it.target <= active }.maxByOrNull { it.target!! }

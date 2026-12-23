@@ -69,8 +69,8 @@ data class ClientDisplaySettings(
     var savedTimeNanos: Long = 0,
 
     /**
-     * Whether the viewer pinned this display to a picture-in-picture overlay;
-     * re-opened on rejoin regardless of render distance.
+     * Whether an older version saved this display as open in picture-in-picture.
+     * No longer set: the overlay never reopens by itself, and a saved `true` is cleared on load.
      */
     var pipOpen: Boolean = false,
 

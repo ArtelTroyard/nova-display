@@ -423,7 +423,7 @@ class DisplayMenu private constructor(
         reportButton?.visibleWhen = { ds.errored || tab == MenuTab.MODERATION }
 
         suggestions = addUi(SuggestionsPanel(::onPickSuggested, ds.suggestionsController, ::onQueueSuggested))
-        suggestions.visibleWhen = { !ds.errored && suggestionsRect != null }
+        suggestions.visibleWhen = { suggestionsRect != null }
         // Locked / Broadcast / Watch party displays only let the owner / admin change the video, so
         // the panel shows an "unavailable" notice to everyone else instead of pickable suggestions.
         suggestions.available = { ds.canSetVideoHere }
@@ -497,7 +497,7 @@ class DisplayMenu private constructor(
                 ),
             ),
         )
-        errorPanel = ErrorPanel(retryButton, deleteButton, reportButton) { ds.mediaError }
+        errorPanel = ErrorPanel(retryButton, deleteButton, reportButton, { ds.canSetVideoHere }) { ds.mediaError }
 
         settingsSearch = addUi(SettingsSearchBox())
         settingsSearch.visibleWhen = notErrored
@@ -775,10 +775,7 @@ class DisplayMenu private constructor(
         audio3d.syncToCurrent()
 
         if (ds.errored) {
-            dropdown.hide()
-            suggestionsRect = null
-            errorPanel.render(g, width, height)
-            drawChildren(g, mouseX, mouseY, partialTick)
+            drawErrored(g, mouseX, mouseY, partialTick)
             return
         }
 
@@ -809,12 +806,14 @@ class DisplayMenu private constructor(
             }
 
             MenuTab.ACCESS -> {
-                columnHeight = main.h
-                accessColumn.render(g, main)
-                if (accessSettings.nothingMatches()) drawSearchEmpty(g, main)
+                g.drawPanelSprite(main)
+                val inner = main.inset(UiTheme.PANEL_PADDING_X, UiTheme.PANEL_PADDING_Y)
+                accessColumn.render(g, inner)
+                if (accessSettings.nothingMatches()) drawSearchEmpty(g, inner)
             }
 
             MenuTab.ADVANCED -> {
+                drawSidebarPanel(g, side, main)
                 sectionNav.render(g, side, advancedNav, advancedColumn.firstDrawn)
                 advancedColumn.render(g, main)
                 if (advancedSettings.nothingMatches()) drawSearchEmpty(g, main)
@@ -826,6 +825,7 @@ class DisplayMenu private constructor(
             }
 
             MenuTab.COMING_SOON -> {
+                drawSidebarPanel(g, side, main)
                 sectionNav.render(g, side, comingSoonNav, comingSoonColumn.firstDrawn)
                 comingSoonColumn.render(g, main)
                 if (comingSoon.nothingMatches()) drawSearchEmpty(g, main)
@@ -845,6 +845,32 @@ class DisplayMenu private constructor(
             else -> null
         }?.hoveredTooltip(mouseX, mouseY)?.let { showTooltip(g, it, mouseX, mouseY) }
         renderButtonTooltip(g, mouseX, mouseY)
+    }
+
+    /**
+     * The menu of a display whose video failed: the reason and its buttons and, for viewers who may
+     * change the video, the search strip below it. Without the strip this screen came back every
+     * time the menu was opened, with no way to pick another video from it.
+     */
+    private fun drawErrored(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) {
+        // The strip belongs to the Playback tab, so the menu also continues there once a video loads.
+        selectTab(MenuTab.PLAYBACK)
+        val pad = UiTheme.SCREEN_PADDING
+        val stripH = SuggestionsPanel.STRIP_CHROME_H + SuggestionsPanel.FULL_CARD_VIEWPORT_H
+        val strip = UiRect(pad, height - pad - stripH, width - pad * 2, stripH).takeIf { displayScreen.canSetVideoHere }
+        suggestionsRect = strip
+        if (strip != null) {
+            suggestions.shown = true
+            suggestions.setVertical(false)
+            suggestions.setCompactCards(false)
+            suggestions.place(strip)
+            refreshRelatedVideos()
+        }
+        errorPanel.render(g, width, strip?.y ?: height)
+        drawChildren(g, mouseX, mouseY, partialTick)
+        //? if <1.21.11 {
+        suggestions.redrawSortDropdownOnTop(g, mouseX, mouseY)
+        //?}
     }
 
     /**
@@ -928,8 +954,9 @@ class DisplayMenu private constructor(
 
     /**
      * Splits the space between the tab strip and the footer into the section sidebar (left) and
-     * the tab's content column (right), as in the UI renders. Without [hasSidebar] the content
-     * column takes the full width and the sidebar rect is empty.
+     * the tab's content column (right), as in the UI renders. Both lie inside the panel drawn by
+     * [drawSidebarPanel]. Without [hasSidebar] the content column takes the full width and the
+     * sidebar rect is empty.
      */
     private fun contentAreas(stripH: Int, hasSidebar: Boolean): Pair<UiRect, UiRect> {
         val pad = UiTheme.SCREEN_PADDING
@@ -938,9 +965,17 @@ class DisplayMenu private constructor(
         val h = (bottom - top).coerceAtLeast(0)
         if (!hasSidebar) return UiRect(pad, top, 0, h) to UiRect(pad, top, (width - pad * 2).coerceAtLeast(0), h)
         val sideW = (width / 6).coerceIn(SIDEBAR_MIN_W, SIDEBAR_MAX_W)
-        val side = UiRect(pad, top, sideW, h)
+        val side = UiRect(pad, top, sideW, h).inset(PANEL_FRAME)
         val mainX = side.right + UiTheme.PANEL_GAP
-        return side to UiRect(mainX, top, (width - pad - mainX).coerceAtLeast(0), h)
+        val mainH = (h - UiTheme.PANEL_PADDING_Y * 2).coerceAtLeast(0)
+        val mainW = (width - pad - UiTheme.PANEL_PADDING_X - mainX).coerceAtLeast(0)
+        return side to UiRect(mainX, top + UiTheme.PANEL_PADDING_Y, mainW, mainH)
+    }
+
+    /** The red panel around a tab's sidebar and content column, matching the tabs without one. */
+    private fun drawSidebarPanel(g: GuiGraphicsCompat, side: UiRect, main: UiRect) {
+        val x = side.x - PANEL_FRAME
+        g.drawPanelSprite(UiRect(x, side.y - PANEL_FRAME, main.right + UiTheme.PANEL_PADDING_X - x, side.h + PANEL_FRAME * 2))
     }
 
     private fun footerHeight(): Int = font.lineHeight + 8
@@ -1413,6 +1448,8 @@ class DisplayMenu private constructor(
         /** Tabs long enough to need the section sidebar; the others use the full width. */
         private val SIDEBAR_TABS = setOf(MenuTab.ADVANCED, MenuTab.COMING_SOON)
 
+        /** Width of the panel sprite's border, which the sidebar stays inside of. */
+        private const val PANEL_FRAME = 2
         private const val SIDEBAR_MIN_W = 90
         private const val SIDEBAR_MAX_W = 140
         private const val PREVIEW_MIN_H = 130

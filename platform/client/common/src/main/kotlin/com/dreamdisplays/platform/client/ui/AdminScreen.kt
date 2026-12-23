@@ -1,6 +1,7 @@
 // Nova Display: written by Artel Troyard (ArtelTroyard). Builds on Dream Displays by arnodoelinger; LGPL-3.0.
 package com.dreamdisplays.platform.client.ui
 
+import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.core.protocol.common.packets.AdminDeleteDisplay
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
@@ -70,22 +71,39 @@ class AdminScreen private constructor(
             delete.visibleWhen = inView
         }
 
-        /**
-         * The row's one-line label, built once. [summary] is an immutable snapshot and the whole
-         * screen is rebuilt whenever a fresh listing arrives, so this can never go stale.
-         */
-        val text: String = buildString {
-            append(summary.ownerName.ifBlank { "?" })
-            append("  •  ")
-            append(summary.world)
-            append(" (").append(summary.x).append(", ").append(summary.y).append(", ")
-            append(summary.z).append(")  •  ")
-            append(summary.modeLabel)
-            if (summary.linked) append(" (linked)")
-            append("  •  ")
-            append(summary.url.ifBlank { "-" })
-        }
+        /** What the display is: its name, its owner and its Sync Group partner. */
+        val title: Label = Label(
+            [
+                summary.name.ifBlank { ClientMessage.UI_ADMIN_UNNAMED.component().string },
+                summary.ownerName.ifBlank { ClientMessage.UI_ADMIN_OWNER_UNKNOWN.component().string },
+                when {
+                    !summary.linked -> ClientMessage.UI_ADMIN_NOT_LINKED.component().string
+                    // An older server only says that there is a partner, not which one.
+                    summary.linkedName.isBlank() -> ClientMessage.UI_ADMIN_LINKED.component().string
+                    else -> ClientMessage.UI_ADVANCED_LINKED_WITH.component(summary.linkedName).string
+                },
+            ],
+        )
 
+        /**
+         * Where it is and what it plays. The mode is spelled out as the playback mode, because a
+         * bare "SYNCED" read as "linked with another display".
+         */
+        val details: Label = Label(
+            [
+                "${summary.world} (${summary.x}, ${summary.y}, ${summary.z})",
+                ClientMessage.UI_ADMIN_MODE.component(modeName(summary.modeLabel)).string,
+                summary.url.ifBlank { ClientMessage.UI_ADMIN_NO_VIDEO.component().string },
+            ],
+        )
+    }
+
+    /**
+     * One line of a row, built once: a row's summary is an immutable snapshot and the whole screen is
+     * rebuilt whenever a fresh listing arrives, so this can never go stale.
+     */
+    private class Label(parts: List<String>) {
+        private val text: String = parts.joinToString("  •  ")
         private var trimmedWidth: Int = -1
         private var trimmedText: String = ""
 
@@ -94,9 +112,9 @@ class AdminScreen private constructor(
          *
          * [UiText.trim] walks the label a code point at a time and re-measures the whole prefix at
          * each step, so its cost grows with the square of the label length -- and these are among
-         * the longest labels in the UI (owner, world, coordinates, mode and URL). Recomputing that
-         * for every visible row on every frame, when neither the text nor the width has changed,
-         * was pure waste; it now only runs when the row is first drawn or the panel is resized.
+         * the longest labels in the UI. Recomputing that for every visible row on every frame, when
+         * neither the text nor the width has changed, was pure waste; it now only runs when the row
+         * is first drawn or the panel is resized.
          */
         fun trimmed(font: Font, maxW: Int): String {
             if (trimmedWidth != maxW) {
@@ -179,24 +197,14 @@ class AdminScreen private constructor(
             innerX, headerY + (UiTheme.CONTROL_BUTTON - f.lineHeight) / 2, UiTheme.TEXT_SECONDARY, false,
         )
 
-        // Column captions: the rows' one-line label on the left, and one over each control (#123).
-        val columnsY = headerY + UiTheme.CONTROL_BUTTON + 6
-        if (rows.isNotEmpty()) {
-            g.drawText(
-                f, UiText.trim(f, ClientMessage.UI_ADMIN_COLUMNS.component().string, innerW - CONTROLS_W - 12),
-                innerX + 6, columnsY, UiTheme.TEXT_SECONDARY, false,
-            )
-            val right = innerX + innerW
-            caption(g, f, ClientMessage.UI_ADMIN_COL_DELETE, right - UiTheme.CONTROL_BUTTON, UiTheme.CONTROL_BUTTON, columnsY)
-            caption(g, f, ClientMessage.UI_ADMIN_COL_LOOP, right - UiTheme.CONTROL_BUTTON - 4 - SWITCH_W, SWITCH_W, columnsY)
-            caption(g, f, ClientMessage.UI_ADMIN_COL_POWERED, right - UiTheme.CONTROL_BUTTON - 8 - SWITCH_W * 2, SWITCH_W, columnsY)
+        // Footer: how this screen was opened and what its actions reach.
+        val footerLines = UiText.wrap(f, ClientMessage.UI_ADMIN_FOOTER.component().string, innerW, MAX_FOOTER_LINES)
+        val footerY = panel.bottom - UiTheme.PANEL_PADDING_Y - footerLines.size * (f.lineHeight + 1) + 1
+        for ((i, line) in footerLines.withIndex()) {
+            g.drawText(f, line, innerX, footerY + i * (f.lineHeight + 1), UiTheme.TEXT_SECONDARY, false)
         }
 
-        // Footer line: how this screen was opened and what its actions reach.
-        val footer = ClientMessage.UI_ADMIN_FOOTER.component().string
-        val footerY = panel.bottom - UiTheme.PANEL_PADDING_Y - f.lineHeight
-        g.drawText(f, UiText.trim(f, footer, innerW), innerX, footerY, UiTheme.TEXT_SECONDARY, false)
-
+        val columnsY = headerY + UiTheme.CONTROL_BUTTON + 6
         viewportTop = columnsY + f.lineHeight + 4
         viewportBottom = footerY - 6
 
@@ -207,9 +215,21 @@ class AdminScreen private constructor(
         }
 
         val viewportH = viewportBottom - viewportTop
-        val contentH = rows.size * (UiTheme.ROW_H + UiTheme.ROW_GAP) - UiTheme.ROW_GAP
+        val contentH = rows.size * (ROW_H + UiTheme.ROW_GAP) - UiTheme.ROW_GAP
         val maxOff = max(0, contentH - viewportH)
         scrollOffset = scrollOffset.coerceIn(0, maxOff)
+        // The rows end before the scrollbar, so the Delete buttons no longer cover it.
+        val rowW = if (maxOff > 0) innerW - SCROLLBAR_SPACE else innerW
+
+        // Column captions: the rows' first line on the left, and one over each control (#123).
+        g.drawText(
+            f, UiText.trim(f, ClientMessage.UI_ADMIN_COLUMNS.component().string, rowW - CONTROLS_W - 12),
+            innerX + 6, columnsY, UiTheme.TEXT_SECONDARY, false,
+        )
+        val right = innerX + rowW
+        caption(g, f, ClientMessage.UI_ADMIN_COL_DELETE, right - DELETE_W, DELETE_W, columnsY)
+        caption(g, f, ClientMessage.UI_ADMIN_COL_LOOP, right - DELETE_W - 4 - SWITCH_W, SWITCH_W, columnsY)
+        caption(g, f, ClientMessage.UI_ADMIN_COL_POWERED, right - DELETE_W - 8 - SWITCH_W * 2, SWITCH_W, columnsY)
 
         //? if >=1.21.11 {
         g.enableScissor(innerX, viewportTop, innerX + innerW, viewportBottom)
@@ -217,16 +237,16 @@ class AdminScreen private constructor(
         /*g.enableScissorPoseAware(innerX, viewportTop, innerX + innerW, viewportBottom)*/
         var rowY = viewportTop - scrollOffset
         for (row in rows) {
-            val visible = rowY + UiTheme.ROW_H >= viewportTop && rowY <= viewportBottom
+            val visible = rowY + ROW_H >= viewportTop && rowY <= viewportBottom
             // Switches and the delete button draw after the scissor is lifted, so they only show on
             // rows that fit whole: a cut-off last row used to draw its controls over the footer.
-            row.inViewport = rowY >= viewportTop && rowY + UiTheme.ROW_H <= viewportBottom
+            row.inViewport = rowY >= viewportTop && rowY + ROW_H <= viewportBottom
             // syncState() already ran for this frame, so apply it now rather than one frame late.
             row.powered.syncVisibility()
             row.loop.syncVisibility()
             row.delete.syncVisibility()
-            if (visible) drawRow(g, f, row, innerX, rowY, innerW)
-            rowY += UiTheme.ROW_H + UiTheme.ROW_GAP
+            if (visible) drawRow(g, f, row, innerX, rowY, rowW)
+            rowY += ROW_H + UiTheme.ROW_GAP
         }
         g.disableScissor()
 
@@ -248,18 +268,19 @@ class AdminScreen private constructor(
     }
 
     private fun drawRow(g: GuiGraphicsCompat, f: Font, row: Row, x: Int, y: Int, w: Int) {
-        g.fill(x, y, x + w, y + UiTheme.ROW_H, UiTheme.ROW_BG)
+        g.fill(x, y, x + w, y + ROW_H, UiTheme.ROW_BG)
 
-        val textW = (w - CONTROLS_W - 8).coerceAtLeast(20)
-        val trimmed = row.trimmed(f, textW)
-        g.drawText(f, trimmed, x + 6, y + UiTheme.ROW_H / 2 - f.lineHeight / 2, UiTheme.TEXT_PRIMARY, false)
+        val textW = (w - CONTROLS_W - 12).coerceAtLeast(20)
+        g.drawText(f, row.title.trimmed(f, textW), x + 6, y + 4, UiTheme.TEXT_PRIMARY, false)
+        g.drawText(f, row.details.trimmed(f, textW), x + 6, y + 6 + f.lineHeight, UiTheme.TEXT_SECONDARY, false)
 
         var rightEdge = x + w
-        row.delete.place(UiRect(rightEdge - UiTheme.CONTROL_BUTTON, y, UiTheme.CONTROL_BUTTON, UiTheme.ROW_H))
-        rightEdge -= UiTheme.CONTROL_BUTTON + 4
-        row.loop.place(UiRect(rightEdge - SWITCH_W, y, SWITCH_W, UiTheme.ROW_H))
+        val btn = UiTheme.CONTROL_BUTTON
+        row.delete.place(UiRect(rightEdge - (DELETE_W + btn) / 2, y + (ROW_H - btn) / 2, btn, btn))
+        rightEdge -= DELETE_W + 4
+        row.loop.place(UiRect(rightEdge - SWITCH_W, y, SWITCH_W, ROW_H))
         rightEdge -= SWITCH_W + 4
-        row.powered.place(UiRect(rightEdge - SWITCH_W, y, SWITCH_W, UiTheme.ROW_H))
+        row.powered.place(UiRect(rightEdge - SWITCH_W, y, SWITCH_W, ROW_H))
     }
 
     /** A column caption centered over a control slot [w] wide starting at [x]. */
@@ -279,7 +300,7 @@ class AdminScreen private constructor(
 
     override fun onMouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
         if (mouseY < viewportTop || mouseY > viewportBottom) return false
-        scrollOffset -= (scrollY * (UiTheme.ROW_H + UiTheme.ROW_GAP)).toInt()
+        scrollOffset -= (scrollY * (ROW_H + UiTheme.ROW_GAP)).toInt()
         return true
     }
 
@@ -330,9 +351,28 @@ class AdminScreen private constructor(
     companion object {
         /** Slot width of a row's Powered / Loop switch: wide enough for a captioned track. */
         private const val SWITCH_W = 44
-        private const val CONTROLS_W = SWITCH_W * 2 + UiTheme.CONTROL_BUTTON + 8
+
+        /** Slot width of the Delete column: wide enough for its caption. */
+        private const val DELETE_W = 40
+        private const val CONTROLS_W = SWITCH_W * 2 + DELETE_W + 8
+
+        /** Height of a row: two lines of text. */
+        private const val ROW_H = 28
+        private const val MAX_FOOTER_LINES = 2
+
+        /** Room kept free for the scrollbar at the right of the rows. */
+        private const val SCROLLBAR_SPACE = 6
         private const val MIN_CONTENT_W = 420
         private const val MIN_CONTENT_H = 260
+
+        /** The menu's own name for a playback mode, or the raw value for one this version doesn't know. */
+        private fun modeName(mode: String): String = when (mode) {
+            PlaybackMode.LOCAL.name -> ClientMessage.MODE_LOCAL
+            PlaybackMode.SYNCED.name -> ClientMessage.MODE_SYNCED
+            PlaybackMode.WATCH_PARTY.name -> ClientMessage.MODE_WATCH_PARTY
+            PlaybackMode.BROADCAST.name -> ClientMessage.MODE_BROADCAST
+            else -> null
+        }?.component()?.string ?: mode
 
         /**
          * Opens or refreshes the Admin screen with [packet]'s listing -- always rebuilds the whole

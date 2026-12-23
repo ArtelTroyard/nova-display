@@ -491,4 +491,8 @@ message AdminDisplaySummary {
   optional bool linked = 12;
   // WARNING: a default value decoded when value is missing
   optional string modeLabel = 13;
+  // WARNING: a default value decoded when value is missing
+  optional string name = 14;
+  // WARNING: a default value decoded when value is missing
+  optional string linkedName = 15;
 }

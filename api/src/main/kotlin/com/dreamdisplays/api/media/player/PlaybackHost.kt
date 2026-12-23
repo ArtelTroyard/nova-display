@@ -63,6 +63,11 @@ interface PlaybackHost {
     fun afterSeek()
 
     /**
+     * Called when a looping video started over by itself at its end, as opposed to a viewer's seek.
+     */
+    fun afterLoopRestart() = afterSeek()
+
+    /**
      * Begins a dual-texture quality handoff (stage a pending texture).
      */
     fun beginQualityHandoff()

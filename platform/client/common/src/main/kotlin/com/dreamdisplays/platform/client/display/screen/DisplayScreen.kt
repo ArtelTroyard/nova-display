@@ -34,6 +34,7 @@ import com.dreamdisplays.core.audio.ProbeSource
 import com.dreamdisplays.core.display.DistanceQualityLadder
 import com.dreamdisplays.core.display.acceptedCustomData
 import com.dreamdisplays.core.overlay.PipCorner
+import com.dreamdisplays.core.playback.LoopRestart
 import com.dreamdisplays.core.playback.TimelineFollower
 import com.dreamdisplays.core.protocol.common.hasFeature
 import com.dreamdisplays.core.protocol.common.ZERO_UUID
@@ -730,6 +731,13 @@ class DisplayScreen(
     fun afterSeek() {
         if (!canSeekHere) return
         emitPlaybackIntent(PlaybackAction.SEEK)
+    }
+
+    /**
+     * Called after a looping video started over by itself; see [LoopRestart].
+     */
+    fun afterLoopRestart() {
+        if (LoopRestart.movesServerClock(effectiveMode, loop)) afterSeek()
     }
 
     /**
