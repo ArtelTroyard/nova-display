@@ -1,14 +1,16 @@
 # db.py plant|check <server dir>: plants a display row in whatever schema the
 # original mod created, or checks it survived the Nova Display migration.
+# db.py plant-nova <server dir> <video url>: plants the row in Nova Display's own database.
 import glob, sqlite3, sys, uuid
 mode, root = sys.argv[1], sys.argv[2]
 # The original mod writes <world>/dreamdisplays/dreamdisplays.db; Nova Display moves it to
 # <world>/novadisplay/novadisplay.db on its first boot (#36).
 name = "dreamdisplays.db" if mode == "plant" else "novadisplay.db"
+video = sys.argv[3] if len(sys.argv) > 3 else "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 dbs = glob.glob(f"{root}/**/{name}", recursive=True)
 if not dbs:
     sys.exit(f"no {name} under {root}")
-if mode != "plant":
+if mode == "check":
     leftover = glob.glob(f"{root}/**/dreamdisplays.db", recursive=True)
     if leftover:
         sys.exit(f"the old database was not moved: {leftover}")
@@ -25,10 +27,10 @@ def pack_pos(x, y, z):
 def signed64(v):
     return v - (1 << 64) if v >= 1 << 63 else v
 
-if mode == "plant":
+if mode != "check":
     values = {
         "id": ID, "ownerId": uuid.uuid4().bytes,
-        "videoCode": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "videoCode": video,
         "world": "minecraft:overworld",
         "pos1": signed64(pack_pos(0, -60, 5)), "pos2": signed64(pack_pos(2, -59, 5)),
         "size": (3 << 32) | 2, "facing": 2, "isSync": 0,
