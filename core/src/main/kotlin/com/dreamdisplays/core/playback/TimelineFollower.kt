@@ -1,5 +1,6 @@
 package com.dreamdisplays.core.playback
 
+import com.dreamdisplays.api.media.player.LoopStart
 import org.slf4j.LoggerFactory
 
 /**
@@ -28,6 +29,7 @@ class TimelineFollower(
     private var pending: Pending? = null
 
     /** The last packet acted on; where it says the timeline should be now tells a seek from a routine update. */
+    @Volatile
     private var anchor: Pending? = null
 
     private data class Pending(
@@ -178,6 +180,26 @@ class TimelineFollower(
         }
     }
 
+    /**
+     * Where a short looping video that just ended starts over. A pass never takes exactly as long as
+     * the server's, so starting at 0 right away let two linked displays drift up to several seconds
+     * apart, each still close enough to the server to be left alone. Starting over is the one moment
+     * a display can get back in step without cutting a pass short: a little early, it waits on its
+     * last picture; well out of step, it starts where the server is.
+     */
+    fun nextLoopStart(): LoopStart {
+        val last = anchor ?: return LoopStart.NOW
+        val durationMs = player.mediaPlayerDurationNanos / 1_000_000L
+        if (last.paused || !last.loop || durationMs !in 1..tuning.shortLoopMs) return LoopStart.NOW
+        val slack = LOOP_START_SLACK_MS.coerceAtMost(durationMs / 4)
+        val target = wrap(projectTargetMs(last), loop = true, durationMs)
+        return when {
+            target <= slack -> LoopStart.NOW
+            durationMs - target <= slack -> LoopStart(waitMs = durationMs - target, positionMs = 0L)
+            else -> LoopStart(waitMs = 0L, positionMs = target)
+        }
+    }
+
     /** `true` when [target] isn't where the last packet said playback would be by now. */
     private fun isJump(target: Long, durationMs: Long): Boolean {
         val last = anchor ?: return true
@@ -226,6 +248,9 @@ class TimelineFollower(
 
         /** A short loop is left alone while it is within this fraction of its length of the server. */
         const val SHORT_LOOP_DRIFT_DIVISOR = 3
+
+        /** The longest a looping video waits on its last picture, or lags, before it starts over elsewhere than at 0. */
+        const val LOOP_START_SLACK_MS = 1_500L
 
         /** Log from the second correction in a row, so normal one-off corrections stay quiet. */
         const val WARN_REPEAT_STREAK = 2

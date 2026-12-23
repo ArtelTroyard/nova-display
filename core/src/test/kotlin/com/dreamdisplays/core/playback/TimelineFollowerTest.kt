@@ -1,6 +1,7 @@
 // Nova Display: written by Artel Troyard (ArtelTroyard). Builds on Dream Displays by arnodoelinger; LGPL-3.0.
 package com.dreamdisplays.core.playback
 
+import com.dreamdisplays.api.media.player.LoopStart
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -165,6 +166,60 @@ class TimelineFollowerTest {
         assertTrue(before >= 10, "the old behavior should reproduce, but only corrected $before times")
         val now = runLinkedPair(120, offsetMs = 2_500L, reportLoops = false)
         assertTrue(now <= 2, "corrected $now times")
+    }
+
+    /**
+     * Two linked displays on the same server clock whose passes take [passMs] of a 10 s clip. Returns
+     * how far apart they get after the first minute and how many passes a correction cut short.
+     */
+    private fun runAligningPair(passMs: Long, offsetMs: Long, align: Boolean): Pair<Long, Int> {
+        val durationMs = 10_000L
+        var now = 1_000_000_000L
+        val players = List(2) { FakePlayer().also { p -> p.durationMs = durationMs } }
+        val followers = players.map { TimelineFollower(it, tuning) { now } }
+        val waitUntil = LongArray(2) { -1L }
+        var widest = 0L
+        players[1].positionMs = offsetMs
+        for (ms in 0L..300_000L step 10L) {
+            now = 1_000_000_000L + ms * 1_000_000L
+            players.forEachIndexed { i, player ->
+                if (waitUntil[i] >= 0L) {
+                    if (ms < waitUntil[i]) return@forEachIndexed
+                    waitUntil[i] = -1L
+                    player.positionMs = 0L
+                    return@forEachIndexed
+                }
+                player.positionMs += 10L
+                if (player.positionMs < passMs) return@forEachIndexed
+                val start = if (align) followers[i].nextLoopStart() else LoopStart.NOW
+                if (start.waitMs > 0L) waitUntil[i] = ms + start.waitMs else player.positionMs = start.positionMs
+            }
+            if (ms % 5_000L == 0L) followers.forEachIndexed { i, follower ->
+                val before = players[i].seeks.size
+                follower.apply(ms % durationMs, serverTimeMs = 0L, paused = false, loop = true)
+                if (players[i].seeks.size > before) players[i].positionMs = players[i].seeks.last()
+            }
+            if (ms < 60_000L) continue
+            val gap = kotlin.math.abs(players[0].positionMs - players[1].positionMs)
+            widest = maxOf(widest, minOf(gap, durationMs - gap))
+        }
+        return widest to players.sumOf { it.seeks.size }
+    }
+
+    @Test
+    fun linkedLoopingPairGetsBackInStepWhenItStartsOver() {
+        // From a live test: passes of a 10.04 s clip took 9.7 s, and the pair stayed over 3 s apart.
+        val (gapBefore, _) = runAligningPair(passMs = 9_700L, offsetMs = 3_300L, align = false)
+        assertTrue(gapBefore > 1_500L, "the old behavior should reproduce, but the widest gap was $gapBefore ms")
+        val (gap, cuts) = runAligningPair(passMs = 9_700L, offsetMs = 3_300L, align = true)
+        assertTrue(gap <= 300L, "$gap ms apart")
+        assertTrue(cuts <= 2, "cut short $cuts times")
+    }
+
+    @Test
+    fun loopStartsAtZeroWithoutAServerTimeline() {
+        val follower = TimelineFollower(FakePlayer().also { it.durationMs = 10_000L }, tuning) { 0L }
+        assertEquals(LoopStart.NOW, follower.nextLoopStart())
     }
 
     @Test

@@ -538,6 +538,9 @@ internal class NativeVideoFramePipe(
         }
     }
 
+    /** `true` once the reader reached the end (or failed): a seek then needs a new channel, as on every loop. */
+    val isFinished: Boolean get() = synchronized(lavSeekMonitor) { readerDone }
+
     /**
      * Kills the FFmpeg process, unblocking a reader stuck in the native read call.
      * The native session itself stays alive until [release].

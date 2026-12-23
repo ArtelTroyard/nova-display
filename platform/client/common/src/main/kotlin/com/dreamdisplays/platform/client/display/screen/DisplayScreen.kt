@@ -14,6 +14,7 @@ import com.dreamdisplays.platform.client.display.playback.ReplayCache
 import com.dreamdisplays.platform.client.display.playback.ScreenTimeline
 import com.dreamdisplays.platform.client.display.playback.ScreenWatchParty
 import com.dreamdisplays.platform.client.display.registry.LiveDisplays
+import com.dreamdisplays.api.media.player.LoopStart
 import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.display.geometry.DisplayBox
 import com.dreamdisplays.api.display.model.property.DisplayFacing
@@ -739,6 +740,12 @@ class DisplayScreen(
     fun afterLoopRestart() {
         if (LoopRestart.movesServerClock(effectiveMode, loop)) afterSeek()
     }
+
+    /**
+     * Where a looping video that just ended starts over; see [TimelineFollower.nextLoopStart].
+     */
+    fun nextLoopStart(): LoopStart =
+        if (LoopRestart.movesServerClock(effectiveMode, loop)) LoopStart.NOW else timelineFollower.nextLoopStart()
 
     /**
      * Attaches or clears the menu preview raw-frame sink on the current player.
