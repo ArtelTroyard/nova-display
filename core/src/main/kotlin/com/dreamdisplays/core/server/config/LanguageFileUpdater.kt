@@ -48,7 +48,10 @@ internal class LanguageFileUpdater(
                 if (merged != own) write(file, merged)
                 nowShipped[fileName] = defaults
             }.onFailure {
-                warn("Could not update the language file $fileName: ${it.message}")
+                warn(
+                    "The language file $fileName is out of date and could not be updated (${it.message}). " +
+                        "Check that the server may write to ${langFolder.path}, then run /display reload."
+                )
             }
         }
 

@@ -63,6 +63,8 @@ Found in the first live test. Update the server and the clients; the server need
 - The server's message files in the `lang` folder next to `config.toml` now update by themselves when
   the server starts or on `/display reload`. Messages you changed yourself are kept, and you no longer
   need to delete the folder. A new `.shipped.json` file in it keeps track of which messages are yours
+- The "new version available" chat message now only announces full releases, like the arrow in the
+  menu. It used to announce alpha and other test builds too
 
 ## New in the December 22 build
 
