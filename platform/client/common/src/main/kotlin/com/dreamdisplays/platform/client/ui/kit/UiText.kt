@@ -59,13 +59,16 @@ object UiText {
 
     /**
      * Word-wraps [s] into at most [maxLines] lines of [maxW] pixels; over-long words are ellipsis-trimmed.
+     * Chinese has no spaces between words, so a line may also break between two of its characters.
      */
     fun wrap(font: Font, s: String, maxW: Int, maxLines: Int): List<String> {
         val out = ArrayList<String>()
-        val words = stripEmoji(s).split(Regex("\\s+"))
+        val words = stripEmoji(s).split(Regex("\\s+")).flatMap { word ->
+            splitIdeographs(word).mapIndexed { i, part -> part to (i == 0) }
+        }
         val cur = StringBuilder()
-        for (word in words) {
-            val trial = if (cur.isEmpty()) word else "$cur $word"
+        for ((word, spaceBefore) in words) {
+            val trial = if (cur.isEmpty()) word else if (spaceBefore) "$cur $word" else "$cur$word"
             if (font.width(trial) <= maxW) {
                 cur.setLength(0); cur.append(trial)
             } else {
@@ -86,6 +89,40 @@ object UiText {
         if (out.isEmpty()) out.add("")
         return out
     }
+
+    /**
+     * Splits [word] at the places where a line may break around Chinese characters. A line never
+     * starts with closing punctuation or ends with an opening bracket or quote. Other words come
+     * back whole.
+     */
+    private fun splitIdeographs(word: String): List<String> {
+        if (word.codePoints().noneMatch(Character::isIdeographic)) return listOf(word)
+        val parts = ArrayList<String>()
+        var start = 0
+        var i = Character.charCount(word.codePointAt(0))
+        while (i < word.length) {
+            val cp = word.codePointAt(i)
+            val prev = word.codePointBefore(i)
+            val besideIdeograph = Character.isIdeographic(cp) || Character.isIdeographic(prev) ||
+                    prev in FULL_WIDTH_STOPS || cp in NO_LINE_END
+            if (besideIdeograph && cp !in NO_LINE_START && prev !in NO_LINE_END) {
+                parts.add(word.substring(start, i))
+                start = i
+            }
+            i += Character.charCount(cp)
+        }
+        parts.add(word.substring(start))
+        return parts
+    }
+
+    /** Chinese punctuation a line may break after, even when a Latin word follows. */
+    private val FULL_WIDTH_STOPS: Set<Int> = "，。、；：！？）》」』".codePoints().toArray().toSet()
+
+    /** Punctuation that stays with the character before it. */
+    private val NO_LINE_START: Set<Int> = FULL_WIDTH_STOPS + "”’…%,.;:!?)".codePoints().toArray().toSet()
+
+    /** Punctuation that stays with the character after it. */
+    private val NO_LINE_END: Set<Int> = "（《「『“‘(".codePoints().toArray().toSet()
 
     /**
      * Formats [nanos] of playback time as `mm:ss` or `h:mm:ss`.

@@ -55,6 +55,14 @@ Found in the first live test. Update the server and the clients; the server need
   before it loops or stops
 - Displays that start playing at the same moment no longer cause an error while saving the list of
   watched videos
+- The menus and server messages are now fully translated in all 11 other languages: Belarusian,
+  Chinese (Simplified), Czech, French, German, Hebrew, Italian, Polish, Russian, Spanish and
+  Ukrainian. About 150 lines in each were missing and showed in English, and others still described
+  older versions. Native speakers haven't checked them yet, so please report anything that reads wrong
+- Chinese menu text now wraps onto the next line instead of being cut off
+- Servers keep their own copy of the message files in the `lang` folder next to `config.toml`. Missing
+  lines are filled in by themselves, but corrected ones aren't: to get those, delete that `lang`
+  folder before restarting the server. If you edited any messages, back the folder up first
 
 ## New in the December 22 build
 
