@@ -30,6 +30,22 @@ Nothing is lost. On first start Nova Display moves its folders and keeps your se
   Server Staff keeps Server Staff, and its owner can't switch it back: server staff can set it to
   Everyone again on the display menu's **Access & sync** tab.
 
+## Fixed since the December 22 build
+
+Found in the first live test. Only the clients need the new file; there are no config or database
+changes.
+
+- Picture-in-picture only opens when you open it. It could still reopen by itself when you joined a
+  server near a display that had it open earlier. If you leave a server with it open, open it again
+  from the display menu after you rejoin
+- The close and resize buttons of picture-in-picture now sit on a dark box with a light outline, so
+  they stand out on white and on black video, and turn red under the mouse
+- Windows: updating Nova Display no longer turns off its faster video decoder. The new version
+  couldn't replace the decoder file of the one before it, so videos fell back to a slower way of
+  playing
+- Displays that start playing at the same moment no longer cause an error while saving the list of
+  watched videos
+
 ## New in the December 22 build
 
 This build replaces the December 21 alpha files. If you already run that one, the server and every

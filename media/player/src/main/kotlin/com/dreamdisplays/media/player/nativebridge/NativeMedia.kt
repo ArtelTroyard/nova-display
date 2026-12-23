@@ -6,9 +6,12 @@ import com.dreamdisplays.util.OsInfo
 import com.dreamdisplays.util.LegacyIdMigration
 import org.slf4j.LoggerFactory
 import java.io.File
+import java.io.IOException
 import java.lang.foreign.*
 import java.lang.invoke.MethodHandle
 import java.nio.ByteBuffer
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -347,14 +350,22 @@ object NativeMedia {
             return cached
         }
         val parent = cached.parentFile
-        if (!parent.exists() && !parent.mkdirs()) return null
-        val tmp = File(parent, "$libName.tmp")
-        tmp.writeBytes(bytes)
-        if (!tmp.renameTo(cached)) {
-            tmp.delete()
+        if (!parent.exists() && !parent.mkdirs()) {
+            logger.warn("Could not create the native library folder $parent.")
             return null
         }
-        return cached
+        val tmp = File(parent, "$libName.tmp")
+        return try {
+            tmp.writeBytes(bytes)
+            // Not File.renameTo: on Windows it can't replace the library of an earlier version.
+            Files.move(tmp.toPath(), cached.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            cached
+        } catch (e: IOException) {
+            // Another running game can hold the old library open.
+            logger.warn("Could not install $libName (${e.javaClass.simpleName}: ${e.message}).")
+            tmp.delete()
+            null
+        }
     }
 
     private fun platformKey(): String {

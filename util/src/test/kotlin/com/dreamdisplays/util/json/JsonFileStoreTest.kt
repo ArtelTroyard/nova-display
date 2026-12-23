@@ -2,10 +2,14 @@ package com.dreamdisplays.util.json
 
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
+import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import java.nio.file.Files
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -61,6 +65,32 @@ class JsonFileStoreTest {
 
             assertNull(store.readVersioned(file, mapSerializer, schemaVersion = 1, logger))
         } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun concurrentWritesToOneFileAllSucceed() {
+        val dir = Files.createTempDirectory("dreamdisplays-json-store").toFile()
+        val pool = Executors.newFixedThreadPool(8)
+        try {
+            val store = JsonFileStore(dir)
+            val file = store.file("store.json")
+            val errors = AtomicInteger()
+            val counting = object : Logger by logger {
+                override fun error(msg: String?, t: Throwable?) {
+                    errors.incrementAndGet()
+                }
+            }
+
+            (1..400).map { n ->
+                pool.submit { store.writeVersioned(file, mapSerializer, mapOf("display" to n), schemaVersion = 1, counting) }
+            }.forEach { it.get() }
+
+            assertEquals(0, errors.get())
+            assertNotNull(store.readVersioned(file, mapSerializer, schemaVersion = 1, logger))
+        } finally {
+            pool.shutdownNow()
             dir.deleteRecursively()
         }
     }
