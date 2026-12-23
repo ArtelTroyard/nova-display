@@ -207,8 +207,6 @@ BLOCKS = ("forceload add 0 5", "fill 0 -60 5 2 -59 5 minecraft:black_concrete")
 for block_line in BLOCKS:
     console(block_line)
     time.sleep(3)
-# Join out of the display's range (4 chunks), so that it loads the way it does when a player walks up to it.
-console("setworldspawn 1 -60 -110")
 
 failures = []
 with open(LOG, "w") as log:
@@ -221,12 +219,12 @@ with open(LOG, "w") as log:
     if f"{PLAYER} joined the game" not in read(SERVER_LOG):
         failures.append("the client never joined the server")
     else:
-        print("joined the server")
-        # Bring the player up to the planted display (see db.py plant-nova) in two steps, looking at it.
+        print("joined the server\n" + "\n".join(l for l in read(SERVER_LOG).splitlines() if "logged in with entity id" in l))
+        # Put the player in front of the planted display (see db.py plant-nova), looking at it.
         for line in (*BLOCKS, f"gamemode creative {PLAYER}",
-                     f"tp {PLAYER} 1.5 -60 -50 0 0", f"tp {PLAYER} 1.5 -60 1.5 0 0"):
+                     f"tp {PLAYER} 1.5 -60 1.5 0 0"):
             console(line)
-            time.sleep(2)
+            time.sleep(1)
         end = time.time() + IN_WORLD_SECONDS
         brightness = 0.0
         while time.time() < end and game.poll() is None:
