@@ -76,6 +76,7 @@ enum class ServerMessage(val key: String) {
     FULLSCREEN_STOPPED("fullscreenStopped"),
     INVALID_NAME("invalidName"),
     INVALID_URL("invalidURL"),
+    LANGUAGE_FILES_OUTDATED("languageFilesOutdated"),
     MOD_REQUIRED("modRequired"),
     NAME_TAKEN("nameTaken"),
     NEW_PLUGIN_VERSION("newPluginVersion"),

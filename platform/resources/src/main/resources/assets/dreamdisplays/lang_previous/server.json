@@ -79,7 +79,8 @@
       "&7N |&f Сістэма справаздач адключана на гэтым серверы!"
     ],
     "outdatedClient": [
-      "&7N |&f Ваша версія Nova Display занадта старая для гэтага сервера. Абнавіце мод, каб карыстацца дысплеямі!"
+      "&7N |&f Ваша версія Nova Display занадта старая для гэтага сервера. Абнавіце мод, каб карыстацца дысплеямі!",
+      "&7N |&f Ваша версія Nova Display занадта старая для гэтага сервера. Абнавіце мод, каб карыстацца дысплэямі!"
     ],
     "noDisplaysFound": [
       "&7N |&f Дысплеі не знойдзены"
@@ -222,6 +223,41 @@
     ],
     "suggestModeImmersive": [
       "Карцінка вакол гледача"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Новая версія %s Nova Display даступная! Калі ласка, ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "абнавіце свой мод",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Націсніце, каб спампаваць новую версію"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f Новая версія плагіна Nova Display (%s) даступная! Калі ласка, абнавіце плагін на серверы!"
     ]
   },
   "cs.json": {
@@ -241,7 +277,8 @@
       "&7N |&f Nepodařilo se odeslat zprávu. Zkuste to prosím později"
     ],
     "outdatedClient": [
-      "&7N |&f Tvoje verze Nova Display je pro tento server příliš stará. Aktualizuj mod, abys mohl používat displeje!"
+      "&7N |&f Tvoje verze Nova Display je pro tento server příliš stará. Aktualizuj mod, abys mohl používat displeje!",
+      "&7N |&f Vaše verze Nova Display je pro tento server příliš stará. Aktualizujte mod, abyste mohli používat displeje!"
     ],
     "modRequired": [
       {
@@ -301,6 +338,41 @@
     ],
     "suggestModeImmersive": [
       "Obraz kolem diváka"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Nová verze %s Nova Display je k dispozici! Prosím ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "aktualizujte svůj mod",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Klikněte pro stažení nové verze"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f Nová verze pluginu Nova Display (%s) je k dispozici! Aktualizujte prosím plugin na serveru!"
     ]
   },
   "de.json": {
@@ -352,10 +424,41 @@
             "color": "#FFFFFF"
           }
         ]
+      },
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Eine neue Version %s von Nova Display ist verfügbar! Bitte ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "aktualisiere deine Mod",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Klicke, um die neue Version herunterzuladen"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
       }
     ],
     "newPluginVersion": [
-      "&7N |&f Eine neue Version des Nova Display Plugins (%s) ist verfügbar! Bitte aktualisiere das Server-Plugin!"
+      "&7N |&f Eine neue Version des Nova Display Plugins (%s) ist verfügbar! Bitte aktualisiere das Server-Plugin!",
+      "&7N |&f Eine neue Version des Nova-Display-Plugins (%s) ist verfügbar! Bitte aktualisiere das Server-Plugin!"
     ],
     "modRequired": [
       {
@@ -412,6 +515,9 @@
     ],
     "suggestModeImmersive": [
       "Bild rund um den Zuschauer"
+    ],
+    "outdatedClient": [
+      "&7N |&f Deine Nova Display-Version ist zu alt für diesen Server. Bitte aktualisiere die Mod, um Displays zu nutzen!"
     ]
   },
   "en.json": {
@@ -432,6 +538,44 @@
     ],
     "displayHelpSchedule": [
       "– /display schedule this|<id> <action> <time>: schedule a play/pause/stop for later"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "New version %s of Nova Display is available! Please ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "update your mod",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Click to download new version"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f New version of Nova Display plugin (%s) is available! Please update the server plugin!"
+    ],
+    "outdatedClient": [
+      "&7N |&f Your Nova Display mod is too old for this server. Please update it to use displays!"
     ]
   },
   "es.json": {
@@ -520,6 +664,44 @@
     ],
     "suggestModeImmersive": [
       "Imagen alrededor del espectador"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "¡Hay disponible una nueva versión %s de Nova Display! Por favor ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "actualiza tu mod",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Haz clic para descargar la nueva versión"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f ¡Hay disponible una nueva versión del plugin Nova Display (%s)! ¡Actualiza el plugin del servidor!"
+    ],
+    "outdatedClient": [
+      "&7N |&f Tu versión de Nova Display es demasiado antigua para este servidor. ¡Actualiza el mod para usar las pantallas!"
     ]
   },
   "fr.json": {
@@ -730,6 +912,44 @@
     ],
     "suggestModeImmersive": [
       "Image autour du spectateur"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Une nouvelle version %s de Nova Display est disponible ! Veuillez ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "mettre à jour votre mod",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Cliquez pour télécharger la nouvelle version"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f Une nouvelle version du plugin Nova Display (%s) est disponible ! Veuillez mettre à jour le plugin du serveur !"
+    ],
+    "outdatedClient": [
+      "&7N |&f Votre version de Nova Display est trop ancienne pour ce serveur. Mettez le mod à jour pour utiliser les écrans !"
     ]
   },
   "he.json": {
@@ -737,7 +957,8 @@
       "&7N |&f התצוגה דווחה!"
     ],
     "outdatedClient": [
-      "&7N |&f גרסת Nova Display שלך ישנה מדי עבור שרת זה. עדכן את המוד כדי להשתמש במסכים!"
+      "&7N |&f גרסת Nova Display שלך ישנה מדי עבור שרת זה. עדכן את המוד כדי להשתמש במסכים!",
+      "&7N |&f גרסת Nova Display שלך ישנה מדי עבור שרת זה. עדכן את המוד כדי להשתמש בתצוגות!"
     ],
     "modRequired": [
       {
@@ -794,6 +1015,41 @@
     ],
     "suggestModeImmersive": [
       "תמונה סביב הצופה"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "גרסה חדשה %s של Nova Display זמינה! אנא ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "עדכן את המוד שלך",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "לחץ להורדת הגרסה החדשה"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f גרסה חדשה של תוסף Nova Display (%s) זמינה! אנא עדכן את התוסף בשרת!"
     ]
   },
   "it.json": {
@@ -801,7 +1057,8 @@
       "&7N |&f Non puoi creare un display più piccolo di %d × %d blocco"
     ],
     "outdatedClient": [
-      "&7N |&f La tua versione di Nova Display è troppo vecchia per questo server. Aggiorna la mod per usare gli schermi!"
+      "&7N |&f La tua versione di Nova Display è troppo vecchia per questo server. Aggiorna la mod per usare gli schermi!",
+      "&7N |&f La tua versione di Nova Display è troppo vecchia per questo server. Aggiorna la mod per usare i display!"
     ],
     "displayHelpVideo": [
       "– /display video <url>: imposta il video per il tuo display"
@@ -877,6 +1134,41 @@
     ],
     "suggestModeImmersive": [
       "Immagine attorno allo spettatore"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "È disponibile una nuova versione %s di Nova Display! Per favore ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "aggiorna la tua mod",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Clicca per scaricare la nuova versione"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f È disponibile una nuova versione del plugin Nova Display (%s)! Aggiorna il plugin del server!"
     ]
   },
   "pl.json": {
@@ -890,7 +1182,8 @@
       "&7N |&f System raportowania jest wyłączony na tym serwerze!"
     ],
     "outdatedClient": [
-      "&7N |&f Twoja wersja Nova Display jest zbyt stara dla tego serwera. Zaktualizuj moda, aby korzystać z ekranów!"
+      "&7N |&f Twoja wersja Nova Display jest zbyt stara dla tego serwera. Zaktualizuj moda, aby korzystać z ekranów!",
+      "&7N |&f Twoja wersja Nova Display jest zbyt stara dla tego serwera. Zaktualizuj moda, aby korzystać z wyświetlaczy!"
     ],
     "displayBlockBreak": [
       {
@@ -1033,6 +1326,41 @@
     ],
     "suggestModeImmersive": [
       "Obraz prawie na całym ekranie"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Dostępna nowa wersja %s Nova Display! Proszę ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "zaktualizować swój mod",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Kliknij, aby pobrać nową wersję"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f Nowa wersja pluginu Nova Display (%s)! Proszę zaktualizować go na serwerze!"
     ]
   },
   "ru.json": {
@@ -1053,6 +1381,44 @@
     ],
     "suggestModeImmersive": [
       "Картинка почти на весь экран"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Доступна новая версия %s Nova Display! Пожалуйста, ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "обновите ваш мод",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Кликните, чтобы скачать новую версию"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f Доступна новая версия плагина Nova Display (%s)! Пожалуйста, обновите плагин на сервере!"
+    ],
+    "outdatedClient": [
+      "&7N |&f Ваша версия Nova Display слишком старая для этого сервера. Обновите мод, чтобы пользоваться дисплеями!"
     ]
   },
   "uk.json": {
@@ -1108,6 +1474,44 @@
     ],
     "suggestModeImmersive": [
       "Картинка на майже весь екран"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Нова версія %s Nova Display! Будь ласка, ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "оновіть ваш мод",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Клікніть, щоб завантажити нову версію"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f Доступна нова версія плагіна Nova Display (%s)! Будь ласка, оновіть плагін на сервері!"
+    ],
+    "outdatedClient": [
+      "&7N |&f Ваша версія Nova Display застаріла для цього сервера. Оновіть мод, щоб користуватися дисплеями!"
     ]
   },
   "zh.json": {
@@ -1128,6 +1532,44 @@
     ],
     "suggestModeImmersive": [
       "环绕观众的画面"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Nova Display 新版本 %s 已发布！请 ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "更新你的模组",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "点击下载新版本"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f Nova Display 插件新版本 (%s) 可用！请更新服务器插件！"
+    ],
+    "outdatedClient": [
+      "&7N |&f 你的 Nova Display 版本过旧，无法在此服务器上使用。请更新模组以使用显示屏！"
     ]
   }
 }

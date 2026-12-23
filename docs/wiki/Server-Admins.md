@@ -53,6 +53,9 @@ change a message, edit it there and run `/display reload`. When Nova Display is 
 the messages you haven't changed and keeps yours, so you never need to delete the folder. Leave the
 `.shipped.json` file in it alone; Nova Display uses it to tell which messages are yours.
 
+If a file can't be updated, players who may use `/display reload` see a yellow reminder in chat when
+they join. Check that the server may write to the `lang` folder, then run `/display reload`.
+
 Everything else in the file (selection tool, base block, size limits, permissions, custom media
 hosts, fullscreen broadcasts, storage) is explained by the comments in the file itself. If
 something is unclear, ask in [Discussions](https://github.com/ArtelTroyard/nova-display/discussions).

@@ -28,8 +28,12 @@ internal class LanguageFileUpdater(
 ) {
     private val shippedFile = File(langFolder, SHIPPED_FILE)
 
-    /** Updates the files of [bundled] (file name to bundled messages) that already exist. */
-    fun update(bundled: Map<String, JsonObject>) {
+    /**
+     * Updates the files of [bundled] (file name to bundled messages) that already exist.
+     * Returns whether all of them are up to date now.
+     */
+    fun update(bundled: Map<String, JsonObject>): Boolean {
+        var upToDate = true
         val shipped = readShipped()
         val previous by lazy { readPrevious() }
         val nowShipped = LinkedHashMap<String, JsonElement>(shipped)
@@ -48,6 +52,7 @@ internal class LanguageFileUpdater(
                 if (merged != own) write(file, merged)
                 nowShipped[fileName] = defaults
             }.onFailure {
+                upToDate = false
                 warn(
                     "The language file $fileName is out of date and could not be updated (${it.message}). " +
                         "Check that the server may write to ${langFolder.path}, then run /display reload."
@@ -55,9 +60,10 @@ internal class LanguageFileUpdater(
             }
         }
 
-        if (nowShipped == shipped) return
+        if (nowShipped == shipped) return upToDate
         runCatching { write(shippedFile, JsonObject(nowShipped)) }
             .onFailure { warn("Could not write ${shippedFile.name}: ${it.message}") }
+        return upToDate
     }
 
     /** The bundled messages in their order, with the owner's texts kept, then any extra lines the owner has. */

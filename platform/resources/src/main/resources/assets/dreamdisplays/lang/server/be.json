@@ -66,7 +66,8 @@
   "displayDeleted": "&7N |&f Дысплэй быў выдалены!",
   "displayReported": "&7N |&f Скарга на дысплэй адпраўлена!",
   "reportNotConfigured": "&7N |&f Сістэма скаргаў адключана на гэтым серверы!",
-  "outdatedClient": "&7N |&f Ваша версія Nova Display занадта старая для гэтага сервера. Абнавіце мод, каб карыстацца дысплэямі!",
+  "languageFilesOutdated": "&7N |&e Моўныя файлы Nova Display састарэлі, і іх не ўдалося абнавіць. Праверце, ці можа сервер запісваць у папку lang, а потым выканайце /display reload",
+  "outdatedClient": "&7N |&c Ваша версія Nova Display занадта старая для гэтага сервера. Абнавіце мод, каб карыстацца дысплэямі!",
   "newVersion": {
     "text": "",
     "extra": [
@@ -76,11 +77,11 @@
       },
       {
         "text": "Новая версія %s Nova Display даступная! Калі ласка, ",
-        "color": "#FFFFFF"
+        "color": "#FF5555"
       },
       {
         "text": "абнавіце свой мод",
-        "color": "#023EB6",
+        "color": "#FF5555",
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
@@ -93,11 +94,11 @@
       },
       {
         "text": "",
-        "color": "#FFFFFF"
+        "color": "#FF5555"
       }
     ]
   },
-  "newPluginVersion": "&7N |&f Новая версія плагіна Nova Display (%s) даступная! Калі ласка, абнавіце плагін на серверы!",
+  "newPluginVersion": "&7N |&c Новая версія плагіна Nova Display (%s) даступная! Калі ласка, абнавіце плагін на серверы!",
   "configReloaded": "&7N | &fNova Display быў перазагружаны!",
   "configReloadFailed": "&7N |&f Не ўдалося перазагрузіць Nova Display. Калі ласка, праверце кансоль на наяўнасць памылак",
   "configReloadSummary": "&7N |&f Перазагружана: канфіг, моўныя паведамленні, правы каманд",

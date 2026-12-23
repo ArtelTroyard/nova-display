@@ -276,6 +276,11 @@ class LanguageStore(
     val messages = mutableMapOf<String, Any>()
     val languages = mutableMapOf<String, Map<String, Any>>()
 
+    /** Whether the last [extractLangFiles] left a message file out of date because it couldn't be written. */
+    @Volatile
+    var hasOutdatedFiles = false
+        private set
+
     fun extractLangFiles() {
         val langFolder = File(dataDir, "lang")
         if (!langFolder.exists() && !langFolder.mkdirs()) {
@@ -300,7 +305,7 @@ class LanguageStore(
                 warn("Could not extract $fileName: ${it.message}")
             }
         }
-        LanguageFileUpdater(langFolder, resourceLookup, warn).update(
+        hasOutdatedFiles = !LanguageFileUpdater(langFolder, resourceLookup, warn).update(
             LANGUAGE_FILES.mapNotNull { name -> bundledJson(name)?.let { name to it } }.toMap()
         )
     }

@@ -684,6 +684,12 @@ object DisplayActions {
         ) {
             checkPluginUpdate(player)
         }
+        if (PaperServer.config.hasOutdatedLangFiles &&
+            player.hasPermission(PaperServer.config.permissions.reload) &&
+            PlayerManager.markLangOutdatedNotified(player.uniqueId)
+        ) {
+            ServerMessage.LANGUAGE_FILES_OUTDATED.sendTo(player)
+        }
     }
 
     /**

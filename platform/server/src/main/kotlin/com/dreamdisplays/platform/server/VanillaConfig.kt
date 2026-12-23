@@ -40,6 +40,9 @@ class VanillaConfig(private val configDir: File) {
     val messages get() = langStore.messages
     val languages get() = langStore.languages
 
+    /** Whether a language file is out of date and couldn't be updated. */
+    val hasOutdatedLangFiles get() = langStore.hasOutdatedFiles
+
     init {
         createDefaultConfig()
         langStore.extractLangFiles()

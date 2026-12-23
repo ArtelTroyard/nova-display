@@ -65,6 +65,9 @@ Found in the first live test. Update the server and the clients; the server need
   need to delete the folder. A new `.shipped.json` file in it keeps track of which messages are yours
 - The "new version available" chat message now only announces full releases, like the arrow in the
   menu. It used to announce alpha and other test builds too
+- Reminders that Nova Display needs an update are now red in chat. If a language file on the server
+  is out of date and can't be updated, players who may use `/display reload` see a yellow message
+  that says how to fix it
 
 ## New in the December 22 build
 

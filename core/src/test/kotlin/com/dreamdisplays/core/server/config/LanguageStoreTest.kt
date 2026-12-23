@@ -79,6 +79,20 @@ class LanguageStoreTest {
     }
 
     @Test
+    fun `a file that can't be updated is reported until a reload updates it`() {
+        assertFalse(start("""{"a": "one"}""").hasOutdatedFiles)
+        // A folder in place of the temporary file makes the write fail, also when the tests run as root.
+        val blocker = File(dataDir, "lang/en.json.tmp").apply { mkdirs() }
+        assertTrue(start("""{"a": "two"}""").hasOutdatedFiles)
+        assertTrue("/display reload" in warnings.single())
+
+        blocker.delete()
+        val store = start("""{"a": "two"}""")
+        assertFalse(store.hasOutdatedFiles)
+        assertEquals("two", store.messages["a"])
+    }
+
+    @Test
     fun `structured messages are updated too`() {
         installOld("""{"m": {"text": "old", "extra": [{"text": "x"}]}}""")
         start(

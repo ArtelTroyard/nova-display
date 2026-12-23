@@ -22,6 +22,7 @@ object PlayerManager {
     private const val MOD_UPDATE_NOTIFIED = 1
     private const val PLUGIN_UPDATE_NOTIFIED = 1 shl 1
     private const val MOD_REQUIRED_NOTIFIED = 1 shl 2
+    private const val LANG_OUTDATED_NOTIFIED = 1 shl 3
 
     private fun hasNotifiedFlag(uuid: UUID, flag: Int): Boolean = (notifiedFlags[uuid] ?: 0) and flag != 0
 
@@ -61,6 +62,17 @@ object PlayerManager {
     fun removePlayer(uuid: UUID) {
         versions.remove(uuid)
         displaysDisabled.remove(uuid)
+        setNotifiedFlag(uuid, LANG_OUTDATED_NOTIFIED, false)
+    }
+
+    /**
+     * Marks [uuid] as reminded about outdated language files. Returns false if that already happened
+     * since they joined; unlike the update notices, this one comes back on every join until it's fixed.
+     */
+    fun markLangOutdatedNotified(uuid: UUID): Boolean {
+        if (hasNotifiedFlag(uuid, LANG_OUTDATED_NOTIFIED)) return false
+        setNotifiedFlag(uuid, LANG_OUTDATED_NOTIFIED, true)
+        return true
     }
 
     /**

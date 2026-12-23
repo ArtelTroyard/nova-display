@@ -68,6 +68,11 @@ class Config(private val plugin: PaperServer) {
     val languages get() = langStore.languages
 
     /**
+     * Whether a language file is out of date and couldn't be updated.
+     */
+    val hasOutdatedLangFiles get() = langStore.hasOutdatedFiles
+
+    /**
      * Initializes the plugin's configuration.
      */
     init {

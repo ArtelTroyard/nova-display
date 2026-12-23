@@ -29,6 +29,7 @@ class ReloadCommand : SubCommand {
             onSuccess = {
                 ServerMessage.CONFIG_RELOADED.sendTo(sender)
                 ServerMessage.CONFIG_RELOAD_SUMMARY.sendTo(sender)
+                if (PaperServer.config.hasOutdatedLangFiles) ServerMessage.LANGUAGE_FILES_OUTDATED.sendTo(sender)
             },
             onFailure = {
                 ServerMessage.CONFIG_RELOAD_FAILED.sendTo(sender)
@@ -51,6 +52,7 @@ object VanillaReloadCommand {
                 player?.let {
                     ServerMessage.CONFIG_RELOADED.sendTo(it)
                     ServerMessage.CONFIG_RELOAD_SUMMARY.sendTo(it)
+                    if (VanillaServerState.config.hasOutdatedLangFiles) ServerMessage.LANGUAGE_FILES_OUTDATED.sendTo(it)
                 } ?: ctx.source.sendSystemMessage(literalText("Nova Display config reloaded."))
             },
             onFailure = { e ->
