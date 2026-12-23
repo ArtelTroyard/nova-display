@@ -1,15 +1,22 @@
 name: Boot test
 
-# Boots real dedicated servers with the jars a CI run produced, and fails on mixin
-# apply errors, startup crashes, or a /display command tree that never registered.
+# Boots real servers and real game clients with the jars a CI run produced, and fails on mixin
+# apply errors, startup crashes, a /display command tree that never registered, or a jar that
+# the loader skipped.
 #
-# The Fabric job also upgrades an existing original-mod database: it boots the
-# original Dream Displays release first, plants a display row in the old schema,
-# then boots this build on the same world and checks the row survives the
-# Nova Display column migrations.
+# - Mod servers: every loader the version has in versions.json. The Fabric job also upgrades an
+#   existing database: it boots the original Dream Displays release first, plants a display row in
+#   the old schema, then boots this build on the same world and checks the row survives.
+# - Clients: starts the real game on a virtual screen with software rendering, joins a server that
+#   runs the same loader, and stands in front of a display for a minute (.github/boot-test/client.py).
+# - Paper and Folia: the one plugin jar, on every version from 1.20.1 up that has a build.
+# - Proxies: Velocity and BungeeCord.
+# - Upgrade: a Nova Display 1.0.0 world on Fabric and on Paper.
 #
-# Run it by hand with the id of a finished CI run:
-#   gh workflow run boot-test.yml -f ci_run_id=<id>
+# Every version runs on the Java the README lists for it (17, 21 or 25).
+#
+# Run it by hand with the id of a finished CI run, for one version or for all of them:
+#   gh workflow run boot-test.yml -f ci_run_id=<id> -f mc=all
 on:
   workflow_dispatch:
     inputs:
@@ -17,16 +24,53 @@ on:
         description: Id of a successful CI run whose jars to test
         required: true
       mc:
-        description: Minecraft version to boot
+        description: Minecraft version to boot, or "all"
         default: "26.3"
+      clients_only:
+        description: Only start the game clients, three times each (a check that fails 2 of 3 tries counts as failed)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
   actions: read
 
+env:
+  CONSOLE_CMDS: |
+    display help
+    display list
+    display stats
+
 jobs:
-  fabric:
-    name: Fabric ${{ inputs.mc }} dedicated server
+  plan:
+    name: Plan ${{ inputs.mc }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      mods: ${{ steps.plan.outputs.mods }}
+      clients: ${{ steps.plan.outputs.clients }}
+      plugins: ${{ steps.plan.outputs.plugins }}
+      unit_mc: ${{ inputs.mc == 'all' && '26.3' || inputs.mc }}
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          fetch-depth: 1
+
+      - name: Read versions.json
+        id: plan
+        env:
+          MC: ${{ inputs.mc }}
+          TRIES: ${{ inputs.clients_only && '3' || '1' }}
+        run: python3 .github/boot-test/plan.py "$MC" "$TRIES"
+
+  server:
+    name: ${{ matrix.loader }} ${{ matrix.mc }} server
+    needs: plan
+    if: ${{ !inputs.clients_only && needs.plan.outputs.mods != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.mods) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -36,47 +80,25 @@ jobs:
 
       - uses: actions/setup-java@v5.2.0
         with:
-          java-version: 25
+          java-version: ${{ matrix.java }}
           distribution: temurin
 
       - name: Download CI jars
         uses: actions/download-artifact@v8.0.1
         with:
-          name: build-jars-${{ inputs.mc }}
+          name: build-jars-${{ matrix.mc }}
           path: jars
           run-id: ${{ inputs.ci_run_id }}
           github-token: ${{ github.token }}
 
       - name: Set up server
         env:
-          MC: ${{ inputs.mc }}
+          MC: ${{ matrix.mc }}
+          LOADER: ${{ matrix.loader }}
         run: |
           set -euo pipefail
-          ls -la jars
-          loader=$(python3 -c "import json;print(json.load(open('versions.json'))['versions']['$MC']['fabric.loader.version'])")
-          api=$(python3 -c "import json;print(json.load(open('versions.json'))['versions']['$MC']['fabric.api.version'])")
-          installer=$(curl -fsSL https://meta.fabricmc.net/v2/versions/installer | python3 -c "import json,sys;print([v for v in json.load(sys.stdin) if v['stable']][0]['version'])")
-          echo "loader=$loader api=$api installer=$installer"
-
-          mkdir -p server/mods
-          curl -fsSL -o server/fabric-server.jar \
-            "https://meta.fabricmc.net/v2/versions/loader/$MC/$loader/$installer/server/jar"
-
-          if curl -fsSL -o server/mods/fabric-api.jar \
-              "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$api/fabric-api-$api.jar"; then
-            echo "Fabric API $api from versions.json resolved"
-          else
-            echo "::warning::fabric-api $api (from versions.json) is not on maven.fabricmc.net; using the newest $MC build from Modrinth"
-            url=$(curl -fsSL "https://api.modrinth.com/v2/project/fabric-api/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%22$MC%22%5D" \
-              | python3 -c "import json,sys;v=json.load(sys.stdin);print(v[0]['files'][0]['url'] if v else '')")
-            test -n "$url"
-            curl -fsSL -o server/mods/fabric-api.jar "$url"
-          fi
-
-          ours=$(ls jars/novadisplay-fabric-$MC-*.jar | head -n1)
-          test -f "$ours"
-          cp "$ours" ./novadisplay.jar
-
+          .github/boot-test/setup-server.sh "$LOADER" "$MC"
+          [ "$LOADER" = fabric ] || exit 0
           # The original mod, for the upgrade check. Optional: skipped if there is no build for $MC.
           orig_url=$(curl -fsSL "https://api.modrinth.com/v2/project/dreamdisplays/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%22$MC%22%5D" \
             | python3 -c "import json,sys;v=json.load(sys.stdin);print(v[0]['files'][0]['url'] if v else '')" || true)
@@ -87,36 +109,37 @@ jobs:
             echo "::warning::No original Dream Displays build for $MC on Modrinth; skipping the upgrade check"
           fi
 
-          echo "eula=true" > server/eula.txt
-          cat > server/server.properties <<'EOF'
-          online-mode=false
-          level-type=minecraft\:flat
-          generate-structures=false
-          spawn-protection=0
-          max-players=2
-          EOF
-          sed -i 's/^ *//' server/server.properties
-
+      # The original mod is only a fixture here, so if one of its old builds doesn't start, the
+      # upgrade check is skipped with a warning and Nova Display still boots below.
       - name: Boot the original mod (creates the old schema)
+        id: original
         if: hashFiles('dreamdisplays-original.jar') != ''
+        continue-on-error: true
+        env:
+          MC: ${{ matrix.mc }}
         run: |
           cp dreamdisplays-original.jar server/mods/
-          .github/boot-test/boot.sh original java -Xmx3G -jar fabric-server.jar nogui
+          if ! .github/boot-test/boot.sh original $(cat server-command); then
+            echo "::warning::The original Dream Displays build for $MC did not boot; skipping the upgrade check"
+            mkdir -p unused
+            mv server/mods/dreamdisplays-original.jar server/world unused/
+            exit 1
+          fi
           python3 .github/boot-test/db.py plant server
-          rm server/mods/dreamdisplays-original.jar
+          mkdir -p unused
+          mv server/mods/dreamdisplays-original.jar unused/
 
       - name: Boot Nova Display
         env:
-          CONSOLE_CMDS: |
-            display help
-            display list
-            display stats
+          EXPECT_RE: Server started\. Storage connected
+          LOADER: ${{ matrix.loader }}
+          MC: ${{ matrix.mc }}
         run: |
-          cp novadisplay.jar server/mods/
-          .github/boot-test/boot.sh fabric java -Xmx3G -jar fabric-server.jar nogui
+          cp jars/novadisplay-$LOADER-$MC-*.jar server/mods/
+          .github/boot-test/boot.sh "$LOADER" $(cat server-command)
 
       - name: Check the upgraded database
-        if: hashFiles('dreamdisplays-original.jar') != ''
+        if: steps.original.outcome == 'success'
         run: |
           python3 .github/boot-test/db.py check server
           grep -n 'dQw4w9WgXcQ\|00000000-0000-4000-8000-00000000d15b' boot-fabric.log || echo "(display not echoed by /display list)"
@@ -125,15 +148,21 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: boot-logs-fabric-${{ inputs.mc }}
+          name: boot-logs-${{ matrix.loader }}-${{ matrix.mc }}
           path: |
             boot-*.log
             server/logs/
             server/crash-reports/
           if-no-files-found: ignore
 
-  neoforge:
-    name: NeoForge ${{ inputs.mc }} dedicated server
+  client:
+    name: ${{ matrix.loader }} ${{ matrix.mc }} client${{ inputs.clients_only && format(' (try {0})', matrix.try) || '' }}
+    needs: plan
+    if: needs.plan.outputs.clients != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.clients) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -143,59 +172,78 @@ jobs:
 
       - uses: actions/setup-java@v5.2.0
         with:
-          java-version: 25
+          java-version: ${{ matrix.java }}
           distribution: temurin
 
       - name: Download CI jars
         uses: actions/download-artifact@v8.0.1
         with:
-          name: build-jars-${{ inputs.mc }}
+          name: build-jars-${{ matrix.mc }}
           path: jars
           run-id: ${{ inputs.ci_run_id }}
           github-token: ${{ github.token }}
 
-      - name: Install NeoForge server
+      # Software OpenGL and Vulkan (llvmpipe, lavapipe): the runners have no GPU.
+      - name: Install a virtual display
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get install -y xvfb imagemagick libgl1-mesa-dri libglx-mesa0 libgl1 libegl1 mesa-vulkan-drivers libvulkan1 \
+            libxcursor1 libxi6 libxinerama1 libxrandr2 libxss1 libxkbcommon0 libxkbcommon-x11-0 libopenal1 xdotool
+
+      - name: Set up server with a display in the world
         env:
-          MC: ${{ inputs.mc }}
+          MC: ${{ matrix.mc }}
+          LOADER: ${{ matrix.loader }}
+          CONSOLE_CMDS: ""
         run: |
           set -euo pipefail
-          nf=$(python3 -c "import json;print(json.load(open('versions.json'))['versions']['$MC'].get('neoforge.version',''))")
-          if [ -z "$nf" ]; then echo "No NeoForge for $MC"; exit 1; fi
-          mkdir -p server/mods
-          curl -fsSL -o installer.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/$nf/neoforge-$nf-installer.jar"
-          (cd server && java -jar ../installer.jar --installServer)
-          cp $(ls jars/novadisplay-neoforge-$MC-*.jar | head -n1) server/mods/
-          echo "eula=true" > server/eula.txt
-          printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > server/server.properties
-          ls server
+          .github/boot-test/setup-server.sh "$LOADER" "$MC"
+          cp jars/novadisplay-$LOADER-$MC-*.jar server/mods/
+          .github/boot-test/boot.sh first-boot $(cat server-command)
+          python3 .github/boot-test/db.py plant-nova server https://raw.githubusercontent.com/mediaelement/mediaelement-files/master/big_buck_bunny.mp4
 
-      - name: Boot Nova Display
+      - name: Join with the real client
+        timeout-minutes: 18
         env:
-          CONSOLE_CMDS: |
-            display help
-            display list
-            display stats
-        run: .github/boot-test/boot.sh neoforge bash run.sh nogui
+          MC: ${{ matrix.mc }}
+          LOADER: ${{ matrix.loader }}
+          CONSOLE_CMDS: ""
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          SDL_VIDEODRIVER: x11
+          # 26.4 refuses software Vulkan, and Xvfb has no GLX visual its OpenGL fallback accepts.
+          SDL_VIDEO_FORCE_EGL: "1"
+        run: |
+          jar=$(ls "$PWD"/jars/novadisplay-$LOADER-$MC-*.jar)
+          export WHILE_UP="xvfb-run -a -s '-screen 0 1280x720x24' python3 .github/boot-test/client.py $LOADER $MC $jar"
+          .github/boot-test/boot.sh server-for-client $(cat server-command)
+
+      - name: Screenshot, as text for readers who can't download artifacts
+        if: always()
+        run: test ! -f client.jpg || base64 -w 0 client.jpg
 
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: boot-logs-neoforge-${{ inputs.mc }}
+          name: boot-logs-client-${{ matrix.loader }}-${{ matrix.mc }}-${{ matrix.try }}
           path: |
             boot-*.log
             server/logs/
             server/crash-reports/
+            client.jpg
+            client/crash-reports/
           if-no-files-found: ignore
 
-  bukkit:
-    name: ${{ matrix.project }} server (newest Folia version)
-    runs-on: ubuntu-26.04
-    timeout-minutes: 30
+  plugin:
+    name: ${{ matrix.project }} ${{ matrix.mc }} server
+    needs: plan
+    if: ${{ !inputs.clients_only && needs.plan.outputs.plugins != '[]' }}
     strategy:
       fail-fast: false
       matrix:
-        project: [folia, paper]
+        include: ${{ fromJSON(needs.plan.outputs.plugins) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6.0.3
         with:
@@ -203,10 +251,10 @@ jobs:
 
       - uses: actions/setup-java@v5.2.0
         with:
-          java-version: 25
+          java-version: ${{ matrix.java }}
           distribution: temurin
 
-      # The Paper plugin is built once, against the Paper API of the Java 21 build (see _build.yml).
+      # One plugin jar for every version, built in the Java 21 build (see _build.yml).
       - name: Download CI jars
         uses: actions/download-artifact@v8.0.1
         with:
@@ -216,28 +264,80 @@ jobs:
           run-id: ${{ inputs.ci_run_id }}
           github-token: ${{ github.token }}
 
-      - name: Set up server
+      - name: Boot Nova Display
+        env:
+          MC: ${{ matrix.mc }}
+          PROJECT: ${{ matrix.project }}
+          EXPECT_RE: Enabling NovaDisplay
         run: |
           set -euo pipefail
-          # Both jobs boot the newest Minecraft version Folia has, so Paper is a like-for-like baseline.
-          read -r version _ < <(python3 .github/boot-test/papermc.py folia)
-          read -r version url < <(python3 .github/boot-test/papermc.py ${{ matrix.project }} "$version")
-          echo "${{ matrix.project }} $version: $url"
-          echo "SERVER_VERSION=$version" >> "$GITHUB_ENV"
+          read -r version url < <(python3 .github/boot-test/papermc.py "$PROJECT" "$MC")
+          echo "$PROJECT $version: $url"
           mkdir -p server/plugins
           curl -fsSL -o server/server.jar "$url"
           cp jars/novadisplay-paper-*.jar server/plugins/
-          ls server/plugins
           echo "eula=true" > server/eula.txt
           printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > server/server.properties
+          .github/boot-test/boot.sh "$PROJECT" java -Xmx3G -jar server.jar --nogui
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: boot-logs-${{ matrix.project }}-${{ matrix.mc }}
+          path: |
+            boot-*.log
+            server/logs/
+            server/crash-reports/
+          if-no-files-found: ignore
+
+  proxy:
+    name: ${{ matrix.project }} proxy
+    if: ${{ !inputs.clients_only }}
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [velocity, bungeecord]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-java@v5.2.0
+        with:
+          java-version: 25
+          distribution: temurin
+
+      - name: Download CI jars
+        uses: actions/download-artifact@v8.0.1
+        with:
+          pattern: build-jars-*
+          path: jars
+          merge-multiple: true
+          run-id: ${{ inputs.ci_run_id }}
+          github-token: ${{ github.token }}
 
       - name: Boot Nova Display
         env:
-          CONSOLE_CMDS: |
-            display help
-            display list
-            display stats
-        run: .github/boot-test/boot.sh ${{ matrix.project }} java -Xmx3G -jar server.jar --nogui
+          PROJECT: ${{ matrix.project }}
+          CONSOLE_CMDS: ""
+          STOP_CMD: end
+        run: |
+          set -euo pipefail
+          mkdir -p server/plugins
+          if [ "$PROJECT" = velocity ]; then
+            read -r version url < <(python3 .github/boot-test/papermc.py velocity)
+            export EXPECT_RE='Loaded plugin novadisplay-proxy'
+          else
+            version=latest url=https://ci.md-5.net/job/BungeeCord/lastSuccessfulBuild/artifact/bootstrap/target/BungeeCord.jar
+            export EXPECT_RE='Enabled plugin NovaDisplayProxy' READY_RE='Listening on'
+          fi
+          echo "$PROJECT $version: $url"
+          curl -fsSL -o server/proxy.jar "$url"
+          cp jars/novadisplay-$PROJECT-*.jar server/plugins/
+          .github/boot-test/boot.sh "$PROJECT" java -Xmx1G -jar proxy.jar
 
       - name: Upload logs
         if: always()
@@ -250,8 +350,78 @@ jobs:
             server/crash-reports/
           if-no-files-found: ignore
 
+  upgrade:
+    name: Upgrade from 1.0.0 (${{ matrix.loader }})
+    if: ${{ !inputs.clients_only }}
+    strategy:
+      fail-fast: false
+      matrix:
+        loader: [fabric, paper]
+    env:
+      MC: "26.3"
+      LOADER: ${{ matrix.loader }}
+      GH_TOKEN: ${{ github.token }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-java@v5.2.0
+        with:
+          java-version: 25
+          distribution: temurin
+
+      - name: Download CI jars
+        uses: actions/download-artifact@v8.0.1
+        with:
+          pattern: build-jars-*
+          path: jars
+          merge-multiple: true
+          run-id: ${{ inputs.ci_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Boot 1.0.0, then this build on the same world
+        run: |
+          set -euo pipefail
+          if [ "$LOADER" = fabric ]; then
+            .github/boot-test/setup-server.sh fabric "$MC"
+            dir=server/mods name="novadisplay-fabric-$MC"
+          else
+            read -r _ url < <(python3 .github/boot-test/papermc.py paper "$MC")
+            mkdir -p server/plugins
+            curl -fsSL -o server/server.jar "$url"
+            echo "eula=true" > server/eula.txt
+            printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > server/server.properties
+            echo "java -Xmx3G -jar server.jar --nogui" > server-command
+            dir=server/plugins name=novadisplay-paper
+          fi
+          gh release download 1.0.0 --repo "$GITHUB_REPOSITORY" --pattern "$name-1.0.0.jar" --dir "$dir"
+          .github/boot-test/boot.sh nova-1.0.0 $(cat server-command)
+          python3 .github/boot-test/db.py plant server
+          mkdir -p unused
+          mv "$dir/$name-1.0.0.jar" unused/
+          cp jars/$name-*.jar "$dir/"
+          ls "$dir"
+          .github/boot-test/boot.sh "upgraded-$LOADER" $(cat server-command)
+          python3 .github/boot-test/db.py check server
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: boot-logs-upgrade-${{ matrix.loader }}
+          path: |
+            boot-*.log
+            server/logs/
+            server/crash-reports/
+          if-no-files-found: ignore
+
   unit-tests:
-    name: Unit tests (${{ inputs.mc }})
+    name: Unit tests (${{ needs.plan.outputs.unit_mc }})
+    needs: plan
+    if: ${{ !inputs.clients_only }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -274,7 +444,7 @@ jobs:
           import json
           with open("versions.json") as f:
               data = json.load(f)
-          data["active"] = "${{ inputs.mc }}"
+          data["active"] = "${{ needs.plan.outputs.unit_mc }}"
           with open("versions.json", "w") as f:
               json.dump(data, f, indent=2)
               f.write("\n")
@@ -294,7 +464,7 @@ jobs:
         run: |
           chmod +x ./gradlew
           # Every module with a src/test directory.
-          tasks=":api:test :core:test :shared:test :util:test :media:source:test :media:audio:test :media:player:test"
+          tasks=":api:test :core:test :shared:test :util:test :media:source:test :media:audio:test :media:player:test :media:runtime:test"
           echo "Running: $tasks"
           ./gradlew $tasks --no-daemon --continue
 
@@ -302,6 +472,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: test-reports-${{ inputs.mc }}
+          name: test-reports-${{ needs.plan.outputs.unit_mc }}
           path: "**/build/reports/tests/"
           if-no-files-found: ignore

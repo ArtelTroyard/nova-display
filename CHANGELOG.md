@@ -104,6 +104,9 @@ then restart the server. There are no further config or database changes.
 - Windows: updating Nova Display no longer turns off its faster video decoder. The new version
   couldn't replace the decoder file of the one before it, so videos fell back to a slower way of
   playing
+- Linux, Minecraft 1.21.1: the first download of the video tools could fail with "Integrity check
+  (CRC64) does not match" because two of them were unpacked at the same time. Videos then used a
+  slower way of playing
 - Intel Macs get the native video decoder again, built from FFmpeg in CI now that Homebrew no
   longer ships Intel Mac builds ([#5](https://github.com/ArtelTroyard/nova-display/issues/5))
 - The **Up next** list has its own **Queue** tab, so it no longer spills past the bottom of the
