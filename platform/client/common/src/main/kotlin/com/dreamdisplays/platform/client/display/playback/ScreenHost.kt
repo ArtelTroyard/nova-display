@@ -4,6 +4,7 @@ import com.dreamdisplays.platform.client.display.mode.DisplayMode
 import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.api.media.model.DreamMediaException
 import com.dreamdisplays.api.media.model.VideoQuality
+import com.dreamdisplays.api.media.player.LoopStart
 import com.dreamdisplays.api.media.player.PlaybackHost
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import java.util.*
@@ -51,6 +52,8 @@ class ScreenHost(
     override fun afterSeek() = screen.afterSeek()
 
     override fun afterLoopRestart() = screen.afterLoopRestart()
+
+    override fun nextLoopStart(): LoopStart = screen.nextLoopStart()
 
     override fun beginQualityHandoff() = screen.beginQualityHandoff()
 

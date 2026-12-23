@@ -494,7 +494,11 @@ internal class PlaybackSessionManager(
                 discardHalvesAsync(null, oldAudio)
                 return true
             }
-            logger.warn("$debugLabel In-place seek rejected by the pipe; falling back to a channel reopen.")
+            if (old.nativePipe.isFinished) {
+                logger.debug("$debugLabel The video had already ended; reopening the channel to play on.")
+            } else {
+                logger.warn("$debugLabel In-place seek rejected by the pipe; falling back to a channel reopen.")
+            }
             MediaProcess.gracefulDestroy(ap)
             discardHalvesAsync(null, oldAudio)
         } else {

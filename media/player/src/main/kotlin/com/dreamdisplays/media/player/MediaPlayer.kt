@@ -67,6 +67,7 @@ class MediaPlayer(
     private var audioTrackSwitching = false
 
     private var pauseRequested = false
+    @Volatile
     private var restartPending = false
     private var hwAccelDisabled = false
     private var lastRequestedQuality = 0
@@ -885,14 +886,26 @@ class MediaPlayer(
     private fun restartFromBeginning() {
         if (restartPending) return
         restartPending = true
+        val start = host.nextLoopStart()
+        if (start.waitMs > 0L && isAtVodEnd()) {
+            // A seek during the wait moves the clock off the end; that position then stays.
+            RETRY_SCHEDULER.schedule(
+                { loopTo(start.positionMs * 1_000_000L, onlyAtEnd = true) }, start.waitMs, TimeUnit.MILLISECONDS,
+            )
+        } else {
+            loopTo(start.positionMs * 1_000_000L, onlyAtEnd = false)
+        }
+    }
+
+    private fun loopTo(startNanos: Long, onlyAtEnd: Boolean) {
         safeExecute {
             try {
                 val ss = streams
-                if (ss != null && !terminated.get() && !host.isPaused) {
+                if (ss != null && !terminated.get() && !host.isPaused && (!onlyAtEnd || isAtVodEnd())) {
                     if (lifecycle == PlayerState.Ended) lifecycle = PlayerState.Paused
-                    if (!sessionManager.beginSeek(ss, 0, lastQuality, currentHwAccel())) {
-                        clock.reset(0)
-                        startStreams(ss, 0)
+                    if (!sessionManager.beginSeek(ss, startNanos, lastQuality, currentHwAccel())) {
+                        clock.reset(startNanos)
+                        startStreams(ss, startNanos)
                     }
                     events.onLoopRestart()
                 }
@@ -972,6 +985,10 @@ class MediaPlayer(
         !liveStream && clock.isRunning && durationHintNanos > 0L && clock.currentTime() >= durationHintNanos
 
     private fun onWatchdogStall() {
+        if (restartPending) {
+            watchdog.start() // The video ended and waits to start over in step with the server.
+            return
+        }
         if (!isAtVodEnd()) {
             handleSessionStall("no frames")
             return

@@ -68,6 +68,12 @@ interface PlaybackHost {
     fun afterLoopRestart() = afterSeek()
 
     /**
+     * Where and when a looping video that just ended starts over; right away at 0 unless the host
+     * keeps it in step with other displays.
+     */
+    fun nextLoopStart(): LoopStart = LoopStart.NOW
+
+    /**
      * Begins a dual-texture quality handoff (stage a pending texture).
      */
     fun beginQualityHandoff()
@@ -86,4 +92,13 @@ interface PlaybackHost {
      * Signals that non-looping VOD playback reached its end at [positionNanos].
      */
     fun onPlaybackEnded(positionNanos: Long)
+}
+
+/**
+ * How a looping video starts over: after [waitMs], at [positionMs].
+ */
+data class LoopStart(val waitMs: Long, val positionMs: Long) {
+    companion object {
+        val NOW = LoopStart(waitMs = 0L, positionMs = 0L)
+    }
 }

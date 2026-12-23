@@ -51,6 +51,8 @@ Found in the first live test. Update the server and the clients; the server need
 - On the **Playback** tab, the Quality slider sits on the left with its text on the right
 - Linked displays that loop the same short video no longer keep cutting each other off. Each one told
   the server to go back to the start whenever it looped, which made the other one jump ahead
+- Displays that loop the same short video in sync now get back in step each time the video starts over.
+  They could drift several seconds apart
 - A video that has played to its end no longer sometimes sits on its last picture for about 3 seconds
   before it loops or stops
 - Displays that start playing at the same moment no longer cause an error while saving the list of
