@@ -6,8 +6,10 @@ Follow every task with its status, priority and target date on the
 The fixes below come from that test and earlier reports.
 
 - **1.0.1**, the bug-fix patch: first released Monday, December 14, 2026 as an **alpha build**; the current build is from Tuesday, December 22, 2026 (no live server test yet)
-- **1.0.2**, a follow-up patch: target Sunday, December 27, 2026
-- **1.1.0**, the next feature release, for players and server staff: each item has its own target date, from January to March 2027
+- **1.0.2**, a follow-up patch: target Friday, January 15, 2027, or earlier if it is ready
+- **1.0.3** and **1.0.4**: only if more fixes are needed after 1.0.2. No dates yet
+- **1.0.5**: behind-the-scenes work that prepares 1.1.0. No date yet
+- **1.1.0**, the next feature release, for players and server staff: each item has its own target date, from March to May 2027 (provisional)
 - **1.2.0**, a later feature release for bigger features that need a lot of testing: no dates yet
 
 Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
@@ -90,7 +92,6 @@ The December 22 build replaces the December 21 build. Issues marked "needs an in
 | [#12](https://github.com/ArtelTroyard/nova-display/issues/12) | Server-wide lockout: one switch that stops non-staff players from placing or changing displays |
 | [#52](https://github.com/ArtelTroyard/nova-display/issues/52) | Import YouTube playlists, with shuffle and repeat-all |
 | [#60](https://github.com/ArtelTroyard/nova-display/issues/60) | An activity log for staff |
-| [#68](https://github.com/ArtelTroyard/nova-display/issues/68) | Redstone input and output for displays |
 
 *Ideas*
 
