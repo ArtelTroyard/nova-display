@@ -130,7 +130,6 @@ no config or database changes.
   [#128](https://github.com/ArtelTroyard/nova-display/issues/128),
   [#131](https://github.com/ArtelTroyard/nova-display/issues/131))
 - Smaller icons on the menu's buttons ([#130](https://github.com/ArtelTroyard/nova-display/issues/130))
-  ([#129](https://github.com/ArtelTroyard/nova-display/issues/129))
 - The volume slider shows the volume as a number while you hover or drag it
   ([#150](https://github.com/ArtelTroyard/nova-display/issues/150))
 - A private, removed, age-restricted, members-only or region-blocked YouTube video now says why it
