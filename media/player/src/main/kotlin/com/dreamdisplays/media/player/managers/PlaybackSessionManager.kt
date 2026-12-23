@@ -969,6 +969,14 @@ internal class PlaybackSessionManager(
         return a0 + videoBias
     }
 
+    /**
+     * `true` when the live channel decodes at another size than its texture has, so none of its frames can be drawn.
+     */
+    fun missesTextureSize(): Boolean {
+        val pipe = active?.pipe ?: return false
+        return targetDims(null) != (pipe.expectedW to pipe.expectedH)
+    }
+
     private fun targetDims(streamSet: ActiveStreams?, lastQuality: Int = 0): Pair<Int, Int> {
         val (tw, th) = getTextureSize()
         if (tw > 0 && th > 0) return tw to th

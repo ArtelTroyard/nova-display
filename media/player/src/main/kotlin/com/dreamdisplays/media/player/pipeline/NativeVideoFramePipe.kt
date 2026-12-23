@@ -55,10 +55,10 @@ internal class NativeVideoFramePipe(
         }
 
     @Volatile
-    var expectedW = 0; private set
+    override var expectedW = 0; private set
 
     @Volatile
-    var expectedH = 0; private set
+    override var expectedH = 0; private set
 
     private val outputFormat = FramePixelFormat.RGBA32
     private val surface = FrameSurface(debugLabel, uploaderFactory, outputFormat)

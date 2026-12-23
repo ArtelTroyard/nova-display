@@ -90,7 +90,10 @@ internal class ScreenMedia(private val screen: DisplayScreen) {
             reportDurationIfNeeded()
         }
 
-        scope.launch(MainThread) { screen.createTexture() }
+        // The player may already be decoding at the size prepared above by the time the render thread gets here,
+        // so the texture keeps that size even if the viewer's distance now asks for another one: frames of a
+        // different size are never drawn. start() applies the new quality.
+        scope.launch(MainThread) { screen.createPreparedTexture() }
     }
 
     /**

@@ -201,6 +201,13 @@ def display_brightness():
     return float(out or 0)
 
 
+# The display's blocks. They must be there before the player joins: two seconds after a join the server
+# deletes displays whose blocks are gone, and a slow first join can use up those two seconds.
+BLOCKS = ("forceload add 0 5", "fill 0 -60 5 2 -59 5 minecraft:black_concrete")
+for block_line in BLOCKS:
+    console(block_line)
+    time.sleep(3)
+
 failures = []
 with open(LOG, "w") as log:
     game = subprocess.Popen(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
@@ -214,7 +221,7 @@ with open(LOG, "w") as log:
     else:
         print("joined the server")
         # Put the player in front of the planted display (see db.py plant-nova), looking at it.
-        for line in ("fill 0 -60 5 2 -59 5 minecraft:black_concrete", f"gamemode creative {PLAYER}",
+        for line in (*BLOCKS, f"gamemode creative {PLAYER}",
                      f"tp {PLAYER} 1.5 -60 1.5 0 0"):
             console(line)
             time.sleep(1)
