@@ -2,11 +2,12 @@
 #
 # Starts the real game client with Nova Display on a virtual screen, joins the server that is
 # running on localhost:25565, stays in the world for a while, and fails if the client crashed,
-# logged a mixin failure or an error from our code, or never finished the Nova Display handshake.
+# logged a mixin failure or an error from our code, never finished the Nova Display handshake, or
+# never showed the video on the display.
 #
 # It is a minimal launcher: Mojang's version files plus each loader's own installer or profile,
 # with an offline player name. Files go to ./client, the log to boot-client-<loader>.log and a
-# screenshot of the end state to client.jpg.
+# screenshot to client.jpg.
 import concurrent.futures, glob, json, os, re, shutil, struct, subprocess, sys, time, urllib.request, zipfile
 
 loader, mc, jar = sys.argv[1:4]
@@ -192,6 +193,13 @@ def screenshot():
     subprocess.run(["import", "-window", "root", "-resize", "960x", "-quality", "60", "client.jpg"], check=False)
 
 
+def display_brightness():
+    """Average brightness (0 to 1) of the middle of the display in client.jpg; black concrete is about 0.03."""
+    out = subprocess.run(["convert", "client.jpg", "-crop", "240x80+360+290", "-colorspace", "Gray", "-format", "%[fx:mean]", "info:"],
+                         capture_output=True, text=True, check=False).stdout
+    return float(out or 0)
+
+
 failures = []
 with open(LOG, "w") as log:
     game = subprocess.Popen(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
@@ -211,11 +219,20 @@ with open(LOG, "w") as log:
             console(line)
             time.sleep(1)
         end = time.time() + IN_WORLD_SECONDS
+        brightness = 0.0
         while time.time() < end and game.poll() is None:
-            time.sleep(1)
+            time.sleep(4)
+            # Keep the first screenshot that shows the video.
+            if brightness < 0.2:
+                screenshot()
+                brightness = display_brightness()
+        print(f"display brightness: {brightness:.2f}")
+        if brightness < 0.2:
+            failures.append("the display never showed the video")
     if game.poll() is not None:
         failures.append(f"the client exited on its own with code {game.returncode}")
-    screenshot()
+    if failures:
+        screenshot()
     if game.poll() is None:
         game.terminate()
         try:
