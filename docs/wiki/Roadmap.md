@@ -141,7 +141,6 @@ The December 22 build replaces the December 21 build. Issues marked "needs an in
 | [#91](https://github.com/ArtelTroyard/nova-display/issues/91) | Theater mode: anyone who clicks a theater display can watch it fullscreen, and the show runs from a separate controller |
 | [#84](https://github.com/ArtelTroyard/nova-display/issues/84) | Venue Mode for staff-run events |
 | [#85](https://github.com/ArtelTroyard/nova-display/issues/85) | Curated server channels |
-| [#86](https://github.com/ArtelTroyard/nova-display/issues/86) | Media Capsules: export and import display setups |
 | [#87](https://github.com/ArtelTroyard/nova-display/issues/87) | World-aware media scenes (design first) |
 | [#88](https://github.com/ArtelTroyard/nova-display/issues/88) | Angled screens |
 | [#89](https://github.com/ArtelTroyard/nova-display/issues/89) | Audio zones and acoustic profiles for venues |
