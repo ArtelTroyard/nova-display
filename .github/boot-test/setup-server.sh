@@ -41,12 +41,14 @@ case "$loader" in
 esac
 
 echo "eula=true" > server/eula.txt
-cat > server/server.properties <<'EOF'
+# 1.18.2 only knows the flat world type by its old name, and quietly makes a normal world otherwise.
+flat='minecraft\:flat'; [ "$mc" = 1.18.2 ] && flat=flat
+cat > server/server.properties <<EOF
 online-mode=false
 enforce-secure-profile=false
 white-list=false
 enforce-whitelist=false
-level-type=minecraft\:flat
+level-type=$flat
 generate-structures=false
 spawn-protection=0
 max-players=2

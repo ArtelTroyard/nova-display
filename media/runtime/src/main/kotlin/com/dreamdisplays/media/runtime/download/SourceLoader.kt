@@ -25,6 +25,7 @@ object SourceLoader {
     private val logger = LoggerFactory.getLogger(javaClass)
     private const val USER_AGENT = "NovaDisplay-bootstrap"
     private const val MIB = 1_048_576.0
+    private const val XZ_BUFFER_BYTES = 1 shl 16
 
     private val activeInstalls = AtomicInteger()
 
@@ -98,7 +99,10 @@ object SourceLoader {
                         .forEach { write(it.name, zip) }
                 }
             } else {
-                TarArchiveInputStream(XZCompressorInputStream(raw)).use { tar ->
+                // The tar reader skips entries through commons-io, whose skip buffer is shared by every thread. XZ
+                // computes its checksum from the caller's buffer, so two extractions at once (FFmpeg and its
+                // libraries) corrupted each other's. This buffer is larger than the skip buffer, so XZ only sees it.
+                TarArchiveInputStream(XZCompressorInputStream(raw).buffered(XZ_BUFFER_BYTES)).use { tar ->
                     generateSequence { tar.nextEntry }.filter { it.isFile }.forEach { write(it.name, tar) }
                 }
             }

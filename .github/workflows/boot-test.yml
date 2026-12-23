@@ -182,7 +182,7 @@ jobs:
         run: |
           sudo apt-get -o Acquire::Retries=3 update
           sudo apt-get install -y xvfb imagemagick libgl1-mesa-dri libglx-mesa0 libgl1 libegl1 mesa-vulkan-drivers libvulkan1 \
-            libxcursor1 libxi6 libxinerama1 libxrandr2 libxss1 libxkbcommon0 libxkbcommon-x11-0 libopenal1
+            libxcursor1 libxi6 libxinerama1 libxrandr2 libxss1 libxkbcommon0 libxkbcommon-x11-0 libopenal1 xdotool
 
       - name: Set up server with a display in the world
         env:
@@ -455,7 +455,7 @@ jobs:
         run: |
           chmod +x ./gradlew
           # Every module with a src/test directory.
-          tasks=":api:test :core:test :shared:test :util:test :media:source:test :media:audio:test :media:player:test"
+          tasks=":api:test :core:test :shared:test :util:test :media:source:test :media:audio:test :media:player:test :media:runtime:test"
           echo "Running: $tasks"
           ./gradlew $tasks --no-daemon --continue
 

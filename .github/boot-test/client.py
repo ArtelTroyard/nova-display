@@ -7,7 +7,7 @@
 # It is a minimal launcher: Mojang's version files plus each loader's own installer or profile,
 # with an offline player name. Files go to ./client, the log to boot-client-<loader>.log and a
 # screenshot of the end state to client.jpg.
-import concurrent.futures, glob, json, os, re, shutil, socket, subprocess, sys, threading, time, urllib.request, zipfile
+import concurrent.futures, glob, json, os, re, shutil, struct, subprocess, sys, time, urllib.request, zipfile
 
 loader, mc, jar = sys.argv[1:4]
 ROOT = os.path.abspath("client")
@@ -146,34 +146,33 @@ def arguments(kind):
     return [re.sub(r"\$\{(\w+)\}", lambda m: values[m.group(1)], a) for a in out]
 
 
-def relay(listen, target, delay):
-    def pump(source, sink):
-        try:
-            while data := source.recv(65536):
-                sink.sendall(data)
-        except OSError:
-            pass
-        sink.close()
+def join_from_server_list():
+    """Joins like a player does, for versions without quick play: Multiplayer, then the only server."""
+    def click(x, y, times=1):
+        subprocess.run(["xdotool", "mousemove", str(x), str(y), "sleep", "0.3", "click", "--repeat", str(times),
+                        "--delay", "80", "1"], check=False)
+        time.sleep(3)
 
-    with socket.create_server(("localhost", listen)) as server:
-        while True:
-            game_side, _ = server.accept()
-            time.sleep(delay)
-            server_side = socket.create_connection(("localhost", target))
-            for ends in ((game_side, server_side), (server_side, game_side)):
-                threading.Thread(target=pump, args=ends, daemon=True).start()
+    # GUI scale 2 on a 1280x720 window. The clicks do nothing until the title screen is up.
+    click(640, 344)
+    click(640, 104, times=2)
 
 
-join = ["--quickPlayMultiplayer", "localhost:25565"]
-if tuple(int(p) for p in mc.split(".")) < (1, 20):
-    # Older versions connect while the first resource load is still running, and vanilla crashes if
-    # it has to draw the world before its shaders are ready. Hold the connection for a while.
-    threading.Thread(target=relay, args=(25566, 25565, 20), daemon=True).start()
-    join = ["--server", "localhost", "--port", "25566"]
+def nbt_string(value):
+    return struct.pack(">H", len(value)) + value.encode()
+
+
+# --server exists before 1.20, but it connects while the game is still loading, which vanilla 1.18.2 can crash on.
+quick_play = tuple(int(p) for p in mc.split(".")) >= (1, 20)
+join = ["--quickPlayMultiplayer", "localhost:25565"] if quick_play else []
+if not quick_play:
+    entry = b"".join(b"\x08" + nbt_string(k) + nbt_string(v) for k, v in (("ip", "localhost:25565"), ("name", "Boot test")))
+    with open(f"{ROOT}/servers.dat", "wb") as f:
+        f.write(b"\x0a" + nbt_string("") + b"\x09" + nbt_string("servers") + b"\x0a" + struct.pack(">i", 1) + entry + b"\x00\x00")
 command = ["java", "-Xmx3G", *arguments("jvm"), profile["mainClass"], *arguments("game"), *join, "--width", "1280", "--height", "720"]
 with open(f"{ROOT}/options.txt", "w") as f:
     f.write("onboardAccessibility:false\nskipMultiplayerWarning:true\npauseOnLostFocus:false\ntutorialStep:none\n"
-            "renderDistance:4\nsimulationDistance:5\nmaxFps:30\nsoundCategory_master:0.0\n")
+            "guiScale:2\nrenderDistance:4\nsimulationDistance:5\nmaxFps:30\nsoundCategory_master:0.0\n")
 
 
 def read(path):
@@ -199,6 +198,8 @@ with open(LOG, "w") as log:
     deadline = time.time() + 420
     while time.time() < deadline and game.poll() is None and f"{PLAYER} joined the game" not in read(SERVER_LOG):
         time.sleep(2)
+        if not quick_play:
+            join_from_server_list()
     if f"{PLAYER} joined the game" not in read(SERVER_LOG):
         failures.append("the client never joined the server")
         subprocess.run(["jcmd", str(game.pid), "Thread.print"], check=False)
