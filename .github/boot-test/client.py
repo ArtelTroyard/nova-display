@@ -207,6 +207,9 @@ BLOCKS = ("forceload add 0 5", "fill 0 -60 5 2 -59 5 minecraft:black_concrete")
 for block_line in BLOCKS:
     console(block_line)
     time.sleep(3)
+# Join near the edge of the display's range (4 chunks) and step up to it while the video starts, which
+# changes the picture quality mid-start.
+console("setworldspawn 1 -60 -45")
 
 failures = []
 with open(LOG, "w") as log:
