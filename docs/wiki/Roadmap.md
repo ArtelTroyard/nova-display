@@ -5,7 +5,7 @@ Follow every task with its status, priority and target date on the
 [live server test](https://github.com/ArtelTroyard/nova-display/issues/32) on December 11, 2026.
 The fixes below come from that test and earlier reports.
 
-- **1.0.1**, the bug-fix patch: first released Monday, December 14, 2026 as an **alpha build**; the current build is from Wednesday, December 23, 2026 (live server test still going on)
+- **1.0.1**, the bug-fix patch: released Wednesday, December 23, 2026, after alpha builds from December 14
 - **1.0.2**, a follow-up patch: target Friday, January 15, 2027, or earlier if it is ready
 - **1.0.3** and **1.0.4**: only if more fixes are needed after 1.0.2. No dates yet
 - **1.0.5**: behind-the-scenes work that prepares 1.1.0. No date yet
@@ -23,7 +23,7 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 | [#9](https://github.com/ArtelTroyard/nova-display/pull/9) | Added the AI disclosure to the README |
 | [#16](https://github.com/ArtelTroyard/nova-display/issues/16) | The tabbed display menu: four tabs, the queue list with Skip, and Remove sync |
 
-**In the live build: 1.0.1 Alpha** (December 23, 2026)
+**In 1.0.1** (December 23, 2026)
 
 | Issue | What it fixes |
 |---|---|
@@ -50,7 +50,7 @@ Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
 | [#150](https://github.com/ArtelTroyard/nova-display/issues/150) | The volume slider doesn't show its level as a number |
 | [#157](https://github.com/ArtelTroyard/nova-display/pull/157) | A display that fails to load now says **Failed to load** on screen, and a video that hasn't started after a minute counts as failed instead of loading forever |
 
-The December 23 build replaces the December 22 build. Issues marked "needs an in-game check" and fixes that still need a live test stay open until they are checked in game.
+The December 23 release replaces the earlier alpha builds. Issues marked "needs an in-game check" and fixes that still need a live test stay open until they are checked in game.
 
 1.0.1 also brought the redesigned display menu, the Nova Display branding pass ([#82](https://github.com/ArtelTroyard/nova-display/issues/82)) with the new logo, mod icon and page artwork, and the Paper 1.20.1 fix ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)).
 
