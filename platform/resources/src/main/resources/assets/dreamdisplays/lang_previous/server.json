@@ -1,0 +1,1575 @@
+{
+  "be.json": {
+    "noDisplayTerritories": [
+      "&7N |&f Вы яшчэ не выбралі тэрыторыі дысплея! Выберыце два пункты з {0} на {1}, яго паўблоках ці прыступках"
+    ],
+    "createDisplayCommand": [
+      "&7N |&f Цяпер увядзіце /display create для стварэння дысплея"
+    ],
+    "displayOverlap": [
+      "&7N |&f У гэтай вобласці ўжо ёсць дысплей!"
+    ],
+    "displayLimitReached": [
+      "&7N |&f Вы дасягнулі ліміту ў %d дысплей(яў) на гульца!"
+    ],
+    "structureTooLarge": [
+      "&7N |&f Вы не можаце стварыць дысплей большы за %d × %d блокаў"
+    ],
+    "structureTooSmall": [
+      "&7N |&f Вы не можаце стварыць дысплей меншы за %d × %d блокаў"
+    ],
+    "wrongStructure": [
+      "&7N |&f Для дысплеяў можна выкарыстоўваць толькі {0}, яго паўблокі і прыступкі"
+    ],
+    "displayTooHigh": [
+      "&7N |&f Высота дисплея слишком высока (макс. %d)"
+    ],
+    "displayTooLow": [
+      "&7N |&f Дисплей слишком низко (мин. %d)"
+    ],
+    "successfulCreation": [
+      "&7N |&f Дысплей быў створаны! Затрымайце Shift і націсніце ПКМ, гледзячы на яго, каб адкрыць меню"
+    ],
+    "noDisplay": [
+      "&7N |&f Дысплей не знойдзены!"
+    ],
+    "settedName": [
+      "&7N |&f Імя дысплея ўстаноўлена!"
+    ],
+    "currentName": [
+      "&7N |&f Імя гэтага дысплея: %s"
+    ],
+    "noNameSet": [
+      "&7N |&f У гэтага дысплея няма імя"
+    ],
+    "nameTaken": [
+      "&7N |&f Гэтае імя ўжо выкарыстоўваецца іншым дысплеем!"
+    ],
+    "scheduleSet": [
+      "&7N |&f Зараз у вас {0}. Дысплей {1} {2} а {3} ({4})"
+    ],
+    "scheduleCurrentSet": [
+      "&7N |&f Гэты дысплей запланаваны: {0} а {1}"
+    ],
+    "scheduleNoneSet": [
+      "&7N |&f У гэтага дысплея няма запланаванага дзеяння"
+    ],
+    "displayVideoWrongTargetBlock": [
+      "&7N |&f Каб выкарыстаць гэтую каманду, глядзіце на блок дысплея!"
+    ],
+    "displayVideoNotOwner": [
+      "&7N |&f Вы не ўладальнік гэтага дысплея!"
+    ],
+    "reportTooQuickly": [
+      "&7N |&f Вы адпраўляеце справаздачы занадта хутка! Пачакайце, калі ласка, перад адпраўкай наступнай"
+    ],
+    "reportSent": [
+      "&7N |&f Справаздача была адпраўлена!"
+    ],
+    "reportFailed": [
+      "&7N |&f Не ўдалося адправіць справаздачу. Калі ласка, паспрабуйце пазней"
+    ],
+    "displayDeleted": [
+      "&7N |&f Дысплей быў выдалены!"
+    ],
+    "displayReported": [
+      "&7N |&f Дысплей быў паведамлены!"
+    ],
+    "reportNotConfigured": [
+      "&7N |&f Сістэма справаздач адключана на гэтым серверы!"
+    ],
+    "outdatedClient": [
+      "&7N |&f Ваша версія Nova Display занадта старая для гэтага сервера. Абнавіце мод, каб карыстацца дысплеямі!",
+      "&7N |&f Ваша версія Nova Display занадта старая для гэтага сервера. Абнавіце мод, каб карыстацца дысплэямі!"
+    ],
+    "noDisplaysFound": [
+      "&7N |&f Дысплеі не знойдзены"
+    ],
+    "displayListHeader": [
+      "&7N |&f Дысплеі:"
+    ],
+    "displayBlockBreak": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Гэта блок дысплея. Усталюйце мод ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "Nova Display",
+            "color": "#5555FF",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Націсніце, каб спампаваць Nova Display"
+            }
+          },
+          {
+            "text": ", каб узаемадзейнічаць з ім!",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "modRequired": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Мод Nova Display патрабуецца для прагляду дысплеяў на серверы. Калі ласка, ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "спампуйце Nova Display",
+            "color": "#5555FF",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Націсніце, каб спампаваць Nova Display"
+            }
+          },
+          {
+            "text": " для прыемнай гульні!",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "display.enabled": [
+      "&7N |&f Дысплеі ўключаны"
+    ],
+    "display.disabled": [
+      "&7N |&f Дысплеі адключаны"
+    ],
+    "display.already-disabled": [
+      "&7N |&f Дысплеі ўжо адключаны"
+    ],
+    "display.already-enabled": [
+      "&7N |&f Дысплеі ўжо ўключаны"
+    ],
+    "display.enabled.target": [
+      "&7N |&f Дысплеі ўключаны для %s"
+    ],
+    "display.disabled.target": [
+      "&7N |&f Дысплеі адключаны для %s"
+    ],
+    "display.already-enabled.target": [
+      "&7N |&f У %s дысплеі ўжо ўключаны"
+    ],
+    "display.already-disabled.target": [
+      "&7N |&f У %s дысплеі ўжо адключаны"
+    ],
+    "displayHelpCreate": [
+      "– /display create: Стварыце новы дысплей"
+    ],
+    "displayHelpVideo": [
+      "– /display video this|<id> <url> [lang]: Усталюйце відэа для вашага дысплея",
+      "– /display video <url>: Усталюйце відэа для вашага дысплея"
+    ],
+    "displayHelpName": [
+      "– /display name this|<id> <name>: даць дысплею імя без прабелаў, якое можна выкарыстоўваць як id"
+    ],
+    "displayHelpInfo": [
+      "– /display info this|<id>: Паказаць дэталі дысплея, на які вы глядзіце",
+      "– /display info: Паказаць дэталі дысплея, на які вы глядзіце"
+    ],
+    "displayHelpDelete": [
+      "– /display delete this|<id>: Выдаліце дысплей, на які вы глядзіце",
+      "– /display delete: Выдаліце дысплей, на які вы глядзіце"
+    ],
+    "displayHelpList": [
+      "– /display list: Спіс усіх дысплеяў"
+    ],
+    "displayHelpOn": [
+      "– /display on [гулец]: уключыць дысплеі сабе або абранаму гульцу"
+    ],
+    "displayHelpOff": [
+      "– /display off [гулец]: адключыць дысплеі сабе або абранаму гульцу"
+    ],
+    "displayHelpFullscreen": [
+      "– /display fullscreen start <id|url> [флагі]: прымусова запусціць поўнаэкранную трансляцыю гульцам"
+    ],
+    "displayInfoHeader": [
+      "&7N |&f Інфармацыя пра дысплей:"
+    ],
+    "displayInfoUuidLine": [
+      "&7N |&7 id-дысплея=&f{0}"
+    ],
+    "fullscreenAlreadyRunning": [
+      "&7N |&f На гэтым дысплеі ўжо ідзе поўнаэкранная трансляцыя, альбо ID сесіі заняты"
+    ],
+    "fullscreenNoDisplay": [
+      "&7N |&f Дысплей не знойдзены, і няма загружанага свету для трансляцыі па URL"
+    ],
+    "fullscreenNetworkUrlOnly": [
+      "&7N |&f Сеткавая поўнаэкранная трансляцыя падтрымлівае толькі URL відэа, а не id існуючага дысплея"
+    ],
+    "suggestModeImmersive": [
+      "Карцінка вакол гледача"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Новая версія %s Nova Display даступная! Калі ласка, ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "абнавіце свой мод",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Націсніце, каб спампаваць новую версію"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f Новая версія плагіна Nova Display (%s) даступная! Калі ласка, абнавіце плагін на серверы!"
+    ]
+  },
+  "cs.json": {
+    "noDisplayTerritories": [
+      "&7N |&f Ještě jste nevybral žádné území displeje! Vyberte prosím dva body s {0} na {1}, jeho deskách nebo schodech"
+    ],
+    "secondPointNotSelected": [
+      "&7N |&f Ještě jste nevybral druhý bod!"
+    ],
+    "reportTooQuickly": [
+      "&7N |&f Odesíláte zprávy příliš rychle! Počkejte prosím před odesláním další"
+    ],
+    "reportSent": [
+      "&7N |&f Zpráva byla odeslána!"
+    ],
+    "reportFailed": [
+      "&7N |&f Nepodařilo se odeslat zprávu. Zkuste to prosím později"
+    ],
+    "outdatedClient": [
+      "&7N |&f Tvoje verze Nova Display je pro tento server příliš stará. Aktualizuj mod, abys mohl používat displeje!",
+      "&7N |&f Vaše verze Nova Display je pro tento server příliš stará. Aktualizujte mod, abyste mohli používat displeje!"
+    ],
+    "modRequired": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Mod Nova Display je vyžadován pro zobrazení displejů na serveru. Prosím ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "stáhněte Nova Display",
+            "color": "#5555FF",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Klikněte pro stažení Nova Display"
+            }
+          },
+          {
+            "text": " pro příjemnou hru!",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "display.enabled": [
+      "&7N |&f Displeje povoleny"
+    ],
+    "displayHelpVideo": [
+      "– /display video <url>: Nastavte video pro váš displej"
+    ],
+    "displayHelpInfo": [
+      "– /display info: zobrazit detaily displeje, na který se díváte"
+    ],
+    "displayHelpDelete": [
+      "– /display delete: Smažte displej, na který se díváte"
+    ],
+    "displayHelpList": [
+      "– /display list: Seznam všech displejů"
+    ],
+    "displayHelpFullscreen": [
+      "– /display fullscreen start <id|url> [příznaky]: vynutit celoobrazovkové vysílání hráčům"
+    ],
+    "customMediaNoPermission": [
+      "&7N |&f Nemáš oprávnění přehrávat vlastní odkazy na videa"
+    ],
+    "customMediaTooFast": [
+      "&7N |&f Měníš odkazy na videa příliš rychle. Chvíli počkej"
+    ],
+    "suggestModeImmersive": [
+      "Obraz kolem diváka"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Nová verze %s Nova Display je k dispozici! Prosím ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "aktualizujte svůj mod",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Klikněte pro stažení nové verze"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f Nová verze pluginu Nova Display (%s) je k dispozici! Aktualizujte prosím plugin na serveru!"
+    ]
+  },
+  "de.json": {
+    "successfulCreation": [
+      "&7N |&f Display wurde erstellt! Halte Shift gedrückt und klicke mit der rechten Maustaste, während du es ansiehst, um Menü zu öffnen"
+    ],
+    "settedName": [
+      "&7N |&f Anzeigename wurde festgelegt!"
+    ],
+    "reportTooQuickly": [
+      "&7N |&f Du sendest Berichte zu schnell! Warte bitte, bevor du einen weiteren sendest"
+    ],
+    "reportSent": [
+      "&7N |&f Bericht wurde gesendet!"
+    ],
+    "reportFailed": [
+      "&7N |&f Fehler beim Senden des Berichts. Bitte versuchen Sie es später erneut"
+    ],
+    "reportNotConfigured": [
+      "&7N |&f Das Berichtssystem ist auf diesem Server deaktiviert!"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Eine neue Version %s von Nova Display ist verfügbar! Bitte ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "aktualisiere dein Mod",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Klicke, um die neue Version herunterzuladen"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      },
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Eine neue Version %s von Nova Display ist verfügbar! Bitte ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "aktualisiere deine Mod",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Klicke, um die neue Version herunterzuladen"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f Eine neue Version des Nova Display Plugins (%s) ist verfügbar! Bitte aktualisiere das Server-Plugin!",
+      "&7N |&f Eine neue Version des Nova-Display-Plugins (%s) ist verfügbar! Bitte aktualisiere das Server-Plugin!"
+    ],
+    "modRequired": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Das Nova Display Mod ist erforderlich, um Displays auf dem Server zu sehen. Bitte ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "lade Nova Display herunter",
+            "color": "#5555FF",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Klicke, um Nova Display herunterzuladen"
+            }
+          },
+          {
+            "text": " für ein angenehmes Spiel!",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "display.enabled": [
+      "&7N |&f Displays aktiviert"
+    ],
+    "displayHelpVideo": [
+      "– /display video <url>: Setze Video für dein Display"
+    ],
+    "displayHelpInfo": [
+      "– /display info: Zeige Details des Displays, das du ansiehst"
+    ],
+    "displayHelpDelete": [
+      "– /display delete: Lösche das Display, auf das du schaust"
+    ],
+    "displayHelpList": [
+      "– /display list: Liste alle Displays auf"
+    ],
+    "displayHelpFullscreen": [
+      "– /display fullscreen start <id|url> [flags]: erzwingt eine Vollbild-Übertragung an Spieler"
+    ],
+    "fullscreenNetworkNoProxy": [
+      "&7N |&f Dieser Server ist nicht mit einem Dream-Displays-Proxy verbunden, prüfe [proxy] in config.toml."
+    ],
+    "suggestModeImmersive": [
+      "Bild rund um den Zuschauer"
+    ],
+    "outdatedClient": [
+      "&7N |&f Deine Nova Display-Version ist zu alt für diesen Server. Bitte aktualisiere die Mod, um Displays zu nutzen!"
+    ]
+  },
+  "en.json": {
+    "displayHelpVideo": [
+      "– /display video <url>: set video for your display"
+    ],
+    "displayHelpInfo": [
+      "– /display info: show details of the display you're looking at"
+    ],
+    "displayHelpDelete": [
+      "– /display delete: delete the display you're looking at"
+    ],
+    "displayHelpList": [
+      "– /display list: list all displays"
+    ],
+    "displayHelpFullscreen": [
+      "– /display fullscreen start <id|url> [flags]: force a fullscreen broadcast to players"
+    ],
+    "displayHelpSchedule": [
+      "– /display schedule this|<id> <action> <time>: schedule a play/pause/stop for later"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "New version %s of Nova Display is available! Please ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "update your mod",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Click to download new version"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f New version of Nova Display plugin (%s) is available! Please update the server plugin!"
+    ],
+    "outdatedClient": [
+      "&7N |&f Your Nova Display mod is too old for this server. Please update it to use displays!"
+    ]
+  },
+  "es.json": {
+    "settedURL": [
+      "&7N |&f ¡El video ha sido cargado!"
+    ],
+    "displayBlockBreak": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Este es un bloque de pantalla. Instala el mod ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "Nova Display",
+            "color": "#5555FF",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Haz clic para descargar Nova Display"
+            }
+          },
+          {
+            "text": " para interactuar con él!",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "modRequired": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Este servidor usa pantallas dentro del juego. ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "Descarga Nova Display",
+            "color": "#5555FF",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Haz clic para descargar Nova Display"
+            }
+          },
+          {
+            "text": " para verlas!",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "displayHelpVideo": [
+      "– /display video this|<id> <url> [lang]: establecer video para tu pantalla",
+      "– /display video <url>: establecer video para tu pantalla"
+    ],
+    "displayHelpInfo": [
+      "– /display info: mostrar detalles de la pantalla que estás mirando"
+    ],
+    "displayHelpDelete": [
+      "– /display delete: eliminar la pantalla que estás mirando"
+    ],
+    "displayHelpList": [
+      "– /display list: listar todas las pantallas"
+    ],
+    "displayHelpFullscreen": [
+      "– /display fullscreen start <id|url> [flags]: fuerza una transmisión a pantalla completa a los jugadores"
+    ],
+    "suggestModeImmersive": [
+      "Imagen alrededor del espectador"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "¡Hay disponible una nueva versión %s de Nova Display! Por favor ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "actualiza tu mod",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Haz clic para descargar la nueva versión"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f ¡Hay disponible una nueva versión del plugin Nova Display (%s)! ¡Actualiza el plugin del servidor!"
+    ],
+    "outdatedClient": [
+      "&7N |&f Tu versión de Nova Display es demasiado antigua para este servidor. ¡Actualiza el mod para usar las pantallas!"
+    ]
+  },
+  "fr.json": {
+    "noDisplayTerritories": [
+      "&7N |&f Vous n'avez pas encore sélectionné de zones d'affichage ! Veuillez sélectionner deux points avec {0} sur {1}, ses dalles ou ses escaliers"
+    ],
+    "createDisplayCommand": [
+      "&7N |&f Tapez maintenant /display create pour créer un affichage"
+    ],
+    "displayOverlap": [
+      "&7N |&f Un affichage existe déjà dans cette zone !"
+    ],
+    "displayLimitReached": [
+      "&7N |&f Vous avez atteint la limite de %d affichage(s) par joueur !"
+    ],
+    "structureTooLarge": [
+      "&7N |&f Vous ne pouvez pas créer un affichage supérieur à %d × %d blocs"
+    ],
+    "structureTooSmall": [
+      "&7N |&f Vous ne pouvez pas créer un affichage inférieur à %d × %d bloc"
+    ],
+    "wrongStructure": [
+      "&7N |&f Seuls {0}, ses dalles et ses escaliers peuvent être utilisés pour les affichages"
+    ],
+    "displayTooHigh": [
+      "&7N |&f La hauteur de l'affichage est trop élevée (max. %d)"
+    ],
+    "displayTooLow": [
+      "&7N |&f L'affichage est trop bas (min. %d)"
+    ],
+    "successfulCreation": [
+      "&7N |&f L'affichage a été créé ! Maintenez Shift et faites un clic droit en le regardant pour ouvrir son menu"
+    ],
+    "noDisplay": [
+      "&7N |&f Affichage introuvable !"
+    ],
+    "settedName": [
+      "&7N |&f Le nom de l'affichage a été défini !"
+    ],
+    "currentName": [
+      "&7N |&f Nom de cet affichage : %s"
+    ],
+    "noNameSet": [
+      "&7N |&f Cet affichage n'a pas de nom"
+    ],
+    "nameTaken": [
+      "&7N |&f Ce nom est déjà utilisé par un autre affichage !"
+    ],
+    "scheduleSet": [
+      "&7N |&f Il est {0} chez vous. L'affichage {1} {2} à {3} ({4})"
+    ],
+    "scheduleCurrentSet": [
+      "&7N |&f Cet affichage est programmé : {0} à {1}"
+    ],
+    "scheduleNoneSet": [
+      "&7N |&f Cet affichage n'a aucune action programmée"
+    ],
+    "displayVideoWrongTargetBlock": [
+      "&7N |&f Vous devez regarder un bloc d'affichage pour utiliser cette commande !"
+    ],
+    "displayVideoNotOwner": [
+      "&7N |&f Vous n'êtes pas le propriétaire de cet affichage !"
+    ],
+    "displayDeleted": [
+      "&7N |&f L'affichage a été supprimé !"
+    ],
+    "displayReported": [
+      "&7N |&f L'affichage a été signalé !"
+    ],
+    "noDisplaysFound": [
+      "&7N |&f Aucun affichage trouvé"
+    ],
+    "displayListHeader": [
+      "&7N |&f Affichages :"
+    ],
+    "displayBlockBreak": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "C'est un bloc d'affichage. Installez le mod ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "Nova Display",
+            "color": "#5555FF",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Cliquez pour télécharger Nova Display"
+            }
+          },
+          {
+            "text": " pour interagir avec lui!",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "modRequired": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Ce serveur utilise des affichages en jeu. ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "Téléchargez Nova Display",
+            "color": "#5555FF",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Cliquez pour télécharger Nova Display"
+            }
+          },
+          {
+            "text": " pour les voir !",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "display.enabled": [
+      "&7N |&f Affichages activés. Veuillez patienter un instant..."
+    ],
+    "display.disabled": [
+      "&7N |&f Affichages désactivés"
+    ],
+    "display.already-disabled": [
+      "&7N |&f Les affichages sont déjà désactivés"
+    ],
+    "display.already-enabled": [
+      "&7N |&f Les affichages sont déjà activés"
+    ],
+    "display.enabled.target": [
+      "&7N |&f Affichages activés pour %s"
+    ],
+    "display.disabled.target": [
+      "&7N |&f Affichages désactivés pour %s"
+    ],
+    "display.already-enabled.target": [
+      "&7N |&f Les affichages sont déjà activés pour %s"
+    ],
+    "display.already-disabled.target": [
+      "&7N |&f Les affichages sont déjà désactivés pour %s"
+    ],
+    "displayHelpCreate": [
+      "– /display create : créer un nouvel affichage"
+    ],
+    "displayHelpVideo": [
+      "– /display video this|<id> <url> [lang] : définir la vidéo de votre affichage",
+      "– /display video <url> : définir la vidéo de votre affichage"
+    ],
+    "displayHelpName": [
+      "– /display name this|<id> <name> : donner à un affichage un alias sans espace utilisable comme id"
+    ],
+    "displayHelpInfo": [
+      "– /display info this|<id> : afficher les détails de l'affichage que vous regardez",
+      "– /display info : afficher les détails de l'affichage que vous regardez"
+    ],
+    "displayHelpDelete": [
+      "– /display delete this|<id> : supprimer l'affichage que vous regardez",
+      "– /display delete : supprimer l'affichage que vous regardez"
+    ],
+    "displayHelpList": [
+      "– /display list : lister tous les affichages"
+    ],
+    "displayHelpOn": [
+      "– /display on [joueur] : activer les affichages pour vous ou un joueur cible"
+    ],
+    "displayHelpOff": [
+      "– /display off [joueur] : désactiver les affichages pour vous ou un joueur cible"
+    ],
+    "displayHelpFullscreen": [
+      "– /display fullscreen start <id|url> [flags] : force une diffusion plein écran aux joueurs"
+    ],
+    "displayInfoHeader": [
+      "&7N |&f Infos affichage :"
+    ],
+    "displayInfoUuidLine": [
+      "&7N |&7 id-affichage=&f{0}"
+    ],
+    "fullscreenAlreadyRunning": [
+      "&7N |&f Cet affichage héberge déjà une diffusion plein écran, ou l'ID de session est déjà pris"
+    ],
+    "fullscreenNoDisplay": [
+      "&7N |&f Aucun affichage trouvé et aucun monde chargé pour héberger une diffusion par URL"
+    ],
+    "fullscreenNetworkUrlOnly": [
+      "&7N |&f Le plein écran réseau ne prend en charge qu'une URL vidéo, pas un id d'affichage existant"
+    ],
+    "suggestModeImmersive": [
+      "Image autour du spectateur"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Une nouvelle version %s de Nova Display est disponible ! Veuillez ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "mettre à jour votre mod",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Cliquez pour télécharger la nouvelle version"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f Une nouvelle version du plugin Nova Display (%s) est disponible ! Veuillez mettre à jour le plugin du serveur !"
+    ],
+    "outdatedClient": [
+      "&7N |&f Votre version de Nova Display est trop ancienne pour ce serveur. Mettez le mod à jour pour utiliser les écrans !"
+    ]
+  },
+  "he.json": {
+    "displayReported": [
+      "&7N |&f התצוגה דווחה!"
+    ],
+    "outdatedClient": [
+      "&7N |&f גרסת Nova Display שלך ישנה מדי עבור שרת זה. עדכן את המוד כדי להשתמש במסכים!",
+      "&7N |&f גרסת Nova Display שלך ישנה מדי עבור שרת זה. עדכן את המוד כדי להשתמש בתצוגות!"
+    ],
+    "modRequired": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "המוד Nova Display נדרש כדי לראות תצוגות בשרת. אנא ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "הורד Nova Display",
+            "color": "#5555FF",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "לחץ להורדת Nova Display"
+            }
+          },
+          {
+            "text": " למשחק מהנה!",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "display.enabled": [
+      "&7N |&f תצוגות מופעלות"
+    ],
+    "displayHelpVideo": [
+      "– /display video <url>: הגדר וידאו לתצוגה שלך"
+    ],
+    "displayHelpInfo": [
+      "– /display info: הצג פרטים על התצוגה שאתה מסתכל עליה"
+    ],
+    "displayHelpDelete": [
+      "– /display delete: מחק את התצוגה שאתה מסתכל עליה"
+    ],
+    "displayHelpList": [
+      "– /display list: רשום את כל התצוגות"
+    ],
+    "displayHelpFullscreen": [
+      "– /display fullscreen start <id|url> [דגלים]: כפה שידור במסך מלא לשחקנים"
+    ],
+    "fullscreenPlayerOnly": [
+      "&7N |&f \"this\" ו-\"@s\"` פועלים רק כששחקן מריץ את הפקודה"
+    ],
+    "suggestModeImmersive": [
+      "תמונה סביב הצופה"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "גרסה חדשה %s של Nova Display זמינה! אנא ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "עדכן את המוד שלך",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "לחץ להורדת הגרסה החדשה"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f גרסה חדשה של תוסף Nova Display (%s) זמינה! אנא עדכן את התוסף בשרת!"
+    ]
+  },
+  "it.json": {
+    "structureTooSmall": [
+      "&7N |&f Non puoi creare un display più piccolo di %d × %d blocco"
+    ],
+    "outdatedClient": [
+      "&7N |&f La tua versione di Nova Display è troppo vecchia per questo server. Aggiorna la mod per usare gli schermi!",
+      "&7N |&f La tua versione di Nova Display è troppo vecchia per questo server. Aggiorna la mod per usare i display!"
+    ],
+    "displayHelpVideo": [
+      "– /display video <url>: imposta il video per il tuo display"
+    ],
+    "displayHelpInfo": [
+      "– /display info: mostra i dettagli del display che stai guardando"
+    ],
+    "displayHelpDelete": [
+      "– /display delete: elimina il display che stai guardando"
+    ],
+    "displayHelpList": [
+      "– /display list: elenca tutti i display"
+    ],
+    "displayHelpFullscreen": [
+      "– /display fullscreen start <id|url> [flags]: forza una trasmissione a schermo intero ai giocatori"
+    ],
+    "suggestCreate": [
+      "Trasforma l'area selezionata in uno schermo"
+    ],
+    "suggestDelete": [
+      "Rimuovi uno schermo"
+    ],
+    "suggestVideo": [
+      "Riproduci un link su uno schermo"
+    ],
+    "suggestName": [
+      "Dai un nome a uno schermo o cancellalo"
+    ],
+    "suggestInfo": [
+      "Mostra cosa sta riproducendo uno schermo"
+    ],
+    "suggestList": [
+      "Elenca tutti gli schermi"
+    ],
+    "suggestSchedule": [
+      "Avvia o metti in pausa uno schermo a un orario stabilito"
+    ],
+    "suggestStats": [
+      "Mostra le statistiche degli schermi del server"
+    ],
+    "suggestOn": [
+      "Mostra di nuovo gli schermi"
+    ],
+    "suggestOff": [
+      "Nascondi tutti gli schermi"
+    ],
+    "suggestThis": [
+      "Lo schermo che stai guardando"
+    ],
+    "suggestDisplay": [
+      "Schermo {0} × {1}"
+    ],
+    "suggestFilterMine": [
+      "I tuoi schermi"
+    ],
+    "suggestFilterWorld": [
+      "Schermi in un mondo"
+    ],
+    "suggestFilterOwner": [
+      "Schermi di un giocatore"
+    ],
+    "suggestFilterSync": [
+      "Schermi in modalità sincronizzata"
+    ],
+    "suggestOwner": [
+      "Proprietario dello schermo"
+    ],
+    "suggestFullscreenId": [
+      "Trasmetti ciò che riproduce uno schermo"
+    ],
+    "suggestFullscreenUrl": [
+      "Trasmetti un link senza schermo"
+    ],
+    "suggestModeImmersive": [
+      "Immagine attorno allo spettatore"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "È disponibile una nuova versione %s di Nova Display! Per favore ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "aggiorna la tua mod",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Clicca per scaricare la nuova versione"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f È disponibile una nuova versione del plugin Nova Display (%s)! Aggiorna il plugin del server!"
+    ]
+  },
+  "pl.json": {
+    "reportTooQuickly": [
+      "&7N |&f Wysyłasz raporty zbyt szybko! Poczekaj przed wysłaniem innego raportu"
+    ],
+    "reportSent": [
+      "&7N |&f Raport wysłany!"
+    ],
+    "reportNotConfigured": [
+      "&7N |&f System raportowania jest wyłączony na tym serwerze!"
+    ],
+    "outdatedClient": [
+      "&7N |&f Twoja wersja Nova Display jest zbyt stara dla tego serwera. Zaktualizuj moda, aby korzystać z ekranów!",
+      "&7N |&f Twoja wersja Nova Display jest zbyt stara dla tego serwera. Zaktualizuj moda, aby korzystać z wyświetlaczy!"
+    ],
+    "displayBlockBreak": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "To jest blok wyświetlacza. Zainstaluj mod ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "Nova Display",
+            "color": "#5555FF",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Click to download Nova Display"
+            }
+          },
+          {
+            "text": ", aby z nim współdziałać!",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "modRequired": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Mod Nova Display jest wymagany, aby zobaczyć wyświetlacze na serwerze. Proszę ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "pobrać Nova Display",
+            "color": "#5555FF",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Kliknij, aby pobrać Nova Display"
+            }
+          },
+          {
+            "text": " dla przyjemnej gry!",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "display.enabled": [
+      "&7N |&f Wyświetlacze włączone"
+    ],
+    "displayHelpVideo": [
+      "– /display video <url>: ustaw wideo dla swojego wyświetlacza"
+    ],
+    "displayHelpInfo": [
+      "– /display info: pokaż szczegóły wyświetlacza, na który patrzysz"
+    ],
+    "displayHelpDelete": [
+      "– /display delete: usuń wyświetlacz, na który patrzysz"
+    ],
+    "displayHelpList": [
+      "– /display list: lista wszystkich wyświetlaczy"
+    ],
+    "displayHelpFullscreen": [
+      "– /display fullscreen start <id|url> [flagi]: wymuś transmisję pełnoekranową dla graczy"
+    ],
+    "suggestCreate": [
+      "Zamień zaznaczony obszar w ekran"
+    ],
+    "suggestDelete": [
+      "Usuń ekran"
+    ],
+    "suggestVideo": [
+      "Odtwórz link na ekranie"
+    ],
+    "suggestName": [
+      "Nazwij ekran lub usuń jego nazwę"
+    ],
+    "suggestInfo": [
+      "Pokaż, co odtwarza ekran"
+    ],
+    "suggestList": [
+      "Lista wszystkich ekranów"
+    ],
+    "suggestSchedule": [
+      "Uruchom lub wstrzymaj ekran o ustalonej godzinie"
+    ],
+    "suggestStats": [
+      "Pokaż statystyki ekranów na serwerze"
+    ],
+    "suggestOn": [
+      "Pokazuj ekrany ponownie"
+    ],
+    "suggestOff": [
+      "Ukryj wszystkie ekrany"
+    ],
+    "suggestThis": [
+      "Ekran, na który patrzysz"
+    ],
+    "suggestDisplay": [
+      "Ekran {0} × {1}"
+    ],
+    "suggestFilterMine": [
+      "Twoje ekrany"
+    ],
+    "suggestFilterWorld": [
+      "Ekrany w jednym świecie"
+    ],
+    "suggestFilterOwner": [
+      "Ekrany jednego gracza"
+    ],
+    "suggestFilterSync": [
+      "Ekrany w trybie zsynchronizowanym"
+    ],
+    "suggestOwner": [
+      "Właściciel ekranu"
+    ],
+    "suggestFullscreenId": [
+      "Nadaj to, co odtwarza ekran"
+    ],
+    "suggestFullscreenUrl": [
+      "Nadaj link bez ekranu"
+    ],
+    "suggestModeImmersive": [
+      "Obraz prawie na całym ekranie"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Dostępna nowa wersja %s Nova Display! Proszę ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "zaktualizować swój mod",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Kliknij, aby pobrać nową wersję"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f Nowa wersja pluginu Nova Display (%s)! Proszę zaktualizować go na serwerze!"
+    ]
+  },
+  "ru.json": {
+    "displayHelpVideo": [
+      "– /display video <url>: установить видео для вашего дисплея"
+    ],
+    "displayHelpInfo": [
+      "– /display info: показать детали дисплея, на который вы смотрите"
+    ],
+    "displayHelpDelete": [
+      "– /display delete: удалить дисплей, на который вы смотрите"
+    ],
+    "displayHelpList": [
+      "– /display list: список всех дисплеев"
+    ],
+    "displayHelpFullscreen": [
+      "– /display fullscreen start <id|url> [флаги]: принудительно запустить полноэкранную трансляцию игрокам"
+    ],
+    "suggestModeImmersive": [
+      "Картинка почти на весь экран"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Доступна новая версия %s Nova Display! Пожалуйста, ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "обновите ваш мод",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Кликните, чтобы скачать новую версию"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f Доступна новая версия плагина Nova Display (%s)! Пожалуйста, обновите плагин на сервере!"
+    ],
+    "outdatedClient": [
+      "&7N |&f Ваша версия Nova Display слишком старая для этого сервера. Обновите мод, чтобы пользоваться дисплеями!"
+    ]
+  },
+  "uk.json": {
+    "displayTooLow": [
+      "&7N |&f Висота дисплея занадто низька (мин. %d)"
+    ],
+    "displayBlockBreak": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Це блок дисплея. Встановіть мод ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "Nova Display",
+            "color": "#5555FF",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Клiкнiть, щоб встановити Nova Display!"
+            }
+          },
+          {
+            "text": ", щоб взаємодіяти з ним!",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "displayHelpVideo": [
+      "– /display video <url>: встановити відео для вашого дисплея"
+    ],
+    "displayHelpInfo": [
+      "– /display info: показати деталі дисплея, на який ви дивитеся"
+    ],
+    "displayHelpDelete": [
+      "– /display delete: видалити дисплей, на який ви дивитеся"
+    ],
+    "displayHelpList": [
+      "– /display list: список всіх дисплеїв"
+    ],
+    "displayHelpFullscreen": [
+      "– /display fullscreen start <id|url> [прапори]: примусово запустити повноекранну трансляцію гравцям"
+    ],
+    "suggestModeImmersive": [
+      "Картинка на майже весь екран"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Нова версія %s Nova Display! Будь ласка, ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "оновіть ваш мод",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "Клікніть, щоб завантажити нову версію"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f Доступна нова версія плагіна Nova Display (%s)! Будь ласка, оновіть плагін на сервері!"
+    ],
+    "outdatedClient": [
+      "&7N |&f Ваша версія Nova Display застаріла для цього сервера. Оновіть мод, щоб користуватися дисплеями!"
+    ]
+  },
+  "zh.json": {
+    "displayHelpVideo": [
+      "– /display video <链接>：为你的显示屏设置视频"
+    ],
+    "displayHelpInfo": [
+      "– /display info：显示你注视的显示屏详情"
+    ],
+    "displayHelpDelete": [
+      "– /display delete：删除你注视的显示屏"
+    ],
+    "displayHelpList": [
+      "– /display list：列出所有显示屏"
+    ],
+    "displayHelpFullscreen": [
+      "– /display fullscreen start <id|链接> [参数]：强制向玩家推送全屏广播"
+    ],
+    "suggestModeImmersive": [
+      "环绕观众的画面"
+    ],
+    "newVersion": [
+      {
+        "text": "",
+        "extra": [
+          {
+            "text": "N | ",
+            "color": "#9D9D97"
+          },
+          {
+            "text": "Nova Display 新版本 %s 已发布！请 ",
+            "color": "#FFFFFF"
+          },
+          {
+            "text": "更新你的模组",
+            "color": "#023EB6",
+            "underlined": true,
+            "clickEvent": {
+              "action": "open_url",
+              "value": "https://github.com/ArtelTroyard/nova-display/releases"
+            },
+            "hoverEvent": {
+              "action": "show_text",
+              "value": "点击下载新版本"
+            }
+          },
+          {
+            "text": "",
+            "color": "#FFFFFF"
+          }
+        ]
+      }
+    ],
+    "newPluginVersion": [
+      "&7N |&f Nova Display 插件新版本 (%s) 可用！请更新服务器插件！"
+    ],
+    "outdatedClient": [
+      "&7N |&f 你的 Nova Display 版本过旧，无法在此服务器上使用。请更新模组以使用显示屏！"
+    ]
+  }
+}

@@ -7,6 +7,7 @@ import com.dreamdisplays.shared.policy.CustomMediaPolicy
 import com.dreamdisplays.util.asJsonObjectOrNull
 import com.dreamdisplays.util.json.DreamJson
 import com.dreamdisplays.util.toPlainJsonValue
+import kotlinx.serialization.json.JsonObject
 import org.slf4j.Logger
 import org.tomlj.TomlTable
 import java.io.File
@@ -264,7 +265,7 @@ data class ParsedServerConfig(
 )
 
 /**
- * Extracts bundled per-language JSONs into [dataDir] / lang and loads
+ * Extracts bundled per-language JSONs into [dataDir] / lang, keeps them up to date and loads
  * them as message lookups.
  */
 class LanguageStore(
@@ -274,6 +275,11 @@ class LanguageStore(
 ) {
     val messages = mutableMapOf<String, Any>()
     val languages = mutableMapOf<String, Map<String, Any>>()
+
+    /** Whether the last [extractLangFiles] left a message file out of date because it couldn't be written. */
+    @Volatile
+    var hasOutdatedFiles = false
+        private set
 
     fun extractLangFiles() {
         val langFolder = File(dataDir, "lang")
@@ -299,7 +305,16 @@ class LanguageStore(
                 warn("Could not extract $fileName: ${it.message}")
             }
         }
+        hasOutdatedFiles = !LanguageFileUpdater(langFolder, resourceLookup, warn).update(
+            LANGUAGE_FILES.mapNotNull { name -> bundledJson(name)?.let { name to it } }.toMap()
+        )
     }
+
+    private fun bundledJson(fileName: String): JsonObject? = runCatching {
+        val resource = resourceLookup("assets/dreamdisplays/lang/server/$fileName")
+            ?: resourceLookup("assets/dreamdisplays/lang/$fileName")
+        resource?.use { DreamJson.compact.parseToJsonElement(it.readBytes().decodeToString()).asJsonObjectOrNull() }
+    }.onFailure { warn("Could not read the bundled $fileName: ${it.message}") }.getOrNull()
 
     private fun bundledMessages(fileName: String): Map<String, Any> = runCatching {
         val resource = resourceLookup("assets/dreamdisplays/lang/server/$fileName")

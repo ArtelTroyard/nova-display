@@ -66,7 +66,8 @@
   "displayDeleted": "&7N |&f 显示屏已删除！",
   "displayReported": "&7N |&f 显示屏已被举报！",
   "reportNotConfigured": "&7N |&f 此服务器禁用了举报系统！",
-  "outdatedClient": "&7N |&f 你的 Nova Display 版本过旧，无法在此服务器上使用。请更新模组以使用显示屏！",
+  "languageFilesOutdated": "&7N |&e Nova Display 的语言文件已过期，且无法更新。请确认服务器可以写入 lang 文件夹，然后运行 /display reload",
+  "outdatedClient": "&7N |&c 你的 Nova Display 版本过旧，无法在此服务器上使用。请更新模组以使用显示屏！",
   "newVersion": {
     "text": "",
     "extra": [
@@ -76,11 +77,11 @@
       },
       {
         "text": "Nova Display 新版本 %s 已发布！请 ",
-        "color": "#FFFFFF"
+        "color": "#FF5555"
       },
       {
         "text": "更新你的模组",
-        "color": "#023EB6",
+        "color": "#FF5555",
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
@@ -93,11 +94,11 @@
       },
       {
         "text": "",
-        "color": "#FFFFFF"
+        "color": "#FF5555"
       }
     ]
   },
-  "newPluginVersion": "&7N |&f Nova Display 插件新版本 (%s) 可用！请更新服务器插件！",
+  "newPluginVersion": "&7N |&c Nova Display 插件新版本 (%s) 可用！请更新服务器插件！",
   "configReloaded": "&7N | &fNova Display 已重载！",
   "configReloadFailed": "&7N |&f Nova Display 重载失败，请查看控制台了解错误",
   "configReloadSummary": "&7N |&f 已重载：配置文件、语言消息、命令权限",

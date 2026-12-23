@@ -4,6 +4,7 @@ import com.dreamdisplays.util.asJsonArrayOrNull
 import com.dreamdisplays.util.asJsonObjectOrNull
 import com.dreamdisplays.util.json.DreamJson
 import com.dreamdisplays.util.net.DreamHttpClient
+import com.dreamdisplays.util.optBoolean
 import com.dreamdisplays.util.optString
 import org.semver4j.Semver
 import org.slf4j.LoggerFactory
@@ -74,11 +75,13 @@ object Updater {
         return parseReleases(response.bodyString())
     }
 
-    private fun parseReleases(body: String): List<Release> =
+    /** Pre-releases are left out, as in the client's own check: players shouldn't be told to install a test build. */
+    internal fun parseReleases(body: String): List<Release> =
         DreamJson.compact.parseToJsonElement(body)
             .asJsonArrayOrNull()
             ?.mapNotNull { element ->
                 val obj = element.asJsonObjectOrNull() ?: return@mapNotNull null
+                if (obj.optBoolean("prerelease")) return@mapNotNull null
                 Release(
                     tagName = obj.optString("tag_name").orEmpty(),
                     name = obj.optString("name").orEmpty(),

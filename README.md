@@ -26,7 +26,7 @@ display on your server from one screen.
 **[Credits](https://github.com/ArtelTroyard/nova-display/wiki/Credits)**
 
 > **Status: alpha.** Nova Display 1.0.1, the first bug-fix patch, is out as an **alpha build**
-> (rebuilt December 22, 2026): it hasn't had a live server test yet, so back up your world before updating.
+> (rebuilt December 23, 2026): its live server test is still going on, so back up your world before updating.
 > Download 1.0.1 from its [GitHub release](https://github.com/ArtelTroyard/nova-display/releases/tag/1.0.1).
 > 1.0.0 passed a live server test with a real Fabric 26.3 client on December 11, 2026, and is still
 > on [GitHub](https://github.com/ArtelTroyard/nova-display/releases/tag/1.0.0) and CurseForge. Known bugs are listed under
@@ -347,7 +347,7 @@ Follow every task with its status, priority and target date on the
 [live server test](https://github.com/ArtelTroyard/nova-display/issues/32) on December 11, 2026.
 The fixes below come from that test and earlier reports.
 
-- **1.0.1**, the bug-fix patch: first released Monday, December 14, 2026 as an **alpha build**; the current build is from Tuesday, December 22, 2026 (no live server test yet)
+- **1.0.1**, the bug-fix patch: first released Monday, December 14, 2026 as an **alpha build**; the current build is from Wednesday, December 23, 2026 (live server test still going on)
 - **1.0.2**, a follow-up patch: target Friday, January 15, 2027, or earlier if it is ready
 - **1.0.3** and **1.0.4**: only if more fixes are needed after 1.0.2. No dates yet
 - **1.0.5**: behind-the-scenes work that prepares 1.1.0. No date yet
@@ -369,7 +369,7 @@ Dream Displays updates, which Nova Display was built from, are kept separately i
 | [#9](https://github.com/ArtelTroyard/nova-display/pull/9) | Added the AI disclosure to this page |
 | [#16](https://github.com/ArtelTroyard/nova-display/issues/16) | The tabbed display menu: four tabs, the queue list with Skip, and Remove sync |
 
-**In the live build: 1.0.1 Alpha** (December 22, 2026)
+**In the live build: 1.0.1 Alpha** (December 23, 2026)
 
 | Issue | What it fixes |
 |---|---|
@@ -396,7 +396,7 @@ Dream Displays updates, which Nova Display was built from, are kept separately i
 | [#150](https://github.com/ArtelTroyard/nova-display/issues/150) | The volume slider doesn't show its level as a number |
 | [#157](https://github.com/ArtelTroyard/nova-display/pull/157) | A display that fails to load now says **Failed to load** on screen, and a video that hasn't started after a minute counts as failed instead of loading forever |
 
-The December 22 build replaces the December 21 build. Issues marked "needs an in-game check" and fixes that still need a live test stay open until they are checked in game.
+The December 23 build replaces the December 22 build. Issues marked "needs an in-game check" and fixes that still need a live test stay open until they are checked in game.
 
 1.0.1 also brought the redesigned display menu, the Nova Display branding pass ([#82](https://github.com/ArtelTroyard/nova-display/issues/82)) with the new logo, mod icon and page artwork, and the Paper 1.20.1 fix ([#106](https://github.com/ArtelTroyard/nova-display/issues/106)).
 

@@ -66,7 +66,8 @@
   "displayDeleted": "&7N |&f התצוגה נמחקה!",
   "displayReported": "&7N |&f הדיווח על התצוגה נשלח!",
   "reportNotConfigured": "&7N |&f מערכת הדיווחים מושבתת בשרת זה!",
-  "outdatedClient": "&7N |&f גרסת Nova Display שלך ישנה מדי עבור שרת זה. עדכן את המוד כדי להשתמש בתצוגות!",
+  "languageFilesOutdated": "&7N |&e קובצי השפה של Nova Display אינם מעודכנים ולא ניתן היה לעדכן אותם. ודא שהשרת יכול לכתוב לתיקייה lang, ואז הרץ /display reload",
+  "outdatedClient": "&7N |&c גרסת Nova Display שלך ישנה מדי עבור שרת זה. עדכן את המוד כדי להשתמש בתצוגות!",
   "newVersion": {
     "text": "",
     "extra": [
@@ -76,11 +77,11 @@
       },
       {
         "text": "גרסה חדשה %s של Nova Display זמינה! אנא ",
-        "color": "#FFFFFF"
+        "color": "#FF5555"
       },
       {
         "text": "עדכן את המוד שלך",
-        "color": "#023EB6",
+        "color": "#FF5555",
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
@@ -93,11 +94,11 @@
       },
       {
         "text": "",
-        "color": "#FFFFFF"
+        "color": "#FF5555"
       }
     ]
   },
-  "newPluginVersion": "&7N |&f גרסה חדשה של תוסף Nova Display (%s) זמינה! אנא עדכן את התוסף בשרת!",
+  "newPluginVersion": "&7N |&c גרסה חדשה של תוסף Nova Display (%s) זמינה! אנא עדכן את התוסף בשרת!",
   "configReloaded": "&7N | &fNova Display נטען מחדש!",
   "configReloadFailed": "&7N |&f לא ניתן לטעון מחדש את Nova Display. אנא בדוק את הקונסולה לשגיאות",
   "configReloadSummary": "&7N |&f נטען מחדש: קונפיג, הודעות שפה והרשאות פקודות",

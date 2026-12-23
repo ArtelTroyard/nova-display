@@ -66,7 +66,8 @@
   "displayDeleted": "&7N |&f ¡La pantalla ha sido eliminada!",
   "displayReported": "&7N |&f ¡La pantalla ha sido reportada!",
   "reportNotConfigured": "&7N |&f ¡El sistema de reportes está desactivado en este servidor!",
-  "outdatedClient": "&7N |&f Tu versión de Nova Display es demasiado antigua para este servidor. ¡Actualiza el mod para usar las pantallas!",
+  "languageFilesOutdated": "&7N |&e Los archivos de idioma de Nova Display están desactualizados y no se pudieron actualizar. Comprueba que el servidor pueda escribir en la carpeta lang y luego usa /display reload",
+  "outdatedClient": "&7N |&c Tu versión de Nova Display es demasiado antigua para este servidor. ¡Actualiza el mod para usar las pantallas!",
   "newVersion": {
     "text": "",
     "extra": [
@@ -76,11 +77,11 @@
       },
       {
         "text": "¡Hay disponible una nueva versión %s de Nova Display! Por favor ",
-        "color": "#FFFFFF"
+        "color": "#FF5555"
       },
       {
         "text": "actualiza tu mod",
-        "color": "#023EB6",
+        "color": "#FF5555",
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
@@ -93,11 +94,11 @@
       },
       {
         "text": "",
-        "color": "#FFFFFF"
+        "color": "#FF5555"
       }
     ]
   },
-  "newPluginVersion": "&7N |&f ¡Hay disponible una nueva versión del plugin Nova Display (%s)! ¡Actualiza el plugin del servidor!",
+  "newPluginVersion": "&7N |&c ¡Hay disponible una nueva versión del plugin Nova Display (%s)! ¡Actualiza el plugin del servidor!",
   "configReloaded": "&7N | &f¡Nova Display se ha recargado!",
   "configReloadFailed": "&7N |&f No se pudo recargar Nova Display. Revisa la consola para ver errores",
   "configReloadSummary": "&7N |&f Recargado: configuración, mensajes de idioma, permisos de comandos",
