@@ -70,6 +70,10 @@ The December 23 release replaces the earlier alpha builds. If one of these still
 | [#183](https://github.com/ArtelTroyard/nova-display/issues/183) | One YouTube cut-off can use up all the recovery tries |
 | [#184](https://github.com/ArtelTroyard/nova-display/issues/184) | Displays seem missing if the old database can't be renamed during the update to 1.0.1 |
 | [#185](https://github.com/ArtelTroyard/nova-display/issues/185) | Old `dreamdisplays.*` wildcard grants may not work on Paper |
+| [#189](https://github.com/ArtelTroyard/nova-display/issues/189) | Regular players can't link their own displays |
+| [#190](https://github.com/ArtelTroyard/nova-display/issues/190) | The Queue tab's hint shows a command that doesn't work |
+| [#192](https://github.com/ArtelTroyard/nova-display/issues/192) | A display seen for the first time can stay on its loading bar |
+| [#197](https://github.com/ArtelTroyard/nova-display/issues/197) | Controls stay active after a player loses staff rights, and the display goes out of sync for them |
 
 1.0.2 also makes the Admin screen and menu easier to use:
 
@@ -82,6 +86,7 @@ The December 23 release replaces the earlier alpha builds. If one of these still
 | [#142](https://github.com/ArtelTroyard/nova-display/issues/142) | Show the full video title when hovering a search result |
 | [#143](https://github.com/ArtelTroyard/nova-display/issues/143) | A tip when adding to the queue while Loop is on |
 | [#158](https://github.com/ArtelTroyard/nova-display/issues/158) | Playback tab controls that match the UI renders |
+| [#194](https://github.com/ArtelTroyard/nova-display/issues/194) | A clearer Report button, or none: whether to explain it better, extend it or remove it |
 
 **New features for 1.1.0** (the scope isn't final; ratings and dates are on the project board)
 
