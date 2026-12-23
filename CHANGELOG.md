@@ -1,6 +1,6 @@
 # Nova Display 1.0.1 (Alpha build)
 
-Released December 22, 2026 as an **alpha build**: it hasn't had a live server test yet. Back up
+Released December 23, 2026 as an **alpha build**: its live server test is still going on. Back up
 your world and server folders before updating, and report anything that breaks on the
 [issue tracker](https://github.com/ArtelTroyard/nova-display/issues).
 
@@ -60,13 +60,13 @@ Found in the first live test. Update the server and the clients; the server need
   Ukrainian. About 150 lines in each were missing and showed in English, and others still described
   older versions. Native speakers haven't checked them yet, so please report anything that reads wrong
 - Chinese menu text now wraps onto the next line instead of being cut off
-- Servers keep their own copy of the message files in the `lang` folder next to `config.toml`. Missing
-  lines are filled in by themselves, but corrected ones aren't: to get those, delete that `lang`
-  folder before restarting the server. If you edited any messages, back the folder up first
+- The server's message files in the `lang` folder next to `config.toml` now update by themselves when
+  the server starts or on `/display reload`. Messages you changed yourself are kept, and you no longer
+  need to delete the folder. A new `.shipped.json` file in it keeps track of which messages are yours
 
 ## New in the December 22 build
 
-This build replaces the December 21 alpha files. If you already run that one, the server and every
+The December 22 build replaced the December 21 alpha files. If you already run that one, the server and every
 client need the new files, and the server needs a full restart (`/reload` isn't enough). There are
 no config or database changes.
 
