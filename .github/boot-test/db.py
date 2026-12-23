@@ -30,12 +30,13 @@ def signed64(v):
     return v - (1 << 64) if v >= 1 << 63 else v
 
 if mode != "check":
+    # Facing 0 is north (StoragePackingUtil), towards the spot client.py puts the player on.
     values = {
         "id": ID, "ownerId": uuid.uuid4().bytes,
         "videoCode": video,
         "world": world,
         "pos1": signed64(pack_pos(0, -60, 5)), "pos2": signed64(pack_pos(2, -59, 5)),
-        "size": (3 << 32) | 2, "facing": 2, "isSync": 0,
+        "size": (3 << 32) | 2, "facing": 0, "isSync": 0,
     }
     for name, c in cols.items():
         if name not in values and c[3] and c[4] is None:  # NOT NULL without default
