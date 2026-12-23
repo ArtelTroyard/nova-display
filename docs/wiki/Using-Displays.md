@@ -1,152 +1,163 @@
 # Using displays
 
-## Building a display
-
-1. Build a flat wall from **black concrete** (slabs and stairs of it count too).
-2. Hold a **diamond axe**: left-click one corner, right-click the opposite corner.
-3. Look at it and run `/display create`.
-4. **Sneak + right-click** the display to open its menu, then paste a link into the search box.
-
-Server admins can change the block and the tool, so yours may differ. Sizes run from 1×1 up to
-32×24 blocks by default.
+This page describes the menu in **Nova Display 1.0.1**. New to the mod? [[Quick Start]] covers building a display and playing your first video. This
+page explains every tab and setting.
 
 ## The display menu
 
-Sneak + right-click a display. The menu has six tabs:
+**Sneak + right-click** a display to open its menu. It has six tabs:
 
-- **Playback**: the video preview (play / pause, seek bar, volume, popout) with
-  Quality and Loop above it, then search and suggestions.
-- **Queue**: the videos lined up to play next (see below).
-- **Access & sync**: Playback mode, Access and the Sync Group.
-- **Advanced**: Brightness, Powered, 3D audio and Audio range.
-- **Owner**: Report, Unlink (while linked) and Delete.
-- **Coming soon**: features planned for a later release. They aren't in this version yet.
+| Tab | What's there |
+|---|---|
+| [Playback](#playback-tab) | The player, Quality, Loop, search and suggestions |
+| [Queue](#queue-tab) | The videos lined up to play next |
+| [Access & sync](#access--sync-tab) | Playback mode, Access and the Sync Group |
+| [Advanced](#advanced-tab) | Brightness, Powered, 3D audio and Audio range |
+| [Owner](#owner-tab) | Report, Unlink and Delete |
+| [Coming soon](#coming-soon-tab) | Features planned for a later release |
 
-### Playback tab
-The video preview with play / pause, seek bar, volume and popout, Quality and Loop next to its
-title, and search and suggestion cards.
-
-<img alt="UI render of the Playback tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-playback-render.png" width="760">
-
-*UI render of the Playback tab: a design mockup, not an in-game screenshot.*
+The **search box** at the end of the tab row filters the settings as you type and marks other tabs
+that match. Every setting has a **↺** button that resets it.
 
 <br>
 
-### Settings
+## Playback tab
+
+<img alt="UI render of the Playback tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-playback-render.png" width="760">
+
+*UI render of the Playback tab: a design mockup, not an in-game screenshot. Names and videos are examples.*
 
 | Setting | What it does |
 |---|---|
 | Quality | The resolution to play at, from what the video actually offers |
-| Brightness | How bright the screen is |
-| 3D audio | Off / On: plain stereo, or 3D sound that comes from the screen's direction, with walls muffling it and room echo |
-| Playback mode | **Local**: each player controls their own copy. **Synced**: everyone watching sees the same play / pause / position, kept in step by the server. **Broadcast**: a locked ambient mode for lobby screens; nobody can pause or seek it. **Watch Party** shows here while one is running |
-| Access | Who may control the display: see below |
-| **Loop** *(new)* | Replay from the start when the video ends. Off by default; locked while a live stream plays |
-| **Powered** *(new)* | Turn the display off without losing its place. Locked during a watch party or broadcast |
-| **Audio range** *(new)* | How far away the display can be heard, 8 to 128 blocks, or **Auto** for each player's own setting |
+| **Loop** | Replay from the start when the video ends. Off by default; locked while a live stream plays |
 
-The **search box** at the end of the tab row filters the rows as you type and marks other tabs that
-match. Every setting has a **↺** button that resets it.
-
-### Advanced tab
-Brightness, Powered, 3D audio and Audio range, with a sidebar to jump between them.
-
-<img alt="UI render of the Advanced tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-advanced-render.png" width="760">
-
-*UI render of the Advanced tab: a design mockup, not an in-game screenshot.*
+- **Player:** play / pause, the seek bar, volume and popout sit under the video.
+- **Search:** paste a link or type to search, then click a card to play it straight away.
+- **Popout:** plays the video in a separate window, as an in-game picture-in-picture overlay,
+  fullscreen, or borderless (edge to edge), so you can watch away from the screen.
 
 <br>
 
-## The video queue *(new)*
+## Queue tab
 
 Each display can line videos up to play one after another.
 
-- In the menu, the small **+** on a search result or suggestion card adds it to the queue.
-  Clicking the card itself still plays it straight away.
-- `/display queue this add <url>` adds from chat; `remove`, `skip`, `clear` and `list` manage it.
-- The menu's **Queue** tab lists what's queued. Each entry has a remove button, and **Skip**
-  plays the next one now.
-
-### Queue tab
-
 <img alt="UI render of the Queue tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-queue-render.png" width="760">
 
-*UI render of the Queue tab: a design mockup, not an in-game screenshot.*
+*UI render of the Queue tab: a design mockup, not an in-game screenshot. Names and videos are examples.*
+
+- **Add from the menu:** hover a search result or suggestion card and click the small **+**.
+- **Add from chat:** `/display queue this add <url>`. The hint on this tab leaves out `this` in
+  1.0.1, but the command needs it.
+- **Remove or skip:** each entry has a remove button, and **Skip** (the arrow) plays the next one now.
+- `/display queue this` also takes `remove <number>`, `skip`, `clear` and `list`.
+
+A queue holds 25 videos by default. While **Loop** is on, the current video keeps repeating, so turn
+Loop off or use Skip to move on.
 
 <br>
 
-A queue holds 25 videos by default.
+## Access & sync tab
 
-## Sync Groups *(new)*
+<img alt="UI render of the Access &amp; sync tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-access-render.png" width="760">
+
+*UI render of the Access & sync tab: a design mockup, not an in-game screenshot. Names and videos are examples.*
+
+### Playback mode
+
+| Mode | What it does |
+|---|---|
+| Local | Each player controls their own copy |
+| Synced | Everyone watching sees the same play / pause / position, kept in step by the server |
+| Broadcast | A locked ambient mode for lobby screens; nobody can pause or seek it |
+
+**Watch Party** shows here while one is running.
+
+### Who can control a display
+
+| Access | Who can change it |
+|---|---|
+| Everyone | Any player |
+| Region members | Paper servers with WorldGuard only: players who belong to the protected area around the display ([details](#region-members-and-worldguard)) |
+| Locked | Only the owner and server staff |
+| **Server Staff** | Only staff. Deliberately **excludes the owner**, so staff can take over a display; only staff can switch it back |
+
+#### Region members and WorldGuard
+
+[WorldGuard](https://enginehub.org/worldguard) is a separate plugin that server admins use to protect
+areas, called *regions*. It isn't part of Nova Display, and you don't need it.
+
+- **With WorldGuard on a Paper server:** the menu adds **Region members**. The owners and members of the
+  WorldGuard region the display stands in can control it, along with the display's owner and server
+  staff. A display created inside a region starts on this level.
+- **Without WorldGuard, or on Fabric, NeoForge and Forge:** the level isn't in the menu.
+
+Nova Display only asks WorldGuard who belongs to the region. It never changes regions, and choosing
+**Region members** doesn't protect the display's blocks.
+
+### Sync Groups
 
 Two displays that **touch, or sit one wall block apart** (back-to-back screens, for example) can be
-linked so they always show the same thing: playback, seeking, video changes and the queue mirror
-across both. Linking sets both displays to **Synced**, and they share the playback mode, Loop and
-Audio range. Your own volume, quality and brightness also apply to both. Each display keeps its own
-access rules.
+linked so they always show the same thing.
 
 ```
 /display link this <other display's name or id>
 /display unlink this
 ```
 
-The menu's **Access & sync** tab shows which display this one is linked with, and its **Remove sync**
-button unlinks them (anyone allowed to link here can use it). The **Owner** tab has the same button,
-called **Unlink display**. Linking itself stays in chat, where
-the adjacency rule is checked.
+- **Shared by both:** playback, seeking, video changes, the queue, the playback mode, Loop and Audio
+  range. Linking sets both displays to **Synced**.
+- **Your own settings:** your volume, quality and brightness also apply to both.
+- **Kept separate:** each display's access rules.
+
+The tab shows which display this one is linked with, and its **Remove sync** button unlinks them
+(anyone allowed to link here can use it). Linking itself stays in chat, where the adjacency rule is
+checked.
 
 Give displays short names with `/display name this <name>` to make linking easier. A player can
-hold 2 Sync Groups by default; staff have no limit.
-
-## Who can control a display
-
-| Access | Who can change it |
-|---|---|
-| Everyone | Any player |
-| Region members | Members of the WorldGuard region it stands in |
-| Locked | Only the owner and server staff |
-| **Server Staff** *(new)* | Only staff. Deliberately **excludes the owner**, so staff can take over a display; only staff can switch it back |
-
-Access, Playback mode and the Sync Group live on the menu's **Access & sync** tab.
-
-### Access & sync tab
-Playback mode (Local, Synced or Broadcast), Access (who may control the display) and the Sync
-Group, with the linked display and **Remove sync**.
-
-<img alt="UI render of the Access &amp; sync tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-access-render.png" width="760">
-
-*UI render of the Access & sync tab: a design mockup, not an in-game screenshot.*
+hold 2 Sync Groups by default; staff have no limit. Pointing at the other display by name or id needs
+the `novadisplay.remote` permission (operators by default).
 
 <br>
 
-## Reporting and deleting
+## Advanced tab
 
-The **Owner** tab has **Report**, which any player can use to flag a display to server staff
-(when the server has reporting turned on), and **Delete**, which needs the display's owner or
-server staff.
+<img alt="UI render of the Advanced tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-advanced-render.png" width="760">
 
-### Owner tab
-**Report** flags the display to server staff, **Unlink** shows while the display is linked, and
-**Delete** removes it.
+*UI render of the Advanced tab: a design mockup, not an in-game screenshot. Names and videos are examples.*
+
+| Setting | What it does |
+|---|---|
+| Brightness | How bright the screen is |
+| **Powered** | Turn the display off without losing its place. Locked during a watch party or broadcast |
+| 3D audio | Off / On: plain stereo, or 3D sound that comes from the screen's direction, with walls muffling it and room echo |
+| **Audio range** | How far away the display can be heard, 8 to 128 blocks, or **Auto** for each player's own setting |
+
+The sidebar jumps between them.
+
+<br>
+
+## Owner tab
 
 <img alt="UI render of the Owner tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-owner-render.png" width="760">
 
-*UI render of the Owner tab: a design mockup, not an in-game screenshot.*
+*UI render of the Owner tab: a design mockup, not an in-game screenshot. Names and videos are examples.*
+
+- **Report** sends the display's details to the server's own Discord channel. The button only appears if
+  the server's admin has [set that up](Server-Admins#player-reports); it's off by default. Reports never
+  go to Nova Display's developer. To report a bug in the mod, see [[Reporting Bugs]].
+- **Unlink display** ends the Sync Group. It shows while the display is linked and does the same as
+  **Remove sync**.
+- **Delete display** removes it for good. It needs the display's owner or server staff.
 
 <br>
 
-## Coming soon
-
-The **Coming soon** tab lists features planned for a later release, each marked with a yellow
-**COMING SOON** badge. They aren't in this version yet; the tab shows where each one will live.
+## Coming soon tab
 
 <img alt="UI render of the Coming soon tab" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/menu-coming-soon-render.png" width="760">
 
-*UI render of the Coming soon tab: a design mockup, not an in-game screenshot.*
+*UI render of the Coming soon tab: a design mockup, not an in-game screenshot. Names and videos are examples.*
 
-<br>
-
-## Watching away from the screen
-
-The popout button in the preview plays the video in a separate window, as an in-game
-picture-in-picture overlay, fullscreen, or borderless (edge to edge).
+This tab lists features planned for a later release, each marked with a yellow **COMING SOON** badge.
+They aren't in this version yet; the tab shows where each one will live.

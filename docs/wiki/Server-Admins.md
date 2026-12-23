@@ -1,12 +1,12 @@
 # Server admins
 
-## The Admin screen *(new)*
+## The Admin screen
 
 `/display admin` opens a list of **every display on the server**, wherever you are standing.
 
 <img alt="UI render of the Nova Display Admin screen (a mockup, not an in-game screenshot)" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/admin-render.png" width="760">
 
-*UI render of the Admin screen: a design mockup, not an in-game screenshot. Owners, coordinates and links are examples, and in game the screen uses Minecraft's own panel and button art.*
+*UI render of the Admin screen: a design mockup, not an in-game screenshot. Owners, coordinates and links are examples.*
 
 Each row shows the display's name, its owner, the display it's linked with, its world and
 coordinates, its playback mode and its video link. Per row you can switch **power** and **loop**, or **delete** the display. **Enable all** /
@@ -25,6 +25,37 @@ re-checks that permission on every action, so a modified client can't get around
 manage any display, and they alone can set or clear the **Server Staff** access level, which locks
 the display's own owner out. That makes it useful for event screens, RP props or a display that
 needs moderating while its owner is offline.
+
+### Region members
+
+On Paper servers with the separate [WorldGuard](https://enginehub.org/worldguard) plugin, displays also
+get a **Region members** level: owners and members of the WorldGuard region a display stands in can
+control it. New displays made inside a region start on it. Nova Display works without WorldGuard and
+never changes its regions.
+
+If you remove WorldGuard later, displays left on **Region members** can only be controlled by their
+owner and staff until someone picks another level.
+
+## Player reports
+
+Reporting is **off by default**, and the **Report** button stays hidden until you turn it on. Reports
+go only to a Discord channel you choose. There is no report list in the game, and nothing is sent to
+Nova Display's developer.
+
+1. In Discord, create a webhook for the channel that should receive reports.
+2. Paste its URL into `config.toml`:
+
+   ```toml
+   [reports]
+   webhook_url = "your Discord webhook URL"
+   cooldown = 30
+   ```
+
+3. Run `/display reload`. Players who are already online see the button after they rejoin.
+
+Each report contains the display's location, video link and id, and the names of its owner and of the
+player who reported it. `cooldown` is the wait between reports, in seconds. Keep the webhook URL private:
+anyone who has it can post in that channel. To turn reporting off, set `webhook_url = ""`.
 
 ## Configuration
 

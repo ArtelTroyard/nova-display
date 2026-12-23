@@ -20,6 +20,14 @@ ArtelTroyard's work. Everything else is the original project's work.
 Please don't report Nova Display bugs to the original project; use
 [this fork's issues](https://github.com/ArtelTroyard/nova-display/issues).
 
+## AI disclosure
+Nova Display is developed with help from AI tools, mainly Anthropic's Claude, which is used to
+write and review code, documentation and release notes. ArtelTroyard reviews every change and
+hand-tests builds on a live server and client before they are released.
+
+This covers the Nova Display rework. It is noted here so you can decide for yourself whether that
+matters to you; bug reports are welcome either way.
+
 ## License
 [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.en.html#license-text), the same as the original.
 

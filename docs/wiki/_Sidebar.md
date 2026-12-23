@@ -2,6 +2,7 @@
 
 - [[Home]]
 - [[Installation]]
+- [[Quick Start]]
 - [[Using Displays]]
 - [[Server Admins]]
 - [[Commands and Permissions]]

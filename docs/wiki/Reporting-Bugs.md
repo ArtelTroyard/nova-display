@@ -6,6 +6,9 @@ Report Nova Display bugs on **GitHub**: **[open a bug report](https://github.com
 Please don't report them on the original Dream Displays project (it's a separate project and
 can't fix Nova Display), or only in CurseForge comments, where they're easy to miss.
 
+The **Report** button in the display menu is something else: it tells a server's own staff about a
+display, and only works if they [set it up](Server-Admins#player-reports). It doesn't reach us.
+
 ## What to include
 
 - **Versions:** mod loader (Fabric, NeoForge, Forge, Paper or Folia), Minecraft version, and
