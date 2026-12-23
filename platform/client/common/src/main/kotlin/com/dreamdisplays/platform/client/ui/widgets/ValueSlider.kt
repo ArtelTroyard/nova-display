@@ -86,8 +86,8 @@ class ValueSlider(
         val cy = y + height / 2
         val knobX = start + (value * (end - start)).toInt()
         val fillColor = if (active) UiTheme.ACCENT else UiTheme.SWITCH_TRACK_DISABLED
-        // Thin track: red up to the knob, dark after it.
-        g.fill(start, cy - 1, end, cy + 1, UiTheme.SWITCH_TRACK_OFF)
+        // Thin track: red up to the knob, a muted red after it.
+        g.fill(start, cy - 1, end, cy + 1, UiTheme.SLIDER_TRACK)
         g.fill(start, cy - 1, knobX, cy + 1, fillColor)
         // Round knob: a filled square with its corner pixels cut.
         val kx = knobX - KNOB / 2

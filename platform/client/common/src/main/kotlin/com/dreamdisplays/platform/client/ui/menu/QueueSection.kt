@@ -119,7 +119,7 @@ class QueueSection(
         var y = header(g, ClientMessage.UI_ADVANCED_SYNC_GROUP, r.x, r.y, r.w, 0)
         val rowH = UiTheme.ROW_H
         val btn = UiTheme.CONTROL_BUTTON
-        g.fill(r.x, y, r.right, y + rowH, UiTheme.CARD_BG)
+        g.fill(r.x, y, r.right, y + rowH, UiTheme.ROW_BG)
         val textY = y + (rowH - font.lineHeight) / 2
         if (ds.linkedTo != null) {
             unlinkButton.shown = true

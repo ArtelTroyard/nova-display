@@ -221,8 +221,8 @@ manage it, except under Server Staff.
 | Server Staff | Only players with the staff permission. This **deliberately locks out the owner**, so staff can moderate a display while its owner is away. Only staff can switch it back. |
 
 ### Admin screen (`/display admin`)
-An operator-only screen that lists every display on the server with its world, coordinates,
-owner, playback mode, Sync Group and link. Each row can switch the display on or off, toggle loop
+An operator-only screen that lists every display on the server with its name, owner, Sync Group
+partner, world, coordinates, playback mode and video link. Each row can switch the display on or off, toggle loop
 or delete it, and **Enable all** / **Disable all** switch every display at once. You don't need to
 be near a display to manage it.
 

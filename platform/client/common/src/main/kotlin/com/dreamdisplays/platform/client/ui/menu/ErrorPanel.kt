@@ -22,10 +22,11 @@ class ErrorPanel(
     private val retryButton: IconButton,
     private val deleteButton: IconButton,
     private val reportButton: IconButton?,
+    private val canPickVideo: () -> Boolean,
     private val error: () -> DreamMediaException?,
 ) {
     /**
-     * Draws the error panel centered in a [screenW] x [screenH] screen
+     * Draws the error panel centered in a [screenW] x [screenH] area at the top left of the screen
      * and places the action buttons.
      */
     fun render(g: GuiGraphicsCompat, screenW: Int, screenH: Int) {
@@ -37,7 +38,8 @@ class ErrorPanel(
         val ex = error()
         val headline = translatableText(headlineKey(ex?.kind)).withStyle { it.withColor(ChatFormatting.RED) }
         val detailLines = detailLines(font, ex?.message, textW)
-        val hint = ClientMessage.ERROR_LOADINGERROR_HINT.component()
+        val hintKey = if (canPickVideo()) ClientMessage.ERROR_LOADINGERROR_HINT_PICK else ClientMessage.ERROR_LOADINGERROR_HINT
+        val hint = hintKey.component()
             .withStyle { it.withColor(ChatFormatting.GRAY) }
         val headerH = UiTheme.PANEL_PADDING_Y + lh + 6
         val detailH = if (detailLines.isEmpty()) 0 else detailLines.size * (lh + 2) + 8

@@ -19,6 +19,7 @@ import com.dreamdisplays.shared.policy.MediaUrlPolicy
 import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.platform.server.api.ServerApiHost
 import com.dreamdisplays.platform.server.datatypes.display.VanillaDisplayData
+import com.dreamdisplays.platform.server.datatypes.display.shortLabel
 import com.dreamdisplays.core.server.managers.ActionThrottle
 import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.managers.PlayerManager
@@ -494,6 +495,8 @@ object VanillaDisplayActions {
                     locked = d.isLocked,
                     linked = d.linkedTo != null,
                     modeLabel = d.mode.name,
+                    name = d.name.orEmpty(),
+                    linkedName = d.linkedTo?.let { DisplayManager.getDisplayData(it)?.shortLabel }.orEmpty(),
                 )
             }
     }
