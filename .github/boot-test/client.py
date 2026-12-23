@@ -170,7 +170,8 @@ if not quick_play:
     entry = b"".join(b"\x08" + nbt_string(k) + nbt_string(v) for k, v in (("ip", "localhost:25565"), ("name", "Boot test")))
     with open(f"{ROOT}/servers.dat", "wb") as f:
         f.write(b"\x0a" + nbt_string("") + b"\x09" + nbt_string("servers") + b"\x0a" + struct.pack(">i", 1) + entry + b"\x00\x00")
-command = ["java", "-Xmx3G", *arguments("jvm"), profile["mainClass"], *arguments("game"), *join, "--width", "1280", "--height", "720"]
+# Debug lines (Fabric, then NeoForge and Forge) are only printed when a check fails.
+command = ["java", "-Xmx3G", "-Dfabric.log.level=debug", "-Dforge.logging.console.level=debug", *arguments("jvm"), profile["mainClass"], *arguments("game"), *join, "--width", "1280", "--height", "720"]
 with open(f"{ROOT}/options.txt", "w") as f:
     f.write("onboardAccessibility:false\nskipMultiplayerWarning:true\npauseOnLostFocus:false\ntutorialStep:none\n"
             "guiScale:2\nrenderDistance:4\nsimulationDistance:5\nmaxFps:30\nsoundCategory_master:0.0\n")
@@ -210,7 +211,6 @@ with open(LOG, "w") as log:
             join_from_server_list()
     if f"{PLAYER} joined the game" not in read(SERVER_LOG):
         failures.append("the client never joined the server")
-        subprocess.run(["jcmd", str(game.pid), "Thread.print"], check=False)
     else:
         print("joined the server")
         # Put the player in front of the planted display (see db.py plant-nova), looking at it.
@@ -233,6 +233,14 @@ with open(LOG, "w") as log:
         failures.append(f"the client exited on its own with code {game.returncode}")
     if failures:
         screenshot()
+        if game.poll() is None:
+            for line in ("display list", "display stats", f"data get entity {PLAYER} Pos"):
+                console(line)
+            time.sleep(2)
+            print("--- server console ---\n" + "\n".join(read(SERVER_LOG).splitlines()[-40:]))
+            dump = subprocess.run(["jcmd", str(game.pid), "Thread.print"], capture_output=True, text=True, check=False).stdout
+            print("--- player threads ---")
+            print("\n\n".join(t for t in dump.split("\n\n") if "com.dreamdisplays" in t or '"MediaPlayer' in t)[:20000])
     if game.poll() is None:
         game.terminate()
         try:
@@ -240,7 +248,8 @@ with open(LOG, "w") as log:
         except subprocess.TimeoutExpired:
             game.kill()
 
-text = read(LOG)
+everything = read(LOG)
+text = "\n".join(l for l in everything.splitlines() if not re.search(r"/(DEBUG|TRACE)\]", l))
 if glob.glob(f"{ROOT}/crash-reports/*"):
     failures.append("the client wrote a crash report")
     print(read(glob.glob(f"{ROOT}/crash-reports/*")[0])[:12000])
@@ -263,6 +272,9 @@ print("--- client WARN/ERROR and Nova Display lines ---")
 shown = [l for l in text.splitlines() if re.search(r"[/ ](WARN|ERROR|FATAL)\]|dreamdisplays|nova ?display|\[co\.dr\.|^\s+at com\.dream|Backend library|Using (graphics|OpenGL|Vulkan)", l, re.I)]
 print("\n".join(l[:400] for l in shown[:220]))
 if failures:
+    print("--- Nova Display debug lines ---")
+    nova = [l for l in everything.splitlines() if re.search(r"/DEBUG\]", l) and re.search(r"\[(MediaPlayer|NativeMedia|FFmpeg)|dreamdisplays|\[co\.dr\.|d15b", l)]
+    print("\n".join(l[:400] for l in nova[:300]))
     print("--- last client lines ---")
     print("\n".join(l[:400] for l in text.splitlines()[-120:]))
 for failure in failures:

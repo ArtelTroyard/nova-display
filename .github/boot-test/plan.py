@@ -1,10 +1,10 @@
-# plan.py <mc|all>: prints the job matrices for boot-test.yml as GITHUB_OUTPUT lines.
+# plan.py <mc|all> <client tries>: prints the job matrices for boot-test.yml as GITHUB_OUTPUT lines.
 # Everything comes from versions.json: which loaders a version has, and the Java it runs on.
 import json, os, subprocess, sys
 
 with open("versions.json") as f:
     versions = json.load(f)["versions"]
-wanted = sys.argv[1]
+wanted, tries = sys.argv[1], int(sys.argv[2])
 if wanted != "all" and wanted not in versions:
     sys.exit(f"{wanted} is not in versions.json; use 'all' or one of {sorted(versions)}")
 here = os.path.dirname(os.path.abspath(__file__))
@@ -28,7 +28,8 @@ for mc, props in versions.items():
         else:
             print(f"::warning::No {project} build for {mc}, skipped: {found.stderr.strip()[:300]}")
 
+clients = [{**mod, "try": n} for mod in mods for n in range(1, tries + 1)]
 with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-    for name, value in (("mods", mods), ("plugins", plugins)):
+    for name, value in (("mods", mods), ("clients", clients), ("plugins", plugins)):
         print(name, json.dumps(value))
         f.write(f"{name}={json.dumps(value)}\n")

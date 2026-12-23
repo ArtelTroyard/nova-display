@@ -26,6 +26,10 @@ on:
       mc:
         description: Minecraft version to boot, or "all"
         default: "26.3"
+      clients_only:
+        description: Only start the game clients, three times each (a check that fails 2 of 3 tries counts as failed)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -44,6 +48,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       mods: ${{ steps.plan.outputs.mods }}
+      clients: ${{ steps.plan.outputs.clients }}
       plugins: ${{ steps.plan.outputs.plugins }}
       unit_mc: ${{ inputs.mc == 'all' && '26.3' || inputs.mc }}
     steps:
@@ -55,12 +60,13 @@ jobs:
         id: plan
         env:
           MC: ${{ inputs.mc }}
-        run: python3 .github/boot-test/plan.py "$MC"
+          TRIES: ${{ inputs.clients_only && '3' || '1' }}
+        run: python3 .github/boot-test/plan.py "$MC" "$TRIES"
 
   server:
     name: ${{ matrix.loader }} ${{ matrix.mc }} server
     needs: plan
-    if: needs.plan.outputs.mods != '[]'
+    if: ${{ !inputs.clients_only && needs.plan.outputs.mods != '[]' }}
     strategy:
       fail-fast: false
       matrix:
@@ -150,13 +156,13 @@ jobs:
           if-no-files-found: ignore
 
   client:
-    name: ${{ matrix.loader }} ${{ matrix.mc }} client
+    name: ${{ matrix.loader }} ${{ matrix.mc }} client${{ inputs.clients_only && format(' (try {0})', matrix.try) || '' }}
     needs: plan
-    if: needs.plan.outputs.mods != '[]'
+    if: needs.plan.outputs.clients != '[]'
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.plan.outputs.mods) }}
+        include: ${{ fromJSON(needs.plan.outputs.clients) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -219,7 +225,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: boot-logs-client-${{ matrix.loader }}-${{ matrix.mc }}
+          name: boot-logs-client-${{ matrix.loader }}-${{ matrix.mc }}-${{ matrix.try }}
           path: |
             boot-*.log
             server/logs/
@@ -231,7 +237,7 @@ jobs:
   plugin:
     name: ${{ matrix.project }} ${{ matrix.mc }} server
     needs: plan
-    if: needs.plan.outputs.plugins != '[]'
+    if: ${{ !inputs.clients_only && needs.plan.outputs.plugins != '[]' }}
     strategy:
       fail-fast: false
       matrix:
@@ -287,6 +293,7 @@ jobs:
 
   proxy:
     name: ${{ matrix.project }} proxy
+    if: ${{ !inputs.clients_only }}
     strategy:
       fail-fast: false
       matrix:
@@ -345,6 +352,7 @@ jobs:
 
   upgrade:
     name: Upgrade from 1.0.0 (${{ matrix.loader }})
+    if: ${{ !inputs.clients_only }}
     strategy:
       fail-fast: false
       matrix:
@@ -413,6 +421,7 @@ jobs:
   unit-tests:
     name: Unit tests (${{ needs.plan.outputs.unit_mc }})
     needs: plan
+    if: ${{ !inputs.clients_only }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
