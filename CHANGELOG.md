@@ -38,8 +38,6 @@ changes.
 - Picture-in-picture only opens when you open it. It could still reopen by itself when you joined a
   server near a display that had it open earlier. If you leave a server with it open, open it again
   from the display menu after you rejoin
-- The close and resize buttons of picture-in-picture now sit on a dark box with a light outline, so
-  they stand out on white and on black video, and turn red under the mouse
 - Windows: updating Nova Display no longer turns off its faster video decoder. The new version
   couldn't replace the decoder file of the one before it, so videos fell back to a slower way of
   playing

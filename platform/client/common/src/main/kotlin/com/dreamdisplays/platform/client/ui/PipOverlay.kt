@@ -502,8 +502,7 @@ class PipOverlay(
     }
 
     private fun renderCloseButton(g: GuiGraphicsCompat, hx: Int, hy: Int, alpha: Float) {
-        renderButtonBacking(g, hx, hy, CLOSE_SZ, hoveringClose, alpha)
-        val tint = scaleAlpha(0xFFFFFFFF.toInt(), alpha)
+        val tint = scaleAlpha(if (hoveringClose) UiTheme.ACCENT_UPDATE else 0xFFFFFFFF.toInt(), alpha)
         val margin = 2
         //? if >=1.21.11 {
         g.blitSprite(
@@ -516,23 +515,9 @@ class PipOverlay(
 
     private fun renderResizeHandle(g: GuiGraphicsCompat, hx: Int, hy: Int, alpha: Float) {
         val (sx, sy) = anchor.centerFacingCorner()
-        renderButtonBacking(g, hx, hy, RESIZE_SZ, hoveringResize || resizing, alpha)
-        val color = scaleAlpha(0xFFFFFFFF.toInt(), alpha)
-        drawCornerBracket(g, hx, hy, sx, sy, 8, 2, color)
-        drawCornerBracket(g, hx, hy, sx, sy, 5, 5, color)
-    }
-
-    /**
-     * Solid box behind a white button icon: the dark fill shows on bright video, the light outline
-     * on dark video. Turns red while [highlighted].
-     */
-    private fun renderButtonBacking(
-        g: GuiGraphicsCompat, x: Int, y: Int, size: Int, highlighted: Boolean, alpha: Float,
-    ) {
-        val fill = if (highlighted) UiTheme.ACCENT else UiTheme.WINDOW_BG
-        val outline = if (highlighted) UiTheme.TEXT_PRIMARY else UiTheme.TEXT_SECONDARY
-        g.fill(x - 1, y - 1, x + size + 1, y + size + 1, scaleAlpha(fill, alpha))
-        g.drawOutline(UiRect(x - 1, y - 1, size + 2, size + 2), scaleAlpha(outline, alpha))
+        val color = scaleAlpha(if (hoveringResize) UiTheme.ACCENT else 0xFFFFFFFF.toInt(), alpha)
+        drawCornerBracket(g, hx, hy, sx, sy, 8, 0, color)
+        drawCornerBracket(g, hx, hy, sx, sy, 5, 4, color)
     }
 
     private fun drawCornerBracket(
