@@ -204,6 +204,8 @@ jobs:
           CONSOLE_CMDS: ""
           LIBGL_ALWAYS_SOFTWARE: "1"
           SDL_VIDEODRIVER: x11
+          # 26.4 refuses software Vulkan, and Xvfb has no GLX visual its OpenGL fallback accepts.
+          SDL_VIDEO_FORCE_EGL: "1"
         run: |
           jar=$(ls "$PWD"/jars/novadisplay-$LOADER-$MC-*.jar)
           export WHILE_UP="xvfb-run -a -s '-screen 0 1280x720x24' python3 .github/boot-test/client.py $LOADER $MC $jar"
