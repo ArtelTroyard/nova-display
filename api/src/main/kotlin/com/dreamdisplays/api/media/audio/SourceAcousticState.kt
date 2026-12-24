@@ -43,4 +43,19 @@ data class SourceAcousticState(
      * Latest raytraced acoustic space (occlusion + reverb); defaults to OPEN_AIR.
      */
     val environment: AcousticEnvironment = AcousticEnvironment.OPEN_AIR,
+
+    /**
+     * Speakers that play this source as well. Empty = all sound comes from the screen.
+     */
+    val speakers: List<SpeakerSource> = [],
+
+    /**
+     * Extra gain for the screen itself, to make room for its [speakers].
+     */
+    val screenGain: Float = 1f,
+
+    /**
+     * How far the screen's two channels are blended into one: 0 = normal stereo, 1 = both the same.
+     */
+    val screenMono: Float = 0f,
 )

@@ -25,6 +25,11 @@ class DreamDisplaysConfig(private val baseDir: File) {
     var useHwAccel: Boolean = true
     var unshadedDisplays: Boolean = true
     var audioAcoustics: AcousticQuality = AcousticQuality.ADVANCED
+
+    /**
+     * Whether 3D audio also plays on speakers in the world. Has no effect without an add-on that has them.
+     */
+    var audioEnhanced: Boolean = true
     var audioBinauralOutput: Boolean = true
     var audioNormalization: Boolean = true
     var newDisplayVolume: Double = DEFAULT_NEW_DISPLAY_VOLUME
@@ -57,6 +62,7 @@ class DreamDisplaysConfig(private val baseDir: File) {
             appendLine("use-hw-accel: $useHwAccel")
             appendLine("unshaded-displays: $unshadedDisplays")
             appendLine("audio-acoustics: ${audioAcoustics.name.lowercase()}")
+            appendLine("audio-enhanced: $audioEnhanced")
             appendLine("audio-output-profile: ${if (audioBinauralOutput) "headphones" else "speakers"}")
             appendLine("audio-normalization: $audioNormalization")
             appendLine("new-display-volume: $newDisplayVolume")
@@ -96,6 +102,7 @@ class DreamDisplaysConfig(private val baseDir: File) {
         audioAcoustics = data["audio-acoustics"]?.let { token ->
             AcousticQuality.entries.firstOrNull { it.name.equals(token, ignoreCase = true) }
         } ?: audioAcoustics
+        audioEnhanced = data["audio-enhanced"]?.toBooleanStrictOrNull() ?: audioEnhanced
         audioNormalization = data["audio-normalization"]?.toBooleanStrictOrNull() ?: audioNormalization
         newDisplayVolume = data["new-display-volume"]?.toDoubleOrNull()?.coerceIn(0.0, 1.0) ?: newDisplayVolume
         newDisplayQuality = data["new-display-quality"]?.let { VideoQuality.parse(it).serialize() } ?: newDisplayQuality

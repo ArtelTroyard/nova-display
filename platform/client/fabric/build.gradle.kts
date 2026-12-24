@@ -154,6 +154,8 @@ dependencies {
     javaNewerCompileApis(libs.platformweaverAnnotations)
     compileOnly(files(javaNewerCompileApis))
     compileOnly(libs.luckpermsApi)
+    // Nova Audio's API, built from ArtelTroyard/nova-audio 08cd798 with ./gradlew :api:jar. Not shipped in our jar.
+    compileOnly(files("libs/novaaudio-api-1.0.0-beta.2.jar"))
     javaNewerCompileApis(libs.worldguardApi) {
         exclude(group = "com.google.guava", module = "guava")
         exclude(group = "com.google.code.gson", module = "gson")

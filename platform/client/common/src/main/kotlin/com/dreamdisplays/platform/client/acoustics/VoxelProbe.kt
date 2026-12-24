@@ -67,6 +67,18 @@ class VoxelProbe(private val tuning: AcousticProbeTuning) : AcousticProbePort {
     fun probe(plane: SourcePlane, listener: ListenerPose): AcousticEnvironment =
         probeReverb(plane).copy(occlusion = probeOcclusion(plane, listener))
 
+    /**
+     * Occlusion from 0 (open) to 1 (blocked) between [speaker] and [listener]. The speaker's own blocks don't count.
+     */
+    fun probeOcclusion(speaker: PlacedSpeaker, listener: ListenerPose): Float = runCatching {
+        val mc = Minecraft.getInstance()
+        val level = mc.level ?: return 0f
+        val entity = mc.player ?: return 0f
+        val ear = Vec3(listener.x, listener.y, listener.z)
+        val sum = occlusionAlong(level, entity, ear, Vec3(speaker.x, speaker.y, speaker.z), speaker)
+        (sum / tuning.maxOcclusion).coerceIn(0f, 1f)
+    }.getOrDefault(0f)
+
     private fun traceOcclusion(level: Level, entity: Entity, ear: Vec3, plane: SourcePlane, center: Vec3): Float {
         val u = Vec3(plane.uAxisX, plane.uAxisY, plane.uAxisZ).scale(plane.width * tuning.occlusionSampleInset)
         val v = Vec3(plane.vAxisX, plane.vAxisY, plane.vAxisZ).scale(plane.height * tuning.occlusionSampleInset)
@@ -76,7 +88,9 @@ class VoxelProbe(private val tuning: AcousticProbeTuning) : AcousticProbePort {
         return (sum / targets.size / tuning.maxOcclusion).coerceIn(0f, 1f)
     }
 
-    private fun occlusionAlong(level: Level, entity: Entity, ear: Vec3, target: Vec3): Float {
+    private fun occlusionAlong(
+        level: Level, entity: Entity, ear: Vec3, target: Vec3, speaker: PlacedSpeaker? = null,
+    ): Float {
         var start = ear
         var accum = 0f
         for (step in 0 until tuning.maxOcclusionSteps) {
@@ -84,6 +98,7 @@ class VoxelProbe(private val tuning: AcousticProbeTuning) : AcousticProbePort {
             if (hit.type != HitResult.Type.BLOCK) break // Reached the screen unobstructed from here
             val at = hit.location
             if (at.distanceTo(target) < 0.6) break // The hit is the screen's own block; nothing between us
+            if (speaker?.contains(hit.blockPos.x, hit.blockPos.y, hit.blockPos.z) == true) break // Reached the speaker
             val hitState = level.getBlockState(hit.blockPos)
             if (!isTransparent(hitState)) {
                 accum += materialFor(hitState).occlusion

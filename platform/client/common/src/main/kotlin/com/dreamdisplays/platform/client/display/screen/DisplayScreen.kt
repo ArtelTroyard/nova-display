@@ -22,6 +22,7 @@ import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.display.model.property.DisplayRotation
 import com.dreamdisplays.api.display.transform.StoredDisplay
 import com.dreamdisplays.api.media.audio.AcousticQuality
+import com.dreamdisplays.api.media.audio.ListenerPose
 import com.dreamdisplays.api.media.audio.SourceAcousticState
 import com.dreamdisplays.api.media.audio.SourcePlane
 import com.dreamdisplays.api.media.model.DreamMediaException
@@ -47,7 +48,10 @@ import com.dreamdisplays.media.runtime.download.SourceLoader
 import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.acoustics.CLIENT_ACOUSTIC_PROBE_TUNING
 import com.dreamdisplays.platform.client.acoustics.CameraListener
+import com.dreamdisplays.platform.client.acoustics.SpeakerBalance
+import com.dreamdisplays.platform.client.acoustics.SpeakerTracker
 import com.dreamdisplays.platform.client.acoustics.VoxelProbe
+import com.dreamdisplays.platform.client.acoustics.WorldSpeakers
 import com.dreamdisplays.platform.client.compat.render.Identifier
 import com.dreamdisplays.platform.client.compat.render.RenderType
 import com.dreamdisplays.platform.client.network.packet.Packets
@@ -126,11 +130,13 @@ class DisplayScreen(
     private val watchPartyCommands = WatchPartyCommands(ScreenWatchParty(this))
     private val distanceQuality = DistanceQualityLadder(CLIENT_DISTANCE_QUALITY_TUNING)
 
+    private val voxelProbe = VoxelProbe(CLIENT_ACOUSTIC_PROBE_TUNING)
     private val acousticTracker = AcousticEnvironmentTracker(
-        VoxelProbe(CLIENT_ACOUSTIC_PROBE_TUNING),
+        voxelProbe,
         CLIENT_ACOUSTIC_PROBE_TUNING,
         uuid.hashCode(),
     )
+    private val speakerTracker = SpeakerTracker(voxelProbe, CLIENT_ACOUSTIC_PROBE_TUNING.envIntervalTicks)
 
     @Transient
     @Volatile
@@ -681,10 +687,12 @@ class DisplayScreen(
         // The 3D path has its own distance falloff and never sees the legacy attenuation, so the
         // display's Audio range (and this viewer's max audible radius) is applied here as a cap.
         val rangeGain = AudioRangeGain.of(distance, maxRadius).toFloat()
+        val listener = CameraListener.currentPose(Minecraft.getInstance())
+        val balance = speakerBalance(listener, maxRadius)
         val probed = acousticTracker.update(
             tier = ClientState.current.config.audioAcoustics,
             enabled = !displayMode.isPoppedOut && acousticsEnabled,
-            silent = muted || focusMuted || volume <= 0f || rangeGain <= 0f,
+            silent = muted || focusMuted || volume <= 0f || (rangeGain <= 0f && balance.speakers.isEmpty()),
             distance = distance,
         ) { resolveProbe(plane) }
         DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.updateSource(
@@ -696,8 +704,23 @@ class DisplayScreen(
                 bypassSpatial = displayMode.isPoppedOut,
                 acousticsEnabled = acousticsEnabled,
                 environment = probed,
+                speakers = speakerTracker.update(balance.speakers, listener, volume),
+                screenGain = balance.screenGain,
+                screenMono = balance.screenMono,
             ),
         )
+    }
+
+    /**
+     * How the screen and its speakers share the sound right now. A popped-out display has no place in the
+     * world, so it always plays its normal sound.
+     */
+    private fun speakerBalance(listener: ListenerPose, maxRadius: Double): SpeakerBalance {
+        val speakers = WorldSpeakers.current
+        if (speakers == null || !ClientState.current.config.audioEnhanced || displayMode.isPoppedOut || !acousticsEnabled) {
+            return SpeakerBalance.SCREEN_ONLY
+        }
+        return speakers.mix(uuid, listener.x, listener.y, listener.z) { AudioRangeGain.of(it, maxRadius) }
     }
 
     /**
