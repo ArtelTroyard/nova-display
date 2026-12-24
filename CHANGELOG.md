@@ -1,3 +1,43 @@
+# Nova Display 1.0.1.1
+
+Hotfix, released December 24, 2026. This is 1.0.1 with one major bug fixed and a more reliable first
+download. It has no new features.
+
+**If you play with a shader pack, please update.** In 1.0.1, a playing display could make the whole screen
+flash rapidly while a shader pack was on. Rapid flashing can be unsafe for people with
+photosensitive epilepsy.
+
+## Fixes
+
+- **Rapid flashing with shader packs.** The ground could flash and the night sky could turn white while a
+  display played. We found this with the Photon shader pack (v1.4) on Fabric 26.3. The cause was in Nova
+  Display's own code, not in Photon. In a live test with this fix, Photon no longer flashed, by day or at
+  night
+- **Failed first video on Windows and Linux.** Nova Display downloads FFmpeg before it plays its first
+  video, and that download was sometimes offline. The mod now gets a fixed FFmpeg 9.1 build, checks that
+  the file is intact, and keeps the old address as a backup
+
+## Other shader packs
+
+We don't know whether other shader packs had the same problem. The fix isn't specific to Photon, but we
+can't test every pack.
+
+**If anything still flashes, turn the shader pack off right away, or run `/display off` to hide all
+displays for yourself.** Then please
+[report it](https://github.com/ArtelTroyard/nova-display/issues/new?template=bug_report.md) with the
+shader pack's name and version. Don't bring the flashing back just to record it.
+
+## Updating from 1.0.1
+
+- Players: replace the 1.0.1 jar with this one and restart the game. Both fixes are in the client
+- Servers: updating is optional. 1.0.1 and 1.0.1.1 work together. If you do update, restart the server
+  (`/reload` isn't enough)
+- There are no config, permission or database changes
+- Updating from 1.0.0? Follow the
+  [1.0.1 upgrade steps](https://github.com/ArtelTroyard/nova-display/releases/tag/1.0.1) first
+- The test build 1.0.2-beta.1 still has the flashing bug. Use this version with shader packs until
+  1.0.2-beta.2 is out
+
 # Nova Display 1.0.1
 
 Released December 23, 2026. This is the release where Nova Display becomes its own mod: its own

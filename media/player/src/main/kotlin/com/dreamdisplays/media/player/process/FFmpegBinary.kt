@@ -16,7 +16,14 @@ import java.util.concurrent.TimeUnit
 object FFmpegBinary {
     private val logger = LoggerFactory.getLogger(javaClass)
     private val CACHE_ROOT: String = LegacyIdMigration.modFolder(File(".")).path + "/ffmpeg"
-    internal const val BTBN_RELEASES = "https://github.com/BtbN/FFmpeg-Builds/releases/download"
+    private const val BTBN_RELEASES = "https://github.com/BtbN/FFmpeg-Builds/releases/download"
+
+    // A month's last BtbN build, which BtbN keeps for two years (until about November 2028). The `latest` release
+    // is replaced every day and is missing while that happens, so it is only the second choice. To move to a newer
+    // build, change both values and every checksum (from that release's checksums.sha256), and BTBN_FFMPEG_TAG in
+    // .github/workflows/_build.yml.
+    private const val BTBN_PINNED_TAG = "autobuild-2026-11-30-12-45"
+    private const val BTBN_PINNED_BUILD = "n9.1-7-gb19b76de55"
 
     private const val FFMPEG_VERSION = "9.1"
 
@@ -103,17 +110,24 @@ object FFmpegBinary {
         return null
     }
 
+    /**
+     * Where to get BtbN's [variant] build (such as `win64-gpl`), best first: the pinned build, checked against
+     * [pinnedSha256], then the newest build of the same `FFmpeg` version, which has no fixed checksum.
+     */
+    internal fun btbnDownloads(variant: String, ext: String, pinnedSha256: String): List<Pair<String, String?>> = [
+        "$BTBN_RELEASES/$BTBN_PINNED_TAG/ffmpeg-$BTBN_PINNED_BUILD-$variant-$FFMPEG_VERSION.$ext" to pinnedSha256,
+        "$BTBN_RELEASES/latest/ffmpeg-n$FFMPEG_VERSION-latest-$variant-$FFMPEG_VERSION.$ext" to null,
+    ]
+
     private fun detectPlatform(): Platform? {
-        val btbn = { arch: String, ext: String ->
-            [
-                "$BTBN_RELEASES/latest/ffmpeg-n$FFMPEG_VERSION-latest-$arch-gpl-$FFMPEG_VERSION.$ext" to null,
-                "$BTBN_RELEASES/latest/ffmpeg-master-latest-$arch-gpl.$ext" to null,
-            ]
+        val btbn = { arch: String, ext: String, pinnedSha256: String ->
+            btbnDownloads("$arch-gpl", ext, pinnedSha256) +
+                    ("$BTBN_RELEASES/latest/ffmpeg-master-latest-$arch-gpl.$ext" to null)
         }
         return when {
             OsInfo.isWindows -> if (OsInfo.isArm) null else Platform(
                 "windows-x64",
-                btbn("win64", "zip"),
+                btbn("win64", "zip", "9eed0a1d7afe36f2ecb44c03104a545c62ef87cc017f7d862ea18bffe0204a14"),
                 "ffmpeg.exe",
                 "/bin/ffmpeg.exe",
             )
@@ -141,13 +155,13 @@ object FFmpegBinary {
             }
             OsInfo.isArm -> Platform(
                 "linux-aarch64",
-                btbn("linuxarm64", "tar.xz"),
+                btbn("linuxarm64", "tar.xz", "4d1269102e02fc809d6564c8c914b955e8210c7cda4a0ae6abaa8601a6388c0f"),
                 "ffmpeg",
                 "/bin/ffmpeg",
             )
             else -> Platform(
                 "linux-x64",
-                btbn("linux64", "tar.xz"),
+                btbn("linux64", "tar.xz", "1baa4ab43583a6c9882e7c7e61ed3bf16f8f09254c9a4265d616c30fe1fdf173"),
                 "ffmpeg",
                 "/bin/ffmpeg",
             )

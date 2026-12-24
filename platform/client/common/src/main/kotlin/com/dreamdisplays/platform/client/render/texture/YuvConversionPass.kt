@@ -14,11 +14,13 @@ import org.lwjgl.system.MemoryStack
  * Converts the three I420 planes of a frame into one RGBA texture with raw GL, so shader packs
  * draw displays with their plain textured program.
  *
- * Every GL state it touches is put back.
+ * Every GL state it touches is put back. Blending and the color mask exist once per color buffer,
+ * and Minecraft caches them that way, so only those of buffer 0, the one drawn to, are touched:
+ * the all-buffer calls would leave blending on for buffers that shader packs believe it is off for.
  */
 internal object YuvConversionPass : AbstractRenderFeature("GPU YUV conversion") {
     private val CAPS = intArrayOf(
-        GL11.GL_BLEND, GL11.GL_DEPTH_TEST, GL11.GL_SCISSOR_TEST, GL11.GL_CULL_FACE,
+        GL11.GL_DEPTH_TEST, GL11.GL_SCISSOR_TEST, GL11.GL_CULL_FACE,
         GL11.GL_STENCIL_TEST, GL11.GL_POLYGON_OFFSET_FILL, GL11.GL_COLOR_LOGIC_OP,
     )
 
@@ -55,6 +57,7 @@ internal object YuvConversionPass : AbstractRenderFeature("GPU YUV conversion") 
             samplers[i] = GL11.glGetInteger(GL33.GL_SAMPLER_BINDING)
         }
         for (i in CAPS.indices) caps[i] = GL11.glIsEnabled(CAPS[i])
+        val blend = GL30.glIsEnabledi(GL11.GL_BLEND, 0)
         MemoryStack.stackPush().use { stack ->
             val mask = stack.malloc(4)
             GL11.glGetBooleanv(GL11.GL_COLOR_WRITEMASK, mask)
@@ -77,7 +80,8 @@ internal object YuvConversionPass : AbstractRenderFeature("GPU YUV conversion") 
                 GL13.glActiveTexture(prevActive)
                 GL11.glViewport(viewport[0], viewport[1], viewport[2], viewport[3])
                 for (i in CAPS.indices) if (caps[i]) GL11.glEnable(CAPS[i]) else GL11.glDisable(CAPS[i])
-                GL11.glColorMask(mask[0].toInt() != 0, mask[1].toInt() != 0, mask[2].toInt() != 0, mask[3].toInt() != 0)
+                if (blend) GL30.glEnablei(GL11.GL_BLEND, 0) else GL30.glDisablei(GL11.GL_BLEND, 0)
+                GL30.glColorMaski(0, mask[0].toInt() != 0, mask[1].toInt() != 0, mask[2].toInt() != 0, mask[3].toInt() != 0)
             }
         }
     }
@@ -92,7 +96,8 @@ internal object YuvConversionPass : AbstractRenderFeature("GPU YUV conversion") 
         }
         GL11.glViewport(0, 0, width, height)
         for (cap in CAPS) GL11.glDisable(cap)
-        GL11.glColorMask(true, true, true, true)
+        GL30.glDisablei(GL11.GL_BLEND, 0)
+        GL30.glColorMaski(0, true, true, true, true)
         GL20.glUseProgram(program)
         GL30.glBindVertexArray(vao)
         bindPlane(0, y)
