@@ -3,6 +3,8 @@
 Hotfix, released December 24, 2026. This is 1.0.1 with one major bug fixed and a more reliable first
 download. It has no new features.
 
+This version is on GitHub only for now. Its release on CurseForge is pending.
+
 **If you play with a shader pack, please update.** In 1.0.1, a playing display could make the whole screen
 flash rapidly while a shader pack was on. Rapid flashing can be unsafe for people with
 photosensitive epilepsy.
