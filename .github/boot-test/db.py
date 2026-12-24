@@ -1,7 +1,7 @@
 # db.py plant|check <server dir>: plants a display row in whatever schema the
 # original mod created, or checks it survived the Nova Display migration.
 # db.py plant-nova <server dir> <video url> [pair]: plants the row in Nova Display's own database;
-# with "pair", two synced displays side by side, for looking at Sync Groups and the Admin screen.
+# with "pair", two synced displays side by side, linked with each other, for looking at Sync Groups and the Admin screen.
 import glob, os, sqlite3, sys, uuid
 mode, root = sys.argv[1], sys.argv[2]
 # The original mod writes <world>/dreamdisplays/dreamdisplays.db; Nova Display moves it to
@@ -54,6 +54,8 @@ if mode != "check":
         rows = [values, second]
         for row in rows:
             row.update(isSync=1)  # read as synced while the mode column holds its default
+        if "linkedTo" in cols:
+            values["linkedTo"], second["linkedTo"] = second["id"], values["id"]
     q = f'insert into "{table}" ({",".join(values)}) values ({",".join("?" * len(values))})'
     con.executemany(q, [[row[k] for k in values] for row in rows])
     con.commit()

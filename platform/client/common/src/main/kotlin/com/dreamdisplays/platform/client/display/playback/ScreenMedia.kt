@@ -52,6 +52,12 @@ internal class ScreenMedia(private val screen: DisplayScreen) {
             return
         }
 
+        // A linked display showing the same video already has a player for both (#77)
+        if (LinkedPlayback.join(screen, videoUrl, lang)) {
+            LiveDisplays.current.recordScreen(screen)
+            return
+        }
+
         DreamServices.registry.getOrNull(CoreServices.RESOLVER_REGISTRY)?.prefetch(MediaSource.from(videoUrl))
 
         val expected = generation.incrementAndGet()
@@ -85,6 +91,7 @@ internal class ScreenMedia(private val screen: DisplayScreen) {
             // began could pause a display that was told to play in the meantime (#192).
             start()
             reportDurationIfNeeded()
+            screen.sharedTo?.media?.reportDurationIfNeeded()
         }
 
         scope.launch(MainThread) { screen.createTexture() }
@@ -142,7 +149,10 @@ internal class ScreenMedia(private val screen: DisplayScreen) {
         }
     }
 
-    private fun reportDurationIfNeeded() {
+    /**
+     * Tells the server how long the video is, which its loop and queue timing need for every display.
+     */
+    fun reportDurationIfNeeded() {
         val mode = screen.effectiveMode
         // LOCAL reports too: the server needs the length to move a LOCAL display's Queue on (#124).
         if (mode != PlaybackMode.SYNCED && mode != PlaybackMode.BROADCAST && mode != PlaybackMode.LOCAL) return

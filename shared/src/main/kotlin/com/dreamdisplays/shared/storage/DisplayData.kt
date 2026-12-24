@@ -35,4 +35,7 @@ data class DisplayData(
     var dimensionKey: String = "",
     /** Whether the display is turned on; a display restored from the cache must stay off if it was off. */
     var powered: Boolean = true,
+    /** The Sync Group partner, so a pair restored from the cache can share one player from the start. */
+    @Serializable(with = StringSerializer::class)
+    var linkedTo: UUID? = null,
 )
