@@ -44,6 +44,7 @@ internal object YuvConversionPass : AbstractRenderFeature("GPU YUV conversion") 
      */
     fun convert(y: Int, u: Int, v: Int, target: Int, width: Int, height: Int): Boolean {
         com.dreamdisplays.platform.client.render.Exp.trace("convert")
+        com.dreamdisplays.platform.client.render.Exp.dirty()
         val before = probe()
         val ok = convertProbed(y, u, v, target, width, height)
         val after = probe()
@@ -94,6 +95,7 @@ internal object YuvConversionPass : AbstractRenderFeature("GPU YUV conversion") 
             samplers[i] = GL11.glGetInteger(GL33.GL_SAMPLER_BINDING)
         }
         for (i in CAPS.indices) caps[i] = GL11.glIsEnabled(CAPS[i])
+        val blend = GL30.glIsEnabledi(GL11.GL_BLEND, 0)
         MemoryStack.stackPush().use { stack ->
             val mask = stack.malloc(4)
             GL11.glGetBooleanv(GL11.GL_COLOR_WRITEMASK, mask)
@@ -115,7 +117,8 @@ internal object YuvConversionPass : AbstractRenderFeature("GPU YUV conversion") 
                 }
                 GL13.glActiveTexture(prevActive)
                 GL11.glViewport(viewport[0], viewport[1], viewport[2], viewport[3])
-                for (i in CAPS.indices) if (caps[i]) GL11.glEnable(CAPS[i]) else GL11.glDisable(CAPS[i])
+                if (com.dreamdisplays.platform.client.render.Exp.fixed && blend) GL30.glEnablei(GL11.GL_BLEND, 0)
+                for (i in CAPS.indices) if (com.dreamdisplays.platform.client.render.Exp.fixed && CAPS[i] == GL11.GL_BLEND) continue else if (caps[i]) GL11.glEnable(CAPS[i]) else GL11.glDisable(CAPS[i])
                 GL11.glColorMask(mask[0].toInt() != 0, mask[1].toInt() != 0, mask[2].toInt() != 0, mask[3].toInt() != 0)
             }
         }
@@ -130,7 +133,7 @@ internal object YuvConversionPass : AbstractRenderFeature("GPU YUV conversion") 
             checkedTarget = target
         }
         GL11.glViewport(0, 0, width, height)
-        for (cap in CAPS) GL11.glDisable(cap)
+        for (cap in CAPS) if (com.dreamdisplays.platform.client.render.Exp.fixed && cap == GL11.GL_BLEND) GL30.glDisablei(GL11.GL_BLEND, 0) else GL11.glDisable(cap)
         GL11.glColorMask(true, true, true, true)
         GL20.glUseProgram(program)
         GL30.glBindVertexArray(vao)

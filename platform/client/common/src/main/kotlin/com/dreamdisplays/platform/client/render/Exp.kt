@@ -7,6 +7,16 @@ object Exp {
     val solid = "EXP6" in steps
     private val seen = HashSet<String>()
 
+    val fixed = "EXP5" in steps
+
+    /** Leaves blending on like another mod's HUD would: through Minecraft's cache, buffer 0 or 1 only. */
+    fun dirty() {
+        if ("EXP3" !in steps && "EXP4" !in steps) return
+        val m = Class.forName("com.mojang.renderpearl.backend.opengl.GlStateManager").getMethod("_enableBlend", Int::class.javaPrimitiveType)
+        if ("EXP3" in steps) m.invoke(null, 0)
+        if ("EXP4" in steps) m.invoke(null, 1)
+    }
+
     private var logged = 0
 
     private fun units(): List<String> {
