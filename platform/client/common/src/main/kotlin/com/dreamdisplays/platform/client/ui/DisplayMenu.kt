@@ -390,16 +390,17 @@ class DisplayMenu private constructor(
         // Only the error panel places it; keep it hidden in the normal menu so it never strays to (0,0)
         retryButton.visibleWhen = { ds.errored }
 
+        val backToMenu = {
+            // The display can be removed by someone else while a question is open.
+            val stillThere = LiveDisplays.current.screens[ds.uuid] === ds
+            Screens.setScreen(Minecraft.getInstance(), if (stillThere) this else null)
+        }
+
         val deleteButton = addUi(
             IconButton(
                 icon = { IconButton.modIcon("delete") },
                 sprites = IconButton.RED_SPRITES,
             ) {
-                val backToMenu = {
-                    // The display can be removed by someone else while the question is open.
-                    val stillThere = LiveDisplays.current.screens[ds.uuid] === ds
-                    Screens.setScreen(Minecraft.getInstance(), if (stillThere) this else null)
-                }
                 confirmDelete(ds.linkedTo != null, onCancel = backToMenu) {
                     displays.delete(displayId)
                     Screens.setScreen(Minecraft.getInstance(), null)
@@ -415,8 +416,10 @@ class DisplayMenu private constructor(
                     icon = { IconButton.modIcon("report") },
                     sprites = IconButton.RED_SPRITES,
                 ) {
-                    displays.report(displayId)
-                    onClose()
+                    confirmReport(onCancel = backToMenu) {
+                        displays.report(displayId)
+                        Screens.setScreen(Minecraft.getInstance(), null)
+                    }
                 })
         } else null
         // Placed by the Moderation tab, or by the error panel when the display has failed.

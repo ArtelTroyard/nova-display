@@ -60,6 +60,8 @@ enum class ClientMessage(val key: String) {
     UI_DELETE_CONFIRM_TITLE("dreamdisplays.ui.delete_confirm.title"),
     UI_DELETE_CONFIRM_MESSAGE("dreamdisplays.ui.delete_confirm.message"),
     UI_DELETE_CONFIRM_LINKED("dreamdisplays.ui.delete_confirm.linked"),
+    UI_REPORT_CONFIRM_TITLE("dreamdisplays.ui.report_confirm.title"),
+    UI_REPORT_CONFIRM_MESSAGE("dreamdisplays.ui.report_confirm.message"),
     BUTTON_UP_NEXT("dreamdisplays.button.up_next"),
     BUTTON_UP_NEXT_TOOLTIP_1("dreamdisplays.button.up_next.tooltip.1"),
     BUTTON_UP_NEXT_TOOLTIP_2("dreamdisplays.button.up_next.tooltip.2"),
