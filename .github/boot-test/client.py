@@ -148,13 +148,6 @@ if SHADER_PACK and loader == "fabric":
     os.makedirs(f"{ROOT}/config", exist_ok=True)
     with open(f"{ROOT}/config/iris.properties", "w") as f:
         f.write(f"enableShaders=true\nshaderPack={pack}\n")
-if loader == "fabric" and mc == "26.3":  # TEMPORARY: FFmpeg from the dated release, "latest" is gone
-    for kind, wanted, folder in (("gpl", "*/bin/ffmpeg", "ffmpeg/linux-x64-9.1"), ("lgpl-shared", "*/lib/*.so*", "native/linux-x64")):
-        name = f"ffmpeg-n9.1-7-gb19b76de55-linux64-{kind}-9.1.tar.xz"
-        get(f"https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/{name}", f"{ROOT}/{name}")
-        os.makedirs(f"{ROOT}/novadisplay/{folder}", exist_ok=True)
-        subprocess.run(["tar", "-xJf", f"{ROOT}/{name}", "-C", f"{ROOT}/novadisplay/{folder}", "--strip-components=2", "--wildcards", wanted], check=True)
-        print(folder, os.listdir(f"{ROOT}/novadisplay/{folder}")[:12])
 print("mods:", os.listdir(f"{ROOT}/mods"))
 version_id = profile["id"]
 os.makedirs(f"{ROOT}/versions/{version_id}", exist_ok=True)
