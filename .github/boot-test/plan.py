@@ -28,7 +28,9 @@ for mc, props in versions.items():
         else:
             print(f"::warning::No {project} build for {mc}, skipped: {found.stderr.strip()[:300]}")
 
-clients = [{**mod, "try": n} for mod in mods for n in range(1, tries + 1)]
+# Nova Audio only exists for Fabric.
+playing = [mod for mod in mods if mod["loader"] == "fabric" or os.environ.get("NOVA_AUDIO") != "true"]
+clients = [{**mod, "try": n} for mod in playing for n in range(1, tries + 1)]
 with open(os.environ["GITHUB_OUTPUT"], "a") as f:
     for name, value in (("mods", mods), ("clients", clients), ("plugins", plugins)):
         print(name, json.dumps(value))

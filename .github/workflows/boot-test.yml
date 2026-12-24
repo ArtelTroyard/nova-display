@@ -71,7 +71,8 @@ jobs:
         id: plan
         env:
           MC: ${{ inputs.mc }}
-          TRIES: ${{ inputs.clients_only && '3' || '1' }}
+          TRIES: ${{ inputs.clients_only && !inputs.nova_audio && '3' || '1' }}
+          NOVA_AUDIO: ${{ inputs.nova_audio }}
         run: python3 .github/boot-test/plan.py "$MC" "$TRIES"
 
   server:
