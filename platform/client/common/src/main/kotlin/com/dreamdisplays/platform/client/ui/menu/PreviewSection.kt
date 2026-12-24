@@ -103,6 +103,9 @@ class PreviewSection(
         /** Space between the header row's title and each of its settings. */
         private const val HEADER_GAP = 14
 
+        /** How far above and below its name a header setting still shows its hover hint. */
+        private const val HEADER_HOVER_MARGIN = 5
+
         /** Height of the header row, down to where the video starts: the title, Quality and Loop. */
         const val HEADER_H = 5 + UiTheme.ROW_H + 5
     }
@@ -222,7 +225,7 @@ class PreviewSection(
         val warned = row.tooltip().any { it.style.color == SettingsCards.YELLOW }
         val color = if (warned) UiTheme.TEXT_WARNING else UiTheme.TEXT_PRIMARY
         g.drawText(font, translatableText(row.labelKey).string, x, y, color, false)
-        row.labelHover = UiRect(x, y, headerLabelW(row), font.lineHeight)
+        row.labelHover = UiRect(x, y - HEADER_HOVER_MARGIN, headerLabelW(row), font.lineHeight + HEADER_HOVER_MARGIN * 2)
     }
 
     private fun drawVideoArea(g: GuiGraphicsCompat, x: Int, y: Int, w: Int, h: Int) {

@@ -41,7 +41,7 @@ internal class ScreenMedia(private val screen: DisplayScreen) {
      * Loads a new video into the screen, tearing down any existing player and
      * invalidating any pending callbacks.
      */
-    fun load(videoUrl: String, lang: String, preservePausedState: Boolean) {
+    fun load(videoUrl: String, lang: String) {
         if (videoUrl == "") return
         if (!screen.powered) {
             // A powered-off display only remembers its video; turning it back on loads it. Without
@@ -66,7 +66,6 @@ internal class ScreenMedia(private val screen: DisplayScreen) {
 
         screen.onVideoSwapped(videoUrl, lang)
         LiveDisplays.current.recordScreen(screen)
-        val shouldBePaused = preservePausedState && screen.paused
         val audioStage = DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.registerSource(screen.uuid)
         val newPlayer = MediaPlayer(
             videoUrl, lang, ScreenHost(screen) { expected == generation.value }, MinecraftPlaybackEnvironment,
@@ -82,11 +81,9 @@ internal class ScreenMedia(private val screen: DisplayScreen) {
         screen.attachPopout(newPlayer)
 
         whenInitialized(expected) {
+            // start() reads the pause state as it is now. Putting back the state from when load()
+            // began could pause a display that was told to play in the meantime (#192).
             start()
-            if (shouldBePaused) {
-                screen.paused = true
-                player?.pause()
-            }
             reportDurationIfNeeded()
         }
 

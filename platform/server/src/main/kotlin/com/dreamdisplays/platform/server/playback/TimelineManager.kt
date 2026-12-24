@@ -5,6 +5,7 @@ import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.api.playback.model.QueueEntry
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.api.playback.model.Timeline
+import com.dreamdisplays.core.protocol.common.packets.RemotePlaybackToggle
 import com.dreamdisplays.core.protocol.common.toSync
 import com.dreamdisplays.platform.server.datatypes.display.DisplayData
 import com.dreamdisplays.core.server.managers.ActionThrottle
@@ -58,7 +59,8 @@ object TimelineManager {
      * sibling. It skips the per-player throttle and the nearby check, which the original intent
      * already passed: the throttle is keyed by player, so without this the echo, sent in the same
      * tick, was always dropped and the sibling never followed play / pause / seek (#39). The
-     * sender must still be allowed to control the sibling.
+     * sender must still be allowed to control the sibling. `/display play` and `/display pause` skip
+     * the same two checks: like the other commands, they also reach a display by its id.
      */
     fun onCommand(
         display: DisplayData,
@@ -89,6 +91,21 @@ object TimelineManager {
         }
         timelines[display.id] = updated
         broadcast(display, updated)
+        return true
+    }
+
+    /**
+     * `/display play` and `/display pause` on a `LOCAL` display. It has no shared clock, so like the
+     * menu's own button this only moves [senderId]'s picture. Returns false when they may not.
+     */
+    fun toggleLocal(display: DisplayData, senderId: UUID, paused: Boolean): Boolean {
+        if (display.mode != PlaybackMode.LOCAL || WatchPartyManager.hasSession(display.id)) return false
+        val ctx = PlaybackContexts.of(
+            display, senderId, transport.isAdmin(senderId),
+            { transport.isTerritoryMember(display, senderId) },
+        )
+        if (!PlaybackPermissions.canPlayPause(ctx)) return false
+        transport.sendTo(senderId, RemotePlaybackToggle(display.id, paused))
         return true
     }
 
@@ -143,6 +160,14 @@ object TimelineManager {
         timelines[display.id] = updated
         broadcast(display, updated)
         return true
+    }
+
+    /**
+     * [display]'s shared clock moved up to now, or `null` when it has none (`LOCAL`, or a watch party).
+     */
+    fun clockOf(display: DisplayData): Timeline? {
+        if (WatchPartyManager.hasSession(display.id)) return null
+        return timelines[display.id]?.anchoredAt(transport.nowMs())
     }
 
     /**

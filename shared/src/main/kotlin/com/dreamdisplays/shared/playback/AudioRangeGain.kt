@@ -12,7 +12,7 @@ object AudioRangeGain {
     /**
      * Fraction of the range at which the fade-out begins.
      */
-    const val FADE_START = 0.75
+    const val FADE_START = 0.5
 
     /**
      * Returns 1.0 inside the range, 0.0 at or beyond [maxRadius], and a smoothstep fade in between.

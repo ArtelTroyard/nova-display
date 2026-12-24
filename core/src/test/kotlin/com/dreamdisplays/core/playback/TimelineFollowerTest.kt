@@ -25,7 +25,7 @@ class TimelineFollowerTest {
         var positionMs = 0L
         val seeks = mutableListOf<Long>()
         override val mediaGeneration = 1L
-        override val isWaitingForInitialTimeline = false
+        override var isWaitingForInitialTimeline = false
         override val videoStarted = true
         override val isPaused = false
         override val isLive = false
@@ -42,7 +42,10 @@ class TimelineFollowerTest {
         override fun seekVideoTo(nanos: Long) {
             seeks += nanos / 1_000_000L
         }
-        override fun clearRenderedFrameForTimeline() {}
+        var blanked = 0
+        override fun clearRenderedFrameForTimeline() {
+            blanked++
+        }
     }
 
     /** Sends a server packet every 5 s for [seconds] s while [local] gives the player's position. */
@@ -227,5 +230,42 @@ class TimelineFollowerTest {
         assertEquals(false, LoopRestart.movesServerClock(PlaybackMode.SYNCED, displayLoops = true))
         assertEquals(true, LoopRestart.movesServerClock(PlaybackMode.SYNCED, displayLoops = false))
         assertEquals(true, LoopRestart.movesServerClock(PlaybackMode.WATCH_PARTY, displayLoops = true))
+    }
+
+    /** Sends one paused packet at [serverMs] to a display standing at [localMs]. */
+    private fun pausedSeeks(localMs: Long, serverMs: Long, durationMs: Long = 240_000L): List<Long> {
+        val player = FakePlayer().apply { positionMs = localMs; this.durationMs = durationMs }
+        TimelineFollower(player, tuning) { 0L }.apply(serverMs, serverTimeMs = 0L, paused = true, loop = false)
+        return player.seeks
+    }
+
+    @Test
+    fun pausedDisplaysSettleOnTheServersPosition() {
+        // #180: both of these stayed put before, half a second apart on the same paused video.
+        assertEquals(listOf(75_000L), pausedSeeks(localMs = 74_800L, serverMs = 75_000L))
+        assertEquals(listOf(75_000L), pausedSeeks(localMs = 75_300L, serverMs = 75_000L))
+        assertEquals(emptyList(), pausedSeeks(localMs = 75_040L, serverMs = 75_000L))
+    }
+
+    @Test
+    fun pausedAtTheEndIsLeftAlone() {
+        assertEquals(emptyList(), pausedSeeks(localMs = 239_700L, serverMs = 240_000L))
+    }
+
+    @Test
+    fun loopThatRestartsLateKeepsItsPictureWhileItCatchesUp() {
+        // #100: reopening the stream made the new pass 3 s late, and catching up blanked the display.
+        val player = FakePlayer().apply { durationMs = 240_000L; positionMs = 1_000L }
+        TimelineFollower(player, tuning) { 0L }.apply(4_000L, serverTimeMs = 0L, paused = false, loop = true)
+        assertEquals(1, player.seeks.size)
+        assertEquals(0, player.blanked)
+    }
+
+    @Test
+    fun joiningADisplayDoesNotShowThePictureFromBeforeTheFirstSeek() {
+        val player = FakePlayer().apply { isWaitingForInitialTimeline = true }
+        TimelineFollower(player, tuning) { 0L }.apply(60_000L, serverTimeMs = 0L, paused = false, loop = false)
+        assertEquals(1, player.seeks.size)
+        assertEquals(1, player.blanked)
     }
 }

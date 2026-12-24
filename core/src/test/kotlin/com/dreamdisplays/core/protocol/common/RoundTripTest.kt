@@ -140,6 +140,21 @@ class RoundTripTest {
     }
 
     @Test
+    fun adminDetailPackets() {
+        val summary = AdminDisplaySummary(id = id, ownerId = owner, ownerName = "Steve", world = "overworld", x = -4, name = "Lobby")
+        roundTrip(AdminDisplayList([summary], hasDetails = true))
+        roundTrip(AdminDisplayDetailRequest(id))
+        roundTrip(
+            AdminDisplayDetail(
+                id = id, found = true, summary = summary, width = 16, height = 9, facing = 3, access = 0,
+                audioRange = 48, positionMs = 12_345, durationMs = 600_000, paused = true,
+                queue = ["https://youtu.be/one", "https://example.com/two.mp4"],
+            )
+        )
+        roundTrip(AdminDisplayDetail(id))
+    }
+
+    @Test
     fun unknownTypeIdIsIgnored() {
         val proto = ProtoBuf { }
         val bytes = proto.encodeToByteArray(Envelope.serializer(), Envelope(9999, byteArrayOf(1, 2, 3)))

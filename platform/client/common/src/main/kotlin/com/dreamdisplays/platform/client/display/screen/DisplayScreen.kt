@@ -203,7 +203,7 @@ class DisplayScreen(
                 val currentPlayer = media.shutdown()
                 currentPlayer?.stop()
             } else {
-                videoUrl?.let { url -> media.load(url, lang ?: "", preservePausedState = true) }
+                videoUrl?.let { url -> media.load(url, lang ?: "") }
             }
         }
     var audioRange: Int? = null
@@ -360,7 +360,7 @@ class DisplayScreen(
      */
     fun loadVideo(videoUrl: String, lang: String) {
         if (!clientUrlOverride) Stores.settings.setUrlOverride(uuid, null, null)
-        media.load(videoUrl, lang, preservePausedState = true)
+        media.load(videoUrl, lang)
     }
 
     /**
@@ -368,7 +368,7 @@ class DisplayScreen(
      */
     fun retryVideo() {
         val url = videoUrl ?: return
-        media.load(url, lang ?: "", preservePausedState = true)
+        media.load(url, lang ?: "")
     }
 
     /**
@@ -956,7 +956,7 @@ class DisplayScreen(
     }
 
     /**
-     * Drops the rendered frame so the screen re-fades in after a timeline-driven seek.
+     * Drops the rendered frame so the screen fades in at the first timeline position after a load.
      */
     internal fun clearRenderedFrameForTimeline() {
         hasEverRendered = false

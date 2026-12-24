@@ -8,6 +8,9 @@
 # It is a minimal launcher: Mojang's version files plus each loader's own installer or profile,
 # with an offline player name. Files go to ./client, the log to boot-client-<loader>.log and a
 # screenshot to client.jpg.
+#
+# STEPS (environment, optional) drives the client after the video shows, to look at the menus: steps
+# separated by ";", see run_steps below. Every "shot <name>" is saved to shots/<name>.jpg.
 import concurrent.futures, glob, json, os, re, shutil, struct, subprocess, sys, time, urllib.request, zipfile
 
 loader, mc, jar = sys.argv[1:4]
@@ -194,6 +197,54 @@ def screenshot():
     subprocess.run(["import", "-window", "root", "-resize", "960x", "-quality", "60", "client.jpg"], check=False)
 
 
+def run_steps(steps):
+    """Plays a list of input steps on the client: a small script for looking at a menu."""
+    def xdo(*args):
+        subprocess.run(["xdotool", *map(str, args)], check=False)
+        time.sleep(0.4)
+
+    os.makedirs("shots", exist_ok=True)
+    for step in filter(None, (s.strip() for s in steps.split(";"))):
+        action, _, rest = step.partition(" ")
+        args = rest.split()
+        print("step:", step)
+        if action == "shot":  # shot <name>
+            name = re.sub(r"[^\w-]", "", rest) or "shot"
+            subprocess.run(["import", "-window", "root", "-quality", "70", f"shots/{name}.jpg"], check=False)
+        elif action == "wait":  # wait <seconds>
+            time.sleep(min(float(rest), 60))
+        elif action == "move":  # move <x> <y>, in window pixels
+            # Two moves, so the game sees motion even when the pointer is already there.
+            xdo("mousemove", int(args[0]) + 1, args[1])
+            xdo("mousemove", *args)
+        elif action == "click":  # click [x y]
+            if args:
+                xdo("mousemove", *args)
+            xdo("click", 1)
+        elif action == "use":  # sneak and right-click, which opens the menu of the display in view
+            xdo("keydown", "shift")
+            xdo("click", 3)
+            xdo("keyup", "shift")
+        elif action == "drag":  # drag <x1> <y1> <x2> <y2>
+            xdo("mousemove", *args[:2])
+            xdo("mousedown", 1)
+            xdo("mousemove", *args[2:4])
+            xdo("mouseup", 1)
+        elif action == "scroll":  # scroll <up|down> <notches>
+            xdo("click", "--repeat", args[1], "--delay", 60, 4 if args[0] == "up" else 5)
+        elif action == "key":  # key <xdotool key name>
+            xdo("key", rest)
+        elif action == "type":  # type <text>
+            xdo("type", "--delay", 60, rest)
+        elif action == "console":  # console <server command>
+            console(rest)
+            time.sleep(1)
+        else:
+            raise SystemExit(f"unknown step: {step}")
+        if game.poll() is not None:
+            return
+
+
 def display_brightness():
     """Average brightness (0 to 1) of the middle of the display in client.jpg; black concrete is about 0.03."""
     out = subprocess.run(["convert", "client.jpg", "-crop", "240x80+360+290", "-colorspace", "Gray", "-format", "%[fx:mean]", "info:"],
@@ -203,7 +254,9 @@ def display_brightness():
 
 # The display's blocks. They must be there before the player joins: two seconds after a join the server
 # deletes displays whose blocks are gone, and a slow first join can use up those two seconds.
-BLOCKS = ("forceload add 0 5", "fill 0 -60 5 2 -59 5 minecraft:black_concrete")
+# With STEPS a second display stands to the left of the first (see db.py plant-nova pair).
+RIGHT_EDGE = 5 if os.environ.get("STEPS") else 2
+BLOCKS = ("forceload add 0 5", f"fill 0 -60 5 {RIGHT_EDGE} -59 5 minecraft:black_concrete")
 for block_line in BLOCKS:
     console(block_line)
     time.sleep(3)
@@ -236,6 +289,7 @@ with open(LOG, "w") as log:
         print(f"display brightness: {brightness:.2f}")
         if brightness < 0.2:
             failures.append("the display never showed the video")
+        run_steps(os.environ.get("STEPS", ""))
     if game.poll() is not None:
         failures.append(f"the client exited on its own with code {game.returncode}")
     if failures:

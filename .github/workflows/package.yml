@@ -58,11 +58,16 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Checksums and notes
+        env:
+          TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
           cd jars
           ls -la
           test -n "$(ls *.jar)"
+          # The tag has to match the version inside the jars, or players get told the wrong one.
+          ls novadisplay-paper-"$TAG".jar >/dev/null 2>&1 \
+            || { echo "::error::The jars aren't version $TAG"; exit 1; }
           # Every Minecraft version needs its Fabric jar, and the server side needs the Paper
           # and proxy jars, or the release would ship fewer files than the last one.
           missing=0
@@ -116,8 +121,12 @@ jobs:
             echo "Replacing draft release $id"
             gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
           done <<< "$existing"
+          # Test builds (1.0.2-beta.1, 1.0.2-pre.1) must stay pre-releases: GitHub's "latest" is what the
+          # mod's update check offers to players.
+          prerelease=false
+          case "$TAG" in *-*) prerelease=true ;; esac
           gh release create "$TAG" jars/*.jar jars/SHA256SUMS.txt \
-            --draft --target "${{ github.sha }}" \
+            --draft --prerelease="$prerelease" --target "${{ github.sha }}" \
             --title "Nova Display $TAG" \
             --notes-file notes.md
           gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name == \"$TAG\") | .html_url, (.assets[].name)"

@@ -192,8 +192,17 @@ class DisplayMenu private constructor(
         audioRange = addUi(
             ValueSlider(
                 initial = audioRangeFraction(ds.audioRange),
-                label = { literalText(audioRangeLabel(audioRangeFromFraction(it))) },
+                label = {
+                    // The slider's left end stands for Auto, but a typed range can be the smallest one too.
+                    val shown = if (it == audioRangeFraction(ds.audioRange)) ds.audioRange else audioRangeFromFraction(it)
+                    literalText(audioRangeLabel(shown))
+                },
                 step = AUDIO_RANGE_STEP_FRACTION,
+                onTyped = { blocks ->
+                    val range = AudioRange.clamp(blocks)
+                    displays.setAudioRange(displayId, range)
+                    audioRange.value = audioRangeFraction(range)
+                },
             ) { frac -> displays.setAudioRange(displayId, audioRangeFromFraction(frac)) })
         audioRange.enabledWhen = { ds.canChangeAudioRangeHere }
         audioRange.visibleWhen = notErrored
@@ -390,16 +399,17 @@ class DisplayMenu private constructor(
         // Only the error panel places it; keep it hidden in the normal menu so it never strays to (0,0)
         retryButton.visibleWhen = { ds.errored }
 
+        val backToMenu = {
+            // The display can be removed by someone else while a question is open.
+            val stillThere = LiveDisplays.current.screens[ds.uuid] === ds
+            Screens.setScreen(Minecraft.getInstance(), if (stillThere) this else null)
+        }
+
         val deleteButton = addUi(
             IconButton(
                 icon = { IconButton.modIcon("delete") },
                 sprites = IconButton.RED_SPRITES,
             ) {
-                val backToMenu = {
-                    // The display can be removed by someone else while the question is open.
-                    val stillThere = LiveDisplays.current.screens[ds.uuid] === ds
-                    Screens.setScreen(Minecraft.getInstance(), if (stillThere) this else null)
-                }
                 confirmDelete(ds.linkedTo != null, onCancel = backToMenu) {
                     displays.delete(displayId)
                     Screens.setScreen(Minecraft.getInstance(), null)
@@ -415,8 +425,10 @@ class DisplayMenu private constructor(
                     icon = { IconButton.modIcon("report") },
                     sprites = IconButton.RED_SPRITES,
                 ) {
-                    displays.report(displayId)
-                    onClose()
+                    confirmReport(onCancel = backToMenu) {
+                        displays.report(displayId)
+                        Screens.setScreen(Minecraft.getInstance(), null)
+                    }
                 })
         } else null
         // Placed by the Moderation tab, or by the error panel when the display has failed.
@@ -470,7 +482,15 @@ class DisplayMenu private constructor(
         ownerUnlinkButton.onlyOnTab(MenuTab.MODERATION)
         queueSection = QueueSection(ds, queueRemoveButtons, queueSkip, unlinkButton)
         buttonTooltips = queueRemoveButtons.map { it to ClientMessage.BUTTON_QUEUE_REMOVE } +
-            listOf(queueSkip to ClientMessage.BUTTON_QUEUE_SKIP, unlinkButton to ClientMessage.BUTTON_UNLINK)
+            listOf(
+                queueSkip to ClientMessage.BUTTON_QUEUE_SKIP,
+                unlinkButton to ClientMessage.BUTTON_UNLINK,
+                muteButton to ClientMessage.BUTTON_MUTE,
+                subtitleButton to ClientMessage.BUTTON_SUBTITLES,
+                audioTrackButton to ClientMessage.BUTTON_AUDIO_TRACK,
+                popoutButton to ClientMessage.BUTTON_POPOUT,
+                pauseButton to ClientMessage.BUTTON_PLAY_PAUSE,
+            ) + (playbackRows + accessRows + advancedRows).map { it.reset to ClientMessage.BUTTON_RESET }
         (queueRemoveButtons + queueSkip).forEach { it.onlyOnTab(MenuTab.QUEUE) }
         unlinkButton.onlyOnTab(MenuTab.ACCESS)
         settings = SettingsCards(cardSections(playbackRows, PLAYBACK_SECTIONS), showHints = false)
@@ -641,6 +661,7 @@ class DisplayMenu private constructor(
                 [
                     tooltipTitle(ClientMessage.BUTTON_AUDIO_RANGE_TOOLTIP_1.key),
                     tooltipBody(ClientMessage.BUTTON_AUDIO_RANGE_TOOLTIP_2.key),
+                    tooltipBody(ClientMessage.BUTTON_AUDIO_RANGE_TOOLTIP_4.key),
                     literalText(""),
                     tooltipValue(
                         ClientMessage.BUTTON_AUDIO_RANGE_TOOLTIP_3.key,
@@ -845,6 +866,7 @@ class DisplayMenu private constructor(
             else -> null
         }?.hoveredTooltip(mouseX, mouseY)?.let { showTooltip(g, it, mouseX, mouseY) }
         renderButtonTooltip(g, mouseX, mouseY)
+        if (tab == MenuTab.PLAYBACK) renderSuggestionTooltip(g, mouseX, mouseY)
     }
 
     /**
@@ -871,6 +893,7 @@ class DisplayMenu private constructor(
         //? if <1.21.11 {
         suggestions.redrawSortDropdownOnTop(g, mouseX, mouseY)
         //?}
+        if (strip != null) renderSuggestionTooltip(g, mouseX, mouseY)
     }
 
     /**
@@ -884,8 +907,14 @@ class DisplayMenu private constructor(
         g.fill(0, bandBottom - 1, width, bandBottom, UiTheme.TITLE_BAR_RULE)
     }
 
-    /** Names the hovered icon-only button (queue remove, Skip, Remove sync). */
+    /** The full title of a hovered search result that is cut off on its card (#142). */
+    private fun renderSuggestionTooltip(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int) {
+        suggestions.hoverHint(mouseX, mouseY)?.let { showTooltip(g, listOf(literalText(it)), mouseX, mouseY) }
+    }
+
+    /** Names the hovered icon-only button; not while a list opened from one of them covers that spot. */
     private fun renderButtonTooltip(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int) {
+        if (dropdown.visible || audioTrackDropdown.visible || subtitleDropdown.visible) return
         val hovered = buttonTooltips.firstOrNull { (button, _) ->
             button.shown && button.isMouseOver(mouseX.toDouble(), mouseY.toDouble())
         } ?: return
@@ -895,11 +924,16 @@ class DisplayMenu private constructor(
     /**
      * Hover hint in Nova colors (dark #170606 body, dim red border) instead of vanilla's purple
      * tooltip, as in the renders. Drawn last, in the menu's own (virtual) coordinates, beside the
-     * cursor and kept on screen. On 1.21.11+ it starts a new stratum so it covers the widgets'
+     * cursor and kept on screen; long lines wrap (#42). On 1.21.11+ it starts a new stratum so it covers the widgets'
      * text too; older versions draw it in front by pushing it forward in z, like vanilla tooltips.
      */
-    private fun showTooltip(g: GuiGraphicsCompat, lines: List<Component>, mouseX: Int, mouseY: Int) {
-        if (lines.isEmpty()) return
+    private fun showTooltip(g: GuiGraphicsCompat, hint: List<Component>, mouseX: Int, mouseY: Int) {
+        if (hint.isEmpty()) return
+        val maxW = (width - 4 - TOOLTIP_PAD * 2).coerceIn(1, TOOLTIP_MAX_W)
+        val lines = hint.flatMap { line ->
+            if (font.width(line) <= maxW) listOf(line)
+            else UiText.wrap(font, line.string, maxW, Int.MAX_VALUE).map { literalText(it).withStyle(line.style) }
+        }
         val lh = font.lineHeight + 1
         val textW = lines.maxOf { font.width(it) }
         val w = textW + TOOLTIP_PAD * 2
@@ -1203,6 +1237,7 @@ class DisplayMenu private constructor(
         val volumeStep = if (coarse) VOLUME_STEP_COARSE else VOLUME_STEP
         if (::suggestions.isInitialized && suggestions.isTyping) return false
         if (::settingsSearch.isInitialized && settingsSearch.isTyping) return false
+        if (::audioRange.isInitialized && audioRange.isTyping) return false
         val ds = displayScreen
         if (ds.errored) return false
         val displayId = DisplayId(ds.uuid)
@@ -1289,6 +1324,7 @@ class DisplayMenu private constructor(
         if (::settingsSearch.isInitialized && !settingsSearch.isMouseOver(mx.toDouble(), my.toDouble())) {
             settingsSearch.unfocus()
         }
+        if (::audioRange.isInitialized) audioRange.finishTypingUnlessAt(mx.toDouble(), my.toDouble())
         val onPopoutButton = popoutButton.isMouseOver(mx.toDouble(), my.toDouble())
         if (dropdown.visible && MouseButtons.isLeft(event.button()) && !onPopoutButton && dropdown.handleClick(mx, my)) return true
         val onAudioTrackButton = audioTrackButton.isMouseOver(mx.toDouble(), my.toDouble())
@@ -1314,6 +1350,7 @@ class DisplayMenu private constructor(
         if (::settingsSearch.isInitialized && !settingsSearch.isMouseOver(mx.toDouble(), my.toDouble())) {
             settingsSearch.unfocus()
         }
+        if (::audioRange.isInitialized) audioRange.finishTypingUnlessAt(mx.toDouble(), my.toDouble())
         val onPopoutButton = popoutButton.isMouseOver(mouseX, mouseY)
         if (dropdown.visible && button == 0 && !onPopoutButton && dropdown.handleClick(mx, my)) return true
         val onAudioTrackButton = audioTrackButton.isMouseOver(mouseX, mouseY)
@@ -1369,9 +1406,8 @@ class DisplayMenu private constructor(
     }
 
     private fun audioRangeFromFraction(fraction: Double): Int? {
-        if (fraction <= AUDIO_RANGE_STEP_FRACTION / 2) return null
-        val raw = AUDIO_RANGE_MIN + fraction * (AUDIO_RANGE_MAX - AUDIO_RANGE_MIN)
-        return (raw / AUDIO_RANGE_STEP).roundToInt() * AUDIO_RANGE_STEP
+        if (fraction <= 0.0) return null
+        return (AUDIO_RANGE_MIN + fraction * (AUDIO_RANGE_MAX - AUDIO_RANGE_MIN)).roundToInt()
     }
 
     private fun audioRangeLabel(blocks: Int?): String =
@@ -1454,6 +1490,7 @@ class DisplayMenu private constructor(
         private const val SIDEBAR_MAX_W = 140
         private const val PREVIEW_MIN_H = 130
         private const val TOOLTIP_PAD = 4
+        private const val TOOLTIP_MAX_W = 240
 
         /** The player's share of the Playback column when there's no room for full-size search cards. */
         private const val PREVIEW_MIN_SHARE = 45

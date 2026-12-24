@@ -8,7 +8,7 @@ class AudioRangeGainTest {
     @Test
     fun `full gain well inside the range`() {
         assertEquals(1.0, AudioRangeGain.of(0.0, 16.0))
-        assertEquals(1.0, AudioRangeGain.of(12.0, 16.0))
+        assertEquals(1.0, AudioRangeGain.of(8.0, 16.0))
     }
 
     @Test
@@ -27,7 +27,7 @@ class AudioRangeGainTest {
             previous = g
             d += 0.25
         }
-        assertEquals(0.5, AudioRangeGain.of(14.0, 16.0), 1e-9)
+        assertEquals(0.5, AudioRangeGain.of(12.0, 16.0), 1e-9)
     }
 
     @Test

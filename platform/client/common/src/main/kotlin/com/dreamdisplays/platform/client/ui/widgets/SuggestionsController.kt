@@ -100,6 +100,13 @@ class SuggestionsController {
      */
     val isLoadingMore: Boolean get() = loadingMore
 
+    /**
+     * True once a search or related list has loaded its last page.
+     */
+    val isExhausted: Boolean
+        get() = !sortOption.isOwnList && moreMode != null && continuationToken == null && !loadingMore && !isLoading &&
+                cards.isNotEmpty()
+
     private sealed class MoreMode {
         data class Search(val query: String) : MoreMode()
         data class Related(val videoId: String) : MoreMode()

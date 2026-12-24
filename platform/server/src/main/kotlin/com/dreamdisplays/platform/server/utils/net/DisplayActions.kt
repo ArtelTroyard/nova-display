@@ -8,6 +8,7 @@ import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.api.playback.model.QueueEntry
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetail
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.shared.playback.PlaybackPermissions
@@ -111,23 +112,40 @@ object DisplayActions {
             return
         }
 
-        displayData.url = url
-        displayData.lang = sanitizedLang
+        applyVideo(player, displayData, url, sanitizedLang)
+    }
 
-        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
-        DisplayManager.broadcastUpdate(displayData)
-        TimelineManager.onVideoChanged(displayData)
-        ServerApiHost.current?.urlChanged(displayData)
-
-        // Sync Groups: echo the new video onto a linked sibling display, if any.
-        (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData })?.let { sibling ->
-            sibling.url = url
-            sibling.lang = sanitizedLang
-            runAsync { PaperServer.getInstance().storage.saveDisplay(sibling) }
-            DisplayManager.broadcastUpdate(sibling)
-            TimelineManager.onVideoChanged(sibling)
-            ServerApiHost.current?.urlChanged(sibling)
+    /**
+     * Puts [url] on [displayData], and on its linked sibling if [player] may set that one's video
+     * too. Shared by the menu and `/display video` (#179); callers check [displayData] themselves.
+     */
+    fun applyVideo(player: Player, displayData: PaperDisplayData, url: String, lang: String) {
+        changeVideo(displayData, url, lang)
+        mirrorToSibling(
+            player, displayData, "video",
+            allowed = { PlaybackPermissions.canSetVideo(context(it, player)) },
+        ) { sibling ->
+            changeVideo(sibling, url, lang)
+            false // changeVideo already saved and rebroadcast it
         }
+    }
+
+    private fun changeVideo(display: PaperDisplayData, url: String, lang: String) {
+        display.url = url
+        display.lang = lang
+        runAsync { PaperServer.getInstance().storage.saveDisplay(display) }
+        DisplayManager.broadcastUpdate(display)
+        TimelineManager.onVideoChanged(display)
+        ServerApiHost.current?.urlChanged(display)
+    }
+
+    /**
+     * Whether [player] may change [displayData]'s queue. A linked pair shares one queue, so they must
+     * be allowed to set the video of both displays.
+     */
+    fun canEditQueue(player: Player, displayData: PaperDisplayData): Boolean {
+        val sibling = displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData }
+        return listOfNotNull(displayData, sibling).all { PlaybackPermissions.canSetVideo(context(it, player)) }
     }
 
     /**
@@ -139,7 +157,7 @@ object DisplayActions {
      */
     fun queueAdd(player: Player, displayId: UUID, url: String, lang: String) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
-        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!canEditQueue(player, displayData)) return
         if (!MediaUrlPolicy.isAllowed(url)) return
         CustomMediaGate.refusalKey(
             url,
@@ -173,7 +191,7 @@ object DisplayActions {
      */
     fun queueRemove(player: Player, displayId: UUID, index: Int) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
-        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!canEditQueue(player, displayData)) return
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
         if (index < 1 || index > displayData.queue.size) {
             ServerMessage.DISPLAY_QUEUE_INDEX.sendTo(player)
@@ -197,7 +215,7 @@ object DisplayActions {
      */
     fun queueSkip(player: Player, displayId: UUID) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
-        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!canEditQueue(player, displayData)) return
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
         if (!TimelineManager.skipQueue(displayData)) {
             ServerMessage.DISPLAY_QUEUE_EMPTY.sendTo(player)
@@ -231,6 +249,14 @@ object DisplayActions {
         if (!PlaybackPermissions.canToggleLoop(lockContext(displayData, player))) return
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
 
+        applyLoop(player, displayData, loop)
+    }
+
+    /**
+     * Sets loop on [displayData], and on its linked sibling if [player] may change that one too.
+     * Shared by the menu and `/display loop` (#179); callers check [displayData] themselves.
+     */
+    fun applyLoop(player: Player, displayData: PaperDisplayData, loop: Boolean) {
         displayData.loop = loop
 
         runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
@@ -317,6 +343,15 @@ object DisplayActions {
         if (!PlaybackPermissions.canChangeAudioRange(lockContext(displayData, player))) return
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
 
+        applyAudioRange(player, displayData, range)
+    }
+
+    /**
+     * Sets the audio range on [displayData], and on its linked sibling if [player] may change that
+     * one too. Shared by the menu and `/display audiorange` (#179); callers check [displayData]
+     * themselves.
+     */
+    fun applyAudioRange(player: Player, displayData: PaperDisplayData, range: Int?) {
         val clamped = AudioRange.clamp(range)
         displayData.audioRange = clamped
 
@@ -359,23 +394,38 @@ object DisplayActions {
                 )
             )
             .take(AdminDisplayList.MAX_ROWS)
-            .map { d ->
-                AdminDisplaySummary(
-                    id = d.id,
-                    ownerId = d.ownerId,
-                    ownerName = ownerNameCache.getOrPut(d.ownerId) { Bukkit.getOfflinePlayer(d.ownerId).name ?: OwnerNames.stored(d.ownerId) } ?: "",
-                    world = d.pos1.world?.name ?: "",
-                    x = d.pos1.blockX, y = d.pos1.blockY, z = d.pos1.blockZ,
-                    url = d.url,
-                    powered = d.powered,
-                    loop = d.loop,
-                    locked = d.isLocked,
-                    linked = d.linkedTo != null,
-                    modeLabel = d.mode.name,
-                    name = d.name.orEmpty(),
-                    linkedName = d.linkedTo?.let { DisplayManager.getDisplayData(it)?.shortLabel }.orEmpty(),
-                )
-            }
+            .map { d -> summaryOf(d, ownerNameCache.getOrPut(d.ownerId) { ownerNameOf(d.ownerId) } ?: "") }
+    }
+
+    private fun ownerNameOf(ownerId: UUID): String? =
+        Bukkit.getOfflinePlayer(ownerId).name ?: OwnerNames.stored(ownerId)
+
+    private fun summaryOf(d: PaperDisplayData, ownerName: String): AdminDisplaySummary =
+        AdminDisplaySummary(
+            id = d.id,
+            ownerId = d.ownerId,
+            ownerName = ownerName,
+            world = d.pos1.world?.name ?: "",
+            x = d.pos1.blockX, y = d.pos1.blockY, z = d.pos1.blockZ,
+            url = d.url,
+            powered = d.powered,
+            loop = d.loop,
+            locked = d.isLocked,
+            linked = d.linkedTo != null,
+            modeLabel = d.mode.name,
+            name = d.name.orEmpty(),
+            linkedName = d.linkedTo?.let { DisplayManager.getDisplayData(it)?.shortLabel }.orEmpty(),
+        )
+
+    /**
+     * Answers the Admin screen's detail view. Admins only, checked on every request.
+     */
+    fun sendAdminDetail(player: Player, displayId: UUID) {
+        if (!isAdmin(player)) return
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData
+        val detail = displayData?.let { adminDetailOf(it, summaryOf(it, ownerNameOf(it.ownerId).orEmpty())) }
+            ?: AdminDisplayDetail(displayId)
+        PacketUtil.sendAdminDisplayDetail(player, detail)
     }
 
     /**
@@ -528,8 +578,34 @@ object DisplayActions {
      */
     fun playbackCommand(player: Player, displayId: UUID, action: PlaybackAction, positionMs: Long) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
-        if (!TimelineManager.onCommand(displayData, player.uniqueId, action, positionMs)) return
+        if (!TimelineManager.onCommand(displayData, player.uniqueId, action, positionMs)) {
+            // The client already moved its own picture; when the player may not control this display
+            // (any more), send the real position back at once (#197).
+            if (!PlaybackPermissions.canPlayPause(context(displayData, player))) requestSync(player, displayId)
+            return
+        }
 
+        echoToSibling(player, displayData, action, positionMs)
+    }
+
+    /**
+     * `/display play` and `/display pause`: plays or pauses [displayData], and its linked sibling with
+     * it. Returns false when [player] may not, or when its mode has no play / pause (`BROADCAST`).
+     */
+    fun setPaused(player: Player, displayData: PaperDisplayData, paused: Boolean): Boolean {
+        val sibling = displayData.linkedTo?.let { DisplayManager.getDisplayData(it) }
+        if (TimelineManager.toggleLocal(displayData, player.uniqueId, paused)) {
+            sibling?.let { TimelineManager.toggleLocal(it, player.uniqueId, paused) }
+            return true
+        }
+        val action = if (paused) PlaybackAction.PAUSE else PlaybackAction.PLAY
+        if (!TimelineManager.onCommand(displayData, player.uniqueId, action, 0, syncGroupEcho = true)) return false
+        echoToSibling(player, displayData, action, 0)
+        return true
+    }
+
+    /** Repeats a playback intent already applied to [displayData] on its linked sibling, if any. */
+    private fun echoToSibling(player: Player, displayData: PaperDisplayData, action: PlaybackAction, positionMs: Long) {
         // Pairs linked before 1.0.1 may still have two different modes; put them right first.
         mirrorModeToSibling(player, displayData)
         // Sync Groups: echo the applied intent to a linked sibling. onCommand still no-ops for a

@@ -19,7 +19,7 @@ import net.minecraft.client.Minecraft
  * remove button, plus Skip), and the Sync Group block on the Access & sync tab (the linked partner,
  * Remove sync, and how to link with `/display link`).
  *
- * Adding to the queue stays on the search cards' "+" and `/display queue add`, and linking stays
+ * Adding to the queue stays on the search cards' "+" and `/display queue this add`, and linking stays
  * on `/display link`, which is where the physical-adjacency rule is checked and explained.
  *
  * [removeButtons] is a fixed pool: button `i` removes queue entry `i + 1`. Entries past the pool,

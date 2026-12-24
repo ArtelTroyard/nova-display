@@ -38,6 +38,37 @@ fun resolvePaperDisplayTarget(sender: CommandSender, player: Player, token: Stri
 }
 
 /**
+ * Resolves the second display of `/display link`. `this` can only point at one of the two, so a
+ * player without the remote permission may still name a display they own here (#189). Any other
+ * name or id gets the same "no display" answer whether it exists or not.
+ */
+@PaperOnly
+fun resolvePaperLinkPartner(sender: CommandSender, player: Player, token: String): DisplayData? {
+    if (token.equals("this", ignoreCase = true) || player.hasPermission(PaperServer.config.permissions.remote)) {
+        return resolvePaperDisplayTarget(sender, player, token)
+    }
+    return DisplayManager.resolveOwned(token, player.uniqueId) ?: run {
+        ServerMessage.NO_DISPLAY.sendTo(sender)
+        null
+    }
+}
+
+/**
+ * `Fabric` / `NeoForge` counterpart of [resolvePaperLinkPartner].
+ */
+fun resolveVanillaLinkPartner(player: ServerPlayer, token: String): DisplayData? {
+    if (token.equals("this", ignoreCase = true) ||
+        VanillaPermissions.has(player, VanillaServerState.config.permissions.remote, VanillaPermissions.Fallback.OP)
+    ) {
+        return resolveVanillaDisplayTarget(player, token)
+    }
+    return DisplayManager.resolveOwned(token, player.uuid) ?: run {
+        ServerMessage.NO_DISPLAY.sendTo(player)
+        null
+    }
+}
+
+/**
  * `Fabric` / `NeoForge` counterpart of [resolvePaperDisplayTarget].
  */
 fun resolveVanillaDisplayTarget(player: ServerPlayer, token: String): DisplayData? {

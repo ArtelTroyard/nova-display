@@ -39,6 +39,11 @@ class SettingsSection(
     ) {
         internal var labelHover: UiRect? = null
 
+        /** Whether ([mx], [my]) is over the setting's name, or over its control when that is a single button (#137). */
+        internal fun isHovered(mx: Int, my: Int): Boolean =
+            labelHover?.contains(mx, my) == true ||
+                control is IconButton && control.isMouseOver(mx.toDouble(), my.toDouble())
+
         /**
          * The row's translated label, folded to lower case for search matching.
          *

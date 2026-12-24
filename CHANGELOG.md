@@ -1,3 +1,65 @@
+# Nova Display 1.0.2-beta.1
+
+A test build for 1.0.2, made in December 2026. Expect rough edges, back up your world and server
+folders first, and report anything that breaks on the
+[issue tracker](https://github.com/ArtelTroyard/nova-display/issues). For normal play, use 1.0.1.
+
+Update the server and every client, then restart the server (`/reload` isn't enough). There are no
+config or database changes.
+
+## Client
+
+- The pop-out's close and resize buttons sit on a dark box with a light outline, so they show on any
+  video ([#175](https://github.com/ArtelTroyard/nova-display/issues/175))
+- **Report** says that it goes to the server's staff on Discord, and asks before sending
+  ([#194](https://github.com/ArtelTroyard/nova-display/issues/194))
+- The Queue tab shows the right commands: `/display queue this add <url>` and
+  `/display queue this list` ([#190](https://github.com/ArtelTroyard/nova-display/issues/190))
+- A display you see for the first time should no longer stay on its loading bar
+  ([#192](https://github.com/ArtelTroyard/nova-display/issues/192))
+- Pausing a synced display moves it to the server's exact position and shows that picture, so linked
+  displays pause on the same one ([#180](https://github.com/ArtelTroyard/nova-display/issues/180))
+- The menu preview and the pop-out settle on the same picture as the paused display ([#181](https://github.com/ArtelTroyard/nova-display/issues/181))
+- Moving through a paused video shows the new picture right away
+- One YouTube cut-off uses one recovery try instead of up to four ([#183](https://github.com/ArtelTroyard/nova-display/issues/183))
+- Dragging the scrollbar in the video picker no longer makes the list jump, and the list ends with
+  "No more results" ([#50](https://github.com/ArtelTroyard/nova-display/issues/50))
+- Hover hints are easier to find: they show along a setting's whole line, not only on its name, and the
+  icon buttons say what they do ([#137](https://github.com/ArtelTroyard/nova-display/issues/137))
+- Hovering a search result shows its full title when the card cuts it off
+  ([#142](https://github.com/ArtelTroyard/nova-display/issues/142))
+- Long hover hints wrap instead of running off the screen ([#42](https://github.com/ArtelTroyard/nova-display/issues/42))
+- On the Admin screen, click a display to see its details: size, access, audio range, Sync Group, the
+  video and its position, and the whole queue. The server must run 1.0.2 too
+  ([#102](https://github.com/ArtelTroyard/nova-display/issues/102))
+- The Admin list names a display without a name by its place, and keeps its scroll position after you
+  change something ([#43](https://github.com/ArtelTroyard/nova-display/issues/43))
+- Click the number beside the Audio range slider to type an exact distance
+  ([#163](https://github.com/ArtelTroyard/nova-display/issues/163))
+- With 3D audio on, a display straight behind you sounds centered instead of jumping to one ear, and
+  the sound fades out over the outer half of the audio range instead of the last quarter
+  ([#163](https://github.com/ArtelTroyard/nova-display/issues/163))
+
+## Server
+
+- `/display video`, `loop` and `audiorange` change the linked display too, if you may change that one.
+  The menu now checks this for videos as well ([#179](https://github.com/ArtelTroyard/nova-display/issues/179))
+- New commands `/display play this|<id>` and `/display pause this|<id>`, the same as the menu's button.
+  They need `novadisplay.video`, which every player has by default
+- `/display play`, `pause` and `schedule` act on both displays of a Sync Group, like the other playback
+  commands already do
+- Players can link two displays they own without the `novadisplay.remote` permission. The distance
+  rule and the Sync Group limit still apply ([#189](https://github.com/ArtelTroyard/nova-display/issues/189))
+- The message for a refused link says how close the displays must be
+- The menu's buttons follow a change of staff rights within about a second, without rejoining, and a
+  refused playback press puts your picture back in step right away ([#197](https://github.com/ArtelTroyard/nova-display/issues/197))
+- Changing a queue checks your rights on the linked display too, because both share one queue
+- `/display queue this add` says so when Loop is on and the queue won't play ([#143](https://github.com/ArtelTroyard/nova-display/issues/143))
+- If the old `dreamdisplays.db` can't be renamed, the server keeps using it and tries again on the next
+  start, instead of starting with an empty database ([#184](https://github.com/ArtelTroyard/nova-display/issues/184))
+- On Paper, a grant of the old wildcard `dreamdisplays.*` should now cover the new permissions
+  ([#185](https://github.com/ArtelTroyard/nova-display/issues/185))
+
 # Nova Display 1.0.1
 
 Released December 23, 2026. This is the release where Nova Display becomes its own mod: its own

@@ -47,6 +47,8 @@ object CommandRegistrar {
             nameBranch()
             loopBranch()
             powerBranch()
+            pauseBranch("play", "suggestPlay", paused = false)
+            pauseBranch("pause", "suggestPause", paused = true)
             audioRangeBranch()
             linkBranch()
             unlinkBranch()
@@ -172,6 +174,15 @@ object CommandRegistrar {
         }
     }
 
+    private fun LiteralArgumentBuilder<CommandSourceStack>.pauseBranch(name: String, tooltip: String, paused: Boolean) {
+        literal(name, tip(tooltip)) {
+            requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.video) }
+            target {
+                executesCommand { ctx -> PauseCommand(paused).execute(ctx.source.sender, arrayOf(target(ctx))) }
+            }
+        }
+    }
+
     private fun LiteralArgumentBuilder<CommandSourceStack>.powerBranch() {
         literal("power", tip("suggestPower")) {
             requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.lock) }
@@ -212,7 +223,9 @@ object CommandRegistrar {
             requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.lock) }
             target {
                 argument("other", BareTokenArgumentType) {
-                    suggests(suggesting(tips) { ctx, _, typed -> DisplaySuggestions.targets(typed, remote(ctx.source)) })
+                    suggests(suggesting(tips) { ctx, _, typed ->
+                        DisplaySuggestions.linkPartners(typed, remote(ctx.source), (ctx.source.sender as? Player)?.uniqueId)
+                    })
                     executesCommand { ctx ->
                         LinkCommand().execute(
                             ctx.source.sender,

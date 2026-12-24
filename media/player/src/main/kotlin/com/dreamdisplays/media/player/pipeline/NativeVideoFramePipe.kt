@@ -80,6 +80,7 @@ internal class NativeVideoFramePipe(
         val offsetNanos: Long,
         val onFirstFrame: () -> Unit,
         val startGate: (() -> Boolean)?,
+        val showWhileParked: Boolean,
     ) {
         val createdNanos: Long = System.nanoTime()
 
@@ -123,6 +124,10 @@ internal class NativeVideoFramePipe(
         activePrebuffer?.trimForPark()
         surface.clear()
         popoutRgba = null
+    }
+
+    override fun showOneFrameWhileParked() {
+        activePrebuffer?.showOneFrameWhileParked()
     }
 
     override fun cleanup() = surface.cleanup()
@@ -236,11 +241,12 @@ internal class NativeVideoFramePipe(
      * Seeks the live in-process LAV session without closing the decoder or network context.
      */
     fun seekInProcess(
-        offsetNanos: Long, startGate: (() -> Boolean)? = null, onFirstFrame: () -> Unit,
+        offsetNanos: Long, startGate: (() -> Boolean)? = null, showWhileParked: Boolean = false,
+        onFirstFrame: () -> Unit,
     ): Boolean {
         val lh = lavHandle
         if (lh == 0L) return false
-        val cmd = LavSeekCommand(offsetNanos, onFirstFrame, startGate)
+        val cmd = LavSeekCommand(offsetNanos, onFirstFrame, startGate, showWhileParked)
         synchronized(lavSeekMonitor) {
             if (readerDone) return false
             pendingLavSeek?.let {
@@ -307,7 +313,7 @@ internal class NativeVideoFramePipe(
             } else if (MediaPlayer.DEBUG) {
                 logger.debug("$debugLabel In-place seek applied $queuedMs ms after request.")
             }
-            prebuffer.resetForSeek(seek.onFirstFrame, seek.startGate)
+            prebuffer.resetForSeek(seek.onFirstFrame, seek.startGate, seek.showWhileParked)
             val ok = NativeMedia.lavSeek(lavHandle, seek.offsetNanos / 1_000L)
             synchronized(lavSeekMonitor) {
                 if (ok) seek.applied = true else seek.failed = true
@@ -342,8 +348,10 @@ internal class NativeVideoFramePipe(
             // Parked (display out of render distance): idle without decoding, keeping the native session
             // open so resuming reads the next frame instantly. Refresh the stall timestamp on wake.
             val pk = parked
-            if (pk != null && pk.get()) {
-                while (pk.get() && !terminated.get() && !stopFlag.get()) {
+            if (pk != null && pk.get() && !prebuffer.needsParkedFrame()) {
+                while (pk.get() && !terminated.get() && !stopFlag.get()
+                    && pendingLavSeek == null && !prebuffer.needsParkedFrame()
+                ) {
                     try {
                         Thread.sleep(PARK_POLL_MS)
                     } catch (_: InterruptedException) {
@@ -400,7 +408,7 @@ internal class NativeVideoFramePipe(
                 }
                 break
             }
-            if (parked?.get() == true) {
+            if (parked?.get() == true && !prebuffer.needsParkedFrame()) {
                 lastFrameReceivedNanos.set(System.nanoTime())
                 spare.clear()
                 continue

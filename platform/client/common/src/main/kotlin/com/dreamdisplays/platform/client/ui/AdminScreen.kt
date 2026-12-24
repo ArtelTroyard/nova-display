@@ -12,17 +12,17 @@ import com.dreamdisplays.core.protocol.common.packets.DreamPacket
 import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.compat.minecraft.client.Screens
-import com.dreamdisplays.platform.client.compat.minecraft.text.emptyText
+import com.dreamdisplays.platform.client.compat.minecraft.input.MouseButtons
+import com.dreamdisplays.platform.client.compat.minecraft.sound.buttonClickUiSound
 import com.dreamdisplays.platform.client.ui.kit.UiScreenBase
 import com.dreamdisplays.platform.client.ui.kit.UiText
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
-import com.dreamdisplays.platform.client.ui.kit.UiWidget
-import com.dreamdisplays.platform.client.ui.kit.drawOutline
 import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_H
 import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_SPRITE
 import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_W
 import com.dreamdisplays.platform.client.ui.kit.drawPanelSprite
 import com.dreamdisplays.platform.client.ui.widgets.IconButton
+import com.dreamdisplays.platform.client.ui.widgets.TextButton
 import com.dreamdisplays.platform.client.ui.widgets.ToggleSwitch
 //? if <1.21.11 {
 import com.dreamdisplays.platform.client.ui.enableScissorPoseAware
@@ -45,11 +45,13 @@ import kotlin.math.max
  *
  * The whole screen is simply rebuilt (via [handle]) every time a fresh [AdminDisplayList] arrives --
  * on open, and again after every action the admin takes -- rather than patching individual widgets
- * in place: simpler, and the list is small enough that losing the scroll position across a refresh
- * is a non-issue.
+ * in place, which is simpler; only the scroll position carries over.
+ *
+ * Clicking a row opens [AdminDetailScreen] for that display.
  */
-class AdminScreen private constructor(
-    private val displays: List<AdminDisplaySummary>,
+class AdminScreen internal constructor(
+    private val listing: AdminDisplayList,
+    private var scrollOffset: Int = 0,
 ) : UiScreenBase(ClientMessage.UI_ADMIN_TITLE.component()) {
 
     private class Row(
@@ -64,6 +66,9 @@ class AdminScreen private constructor(
          */
         var inViewport: Boolean = false
 
+        /** Where the row's text was drawn this frame: clicking it opens the details. Null when out of view. */
+        var textArea: UiRect? = null
+
         init {
             val inView = { inViewport }
             powered.visibleWhen = inView
@@ -71,10 +76,12 @@ class AdminScreen private constructor(
             delete.visibleWhen = inView
         }
 
-        /** What the display is: its name, its owner and its Sync Group partner. */
+        private val location: String = locationOf(summary)
+
+        /** What the display is: its name (or place, when it has none), its owner and its Sync Group partner. */
         val title: Label = Label(
             [
-                summary.name.ifBlank { ClientMessage.UI_ADMIN_UNNAMED.component().string },
+                summary.name.ifBlank { location },
                 summary.ownerName.ifBlank { ClientMessage.UI_ADMIN_OWNER_UNKNOWN.component().string },
                 when {
                     !summary.linked -> ClientMessage.UI_ADMIN_NOT_LINKED.component().string
@@ -91,7 +98,7 @@ class AdminScreen private constructor(
          */
         val details: Label = Label(
             [
-                "${summary.world} (${summary.x}, ${summary.y}, ${summary.z})",
+                if (summary.name.isBlank()) ClientMessage.UI_ADMIN_UNNAMED.component().string else location,
                 ClientMessage.UI_ADMIN_MODE.component(modeName(summary.modeLabel)).string,
                 summary.url.ifBlank { ClientMessage.UI_ADMIN_NO_VIDEO.component().string },
             ],
@@ -125,7 +132,7 @@ class AdminScreen private constructor(
         }
     }
 
-    private val rows: List<Row> = displays.map { d ->
+    private val rows: List<Row> = listing.displays.map { d ->
         Row(
             summary = d,
             powered = addUi(ToggleSwitch(
@@ -149,16 +156,15 @@ class AdminScreen private constructor(
     }
 
     /** Back to the same listing. A new screen, because this one's widgets are only added once. */
-    private fun reopen() = Screens.setScreen(Minecraft.getInstance(), AdminScreen(displays))
+    private fun reopen() = Screens.setScreen(Minecraft.getInstance(), AdminScreen(listing, scrollOffset))
 
     private val enableAllButton = addUi(
-        TextButton(ClientMessage.UI_ADMIN_ENABLE_ALL) { send(AdminSetAllPowered(true)) }
+        TextButton(ClientMessage.UI_ADMIN_ENABLE_ALL.component()) { send(AdminSetAllPowered(true)) }
     )
     private val disableAllButton = addUi(
-        TextButton(ClientMessage.UI_ADMIN_DISABLE_ALL) { send(AdminSetAllPowered(false)) }
+        TextButton(ClientMessage.UI_ADMIN_DISABLE_ALL.component()) { send(AdminSetAllPowered(false)) }
     )
 
-    private var scrollOffset: Int = 0
     private var viewportTop: Int = 0
     private var viewportBottom: Int = 0
 
@@ -198,7 +204,7 @@ class AdminScreen private constructor(
         )
 
         // Footer: how this screen was opened and what its actions reach.
-        val footerLines = UiText.wrap(f, ClientMessage.UI_ADMIN_FOOTER.component().string, innerW, MAX_FOOTER_LINES)
+        val footerLines = UiText.wrap(f, ClientMessage.UI_ADMIN_ROW_HINT.component().string + " " + ClientMessage.UI_ADMIN_FOOTER.component().string, innerW, MAX_FOOTER_LINES)
         val footerY = panel.bottom - UiTheme.PANEL_PADDING_Y - footerLines.size * (f.lineHeight + 1) + 1
         for ((i, line) in footerLines.withIndex()) {
             g.drawText(f, line, innerX, footerY + i * (f.lineHeight + 1), UiTheme.TEXT_SECONDARY, false)
@@ -245,7 +251,8 @@ class AdminScreen private constructor(
             row.powered.syncVisibility()
             row.loop.syncVisibility()
             row.delete.syncVisibility()
-            if (visible) drawRow(g, f, row, innerX, rowY, rowW)
+            row.textArea = null
+            if (visible) drawRow(g, f, row, innerX, rowY, rowW, mouseX, mouseY)
             rowY += ROW_H + UiTheme.ROW_GAP
         }
         g.disableScissor()
@@ -267,8 +274,17 @@ class AdminScreen private constructor(
         enableAllButton.place(UiRect(x, y, enableW, btnH))
     }
 
-    private fun drawRow(g: GuiGraphicsCompat, f: Font, row: Row, x: Int, y: Int, w: Int) {
+    private fun drawRow(g: GuiGraphicsCompat, f: Font, row: Row, x: Int, y: Int, w: Int, mouseX: Int, mouseY: Int) {
         g.fill(x, y, x + w, y + ROW_H, UiTheme.ROW_BG)
+        val top = y.coerceAtLeast(viewportTop)
+        val area = UiRect(x, top, w - CONTROLS_W, (y + ROW_H).coerceAtMost(viewportBottom) - top)
+        row.textArea = area
+        if (area.contains(mouseX, mouseY)) {
+            g.fill(x, y, x + w, y + ROW_H, UiTheme.HOVER_FILL)
+            //? if >=1.21.11 {
+            g.requestCursor(CursorTypes.POINTING_HAND)
+            //?}
+        }
 
         val textW = (w - CONTROLS_W - 12).coerceAtLeast(20)
         g.drawText(f, row.title.trimmed(f, textW), x + 6, y + 4, UiTheme.TEXT_PRIMARY, false)
@@ -298,6 +314,22 @@ class AdminScreen private constructor(
         g.fill(barX, barY, barX + 2, barY + barH, UiTheme.SCROLLBAR_THUMB)
     }
 
+    /** Opens the details of the display whose row text is under ([mx], [my]). */
+    private fun openDetailsAt(mx: Double, my: Double): Boolean {
+        val row = rows.firstOrNull { it.textArea?.contains(mx.toInt(), my.toInt()) == true } ?: return false
+        val mc = Minecraft.getInstance()
+        mc.soundManager.play(buttonClickUiSound(1f))
+        Screens.setScreen(mc, AdminDetailScreen(listing, scrollOffset, row.summary))
+        return true
+    }
+
+    //? if >=1.21.11 {
+    override fun onMouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean =
+        MouseButtons.isLeft(event.button()) && openDetailsAt(event.x(), event.y())
+    //?} else
+    /*override fun onMouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean =
+        button == 0 && openDetailsAt(mouseX, mouseY)*/
+
     override fun onMouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
         if (mouseY < viewportTop || mouseY > viewportBottom) return false
         scrollOffset -= (scrollY * (ROW_H + UiTheme.ROW_GAP)).toInt()
@@ -306,46 +338,6 @@ class AdminScreen private constructor(
 
     private fun send(packet: DreamPacket) {
         DreamDisplaysInit.sendPacket(packet)
-    }
-
-    /**
-     * A small text-labeled button -- unlike [IconButton], which always draws a centered icon, this
-     * is for the "Enable all" / "Disable all" bulk actions, which read better as words than as an
-     * icon. Follows the exact same version-gated click pattern as [IconButton] / [ToggleSwitch].
-     */
-    private class TextButton(
-        private val labelKey: ClientMessage,
-        private val onPress: () -> Unit,
-    ) : UiWidget(emptyText()) {
-        fun labelWidth(f: Font): Int = f.width(labelKey.component()) + 16
-
-        override fun handlesWholeWidgetCursor(): Boolean = false
-
-        //? if >=1.21.11 {
-        override fun onClick(event: MouseButtonEvent, doubleClick: Boolean) {
-            onPress()
-            playDownSound(Minecraft.getInstance().soundManager)
-        }
-        //?} else
-        /*override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
-            if (!isValidClickButton(button) || !clicked(mouseX, mouseY)) return false
-            onPress()
-            playDownSound(Minecraft.getInstance().soundManager)
-            return true
-        }*/
-
-        override fun draw(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) {
-            if (width <= 0 || height <= 0) return
-            val f = Minecraft.getInstance().font
-            val bg = if (isHovered) UiTheme.CARD_BG_HOVER else UiTheme.CARD_BG
-            g.fill(x, y, x + width, y + height, bg)
-            g.drawOutline(UiRect(x, y, width, height), UiTheme.PANEL_BORDER)
-            val label = labelKey.component().string
-            g.drawText(f, label, x + (width - f.width(label)) / 2, y + (height - f.lineHeight) / 2, UiTheme.TEXT_PRIMARY, false)
-            //? if >=1.21.11 {
-            if (isHovered) g.requestCursor(if (active) CursorTypes.POINTING_HAND else CursorTypes.NOT_ALLOWED)
-            //?}
-        }
     }
 
     companion object {
@@ -358,7 +350,7 @@ class AdminScreen private constructor(
 
         /** Height of a row: two lines of text. */
         private const val ROW_H = 28
-        private const val MAX_FOOTER_LINES = 2
+        private const val MAX_FOOTER_LINES = 3
 
         /** Room kept free for the scrollbar at the right of the rows. */
         private const val SCROLLBAR_SPACE = 6
@@ -366,7 +358,7 @@ class AdminScreen private constructor(
         private const val MIN_CONTENT_H = 260
 
         /** The menu's own name for a playback mode, or the raw value for one this version doesn't know. */
-        private fun modeName(mode: String): String = when (mode) {
+        internal fun modeName(mode: String): String = when (mode) {
             PlaybackMode.LOCAL.name -> ClientMessage.MODE_LOCAL
             PlaybackMode.SYNCED.name -> ClientMessage.MODE_SYNCED
             PlaybackMode.WATCH_PARTY.name -> ClientMessage.MODE_WATCH_PARTY
@@ -379,7 +371,16 @@ class AdminScreen private constructor(
          * screen from scratch rather than patching it in place (see the class doc).
          */
         fun handle(packet: AdminDisplayList) {
-            Screens.setScreen(Minecraft.getInstance(), AdminScreen(packet.displays))
+            val mc = Minecraft.getInstance()
+            when (val current = Screens.currentScreen(mc)) {
+                // The reply to a switch flipped just before a row was clicked: keep the details open.
+                is AdminDetailScreen -> current.listing = packet
+                is AdminScreen -> Screens.setScreen(mc, AdminScreen(packet, current.scrollOffset))
+                else -> Screens.setScreen(mc, AdminScreen(packet))
+            }
         }
+
+        /** "world (x, y, z)". */
+        internal fun locationOf(d: AdminDisplaySummary): String = "${d.world} (${d.x}, ${d.y}, ${d.z})"
     }
 }

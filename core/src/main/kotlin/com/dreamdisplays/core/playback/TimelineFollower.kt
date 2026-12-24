@@ -140,8 +140,15 @@ class TimelineFollower(
 
             val catchUpToleranceMs = (tuning.catchUpToleranceMs shl backoffSteps().coerceAtMost(tuning.maxBackoffShift))
                 .coerceAtMost(tuning.maxBackoffToleranceMs)
-            val needsSeek = if (shortLoop) kotlin.math.abs(driftMs) > durationMs / SHORT_LOOP_DRIFT_DIVISOR
-            else driftMs > catchUpToleranceMs || -driftMs > tuning.aheadToleranceMs
+            // Paused displays keep the picture they stopped on, so even a small difference between two linked
+            // ones stays visible until playback resumes (#180). The very end is left alone: seeking there
+            // would turn a finished video into one paused on its last moment.
+            val atEnd = !packet.loop && durationMs > 0 && target >= durationMs - tuning.endMarginMs
+            val needsSeek = when {
+                shortLoop -> kotlin.math.abs(driftMs) > durationMs / SHORT_LOOP_DRIFT_DIVISOR
+                packet.paused && !atEnd -> kotlin.math.abs(driftMs) > tuning.pausedToleranceMs
+                else -> driftMs > catchUpToleranceMs || -driftMs > tuning.aheadToleranceMs
+            }
             if (!needsSeek) {
                 if (!packet.paused) repeatStreak = 0
                 player.markInitialTimelineReady()
@@ -171,7 +178,10 @@ class TimelineFollower(
                     )
                 }
             }
-            if (!packet.paused) player.clearRenderedFrameForTimeline()
+            // Only a display that is still loading drops its picture. One that already plays holds the last
+            // frame until the first new one: a loop restart costs a second or two, so the correction that
+            // follows it used to turn the display black for a moment (#100).
+            if (initialTimeline && !packet.paused) player.clearRenderedFrameForTimeline()
             player.seekVideoTo(seekMs * 1_000_000L)
             lastSeekNanos = nanoTime()
             awaitingLanding = catchUp

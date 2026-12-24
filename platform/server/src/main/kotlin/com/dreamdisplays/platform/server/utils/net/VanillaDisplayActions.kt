@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.server.utils.net
 
+import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
 import com.dreamdisplays.platform.server.managers.OwnerNames
 import com.dreamdisplays.core.server.utils.net.CustomMediaGate
 
@@ -11,8 +12,11 @@ import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.api.playback.model.QueueEntry
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetail
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
+import com.dreamdisplays.core.protocol.common.packets.ServerHello
+import com.dreamdisplays.shared.capability.ServerFeature
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.api.playback.model.WatchPartyAction
 import com.dreamdisplays.shared.policy.MediaUrlPolicy
@@ -192,24 +196,40 @@ object VanillaDisplayActions {
             return
         }
 
-        displayData.url = url
-        displayData.lang = sanitizedLang
-        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+        applyVideo(player, server, displayData, url, sanitizedLang)
+    }
 
-        val receivers = DisplayManager.getReceivers(displayData, server)
-        VanillaPacketUtil.sendDisplayInfo(receivers, displayData)
-        TimelineManager.onVideoChanged(displayData)
-        ServerApiHost.current?.urlChanged(displayData)
-
-        // Sync Groups: echo the new video onto a linked sibling display, if any.
-        (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData })?.let { sibling ->
-            sibling.url = url
-            sibling.lang = sanitizedLang
-            ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(sibling) }
-            VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(sibling, server), sibling)
-            TimelineManager.onVideoChanged(sibling)
-            ServerApiHost.current?.urlChanged(sibling)
+    /**
+     * Puts [url] on [displayData], and on its linked sibling if [player] may set that one's video
+     * too. Shared by the menu and `/display video` (#179); callers check [displayData] themselves.
+     */
+    fun applyVideo(player: ServerPlayer, server: MinecraftServer, displayData: VanillaDisplayData, url: String, lang: String) {
+        changeVideo(server, displayData, url, lang)
+        mirrorToSibling(
+            player, server, displayData, "video",
+            allowed = { PlaybackPermissions.canSetVideo(context(it, player)) },
+        ) { sibling ->
+            changeVideo(server, sibling, url, lang)
+            false // changeVideo already saved and rebroadcast it
         }
+    }
+
+    private fun changeVideo(server: MinecraftServer, display: VanillaDisplayData, url: String, lang: String) {
+        display.url = url
+        display.lang = lang
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(display) }
+        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(display, server), display)
+        TimelineManager.onVideoChanged(display)
+        ServerApiHost.current?.urlChanged(display)
+    }
+
+    /**
+     * Whether [player] may change [displayData]'s queue. A linked pair shares one queue, so they must
+     * be allowed to set the video of both displays.
+     */
+    fun canEditQueue(player: ServerPlayer, displayData: VanillaDisplayData): Boolean {
+        val sibling = displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData }
+        return listOfNotNull(displayData, sibling).all { PlaybackPermissions.canSetVideo(context(it, player)) }
     }
 
     /**
@@ -221,7 +241,7 @@ object VanillaDisplayActions {
      */
     fun queueAdd(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, url: String, lang: String) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
-        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!canEditQueue(player, displayData)) return
         if (!MediaUrlPolicy.isAllowed(url)) return
         CustomMediaGate.refusalKey(
             url,
@@ -259,7 +279,7 @@ object VanillaDisplayActions {
      */
     fun queueRemove(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, index: Int) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
-        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!canEditQueue(player, displayData)) return
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
         if (index < 1 || index > displayData.queue.size) {
             ServerMessage.DISPLAY_QUEUE_INDEX.sendTo(player)
@@ -283,7 +303,7 @@ object VanillaDisplayActions {
      */
     fun queueSkip(player: ServerPlayer, displayId: java.util.UUID) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
-        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!canEditQueue(player, displayData)) return
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
         if (!TimelineManager.skipQueue(displayData)) {
             ServerMessage.DISPLAY_QUEUE_EMPTY.sendTo(player)
@@ -332,6 +352,14 @@ object VanillaDisplayActions {
         }
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
 
+        applyLoop(player, server, displayData, loop)
+    }
+
+    /**
+     * Sets loop on [displayData], and on its linked sibling if [player] may change that one too.
+     * Shared by the menu and `/display loop` (#179); callers check [displayData] themselves.
+     */
+    fun applyLoop(player: ServerPlayer, server: MinecraftServer, displayData: VanillaDisplayData, loop: Boolean) {
         displayData.loop = loop
         ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
 
@@ -440,6 +468,15 @@ object VanillaDisplayActions {
         }
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
 
+        applyAudioRange(player, server, displayData, range)
+    }
+
+    /**
+     * Sets the audio range on [displayData], and on its linked sibling if [player] may change that
+     * one too. Shared by the menu and `/display audiorange` (#179); callers check [displayData]
+     * themselves.
+     */
+    fun applyAudioRange(player: ServerPlayer, server: MinecraftServer, displayData: VanillaDisplayData, range: Int?) {
         val clamped = AudioRange.clamp(range)
         displayData.audioRange = clamped
         ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
@@ -486,26 +523,39 @@ object VanillaDisplayActions {
                 )
             )
             .take(AdminDisplayList.MAX_ROWS)
-            .map { d ->
-                AdminDisplaySummary(
-                    id = d.id,
-                    ownerId = d.ownerId,
-                    ownerName = ownerNameCache.getOrPut(d.ownerId) {
-                        server.playerList.players.find { it.uuid == d.ownerId }?.name?.string
-                            ?: OwnerNames.stored(d.ownerId)
-                    } ?: "",
-                    world = d.worldKey.substringAfterLast(':'),
-                    x = d.minX, y = d.minY, z = d.minZ,
-                    url = d.url,
-                    powered = d.powered,
-                    loop = d.loop,
-                    locked = d.isLocked,
-                    linked = d.linkedTo != null,
-                    modeLabel = d.mode.name,
-                    name = d.name.orEmpty(),
-                    linkedName = d.linkedTo?.let { DisplayManager.getDisplayData(it)?.shortLabel }.orEmpty(),
-                )
-            }
+            .map { d -> summaryOf(d, ownerNameCache.getOrPut(d.ownerId) { ownerNameOf(server, d.ownerId) } ?: "") }
+    }
+
+    private fun ownerNameOf(server: MinecraftServer, ownerId: java.util.UUID): String? =
+        server.playerList.players.find { it.uuid == ownerId }?.name?.string ?: OwnerNames.stored(ownerId)
+
+    private fun summaryOf(d: VanillaDisplayData, ownerName: String): AdminDisplaySummary =
+        AdminDisplaySummary(
+            id = d.id,
+            ownerId = d.ownerId,
+            ownerName = ownerName,
+            world = d.worldKey.substringAfterLast(':'),
+            x = d.minX, y = d.minY, z = d.minZ,
+            url = d.url,
+            powered = d.powered,
+            loop = d.loop,
+            locked = d.isLocked,
+            linked = d.linkedTo != null,
+            modeLabel = d.mode.name,
+            name = d.name.orEmpty(),
+            linkedName = d.linkedTo?.let { DisplayManager.getDisplayData(it)?.shortLabel }.orEmpty(),
+        )
+
+    /**
+     * Answers the Admin screen's detail view. Admins only, checked on every request.
+     */
+    fun sendAdminDetail(player: ServerPlayer, displayId: java.util.UUID) {
+        if (!isAdmin(player)) return
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData
+        val detail = displayData?.let {
+            adminDetailOf(it, summaryOf(it, ownerNameOf(RegionUtil.playerServer(player), it.ownerId).orEmpty()))
+        } ?: AdminDisplayDetail(displayId)
+        VanillaPacketUtil.sendAdminDisplayDetail(player, detail)
     }
 
     /**
@@ -665,8 +715,34 @@ object VanillaDisplayActions {
      */
     fun playbackCommand(player: ServerPlayer, displayId: java.util.UUID, action: PlaybackAction, positionMs: Long) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
-        if (!TimelineManager.onCommand(displayData, player.uuid, action, positionMs)) return
+        if (!TimelineManager.onCommand(displayData, player.uuid, action, positionMs)) {
+            // The client already moved its own picture; when the player may not control this display
+            // (any more), send the real position back at once (#197).
+            if (!PlaybackPermissions.canPlayPause(context(displayData, player))) requestSync(player, displayId)
+            return
+        }
 
+        echoToSibling(player, displayData, action, positionMs)
+    }
+
+    /**
+     * `/display play` and `/display pause`: plays or pauses [displayData], and its linked sibling with
+     * it. Returns false when [player] may not, or when its mode has no play / pause (`BROADCAST`).
+     */
+    fun setPaused(player: ServerPlayer, displayData: VanillaDisplayData, paused: Boolean): Boolean {
+        val sibling = displayData.linkedTo?.let { DisplayManager.getDisplayData(it) }
+        if (TimelineManager.toggleLocal(displayData, player.uuid, paused)) {
+            sibling?.let { TimelineManager.toggleLocal(it, player.uuid, paused) }
+            return true
+        }
+        val action = if (paused) PlaybackAction.PAUSE else PlaybackAction.PLAY
+        if (!TimelineManager.onCommand(displayData, player.uuid, action, 0, syncGroupEcho = true)) return false
+        echoToSibling(player, displayData, action, 0)
+        return true
+    }
+
+    /** Repeats a playback intent already applied to [displayData] on its linked sibling, if any. */
+    private fun echoToSibling(player: ServerPlayer, displayData: VanillaDisplayData, action: PlaybackAction, positionMs: Long) {
         // Pairs linked before 1.0.1 may still have two different modes; put them right first.
         mirrorModeToSibling(player, RegionUtil.playerServer(player), displayData)
         // Sync Groups: echo the applied intent to a linked sibling. onCommand still no-ops for a
@@ -825,6 +901,23 @@ object VanillaDisplayActions {
             else -> return true
         }
         return VanillaPermissions.has(player, node, VanillaPermissions.Fallback.EVERYONE)
+    }
+
+    /**
+     * Tells [player] what they may do here, unless they already know. Runs when they join and once a
+     * second after that, so the menu follows a change of staff rights without rejoining (#197).
+     */
+    fun sendServerHelloIfChanged(player: ServerPlayer) {
+        if (!V2PlayerTracker.isV2(player.uuid)) return
+        val hello = ServerHello(
+            isPremium = isPremium(player),
+            isAdmin = isAdmin(player),
+            isReportingEnabled = VanillaServerState.config.settings.webhookUrl.isNotEmpty(),
+            allowedFeatures = ServerFeature.playbackFeatureWires,
+            defaultVolume = VanillaServerState.config.settings.defaultVolume,
+            maxDisplays = maxDisplaysFor(player),
+        )
+        if (V2PlayerTracker.recordServerHello(player.uuid, hello)) VanillaNetworking.adapter.sendV2([player], hello)
     }
 
     /**

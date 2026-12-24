@@ -47,10 +47,14 @@ object LegacyIdMigration {
     /**
      * Renames `dreamdisplays.db` (and its SQLite `-wal`, `-shm` and `-journal` side files) in
      * [dataDir] to `novadisplay.db` when the new database doesn't exist yet. Returns the database
-     * file to open. Must run before the database is opened.
+     * file to open: the old one if it can't be renamed right now, for example because another program
+     * has it open, so the displays still load and the next start tries again (#184). Must run before
+     * the database is opened.
      */
+    fun databaseFile(dataDir: File): File = databaseFile(dataDir) { from, to -> Files.move(from, to) }
+
     @Synchronized
-    fun databaseFile(dataDir: File): File {
+    internal fun databaseFile(dataDir: File, move: (Path, Path) -> Unit): File {
         val fresh = File(dataDir, NovaIds.DATABASE_FILE)
         val legacy = File(dataDir, NovaIds.LEGACY_DATABASE_FILE)
         if (!legacy.isFile) return fresh
@@ -61,18 +65,36 @@ object LegacyIdMigration {
             )
             return fresh
         }
+        val movedSides = mutableListOf<Pair<Path, Path>>()
         try {
             // Side files first, so a failure can't leave a renamed main file without its journal.
             for (suffix in SQLITE_SIDE_FILES) {
                 val side = File(dataDir, NovaIds.LEGACY_DATABASE_FILE + suffix)
-                if (side.exists()) Files.move(side.toPath(), File(dataDir, NovaIds.DATABASE_FILE + suffix).toPath())
+                if (!side.exists()) continue
+                val target = File(dataDir, NovaIds.DATABASE_FILE + suffix).toPath()
+                move(side.toPath(), target)
+                movedSides += side.toPath() to target
             }
-            Files.move(legacy.toPath(), fresh.toPath())
+            move(legacy.toPath(), fresh.toPath())
             logger.info("Renamed the display database {} to {}.", legacy.absolutePath, fresh.name)
+            return fresh
         } catch (e: IOException) {
-            logger.error("Could not rename {} to {}. Displays will not load until it is renamed by hand.", legacy, fresh, e)
+            logger.warn(
+                "Could not rename {} to {}. Using the old file for now; the next start tries again.",
+                legacy.absolutePath, fresh.name, e,
+            )
         }
-        return fresh
+        for ((side, target) in movedSides) {
+            try {
+                move(target, side)
+            } catch (e: IOException) {
+                logger.error(
+                    "Could not move {} back to {}. Stop the server and rename it by hand, or the latest display changes may be missing.",
+                    target, side.fileName, e,
+                )
+            }
+        }
+        return legacy
     }
 
     private fun migrate(parent: Path, legacyName: String, newName: String): Path {

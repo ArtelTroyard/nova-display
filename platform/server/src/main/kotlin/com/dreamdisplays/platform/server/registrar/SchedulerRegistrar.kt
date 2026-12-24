@@ -8,6 +8,7 @@ import com.dreamdisplays.platform.server.playback.TimelineManager
 import com.dreamdisplays.platform.server.playback.WatchPartyManager
 import com.dreamdisplays.platform.server.proxy.ProxyBridge
 import com.dreamdisplays.platform.server.utils.PlatformUtil
+import com.dreamdisplays.platform.server.utils.net.PaperV2Networking
 import io.github.arnodoelinger.platformweaver.PaperOnly
 import java.util.concurrent.TimeUnit
 
@@ -35,6 +36,7 @@ object SchedulerRegistrar {
             } else {
                 DisplayManager.updateAllDisplays()
             }
+            plugin.server.onlinePlayers.forEach(PaperV2Networking::sendServerHelloIfChanged)
             TimelineManager.tick()
             WatchPartyManager.tick()
             FullscreenBroadcastManager.tick()

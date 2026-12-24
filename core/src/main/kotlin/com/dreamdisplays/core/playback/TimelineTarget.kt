@@ -53,7 +53,7 @@ interface TimelineTarget {
     fun seekVideoTo(nanos: Long)
 
     /**
-     * Drops the rendered frame so the picture re-fades after a timeline-driven seek.
+     * Drops the rendered frame so a display that is still loading fades in at its first timeline position.
      */
     fun clearRenderedFrameForTimeline()
 }

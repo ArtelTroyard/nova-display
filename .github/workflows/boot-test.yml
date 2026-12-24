@@ -30,6 +30,9 @@ on:
         description: Only start the game clients, three times each (a check that fails 2 of 3 tries counts as failed)
         type: boolean
         default: false
+      steps:
+        description: Input steps to play on the clients, for screenshots of the menus (see .github/boot-test/client.py)
+        default: ""
 
 permissions:
   contents: read
@@ -195,12 +198,13 @@ jobs:
           MC: ${{ matrix.mc }}
           LOADER: ${{ matrix.loader }}
           CONSOLE_CMDS: ""
+          STEPS: ${{ inputs.steps }}
         run: |
           set -euo pipefail
           .github/boot-test/setup-server.sh "$LOADER" "$MC"
           cp jars/novadisplay-$LOADER-$MC-*.jar server/mods/
           .github/boot-test/boot.sh first-boot $(cat server-command)
-          python3 .github/boot-test/db.py plant-nova server https://raw.githubusercontent.com/mediaelement/mediaelement-files/master/big_buck_bunny.mp4
+          python3 .github/boot-test/db.py plant-nova server https://raw.githubusercontent.com/mediaelement/mediaelement-files/master/big_buck_bunny.mp4 ${STEPS:+pair}
 
       - name: Join with the real client
         timeout-minutes: 18
@@ -212,6 +216,7 @@ jobs:
           SDL_VIDEODRIVER: x11
           # 26.4 refuses software Vulkan, and Xvfb has no GLX visual its OpenGL fallback accepts.
           SDL_VIDEO_FORCE_EGL: "1"
+          STEPS: ${{ inputs.steps }}
         run: |
           jar=$(ls "$PWD"/jars/novadisplay-$LOADER-$MC-*.jar)
           export WHILE_UP="xvfb-run -a -s '-screen 0 1280x720x24' python3 .github/boot-test/client.py $LOADER $MC $jar"
@@ -219,7 +224,10 @@ jobs:
 
       - name: Screenshot, as text for readers who can't download artifacts
         if: always()
-        run: test ! -f client.jpg || base64 -w 0 client.jpg
+        run: |
+          for f in client.jpg shots/*.jpg; do
+            test ! -f "$f" || { echo "== $f"; base64 -w 0 "$f"; echo; }
+          done
 
       - name: Upload logs
         if: always()
@@ -231,6 +239,7 @@ jobs:
             server/logs/
             server/crash-reports/
             client.jpg
+            shots/
             client/crash-reports/
           if-no-files-found: ignore
 

@@ -83,6 +83,22 @@ class SuggestionsPanel(
     private var targetScroll: Int = 0
     private var lastScrollFrameNanos = 0L
     private var hoveredCard: Int = -1
+    private var hoveredCardW: Int = 0
+
+    /**
+     * What to show beside the cursor: the full title of a hovered result whose card can't fit it (#142),
+     * or what its "+" badge does. Null when there's nothing to add.
+     */
+    fun hoverHint(mouseX: Int, mouseY: Int): String? {
+        if (!shown) return null
+        val info = controller.visibleCards.getOrNull(hoveredCard) ?: return null
+        if (queueBadgeRects[hoveredCard]?.contains(mouseX, mouseY) == true) {
+            return ClientMessage.BUTTON_QUEUE_ADD.component().string
+        }
+        val textW = hoveredCardW - 8
+        val cut = compactCards || UiText.wrap(Minecraft.getInstance().font, info.title, textW, 3).size > 2
+        return info.title.takeIf { cut }
+    }
 
     // Per-card "add to queue" badge hit-rects, rebuilt from scratch each draw -- only the
     // currently-hovered card gets an entry, since the badge only shows on hover.
@@ -95,6 +111,13 @@ class SuggestionsPanel(
     private var sbMaxOff = 0
     private var sbCross = 0        // the bar's fixed cross-axis coordinate (barX / barY)
     private var draggingScrollbar = false
+
+    // Where a thumb drag began and what the mouse then maps to. Kept for the whole drag, so results that
+    // load in the meantime can't move the list under a mouse that stands still (#50).
+    private var dragStartPos = 0.0
+    private var dragStartOffset = 0
+    private var dragOffsetPerPixel = 0.0
+    private var dragMaxOff = 0
     private var vertical: Boolean = false
     private var compactCards: Boolean = false
     private var lastStripH: Int = CARD_H
@@ -215,8 +238,13 @@ class SuggestionsPanel(
         val cards = controller.visibleCards
         if (cards.isEmpty()) return 0
         if (!vertical) return cards.size * (cardW(viewportW) + CARD_GAP) - CARD_GAP
-        return cards.sumOf { cardH(viewportW, it) + CARD_GAP } - CARD_GAP
+        return cards.sumOf { cardH(viewportW, it) + CARD_GAP } - CARD_GAP + if (showsEndLine()) endLineH() else 0
     }
+
+    /** The sidebar ends with a "No more results" line once every page is loaded, so the end isn't taken for a stall. */
+    private fun showsEndLine(): Boolean = vertical && controller.isExhausted
+
+    private fun endLineH(): Int = CARD_GAP + Minecraft.getInstance().font.lineHeight + BOTTOM_PAD
 
     private fun maxScroll(viewportW: Int, viewportH: Int): Int =
         max(0, contentExtent(viewportW) - if (vertical) viewportH else viewportW)
@@ -294,7 +322,10 @@ class SuggestionsPanel(
             if (visibleOnAxis) {
                 val hover = mouseX >= max(cardX, stripLeft) && mouseX < min(cardX + cw, stripRight) &&
                         mouseY >= max(cardY, stripTop) && mouseY < min(cardY + ch, stripBottom)
-                if (hover) hoveredCard = i
+                if (hover) {
+                    hoveredCard = i
+                    hoveredCardW = cw
+                }
                 drawCard(g, f, info, cardX, cardY, cw, th, ch, hover)
                 if (cardThumbnail(info) == null) requestCardThumbnail(info)
                 info.channelAvatarUrl?.let { url -> if (Thumbnails.get(url) == null) Thumbnails.request(url, url) }
@@ -322,8 +353,12 @@ class SuggestionsPanel(
                 )
             }
         }
+        if (showsEndLine() && pos <= stripBottom) {
+            val end = UiText.trim(f, ClientMessage.SUGGESTIONS_END.component().string, viewportW)
+            g.drawText(f, end, stripLeft + (viewportW - f.width(end)) / 2, pos, UiTheme.TEXT_SECONDARY, false)
+        }
         g.disableScissor()
-        if (cards.isNotEmpty() && targetScroll >= maxOff / 2) {
+        if (cards.isNotEmpty() && !draggingScrollbar && targetScroll >= maxOff / 2) {
             controller.loadMoreIfNeeded()
         }
         //? if >=1.21.11 {
@@ -391,16 +426,28 @@ class SuggestionsPanel(
                 cross >= sbCross - SB_GRAB && cross <= sbCross + 2 + SB_GRAB
     }
 
-    private fun scrollFromPos(pos: Double) {
+    /**
+     * Mouse down on the bar at [pos]: starts dragging the thumb, or pages by one view when it lands on the
+     * empty track.
+     */
+    private fun grabScrollbar(pos: Double) {
         val travel = sbViewport - sbThumbLen
-        if (travel <= 0) {
-            scrollOffset = 0
-            scrollOffsetF = 0f
-            targetScroll = 0
+        if (travel <= 0) return
+        val thumbStart = sbStart + scrollOffset.toDouble() / sbMaxOff * travel
+        if (pos < thumbStart || pos > thumbStart + sbThumbLen) {
+            val page = if (pos < thumbStart) -sbViewport else sbViewport
+            targetScroll = (targetScroll + page).coerceIn(0, sbMaxOff)
             return
         }
-        val rel = (pos - sbStart - sbThumbLen / 2.0).coerceIn(0.0, travel.toDouble())
-        val offset = ((rel / travel) * sbMaxOff).roundToInt().coerceIn(0, sbMaxOff)
+        draggingScrollbar = true
+        dragStartPos = pos
+        dragStartOffset = scrollOffset
+        dragOffsetPerPixel = sbMaxOff.toDouble() / travel
+        dragMaxOff = sbMaxOff
+    }
+
+    private fun dragScrollbar(pos: Double) {
+        val offset = (dragStartOffset + (pos - dragStartPos) * dragOffsetPerPixel).roundToInt().coerceIn(0, dragMaxOff)
         scrollOffset = offset
         scrollOffsetF = offset.toFloat()
         targetScroll = offset
@@ -674,8 +721,7 @@ class SuggestionsPanel(
         searchBox.setFocus(false)
         //?}
         if (MouseButtons.isLeft(event.button()) && overScrollbar(mouseX, mouseY)) {
-            draggingScrollbar = true
-            scrollFromPos(if (sbVertical) mouseY else mouseX)
+            grabScrollbar(if (sbVertical) mouseY else mouseX)
             return true
         }
         if (MouseButtons.isLeft(event.button()) && queueBadgeClickedAt(mx, my)) return true
@@ -693,7 +739,7 @@ class SuggestionsPanel(
 
     override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean {
         if (draggingScrollbar) {
-            scrollFromPos(if (sbVertical) event.y() else event.x())
+            dragScrollbar(if (sbVertical) event.y() else event.x())
             return true
         }
         return super.mouseDragged(event, dragX, dragY)
@@ -733,8 +779,7 @@ class SuggestionsPanel(
         searchBox.setFocus(false)
         //?}
         if (button == 0 && overScrollbar(mouseX, mouseY)) {
-            draggingScrollbar = true
-            scrollFromPos(if (sbVertical) mouseY else mouseX)
+            grabScrollbar(if (sbVertical) mouseY else mouseX)
             return true
         }
         if (button == 0 && queueBadgeClickedAt(mx, my)) return true
@@ -752,7 +797,7 @@ class SuggestionsPanel(
 
     override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
         if (draggingScrollbar) {
-            scrollFromPos(if (sbVertical) mouseY else mouseX)
+            dragScrollbar(if (sbVertical) mouseY else mouseX)
             return true
         }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY)

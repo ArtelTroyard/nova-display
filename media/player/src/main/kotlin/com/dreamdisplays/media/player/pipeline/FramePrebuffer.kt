@@ -67,6 +67,10 @@ internal class FramePrebuffer(
     @Volatile
     var onPresent: ((ByteBuffer) -> Unit)? = null
 
+    /** Set by [showOneFrameWhileParked]; cleared once that frame is taken from the queue. */
+    @Volatile
+    private var parkedFrameWanted = false
+
     private val displayLeadNs = frameNs.coerceIn(MIN_DISPLAY_LEAD_NS, MAX_DISPLAY_LEAD_NS)
     private var pacingAbortedByPark = false
 
@@ -121,6 +125,19 @@ internal class FramePrebuffer(
     }
 
     /**
+     * Lets one decoded frame through although the session is parked, so a seek made while paused shows the
+     * picture it landed on. Everything after that frame waits for the un-park as usual.
+     */
+    fun showOneFrameWhileParked() {
+        parkedFrameWanted = presentPreview
+    }
+
+    /**
+     * `true` while a parked reader still has to decode the frame asked for by [showOneFrameWhileParked].
+     */
+    fun needsParkedFrame(): Boolean = parkedFrameWanted && queue.isEmpty()
+
+    /**
      * Marks the producer finished (normal EOS); the consumer drains the remaining tail, then exits.
      */
     fun finish() {
@@ -142,7 +159,9 @@ internal class FramePrebuffer(
      * Drops queued frames and re-primes the same consumer for an in-place decoder seek. With [startGate] (sound
      * ready?) playout restarts once [SEEK_PREFILL_FRAMES] are decoded and the gate opens, not after the full cushion.
      */
-    fun resetForSeek(onFirstFrame: () -> Unit, startGate: (() -> Boolean)? = null) {
+    fun resetForSeek(
+        onFirstFrame: () -> Unit, startGate: (() -> Boolean)? = null, showWhileParked: Boolean = false,
+    ) {
         seekStartGate = startGate
         generation.incrementAndGet()
         drainAndRecycle()
@@ -154,6 +173,7 @@ internal class FramePrebuffer(
         firstFramePresented.set(false)
         this.onFirstFrame = onFirstFrame
         flushRequested = false
+        parkedFrameWanted = showWhileParked && presentPreview
     }
 
     /**
@@ -209,28 +229,16 @@ internal class FramePrebuffer(
         try {
             while (alive()) {
                 if (parked()) {
+                    if (parkedFrameWanted && !flushRequested && presentPreviewFrame()) continue
+                    // The time spent parked doesn't count towards the start deadline below.
+                    if (!primed && firstSubmitNanos != 0L) firstSubmitNanos = System.nanoTime()
                     Thread.sleep(PARK_POLL_MS); continue
                 }
                 if (!primed) {
                     // Show the very first decoded frame immediately instead of sitting on a black /
                     // stale picture for the whole prefill: the viewer gets instant visual feedback on
                     // start and seek, while the clock (and audio) still wait for the full cushion.
-                    if (presentPreview && !previewPresented && !flushRequested) {
-                        val tf = queue.poll()
-                        if (tf != null) {
-                            // A frame that slipped in between requestFlush's drain and the generation
-                            // bump belongs to the pre-seek timeline: showing it as "the" preview would
-                            // flash the old position at the viewer right after a seek.
-                            if (tf.generation != generation.get()) {
-                                surface.recycleFrameBuffer(tf.buf)
-                                continue
-                            }
-                            previewPresented = true
-                            onPresent?.invoke(tf.buf)
-                            surface.present(tf.buf)
-                            continue
-                        }
-                    }
+                    if (presentPreview && !previewPresented && !flushRequested && presentPreviewFrame()) continue
                     val since = firstSubmitNanos
                     val gate = seekStartGate
                     if (gate != null) {
@@ -319,6 +327,31 @@ internal class FramePrebuffer(
         drainAndRecycle()
     }
 
+    /**
+     * Shows the oldest queued frame at once, ahead of the clock.
+     *
+     * @return `false` when nothing is queued yet.
+     */
+    private fun presentPreviewFrame(): Boolean {
+        if (queue.isEmpty()) return false
+        // Cleared before the frame leaves the queue, so a parked reader never decodes a second one.
+        val wantedWhileParked = parkedFrameWanted
+        parkedFrameWanted = false
+        val tf = queue.poll() ?: return false
+        // A frame that slipped in between requestFlush's drain and the generation
+        // bump belongs to the pre-seek timeline: showing it as "the" preview would
+        // flash the old position at the viewer right after a seek.
+        if (tf.generation != generation.get()) {
+            surface.recycleFrameBuffer(tf.buf)
+            parkedFrameWanted = wantedWhileParked
+            return true
+        }
+        previewPresented = true
+        onPresent?.invoke(tf.buf)
+        surface.present(tf.buf)
+        return true
+    }
+
     private fun recordFrame(lateNs: Long, presentedIt: Boolean) {
         if (presentedIt) {
             statPresented++
@@ -399,7 +432,7 @@ internal class FramePrebuffer(
             // Let the surface pool retain every in-flight buffer (queue + ready + spare) so steady-state
             // playout reuses buffers instead of churning large direct allocations (which would GC-stutter).
             surface.setMaxReusableBuffers(capacity + 2 + FrameSurface.MAX_DISPLAY_QUEUE)
-            surface.enableDisplaySync(getAudioClock, frameNs)
+            surface.enableDisplaySync(getAudioClock, frameNs, parkFlag)
             return FramePrebuffer(
                 surface,
                 frameNs,

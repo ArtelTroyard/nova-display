@@ -11,6 +11,7 @@ import com.dreamdisplays.api.media.stream.MediaStream
 import com.dreamdisplays.api.media.stream.SubtitleTrack
 import com.dreamdisplays.media.player.events.PlayerEvents
 import com.dreamdisplays.media.player.managers.PlaybackSessionManager
+import com.dreamdisplays.media.player.managers.StallTries
 import com.dreamdisplays.media.player.managers.StatsReporter
 import com.dreamdisplays.media.player.managers.StreamWatchdog
 import com.dreamdisplays.media.player.managers.WarmTrack
@@ -73,8 +74,7 @@ class MediaPlayer(
     private var lastRequestedQuality = 0
     private var sessionStartNanos = 0L
     private var sessionStartOffsetNanos = 0L
-    private var lastStallNanos = 0L
-    private var stallReResolves = 0
+    private val stallTries = StallTries()
     private var audioRestartAttempts = 0
     private var lastAudioFailureNanos = 0L
 
@@ -197,7 +197,6 @@ class MediaPlayer(
         private const val AUDIO_RESTART_BUDGET_RESET_NS = 120_000_000_000L
         private const val HWACCEL_FAIL_WINDOW_NS = 5_000_000_000L
         private const val QUALITY_STATUS_MAX_NS = 30_000_000_000L
-        private const val REPEATED_STALL_WINDOW_NS = 90_000_000_000L
         private val STALL_RERESOLVE_BACKOFF_MS = longArrayOf(0L, 2_000L, 5_000L, 15_000L, 30_000L)
         private const val MAX_STALL_RERESOLVES = 6
         private const val MAX_CUT_RERESOLVES = 3
@@ -823,6 +822,12 @@ class MediaPlayer(
 
     private fun handleStreamEnd(stderr: String, normalEos: Boolean): Unit = onControl {
         if (terminated.get()) return@onControl
+        if (isPausedWarm()) {
+            // Nothing is playing, so there is nothing to retry or finish; play() reopens the stream from here.
+            logger.debug("$debugLabel Stream ended while paused: ${MediaUtil.truncate(stderr)}.")
+            freezePausedWarmSession()
+            return@onControl
+        }
         if (!hwAccelDisabled && !normalEos && !clock.isRunning
             && System.nanoTime() - sessionStartNanos < HWACCEL_FAIL_WINDOW_NS
             && HwAccelBackend.looksLikeHwAccelFailure(stderr)
@@ -1019,17 +1024,20 @@ class MediaPlayer(
     private fun handleSessionStall(reason: String, forceReResolve: Boolean = false): Unit = onControl {
         if (terminated.get()) return@onControl
         val ss = streams ?: return@onControl
-        val now = System.nanoTime()
-        val repeated = lastStallNanos != 0L && now - lastStallNanos < REPEATED_STALL_WINDOW_NS
-        lastStallNanos = now
-        if (!repeated) stallReResolves = 0
+        // A lookup under way always ends in Playing, Paused or Error, so this can't ignore reports forever.
+        val repeated = stallTries.report(
+            recovering = lifecycle == PlayerState.Restarting || lifecycle == PlayerState.Preparing,
+        ) ?: run {
+            logger.debug("$debugLabel Stall ($reason) ignored: the stream is already being looked up again.")
+            return@onControl
+        }
         if (repeated || liveStream || forceReResolve) {
             val kind = when {
                 liveStream -> "Live stall"
                 repeated -> "Repeated stall"
                 else -> "Stream cut short"
             }
-            val attempt = ++stallReResolves
+            val attempt = stallTries.next()
             // A refusal is final for that URL, so once a second source is cut off too, waiting won't help.
             val limit = if (forceReResolve) MAX_CUT_RERESOLVES else MAX_STALL_RERESOLVES
             if (attempt > limit) {
@@ -1083,9 +1091,13 @@ class MediaPlayer(
     private fun doSeek(nanos: Long, fire: Boolean) {
         if (!isReady || !seekable) return
         if (lifecycle == PlayerState.Ended) lifecycle = PlayerState.Paused
-        if (isPausedWarm()) freezePausedWarmSession()
+        val ss = streams
+        // Paused: show the picture at the new position right away and stay ready to play on from it (#180).
+        val shownPaused = ss != null && isPausedWarm() &&
+                sessionManager.seekWhileParked(ss, nanos, lastQuality, currentHwAccel())
+        if (!shownPaused && isPausedWarm()) freezePausedWarmSession()
         clock.reset(nanos)
-        val ss = streams ?: return
+        if (ss == null) return
         if (sessionManager.isPlaying && !sessionManager.isParked()) {
             if (!sessionManager.beginSeek(ss, nanos, lastQuality, currentHwAccel())) {
                 logger.warn("$debugLabel Seek to ${nanos / 1_000_000} ms fell back to a full stream restart.")

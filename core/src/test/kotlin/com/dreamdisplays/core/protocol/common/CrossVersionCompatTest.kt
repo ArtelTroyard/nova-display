@@ -3,6 +3,9 @@
 package com.dreamdisplays.core.protocol.common
 
 import com.dreamdisplays.core.protocol.PacketCodec
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetailRequest
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.core.protocol.common.packets.DisplayInfo
 import com.dreamdisplays.core.protocol.common.packets.QueueRemove
 import com.dreamdisplays.core.protocol.common.packets.QueueSkip
@@ -84,13 +87,39 @@ class CrossVersionCompatTest {
 
     @Test
     fun olderServerIgnoresMenuPackets() {
-        // The registry an older server has: every packet type except the three menu packets.
-        val newTypes = setOf(PacketType.QUEUE_REMOVE, PacketType.QUEUE_SKIP, PacketType.SYNC_UNLINK)
+        // The registry an older server has: every packet type except the menu's and the Admin detail view's.
+        val newTypes = setOf(
+            PacketType.QUEUE_REMOVE, PacketType.QUEUE_SKIP, PacketType.SYNC_UNLINK,
+            PacketType.ADMIN_DISPLAY_DETAIL_REQUEST, PacketType.ADMIN_DISPLAY_DETAIL,
+        )
         val oldCodec = PacketCodec(PacketType.entries.filter { it !in newTypes }.toTypedArray(), proto)
 
-        for (packet in listOf(QueueRemove(id, 1), QueueSkip(id), SyncUnlink(id))) {
+        for (packet in listOf(QueueRemove(id, 1), QueueSkip(id), SyncUnlink(id), AdminDisplayDetailRequest(id))) {
             val envelope = proto.decodeFromByteArray(Envelope.serializer(), PacketRegistry.encode(packet))
             assertNull(oldCodec.kindOf(envelope.type), "${packet::class.simpleName} should be unknown to an older server")
         }
+    }
+
+    /** [AdminDisplayList] as 1.0.1 declared it, before the detail view. */
+    @Serializable
+    data class LegacyAdminDisplayList(@ProtoNumber(1) val displays: List<AdminDisplaySummary> = [])
+
+    @Test
+    fun adminListingWorksBothWaysAcrossTheDetailView() {
+        val rows = listOf(AdminDisplaySummary(id = id, ownerId = owner, name = "Lobby"))
+
+        val onOldClient = proto.decodeFromByteArray(
+            LegacyAdminDisplayList.serializer(),
+            proto.encodeToByteArray(AdminDisplayList.serializer(), AdminDisplayList(rows, hasDetails = true)),
+        )
+        assertEquals(rows, onOldClient.displays)
+
+        // From an older server the client must read "no details here" and not wait for a reply.
+        val fromOldServer = proto.decodeFromByteArray(
+            AdminDisplayList.serializer(),
+            proto.encodeToByteArray(LegacyAdminDisplayList.serializer(), LegacyAdminDisplayList(rows)),
+        )
+        assertEquals(rows, fromOldServer.displays)
+        assertEquals(false, fromOldServer.hasDetails)
     }
 }

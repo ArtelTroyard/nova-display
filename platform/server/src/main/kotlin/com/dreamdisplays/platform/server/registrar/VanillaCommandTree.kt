@@ -51,6 +51,8 @@ object VanillaCommandTree {
             nameBranch()
             loopBranch()
             powerBranch()
+            pauseBranch("play", "suggestPlay", paused = false)
+            pauseBranch("pause", "suggestPause", paused = true)
             audioRangeBranch()
             linkBranch()
             unlinkBranch()
@@ -168,6 +170,15 @@ object VanillaCommandTree {
         }
     }
 
+    private fun LiteralArgumentBuilder<CommandSourceStack>.pauseBranch(name: String, tooltip: String, paused: Boolean) {
+        literal(name, tip(tooltip)) {
+            requires { permitted(it, { p -> p.video }, VanillaPermissions.Fallback.EVERYONE) }
+            target {
+                executes { ctx -> VanillaPauseCommand.execute(ctx, target(ctx), paused) }
+            }
+        }
+    }
+
     private fun LiteralArgumentBuilder<CommandSourceStack>.powerBranch() {
         literal("power", tip("suggestPower")) {
             requires { permitted(it, { p -> p.lock }, VanillaPermissions.Fallback.EVERYONE) }
@@ -209,7 +220,9 @@ object VanillaCommandTree {
             requires { permitted(it, { p -> p.lock }, VanillaPermissions.Fallback.EVERYONE) }
             target {
                 argument("other", BareTokenArgumentType) {
-                    suggests(suggesting(tips) { ctx, _, typed -> DisplaySuggestions.targets(typed, remote(ctx.source)) })
+                    suggests(suggesting(tips) { ctx, _, typed ->
+                        DisplaySuggestions.linkPartners(typed, remote(ctx.source), (ctx.source.entity as? ServerPlayer)?.uuid)
+                    })
                     executesCommand { ctx ->
                         VanillaLinkCommand.executeLink(ctx, target(ctx), StringArgumentType.getString(ctx, "other"))
                     }

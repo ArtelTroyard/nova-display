@@ -204,3 +204,36 @@ permissions:
     default: false
     children:
       novadisplay.schedule.others: true
+  # A LuckPerms wildcard grant isn't one of the nodes above, so it needs its own entry (#185).
+  dreamdisplays.*:
+    default: false
+    children:
+      novadisplay.create: true
+      novadisplay.video: true
+      novadisplay.info: true
+      novadisplay.help: true
+      novadisplay.local: true
+      novadisplay.synced: true
+      novadisplay.broadcast: true
+      novadisplay.watchparty: true
+      novadisplay.custom: true
+      novadisplay.lock: true
+      novadisplay.delete: true
+      novadisplay.lock.bypass.worldguard: true
+      novadisplay.delete.others: true
+      novadisplay.list: true
+      novadisplay.stats: true
+      novadisplay.premium: true
+      novadisplay.reload: true
+      novadisplay.updates: true
+      novadisplay.toggle.others: true
+      novadisplay.create.bypass: true
+      novadisplay.fullscreen.start: true
+      novadisplay.fullscreen.stop: true
+      novadisplay.fullscreen.list: true
+      novadisplay.fullscreen.network: true
+      novadisplay.remote: true
+      novadisplay.name: true
+      novadisplay.name.others: true
+      novadisplay.schedule: true
+      novadisplay.schedule.others: true

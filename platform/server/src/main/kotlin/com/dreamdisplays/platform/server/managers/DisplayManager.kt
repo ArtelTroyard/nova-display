@@ -112,13 +112,21 @@ object DisplayManager {
      * Resolves [idOrPrefix] against every registered display: an exact ID
      * match first, then an exact case-insensitive name match.
      */
-    fun resolveByIdOrPrefix(idOrPrefix: String): DisplayData? {
+    fun resolveByIdOrPrefix(idOrPrefix: String): DisplayData? = resolveIn(displays.values, idOrPrefix)
+
+    /**
+     * [resolveByIdOrPrefix] among [ownerId]'s displays only.
+     */
+    fun resolveOwned(idOrPrefix: String, ownerId: UUID): DisplayData? =
+        resolveIn(displays.values.filter { it.ownerId == ownerId }, idOrPrefix)
+
+    private fun resolveIn(candidates: Collection<DisplayData>, idOrPrefix: String): DisplayData? {
         runCatching { UUID.fromString(idOrPrefix) }.getOrNull()?.let { exact ->
-            getDisplayData(exact)?.let { return it }
+            candidates.firstOrNull { it.id == exact }?.let { return it }
         }
-        displays.values.firstOrNull { it.name.equals(idOrPrefix, ignoreCase = true) }?.let { return it }
+        candidates.firstOrNull { it.name.equals(idOrPrefix, ignoreCase = true) }?.let { return it }
         if (idOrPrefix.length < 4) return null
-        val matches = displays.values.filter { it.id.toString().startsWith(idOrPrefix, ignoreCase = true) }
+        val matches = candidates.filter { it.id.toString().startsWith(idOrPrefix, ignoreCase = true) }
         return matches.singleOrNull()
     }
 
