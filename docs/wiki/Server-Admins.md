@@ -62,7 +62,7 @@ anyone who has it can post in that channel. To turn reporting off, set `webhook_
 The config lives at `config/novadisplay/config.toml` (Fabric / NeoForge / Forge) or
 `plugins/NovaDisplay/config.toml` (Paper / Folia). Run `/display reload` after editing it.
 
-Nova Display adds two settings under `[display]`. A newly generated config.toml already lists them;
+Nova Display adds three settings under `[display]`. A newly generated config.toml already lists them;
 a config created by an older build won't, so add them yourself:
 
 ```toml
@@ -73,9 +73,17 @@ max_links_per_player = 2
 
 # Max videos a display's queue can hold. Adding past this is refused, nothing is dropped
 max_queue_size = 25
+
+# Whether update messages and download links include beta and alpha builds
+# false: only full releases. true: the newest build of any kind
+beta_updates = false
 ```
 
 Left out, they default to the values above.
+
+`beta_updates` needs 1.0.2-beta.2 or newer. Turn it on if your server runs a beta or alpha build. The download links in chat then open
+the list of all releases, with the newest at the top, instead of the newest full release. The links
+follow `/display reload` at once; update messages follow at the next hourly check or after a restart.
 
 There is no setting for how far apart linked displays may be. They must touch or have one block
 between them, in the same world, and that applies to staff too.

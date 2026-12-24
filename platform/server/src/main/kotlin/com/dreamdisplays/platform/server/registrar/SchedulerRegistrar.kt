@@ -51,7 +51,8 @@ object SchedulerRegistrar {
             ) {
                 Updater.checkForUpdates(
                     settings.repoOwner,
-                    settings.repoName
+                    settings.repoName,
+                    PaperServer.config.settings.betaUpdates,
                 )
             }
         }

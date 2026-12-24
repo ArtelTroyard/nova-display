@@ -52,6 +52,14 @@
   "displayQueueLoopOn": "&7N |&f הלולאה פועלת, ולכן התור לא יתקדם עד שתכבה אותה",
   "displayQueueHeader": "&7N |&f --- התור של התצוגה הזו ---",
   "displayQueueEntry": "&7N |&f %s. %s",
+  "playlistActive": "&7N |&f יש פלייליסט בתור של התצוגה הזו. נקה את התור כדי לנגן משהו אחר: /display queue this clear",
+  "playlistAdded": "&7N |&f נוספו מהפלייליסט %s סרטונים! בתור יש עכשיו %s סרטונים",
+  "playlistCut": "&7N |&f נלקחו רק %s הסרטונים הראשונים, ושאר הפלייליסט הושמט",
+  "playlistFailed": "&7N |&f לא ניתן היה לקרוא את הפלייליסט מ-YouTube. נסה שוב בעוד רגע",
+  "playlistLoading": "&7N |&f קורא את הפלייליסט...",
+  "playlistQueueNotEmpty": "&7N |&f התור של התצוגה הזו אינו ריק. נקה אותו כדי לנגן פלייליסט עכשיו, או הוסף את הפלייליסט לתור",
+  "playlistStarted": "&7N |&f הפלייליסט מתנגן! סרטונים שממתינים בתור: %s",
+  "playlistUnavailable": "&7N |&f אין בפלייליסט הזה סרטונים לניגון, או שהוא אינו ציבורי",
   "invalidName": "&7N |&f שם לא תקין! השתמש עד 32 אותיות, ספרות, - או _, ללא רווחים",
   "nameTaken": "&7N |&f השם הזה כבר בשימוש על ידי תצוגה אחרת!",
   "scheduleSet": "&7N |&f השעה אצלך עכשיו {0}. התצוגה {1} {2} בשעה {3} ({4})",
@@ -92,7 +100,7 @@
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",
@@ -132,11 +140,11 @@
       },
       {
         "text": "Nova Display",
-        "color": "#5555FF",
+        "color": "#FF5555",
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",
@@ -162,11 +170,11 @@
       },
       {
         "text": "הורד את Nova Display",
-        "color": "#5555FF",
+        "color": "#FF5555",
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",

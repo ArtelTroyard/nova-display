@@ -5,11 +5,20 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class UpdaterTest {
+    private val body =
+        """[{"tag_name": "1.0.2-beta.1", "prerelease": true}, {"tag_name": "1.0.1", "prerelease": false}, {"tag_name": "1.0.0"}]"""
+
+    private fun newest(includeBetas: Boolean) = Updater.parseReleases(body, includeBetas)
+        .mapNotNull { Updater.parseVersion(it.tagName, includeBetas) }.maxOrNull()?.toString()
+
     @Test
     fun `pre-releases are not announced as updates`() {
-        val releases = Updater.parseReleases(
-            """[{"tag_name": "1.0.2", "prerelease": true}, {"tag_name": "1.0.1", "prerelease": false}, {"tag_name": "1.0.0"}]"""
-        )
-        assertEquals(listOf("1.0.1", "1.0.0"), releases.map { it.tagName })
+        assertEquals(listOf("1.0.1", "1.0.0"), Updater.parseReleases(body, includeBetas = false).map { it.tagName })
+        assertEquals("1.0.1", newest(includeBetas = false))
+    }
+
+    @Test
+    fun `a server can include betas in its update messages`() {
+        assertEquals("1.0.2-beta.1", newest(includeBetas = true))
     }
 }

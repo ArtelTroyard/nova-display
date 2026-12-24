@@ -52,6 +52,14 @@
   "displayQueueLoopOn": "&7N |&f Повтор увімкнено, тому черга не піде далі, доки ви його не вимкнете",
   "displayQueueHeader": "&7N |&f --- Черга цього дисплея ---",
   "displayQueueEntry": "&7N |&f %s. %s",
+  "playlistActive": "&7N |&f У черзі цього дисплея є плейлист. Щоб увімкнути щось інше, очистіть чергу: /display queue this clear",
+  "playlistAdded": "&7N |&f Додано відео з плейлиста: %s! Усього в черзі: %s",
+  "playlistCut": "&7N |&f Узято лише перші відео (%s), решту плейлиста пропущено",
+  "playlistFailed": "&7N |&f Не вдалося прочитати плейлист з YouTube. Спробуйте ще раз трохи згодом",
+  "playlistLoading": "&7N |&f Читання плейлиста...",
+  "playlistQueueNotEmpty": "&7N |&f Черга цього дисплея не порожня. Очистіть її, щоб увімкнути плейлист зараз, або додайте плейлист до черги",
+  "playlistStarted": "&7N |&f Плейлист увімкнено! Відео в черзі: %s",
+  "playlistUnavailable": "&7N |&f У цьому плейлисті немає відео для відтворення, або він не публічний",
   "invalidName": "&7N |&f Неправильне ім'я! Використовуйте до 32 літер, цифр, - або _, без пробілів",
   "nameTaken": "&7N |&f Це ім'я вже використовується іншим дисплеєм!",
   "scheduleSet": "&7N |&f Зараз у вас {0}. Дисплей {1} {2} о {3} ({4})",
@@ -92,7 +100,7 @@
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",
@@ -132,11 +140,11 @@
       },
       {
         "text": "Nova Display",
-        "color": "#5555FF",
+        "color": "#FF5555",
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",
@@ -162,11 +170,11 @@
       },
       {
         "text": "завантажте Nova Display",
-        "color": "#5555FF",
+        "color": "#FF5555",
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",

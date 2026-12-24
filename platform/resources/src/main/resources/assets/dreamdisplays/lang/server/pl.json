@@ -52,6 +52,14 @@
   "displayQueueLoopOn": "&7N |&f Pętla jest włączona, więc kolejka ruszy dopiero po jej wyłączeniu",
   "displayQueueHeader": "&7N |&f --- Kolejka tego wyświetlacza ---",
   "displayQueueEntry": "&7N |&f %s. %s",
+  "playlistActive": "&7N |&f W kolejce tego wyświetlacza jest playlista. Wyczyść kolejkę, aby odtworzyć coś innego: /display queue this clear",
+  "playlistAdded": "&7N |&f Dodano filmy z playlisty: %s! Filmów w kolejce: %s",
+  "playlistCut": "&7N |&f Użyto tylko pierwszych filmów (%s), reszta playlisty została pominięta",
+  "playlistFailed": "&7N |&f Nie udało się odczytać playlisty z YouTube. Spróbuj ponownie za chwilę",
+  "playlistLoading": "&7N |&f Wczytywanie playlisty...",
+  "playlistQueueNotEmpty": "&7N |&f Kolejka tego wyświetlacza nie jest pusta. Wyczyść ją, aby odtworzyć playlistę teraz, albo dodaj playlistę do kolejki",
+  "playlistStarted": "&7N |&f Playlista włączona! Filmy czekające w kolejce: %s",
+  "playlistUnavailable": "&7N |&f Ta playlista nie ma filmów do odtworzenia albo nie jest publiczna",
   "invalidName": "&7N |&f Nieprawidłowa nazwa! Użyj do 32 liter, cyfr, - lub _, bez spacji",
   "nameTaken": "&7N |&f Ta nazwa jest już używana przez inny wyświetlacz!",
   "scheduleSet": "&7N |&f Masz teraz {0}. Wyświetlacz {1} {2} o {3} ({4})",
@@ -92,7 +100,7 @@
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",
@@ -132,11 +140,11 @@
       },
       {
         "text": "Nova Display",
-        "color": "#5555FF",
+        "color": "#FF5555",
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",
@@ -162,11 +170,11 @@
       },
       {
         "text": "Pobierz Nova Display",
-        "color": "#5555FF",
+        "color": "#FF5555",
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",

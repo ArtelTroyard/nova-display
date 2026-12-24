@@ -97,11 +97,15 @@ object VanillaBootstrap {
 
         if (settings.updatesEnabled) {
             ServerCoroutines.io.launch {
+                val check = {
+                    val includeBetas = VanillaServerState.config.settings.betaUpdates
+                    runCatching { Updater.checkForUpdates(settings.repoOwner, settings.repoName, includeBetas) }
+                }
                 delay(1000L.milliseconds)
-                runCatching { Updater.checkForUpdates(settings.repoOwner, settings.repoName) }
+                check()
                 while (!server.isStopped) {
                     delay((60L * 60L * 1000L).milliseconds)
-                    runCatching { Updater.checkForUpdates(settings.repoOwner, settings.repoName) }
+                    check()
                 }
             }
         }

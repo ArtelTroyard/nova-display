@@ -52,6 +52,14 @@
   "displayQueueLoopOn": "&7N |&f Smyčka je zapnutá, takže se fronta začne přehrávat, až ji vypnete",
   "displayQueueHeader": "&7N |&f --- Fronta tohoto displeje ---",
   "displayQueueEntry": "&7N |&f %s. %s",
+  "playlistActive": "&7N |&f Ve frontě tohoto displeje je playlist. Pokud chcete přehrát něco jiného, vymažte frontu: /display queue this clear",
+  "playlistAdded": "&7N |&f Přidáno videí z playlistu: %s! Videí ve frontě: %s",
+  "playlistCut": "&7N |&f Použita byla jen první videa (%s), zbytek playlistu byl vynechán",
+  "playlistFailed": "&7N |&f Playlist se nepodařilo načíst z YouTube. Zkuste to za chvíli znovu",
+  "playlistLoading": "&7N |&f Načítání playlistu...",
+  "playlistQueueNotEmpty": "&7N |&f Fronta tohoto displeje není prázdná. Vymažte ji, chcete-li playlist přehrát hned, nebo playlist přidejte do fronty",
+  "playlistStarted": "&7N |&f Playlist se přehrává! Videa čekající ve frontě: %s",
+  "playlistUnavailable": "&7N |&f Tento playlist neobsahuje žádná přehratelná videa nebo není veřejný",
   "invalidName": "&7N |&f Neplatný název! Použijte až 32 písmen, číslic, - nebo _, bez mezer",
   "nameTaken": "&7N |&f Tento název už používá jiný displej!",
   "scheduleSet": "&7N |&f Nyní máte {0}. Displej {1} {2} v {3} ({4})",
@@ -92,7 +100,7 @@
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",
@@ -132,11 +140,11 @@
       },
       {
         "text": "Nova Display",
-        "color": "#5555FF",
+        "color": "#FF5555",
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",
@@ -162,11 +170,11 @@
       },
       {
         "text": "Stáhněte si Nova Display",
-        "color": "#5555FF",
+        "color": "#FF5555",
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",

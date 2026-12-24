@@ -20,6 +20,7 @@ import com.dreamdisplays.core.protocol.common.packets.FullscreenState
 import com.dreamdisplays.core.protocol.common.packets.PipPin
 import com.dreamdisplays.core.protocol.common.packets.PlaybackCommand
 import com.dreamdisplays.core.protocol.common.packets.QueueAdd
+import com.dreamdisplays.core.protocol.common.packets.QueueClear
 import com.dreamdisplays.core.protocol.common.packets.QueueRemove
 import com.dreamdisplays.core.protocol.common.packets.QueueSkip
 import com.dreamdisplays.core.protocol.common.packets.RadiusPreview
@@ -89,4 +90,5 @@ enum class PacketType(
     ADMIN_DISPLAY_DETAIL_REQUEST(35, AdminDisplayDetailRequest::class, PacketDirection.CLIENT_TO_SERVER, AdminDisplayDetailRequest.serializer()),
     ADMIN_DISPLAY_DETAIL(36, AdminDisplayDetail::class, PacketDirection.SERVER_TO_CLIENT, AdminDisplayDetail.serializer()),
     ADMIN_SET_LOCKOUT(37, AdminSetLockout::class, PacketDirection.CLIENT_TO_SERVER, AdminSetLockout.serializer()),
+    QUEUE_CLEAR(38, QueueClear::class, PacketDirection.CLIENT_TO_SERVER, QueueClear.serializer()),
 }

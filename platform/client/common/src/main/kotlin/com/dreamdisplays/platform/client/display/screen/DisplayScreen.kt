@@ -330,6 +330,9 @@ class DisplayScreen(
     val suggestionsController = SuggestionsController()
     val defaultAccess: DisplayAccess get() = if (inRegion) DisplayAccess.REGION else DisplayAccess.DEFAULT
     val supportsRegionAccess: Boolean get() = Packets.current.serverSnapshot.hasFeature(ServerFeature.REGION_ACCESS)
+
+    /** Whether the server accepts the Queue tab's Clear button; older servers would ignore it. */
+    val supportsQueueClear: Boolean get() = Packets.current.serverSnapshot.hasFeature(ServerFeature.QUEUE_CLEAR)
     val errored: Boolean get() = mediaError != null
     // Staff access excludes the owner entirely -- same suppression as the server's
     // PlaybackContexts.of, so the UI's own "can I edit this" mirror matches the enforced one.

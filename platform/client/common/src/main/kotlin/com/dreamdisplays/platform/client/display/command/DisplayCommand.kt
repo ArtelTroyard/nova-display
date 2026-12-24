@@ -14,6 +14,7 @@ enum class DisplayCommand {
     QUEUE_ADD,
     QUEUE_REMOVE,
     QUEUE_SKIP,
+    QUEUE_CLEAR,
     UNLINK,
     DELETE,
     REPORT,

@@ -9,6 +9,7 @@ import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.core.display.DisplayExecutor
 import com.dreamdisplays.core.protocol.common.packets.DisplayDelete
 import com.dreamdisplays.core.protocol.common.packets.QueueAdd
+import com.dreamdisplays.core.protocol.common.packets.QueueClear
 import com.dreamdisplays.core.protocol.common.packets.QueueRemove
 import com.dreamdisplays.core.protocol.common.packets.QueueSkip
 import com.dreamdisplays.core.protocol.common.packets.ReportDisplay
@@ -86,6 +87,10 @@ class ScreenCommands : DisplayExecutor {
 
     override fun queueSkip(id: DisplayId): DisplayInfo? = update(QUEUE_SKIP, id) { screen ->
         if (screen.menuControls) DreamDisplaysInit.sendPacket(QueueSkip(id.uuid))
+    }
+
+    override fun queueClear(id: DisplayId): DisplayInfo? = update(QUEUE_CLEAR, id) { screen ->
+        if (screen.supportsQueueClear) DreamDisplaysInit.sendPacket(QueueClear(id.uuid))
     }
 
     override fun unlink(id: DisplayId): DisplayInfo? = update(UNLINK, id) { screen ->

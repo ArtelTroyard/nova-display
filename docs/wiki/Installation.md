@@ -4,7 +4,7 @@
 
 Every release has one jar per loader and Minecraft version, named
 `novadisplay-<loader>-<minecraft>-<version>.jar`. Download them from the
-[Releases page](https://github.com/ArtelTroyard/nova-display/releases).
+[Releases page](https://github.com/ArtelTroyard/nova-display/releases/latest).
 
 | You run | Use |
 |---|---|
@@ -27,6 +27,10 @@ Java: **17** up to 1.20.1, **21** for 1.21.x, **25** for 26.x.
 > [!IMPORTANT]
 > Players need the mod on their **client** to see and hear displays. The server side decides who
 > can do what; the client does the video playback.
+
+> [!WARNING]
+> We can't test every shader pack. If you see flashing with one, turn it off right away and see
+> [Troubleshooting](Troubleshooting#shader-packs-flashing-or-wrong-colors).
 
 ### Optional mods
 - **Mod Menu** + **Cloth Config** (Fabric): adds a settings screen for the client-side options.

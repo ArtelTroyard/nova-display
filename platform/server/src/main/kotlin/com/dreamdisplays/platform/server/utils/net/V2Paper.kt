@@ -107,6 +107,7 @@ object PaperV2Networking : PluginMessageListener {
             is QueueAdd -> DisplayActions.queueAdd(player, packet.id, packet.url, packet.lang)
             is QueueRemove -> DisplayActions.queueRemove(player, packet.id, packet.index)
             is QueueSkip -> DisplayActions.queueSkip(player, packet.id)
+            is QueueClear -> DisplayActions.queueClear(player, packet.id)
             is SyncUnlink -> DisplayActions.unlink(player, packet.id)
             is SetMode -> DisplayActions.setMode(
                 player,

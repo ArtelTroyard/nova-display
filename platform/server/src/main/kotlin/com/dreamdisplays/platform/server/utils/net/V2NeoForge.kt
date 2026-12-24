@@ -103,6 +103,7 @@ object NeoForgeV2Networking {
             is QueueAdd -> VanillaDisplayActions.queueAdd(player, server, packet.id, packet.url, packet.lang)
             is QueueRemove -> VanillaDisplayActions.queueRemove(player, server, packet.id, packet.index)
             is QueueSkip -> VanillaDisplayActions.queueSkip(player, packet.id)
+            is QueueClear -> VanillaDisplayActions.queueClear(player, server, packet.id)
             is SyncUnlink -> VanillaDisplayActions.unlink(player, server, packet.id)
             is SetMode -> VanillaDisplayActions.setMode(
                 player,

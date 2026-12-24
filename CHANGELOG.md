@@ -5,8 +5,9 @@ world and server folders first, and report anything that breaks on the
 [issue tracker](https://github.com/ArtelTroyard/nova-display/issues). For normal play, use 1.0.1.
 
 Update the server and every client, then restart the server (`/reload` isn't enough). There are no
-server config or database changes. Each player's own `config.yml` gets one new setting, `audio-enhanced`,
-on by default.
+database changes. The server's `config.toml` has one new setting, `beta_updates` under `[display]`. It is
+off when missing, so an existing file needs no change. Each player's own `config.yml` gets one new
+setting, `audio-enhanced`, on by default.
 
 ## Client
 
@@ -22,11 +23,21 @@ on by default.
   broadcast locked it, even when there was none
 - Displays load on 1.18.2 when a launcher joins the server directly (the `--server` option). Joining
   from the server list already worked
+- Paste a YouTube playlist link into the search box to play it, or to queue it with the **+**
+  ([#52](https://github.com/ArtelTroyard/nova-display/issues/52)). The server must run this version too
+- The Queue tab has a **Clear queue** button next to Skip
 - The Admin screen has a **Lockout** switch at the top right, if the server runs this version too
   ([#138](https://github.com/ArtelTroyard/nova-display/issues/138))
 
 ## Server
 
+- Public YouTube playlists: `/display video this <playlist link>` plays one, and
+  `/display queue this add <playlist link>` adds one to the end of the queue. A playlist adds its first 20
+  videos, or fewer if `max_queue_size` leaves less room. Live streams are left out, because they never end
+- While playlist videos wait in a queue, nobody can switch the display to another video. Clear the queue
+  first. You can still skip, remove videos and add more to the end
+- A link to one video that was opened from a playlist (`watch?v=...&list=...`) still means that one video
+- Going back to an older version empties queues that hold playlist videos
 - New server-wide lockout: while it is on, only staff can place, change or delete displays. Videos and
   queues keep running, and players can still play, pause and seek
   ([#12](https://github.com/ArtelTroyard/nova-display/issues/12))
@@ -38,6 +49,12 @@ on by default.
 - `/display admin` opens even when the server has no displays, so staff can reach the switch
 - The message that the Admin list was cut short shows its two numbers again
 - `/display play` and `/display pause` work without a target: they use the display you look at
+- The download links in chat open the newest full release instead of the list of all releases, where a
+  beta can be at the top. They are red now, like the update messages. Messages you edited keep their
+  color. The update arrow in the menu opens the newest full release too
+- New setting `beta_updates` under `[display]` in `config.toml`, off by default. Turn it on if your
+  server runs a beta or alpha build: update messages and download links then include those builds.
+  Links follow `/display reload`; update messages follow within an hour or after a restart
 - A scheduled pause on two linked displays pauses both. In 1.0.2-beta.1, one of them could start
   playing again right away
 

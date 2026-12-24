@@ -52,6 +52,14 @@
   "displayQueueLoopOn": "&7N |&f Паўтор уключаны, таму чарга не пойдзе далей, пакуль вы яго не выключыце",
   "displayQueueHeader": "&7N |&f --- Чарга гэтага дысплэя ---",
   "displayQueueEntry": "&7N |&f %s. %s",
+  "playlistActive": "&7N |&f У чарзе гэтага дысплэя ёсць плэйліст. Каб уключыць нешта іншае, ачысціце чаргу: /display queue this clear",
+  "playlistAdded": "&7N |&f Дададзена відэа з плэйліста: %s! Усяго ў чарзе: %s",
+  "playlistCut": "&7N |&f Узяты толькі першыя відэа (%s), астатняя частка плэйліста прапушчана",
+  "playlistFailed": "&7N |&f Не атрымалася прачытаць плэйліст з YouTube. Паспрабуйце яшчэ раз крыху пазней",
+  "playlistLoading": "&7N |&f Чытанне плэйліста...",
+  "playlistQueueNotEmpty": "&7N |&f Чарга гэтага дысплэя не пустая. Ачысціце яе, каб уключыць плэйліст зараз, або дадайце плэйліст у чаргу",
+  "playlistStarted": "&7N |&f Плэйліст уключаны! Відэа ў чарзе: %s",
+  "playlistUnavailable": "&7N |&f У гэтым плэйлісце няма відэа для прайгравання, або ён не публічны",
   "invalidName": "&7N |&f Няправільнае імя! Выкарыстоўвайце да 32 літар, лічбаў, - або _, без прабелаў",
   "nameTaken": "&7N |&f Гэтае імя ўжо выкарыстоўваецца іншым дысплэем!",
   "scheduleSet": "&7N |&f Зараз у вас {0}. Дысплэй {1} {2} а {3} ({4})",
@@ -92,7 +100,7 @@
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",
@@ -132,11 +140,11 @@
       },
       {
         "text": "Nova Display",
-        "color": "#5555FF",
+        "color": "#FF5555",
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",
@@ -162,11 +170,11 @@
       },
       {
         "text": "Спампуйце Nova Display",
-        "color": "#5555FF",
+        "color": "#FF5555",
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",
