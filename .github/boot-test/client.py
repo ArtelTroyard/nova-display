@@ -98,18 +98,6 @@ else:
 for old in glob.glob(f"{ROOT}/mods/novadisplay-*.jar"):
     os.remove(old)
 shutil.copy(jar, f"{ROOT}/mods/")
-if "LIVEJAR" in os.environ.get("STEPS", ""):  # TEMPORARY
-    os.remove(f"{ROOT}/mods/{os.path.basename(jar)}")
-    here = os.path.dirname(os.path.abspath(__file__))
-    get("https://github.com/ArtelTroyard/nova-display/releases/download/1.0.1/novadisplay-fabric-26.3-1.0.1.jar", f"{ROOT}/released.jar")
-    with zipfile.ZipFile(f"{ROOT}/released.jar") as a, zipfile.ZipFile(f"{ROOT}/mods/novadisplay-fabric-26.3-1.0.1+shaderfix.1.jar", "w") as b:
-        for i in a.infolist():
-            d = a.read(i)
-            if i.filename.endswith("render/texture/YuvConversionPass.class"):
-                d = open(f"{here}/live.class", "rb").read()
-            elif i.filename in ("fabric.mod.json", "assets/dreamdisplays/version.txt"):
-                d = d.replace(b"1.0.1", b"1.0.1+shaderfix.1", 1)
-            b.writestr(i, d)
 
 
 def modrinth(project, folder, version="", **filters):
