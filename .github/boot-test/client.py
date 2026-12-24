@@ -12,8 +12,8 @@
 # STEPS (environment, optional) drives the client after the video shows, to look at the menus: steps
 # separated by ";", see run_steps below. Every "shot <name>" is saved to shots/<name>.jpg.
 #
-# NOVA_AUDIO=true (environment, optional) places the blocks of two speakers beside the display, for the
-# "sound" step (see nova-audio.py).
+# NOVA_AUDIO=true (environment, optional) keeps the display alone between its two speakers, for the "sound"
+# step (see nova-audio.py).
 #
 # DIRECT_JOIN=true (environment, optional) makes versions before 1.20 join with the launcher's --server
 # option instead of clicking through the server list.
@@ -272,8 +272,6 @@ def display_brightness():
 NOVA_AUDIO = os.environ.get("NOVA_AUDIO") == "true"
 RIGHT_EDGE = 5 if os.environ.get("STEPS") and not NOVA_AUDIO else 2
 BLOCKS = ("forceload add 0 5", f"fill 0 -60 5 {RIGHT_EDGE} -59 5 minecraft:black_concrete")
-if NOVA_AUDIO:
-    BLOCKS = ("forceload add -5 5 7 5", BLOCKS[1], "fill 7 -60 5 7 -59 5 minecraft:black_wool", "fill -5 -60 5 -5 -59 5 minecraft:black_wool")
 for block_line in BLOCKS:
     console(block_line)
     time.sleep(3)

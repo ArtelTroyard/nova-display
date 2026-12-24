@@ -1,5 +1,5 @@
 # nova-audio.py <server dir>: gives the display that db.py plant-nova made a left and a right Nova Audio
-# speaker, 6 blocks to each side of its middle. client.py places their blocks.
+# speaker, 6 blocks to each side of its middle. boot-test.yml places their blocks.
 import glob, hashlib, json, os, sys, uuid
 
 world = os.path.dirname(glob.glob(f"{sys.argv[1]}/**/level.dat", recursive=True)[0])
