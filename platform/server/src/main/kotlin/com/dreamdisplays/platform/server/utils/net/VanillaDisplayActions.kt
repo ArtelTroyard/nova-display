@@ -192,24 +192,31 @@ object VanillaDisplayActions {
             return
         }
 
-        displayData.url = url
-        displayData.lang = sanitizedLang
-        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+        applyVideo(player, server, displayData, url, sanitizedLang)
+    }
 
-        val receivers = DisplayManager.getReceivers(displayData, server)
-        VanillaPacketUtil.sendDisplayInfo(receivers, displayData)
-        TimelineManager.onVideoChanged(displayData)
-        ServerApiHost.current?.urlChanged(displayData)
-
-        // Sync Groups: echo the new video onto a linked sibling display, if any.
-        (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData })?.let { sibling ->
-            sibling.url = url
-            sibling.lang = sanitizedLang
-            ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(sibling) }
-            VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(sibling, server), sibling)
-            TimelineManager.onVideoChanged(sibling)
-            ServerApiHost.current?.urlChanged(sibling)
+    /**
+     * Puts [url] on [displayData], and on its linked sibling if [player] may set that one's video
+     * too. Shared by the menu and `/display video` (#179); callers check [displayData] themselves.
+     */
+    fun applyVideo(player: ServerPlayer, server: MinecraftServer, displayData: VanillaDisplayData, url: String, lang: String) {
+        changeVideo(server, displayData, url, lang)
+        mirrorToSibling(
+            player, server, displayData, "video",
+            allowed = { PlaybackPermissions.canSetVideo(context(it, player)) },
+        ) { sibling ->
+            changeVideo(server, sibling, url, lang)
+            false // changeVideo already saved and rebroadcast it
         }
+    }
+
+    private fun changeVideo(server: MinecraftServer, display: VanillaDisplayData, url: String, lang: String) {
+        display.url = url
+        display.lang = lang
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(display) }
+        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(display, server), display)
+        TimelineManager.onVideoChanged(display)
+        ServerApiHost.current?.urlChanged(display)
     }
 
     /**
@@ -332,6 +339,14 @@ object VanillaDisplayActions {
         }
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
 
+        applyLoop(player, server, displayData, loop)
+    }
+
+    /**
+     * Sets loop on [displayData], and on its linked sibling if [player] may change that one too.
+     * Shared by the menu and `/display loop` (#179); callers check [displayData] themselves.
+     */
+    fun applyLoop(player: ServerPlayer, server: MinecraftServer, displayData: VanillaDisplayData, loop: Boolean) {
         displayData.loop = loop
         ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
 
@@ -440,6 +455,15 @@ object VanillaDisplayActions {
         }
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
 
+        applyAudioRange(player, server, displayData, range)
+    }
+
+    /**
+     * Sets the audio range on [displayData], and on its linked sibling if [player] may change that
+     * one too. Shared by the menu and `/display audiorange` (#179); callers check [displayData]
+     * themselves.
+     */
+    fun applyAudioRange(player: ServerPlayer, server: MinecraftServer, displayData: VanillaDisplayData, range: Int?) {
         val clamped = AudioRange.clamp(range)
         displayData.audioRange = clamped
         ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }

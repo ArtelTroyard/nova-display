@@ -11,21 +11,16 @@ import com.dreamdisplays.platform.server.api.ServerApiHost
 import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.platform.server.datatypes.display.PaperDisplayData
 import com.dreamdisplays.platform.server.datatypes.display.VanillaDisplayData
-import com.dreamdisplays.platform.server.managers.DisplayManager
-import com.dreamdisplays.platform.server.meta.Scheduler.runAsync
-import com.dreamdisplays.core.server.meta.ServerCoroutines
 import com.dreamdisplays.platform.server.playback.PlaybackContexts
-import com.dreamdisplays.platform.server.playback.TimelineManager
 import com.dreamdisplays.platform.server.utils.MessageUtil
 import com.dreamdisplays.core.server.utils.ServerMessage
 import com.dreamdisplays.platform.server.utils.sendTo
 import com.dreamdisplays.platform.server.utils.VanillaPermissions
 import com.dreamdisplays.core.server.utils.net.CustomMediaGate
+import com.dreamdisplays.platform.server.utils.net.DisplayActions
 import com.dreamdisplays.platform.server.utils.net.VanillaDisplayActions
-import com.dreamdisplays.platform.server.utils.net.VanillaPacketUtil
 import com.mojang.brigadier.context.CommandContext
 import io.github.arnodoelinger.platformweaver.PaperOnly
-import kotlinx.coroutines.launch
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.server.level.ServerPlayer
 import org.bukkit.command.CommandSender
@@ -84,16 +79,7 @@ class VideoCommand : SubCommand {
             return
         }
 
-        data.apply {
-            url = requestedUrl
-            lang = canonicalLang
-        }
-
-        runAsync { PaperServer.getInstance().storage.saveDisplay(data) }
-        DisplayManager.broadcastUpdate(data)
-        TimelineManager.onVideoChanged(data)
-        ServerApiHost.current?.urlChanged(data)
-
+        DisplayActions.applyVideo(player, data, requestedUrl, canonicalLang)
         ServerMessage.SETTED_URL.sendTo(player)
     }
 
@@ -188,15 +174,7 @@ object VanillaVideoCommand {
             return 0
         }
 
-        data.url = requestedUrl
-        data.lang = canonicalLang
-        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(data) }
-
-        val receivers = DisplayManager.getReceivers(data, ctx.source.server)
-        VanillaPacketUtil.sendDisplayInfo(receivers, data)
-        TimelineManager.onVideoChanged(data)
-        ServerApiHost.current?.urlChanged(data)
-
+        VanillaDisplayActions.applyVideo(player, ctx.source.server, data, requestedUrl, canonicalLang)
         ServerMessage.SETTED_URL.sendTo(player)
         return 1
     }

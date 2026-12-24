@@ -111,23 +111,31 @@ object DisplayActions {
             return
         }
 
-        displayData.url = url
-        displayData.lang = sanitizedLang
+        applyVideo(player, displayData, url, sanitizedLang)
+    }
 
-        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
-        DisplayManager.broadcastUpdate(displayData)
-        TimelineManager.onVideoChanged(displayData)
-        ServerApiHost.current?.urlChanged(displayData)
-
-        // Sync Groups: echo the new video onto a linked sibling display, if any.
-        (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData })?.let { sibling ->
-            sibling.url = url
-            sibling.lang = sanitizedLang
-            runAsync { PaperServer.getInstance().storage.saveDisplay(sibling) }
-            DisplayManager.broadcastUpdate(sibling)
-            TimelineManager.onVideoChanged(sibling)
-            ServerApiHost.current?.urlChanged(sibling)
+    /**
+     * Puts [url] on [displayData], and on its linked sibling if [player] may set that one's video
+     * too. Shared by the menu and `/display video` (#179); callers check [displayData] themselves.
+     */
+    fun applyVideo(player: Player, displayData: PaperDisplayData, url: String, lang: String) {
+        changeVideo(displayData, url, lang)
+        mirrorToSibling(
+            player, displayData, "video",
+            allowed = { PlaybackPermissions.canSetVideo(context(it, player)) },
+        ) { sibling ->
+            changeVideo(sibling, url, lang)
+            false // changeVideo already saved and rebroadcast it
         }
+    }
+
+    private fun changeVideo(display: PaperDisplayData, url: String, lang: String) {
+        display.url = url
+        display.lang = lang
+        runAsync { PaperServer.getInstance().storage.saveDisplay(display) }
+        DisplayManager.broadcastUpdate(display)
+        TimelineManager.onVideoChanged(display)
+        ServerApiHost.current?.urlChanged(display)
     }
 
     /**
@@ -231,6 +239,14 @@ object DisplayActions {
         if (!PlaybackPermissions.canToggleLoop(lockContext(displayData, player))) return
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
 
+        applyLoop(player, displayData, loop)
+    }
+
+    /**
+     * Sets loop on [displayData], and on its linked sibling if [player] may change that one too.
+     * Shared by the menu and `/display loop` (#179); callers check [displayData] themselves.
+     */
+    fun applyLoop(player: Player, displayData: PaperDisplayData, loop: Boolean) {
         displayData.loop = loop
 
         runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
@@ -317,6 +333,15 @@ object DisplayActions {
         if (!PlaybackPermissions.canChangeAudioRange(lockContext(displayData, player))) return
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
 
+        applyAudioRange(player, displayData, range)
+    }
+
+    /**
+     * Sets the audio range on [displayData], and on its linked sibling if [player] may change that
+     * one too. Shared by the menu and `/display audiorange` (#179); callers check [displayData]
+     * themselves.
+     */
+    fun applyAudioRange(player: Player, displayData: PaperDisplayData, range: Int?) {
         val clamped = AudioRange.clamp(range)
         displayData.audioRange = clamped
 

@@ -5,21 +5,16 @@ import com.dreamdisplays.api.playback.model.AudioRange
 import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.platform.server.PaperServer
-import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.platform.server.datatypes.display.PaperDisplayData
 import com.dreamdisplays.platform.server.datatypes.display.VanillaDisplayData
-import com.dreamdisplays.platform.server.managers.DisplayManager
-import com.dreamdisplays.platform.server.meta.Scheduler.runAsync
-import com.dreamdisplays.core.server.meta.ServerCoroutines
 import com.dreamdisplays.core.server.utils.ServerMessage
 import com.dreamdisplays.platform.server.playback.PlaybackContexts
+import com.dreamdisplays.platform.server.utils.net.DisplayActions
 import com.dreamdisplays.platform.server.utils.net.VanillaDisplayActions
-import com.dreamdisplays.platform.server.utils.net.VanillaPacketUtil
 import com.dreamdisplays.platform.server.utils.sendTo
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.mojang.brigadier.context.CommandContext
 import io.github.arnodoelinger.platformweaver.PaperOnly
-import kotlinx.coroutines.launch
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.server.level.ServerPlayer
 import org.bukkit.command.CommandSender
@@ -61,9 +56,7 @@ class AudioRangeCommand : SubCommand {
             return
         }
 
-        data.audioRange = parsed
-        runAsync { PaperServer.getInstance().storage.saveDisplay(data) }
-        DisplayManager.broadcastUpdate(data)
+        DisplayActions.applyAudioRange(player, data, parsed)
         ServerMessage.SETTED_AUDIO_RANGE.sendTo(player)
     }
 }
@@ -115,10 +108,7 @@ object VanillaAudioRangeCommand {
             return 0
         }
 
-        data.audioRange = parsed
-        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(data) }
-        val receivers = DisplayManager.getReceivers(data, ctx.source.server)
-        VanillaPacketUtil.sendDisplayInfo(receivers, data)
+        VanillaDisplayActions.applyAudioRange(player, ctx.source.server, data, parsed)
         ServerMessage.SETTED_AUDIO_RANGE.sendTo(player)
         return 1
     }
