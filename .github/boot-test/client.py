@@ -246,6 +246,17 @@ def run_steps(steps):
         elif action == "console":  # console <server command>
             console(rest)
             time.sleep(1)
+        elif action == "players":  # how many video players run, and the game's CPU use over 10 seconds
+            def cpu_seconds():
+                with open(f"/proc/{game.pid}/stat") as f:
+                    fields = f.read().rpartition(")")[2].split()
+                return (int(fields[11]) + int(fields[12])) / os.sysconf("SC_CLK_TCK")
+
+            started, used = time.time(), cpu_seconds()
+            time.sleep(10)
+            used = (cpu_seconds() - used) / (time.time() - started)
+            dump = subprocess.run(["jcmd", str(game.pid), "Thread.print"], capture_output=True, text=True, check=False).stdout
+            print(f"video players: {dump.count(chr(34) + 'MediaPlayer-ctrl' + chr(34))}, CPU cores used: {used:.2f}")
         else:
             raise SystemExit(f"unknown step: {step}")
         if game.poll() is not None:
@@ -337,7 +348,7 @@ for expected in ("Starting Nova Display", "Protocol v2 negotiated"):
         failures.append(f"the client log never says '{expected}'")
 
 print("--- client WARN/ERROR and Nova Display lines ---")
-shown = [l for l in text.splitlines() if re.search(r"[/ ](WARN|ERROR|FATAL)\]|dreamdisplays|nova ?display|\[co\.dr\.|^\s+at com\.dream|Backend library|Using (graphics|OpenGL|Vulkan)", l, re.I)]
+shown = [l for l in text.splitlines() if re.search(r"[/ ](WARN|ERROR|FATAL)\]|dreamdisplays|nova ?display|\[co\.dr\.|shares the player|^\s+at com\.dream|Backend library|Using (graphics|OpenGL|Vulkan)", l, re.I)]
 print("\n".join(l[:400] for l in shown[:220]))
 if failures:
     print("--- Nova Display debug lines ---")

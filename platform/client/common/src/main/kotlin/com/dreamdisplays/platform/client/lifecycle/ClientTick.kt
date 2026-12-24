@@ -2,7 +2,7 @@
 
 package com.dreamdisplays.platform.client.lifecycle
 
-import com.dreamdisplays.platform.client.display.mode.isPoppedOut
+import com.dreamdisplays.platform.client.display.playback.LinkedPlayback
 import com.dreamdisplays.platform.client.compat.minecraft.input.MouseButtons
 import com.dreamdisplays.platform.client.compat.minecraft.input.MousePosition
 import com.dreamdisplays.platform.client.display.registry.DisplayLoader
@@ -123,9 +123,9 @@ object ClientTick : ClientSystem("tick", Stage.DISPLAYS) {
             } else {
                 displayScreen.renderDistance + DORMANT_HYSTERESIS_BLOCKS
             }
-            val outOfRange = threshold < displayScreen.getDistanceToScreen(playerPos) || displayScreen in overBudget
+            val outOfRange = threshold < displayScreen.getPairDistance(playerPos) || displayScreen in overBudget
             val shouldUnload = (outOfRange || !ClientState.current.displaysEnabled) &&
-                    !displayScreen.displayMode.isPoppedOut && !displayScreen.virtual
+                    !displayScreen.isPairPoppedOut && !displayScreen.virtual
 
             if (displayScreen.isDormant) {
                 if (!shouldUnload) displayScreen.wake()
@@ -150,6 +150,7 @@ object ClientTick : ClientSystem("tick", Stage.DISPLAYS) {
                     hoveredDisplayScreen = displayScreen
                     ClientState.current.isOnScreen = true
                 }
+                LinkedPlayback.tick(displayScreen)
                 displayScreen.tick(playerPos)
             }
         }

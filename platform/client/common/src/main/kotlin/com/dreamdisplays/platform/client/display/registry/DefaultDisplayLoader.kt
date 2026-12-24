@@ -5,11 +5,14 @@ import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.api.media.source.MediaSource
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.core.display.acceptedCustomData
+import com.dreamdisplays.core.playback.SharedPlayback
+import com.dreamdisplays.core.protocol.common.ZERO_UUID
 import com.dreamdisplays.core.protocol.common.packets.DisplayInfo
 import com.dreamdisplays.core.protocol.common.packets.PipPin
 import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.core.storage.DisplayStorage
 import com.dreamdisplays.platform.client.DreamDisplaysInit
+import com.dreamdisplays.platform.client.display.playback.LinkedPlayback
 import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.platform.client.runtime.ClientState
 import com.dreamdisplays.platform.client.runtime.DreamServices
@@ -58,7 +61,8 @@ class DefaultDisplayLoader : AbstractDisplayLoader() {
                     packet.width, packet.height, facing.toDisplayFacing(),
                     player.blockPosition(), packet.depth,
                 )
-                if (dist > renderDistance || !fitsBudget(dist, player.blockPosition())) {
+                val fits = { fitsBudget(dist, player.blockPosition()) || LinkedPlayback.ownerFor(packet.toSide(mode)) != null }
+                if (dist > renderDistance || !fits()) {
                     cacheUnloadedDisplay(packet, facing, mode, currentDimensionKey())
                     return
                 }
@@ -72,7 +76,7 @@ class DefaultDisplayLoader : AbstractDisplayLoader() {
             packet.id, packet.ownerId, Vector3i(packet.x, packet.y, packet.z), facing,
             packet.width, packet.height, packet.url, packet.lang,
             mode, packet.qualityCap, DisplayRotation.fromQuarterTurns(packet.rotation),
-            currentDimensionKey(), packet.depth, packet.conforming,
+            currentDimensionKey(), packet.depth, packet.conforming, packet.partner(),
         )
         displays.screens[packet.id]?.let {
             it.virtual = packet.virtual
@@ -87,7 +91,7 @@ class DefaultDisplayLoader : AbstractDisplayLoader() {
         width: Int, height: Int, code: String, lang: String,
         mode: PlaybackMode, qualityCap: Int, rotation: DisplayRotation,
         dimensionKey: String,
-        depth: Int, conforming: Boolean,
+        depth: Int, conforming: Boolean, linkedTo: UUID?,
     ) {
         val displayScreen = DisplayScreen(
             pos.x(), pos.y(), pos.z(), uuid, ownerUuid, facingUtil.toDisplayFacing(),
@@ -95,6 +99,7 @@ class DefaultDisplayLoader : AbstractDisplayLoader() {
             depth.coerceAtLeast(1), conforming,
         )
 
+        displayScreen.linkedTo = linkedTo
         displayScreen.createTexture()
         displays.registerScreen(displayScreen)
         if (code != "") displayScreen.loadVideo(code, lang)
@@ -120,7 +125,7 @@ class DefaultDisplayLoader : AbstractDisplayLoader() {
             .filter { sameDimension(it.dimensionKey, dimensionKey) && distanceToData(it, playerPos) <= renderDistance }
             .sortedBy { distanceToData(it, playerPos) }
             .forEach { data ->
-                if (!fitsBudget(distanceToData(data, playerPos), playerPos)) return@forEach
+                if (!fitsBudget(distanceToData(data, playerPos), playerPos) && LinkedPlayback.ownerFor(data.toSide()) == null) return@forEach
                 displays.unloadedScreens.remove(data.uuid)
                 restoreScreen(data)
             }
@@ -144,6 +149,7 @@ class DefaultDisplayLoader : AbstractDisplayLoader() {
             qualityCap = packet.qualityCap,
             dimensionKey = dimensionKey,
             powered = packet.powered,
+            linkedTo = packet.partner(),
         )
     }
 
@@ -168,6 +174,7 @@ class DefaultDisplayLoader : AbstractDisplayLoader() {
         displayScreen.muted = data.muted
         // Before loadVideo: a display that was turned off must not start playing again (#127).
         displayScreen.powered = data.powered
+        displayScreen.linkedTo = data.linkedTo
 
         displayScreen.createTexture()
         displays.screens[displayScreen.uuid] = displayScreen
@@ -177,4 +184,16 @@ class DefaultDisplayLoader : AbstractDisplayLoader() {
             displayScreen.loadVideo(data.videoUrl, data.lang)
         }
     }
+
+    private fun DisplayInfo.partner(): UUID? = linkedTo.takeIf { menuControls && it != ZERO_UUID }
+
+    private fun DisplayInfo.toSide(mode: PlaybackMode) = SharedPlayback.Side(
+        id = id, linkedTo = partner(), url = url, mode = mode,
+        width = width, height = height, qualityCap = qualityCap, powered = powered, virtual = virtual,
+    )
+
+    private fun DisplayData.toSide() = SharedPlayback.Side(
+        id = uuid, linkedTo = linkedTo, url = videoUrl, mode = mode ?: PlaybackMode.LOCAL,
+        width = width, height = height, qualityCap = qualityCap, powered = powered,
+    )
 }

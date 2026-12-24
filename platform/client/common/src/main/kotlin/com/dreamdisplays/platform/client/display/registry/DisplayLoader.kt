@@ -23,14 +23,15 @@ interface DisplayLoader {
     fun handleInfoPacket(packet: DisplayInfo)
 
     /**
-     * Builds, registers and starts a new [DisplayScreen].
+     * Builds, registers and starts a new [DisplayScreen]. [linkedTo] is its Sync Group partner,
+     * needed up front because a linked display may not start a player of its own.
      */
     fun createScreen(
         uuid: UUID, ownerUuid: UUID, pos: Vector3i, facingUtil: FacingUtil,
         width: Int, height: Int, code: String, lang: String,
         mode: PlaybackMode, qualityCap: Int, rotation: DisplayRotation = DisplayRotation.NONE,
         dimensionKey: String = currentDimensionKey(),
-        depth: Int = 1, conforming: Boolean = false,
+        depth: Int = 1, conforming: Boolean = false, linkedTo: UUID? = null,
     )
 
     /**

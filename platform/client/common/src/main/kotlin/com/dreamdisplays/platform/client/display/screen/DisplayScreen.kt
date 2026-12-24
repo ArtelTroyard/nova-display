@@ -9,6 +9,7 @@ import com.dreamdisplays.platform.client.display.placement.MovedDisplays
 import com.dreamdisplays.platform.client.display.playback.CLIENT_DISTANCE_QUALITY_TUNING
 import com.dreamdisplays.platform.client.display.playback.CLIENT_TIMELINE_TUNING
 import com.dreamdisplays.platform.client.display.playback.FramePump
+import com.dreamdisplays.platform.client.display.playback.LinkedPlayback
 import com.dreamdisplays.platform.client.display.playback.ScreenMedia
 import com.dreamdisplays.platform.client.display.playback.ReplayCache
 import com.dreamdisplays.platform.client.display.playback.ScreenTimeline
@@ -25,6 +26,7 @@ import com.dreamdisplays.api.media.audio.AcousticQuality
 import com.dreamdisplays.api.media.audio.SourceAcousticState
 import com.dreamdisplays.api.media.audio.SourcePlane
 import com.dreamdisplays.api.media.model.DreamMediaException
+import com.dreamdisplays.api.media.model.FramePixelFormat
 import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.api.media.stream.MediaStream
 import com.dreamdisplays.api.media.stream.SubtitleTrack
@@ -36,6 +38,7 @@ import com.dreamdisplays.core.display.DistanceQualityLadder
 import com.dreamdisplays.core.display.acceptedCustomData
 import com.dreamdisplays.core.overlay.PipCorner
 import com.dreamdisplays.core.playback.LoopRestart
+import com.dreamdisplays.core.playback.SharedPlayback
 import com.dreamdisplays.core.playback.TimelineFollower
 import com.dreamdisplays.core.protocol.common.hasFeature
 import com.dreamdisplays.core.protocol.common.ZERO_UUID
@@ -98,7 +101,7 @@ class DisplayScreen(
 ) {
     private var clientUrlOverride: Boolean = false
 
-    private val media = ScreenMedia(this)
+    internal val media = ScreenMedia(this)
     private val popoutManager = ScreenPopout(this)
     private val textureResource = DisplayTextureResource(uuid)
 
@@ -120,7 +123,43 @@ class DisplayScreen(
 
     private var viewerInRegion: Boolean = false
     private var lastPacketLang: String? = null
-    private val mediaPlayer: MediaPlayer? get() = media.player
+
+    /**
+     * The linked display whose player this one shows, or `null` when it has its own (#77); see
+     * [LinkedPlayback]. An owner never shares from another display, so this is always one step.
+     */
+    @Volatile
+    internal var sharedFrom: DisplayScreen? = null; private set
+
+    /** The linked display that shows this one's player, if any; the other end of [sharedFrom]. */
+    @Volatile
+    internal var sharedTo: DisplayScreen? = null; private set
+
+    /** Client ticks in a row in which this display and [sharedFrom] no longer matched. */
+    internal var unmatchedTicks = 0
+
+    /** Set when [sharedFrom] was unloaded: this display has to start a player itself. */
+    internal var needsOwnPlayer = false
+
+    /** After a split, the display whose picture stays up here until the new player shows its first one. */
+    @Volatile
+    private var heldPicture: DisplayScreen? = null
+
+    /** Where the shared player was when this display stopped using it, so its own can go on from there. */
+    private var splitPositionNanos = 0L
+
+    /** `true` while the shared sound comes from [sharedTo] instead of this display. */
+    @Volatile
+    private var soundFromPartner = false
+    private var popoutSink: ((ByteBuffer, Int, Int, FramePixelFormat) -> Unit)? = null
+    private var previewSink: ((ByteBuffer, Int, Int, FramePixelFormat) -> Unit)? = null
+
+    /** When the last timeline packet for this display arrived (0 = none yet). */
+    private var lastSyncNanos = 0L
+
+    private val mediaPlayer: MediaPlayer? get() = (sharedFrom ?: this).media.player
+    private val pictures: DisplayTextureResource get() = (sharedFrom ?: this).textureResource
+    private val soundSource: DisplayScreen get() = sharedTo?.takeIf { soundFromPartner } ?: this
     private var qualityWriteIsViewerAction = false
     private var focusMuted: Boolean = false
     private val watchPartyCommands = WatchPartyCommands(ScreenWatchParty(this))
@@ -170,7 +209,7 @@ class DisplayScreen(
 
     internal var paused: Boolean = savedSettings.paused
     internal val timelineFollower = TimelineFollower(ScreenTimeline(this), CLIENT_TIMELINE_TUNING)
-    internal val videoStarted: Boolean get() = media.videoStarted
+    internal val videoStarted: Boolean get() = (sharedFrom ?: this).media.videoStarted
 
     @Volatile
     internal var lastFullscreenState: FullscreenState? = null
@@ -182,7 +221,7 @@ class DisplayScreen(
     var videoUrl: String? = null; private set
     var lang: String? = null; private set
     val canSetVideoHere: Boolean get() = PlaybackPermissions.canSetVideo(ctx())
-    val texture: DynamicTexture? get() = textureResource.current?.rgba()
+    val texture: DynamicTexture? get() = pictures.current?.rgba()
     var virtual: Boolean = false
     var customData: Map<String, ByteArray> = emptyMap()
     var isLocked: Boolean? = null
@@ -200,6 +239,7 @@ class DisplayScreen(
             if (field == value) return
             field = value
             if (!value) {
+                LinkedPlayback.leave(this)
                 val currentPlayer = media.shutdown()
                 currentPlayer?.stop()
             } else {
@@ -234,14 +274,19 @@ class DisplayScreen(
     @Volatile
     var localWatchPartyReady: Boolean = false; internal set
 
-    val isPaused: Boolean get() = paused
+    val isPaused: Boolean get() = (sharedFrom ?: this).paused
     val canControlPlayback: Boolean get() = PlaybackPermissions.canPlayPause(ctx())
     val canSeekHere: Boolean get() = PlaybackPermissions.canSeek(ctx())
 
     var quality: VideoQuality = VideoQuality.parse(savedSettings.quality)
         set(value) {
             field = value
-            mediaPlayer?.setQuality(effectiveQuality(value), userInitiated = qualityWriteIsViewerAction)
+            val owner = sharedFrom
+            if (owner == null) {
+                mediaPlayer?.setQuality(effectiveQuality(value), userInitiated = qualityWriteIsViewerAction)
+            } else {
+                owner.reloadQuality()
+            }
             persistSettings()
         }
 
@@ -257,7 +302,7 @@ class DisplayScreen(
     var brightness: Float = savedSettings.brightness
         set(value) {
             field = value.coerceIn(0f, 2f)
-            mediaPlayer?.setBrightness(field)
+            media.player?.setBrightness(field)
             persistSettings()
         }
 
@@ -284,11 +329,12 @@ class DisplayScreen(
 
     val box: DisplayBox get() = stored.box
     val canPopoutHere: Boolean get() = PlaybackPermissions.canPopout(ctx())
-    val textureWidth: Int get() = textureResource.pending?.width ?: textureResource.width
-    val textureHeight: Int get() = textureResource.pending?.height ?: textureResource.height
+    val textureWidth: Int get() = pictures.let { it.pending?.width ?: it.width }
+    val textureHeight: Int get() = pictures.let { it.pending?.height ?: it.height }
 
     @Volatile
     var videoContentAspect: Double = 0.0
+        get() = sharedFrom.let { if (it == null) field else it.videoContentAspect }
 
     val isLive: Boolean get() = mediaPlayer?.isLive() == true
 
@@ -315,11 +361,16 @@ class DisplayScreen(
             mediaPlayer?.setSubtitleTrack(value)
         }
 
-    val isVideoStarted: Boolean get() = !stillWaitingForInitialTimeline() && (hasEverRendered || mediaPlayer?.textureFilled() == true)
+    val isVideoStarted: Boolean
+        get() {
+            sharedFrom?.let { return it.isVideoStarted }
+            return !stillWaitingForInitialTimeline() && (hasEverRendered || mediaPlayer?.textureFilled() == true)
+        }
     val isAdmin: Boolean get() = ClientState.current.isAdmin
 
     @Volatile
     var mediaError: DreamMediaException? = null
+        get() = sharedFrom.let { if (it == null) field else it.mediaError }
 
     val suggestionsController = SuggestionsController()
     val defaultAccess: DisplayAccess get() = if (inRegion) DisplayAccess.REGION else DisplayAccess.DEFAULT
@@ -338,10 +389,10 @@ class DisplayScreen(
     val canLinkHere: Boolean get() = PlaybackPermissions.canLink(ctx())
     val canStartWatchPartyHere: Boolean get() = PlaybackPermissions.canStartWatchParty(ctx())
     val canCloseWatchPartyHere: Boolean get() = PlaybackPermissions.canCloseWatchParty(ctx())
-    val textureId: Identifier? get() = textureResource.current?.rgbaId
-    val renderType: RenderType? get() = textureResource.current?.renderType
-    val hasTexture: Boolean get() = (textureResource.current != null)
-    val isYuvTexture: Boolean get() = (textureResource.current?.isYuv == true)
+    val textureId: Identifier? get() = pictures.current?.rgbaId
+    val renderType: RenderType? get() = pictures.current?.renderType
+    val hasTexture: Boolean get() = (pictures.current != null)
+    val isYuvTexture: Boolean get() = (pictures.current?.isYuv == true)
     val mediaPlayerDurationNanos: Long get() = mediaPlayer?.getDuration() ?: 0L
     val scrubPreviewRawUrl: String? get() = mediaPlayer?.capturedStreamRawUrl()
     val scrubPreviewSeeksByDecoding: Boolean get() = mediaPlayer?.capturedStreamSeeksByDecoding() == true
@@ -349,6 +400,23 @@ class DisplayScreen(
     val currentSubtitleLang: String? get() = mediaPlayer?.getCurrentSubtitleLang()
     val subtitlesEnabled: Boolean get() = mediaPlayer?.isSubtitlesEnabled() == true
     val currentSubtitleText: String? get() = mediaPlayer?.getCurrentSubtitleText()
+
+    /**
+     * The display whose picture is drawn on this screen: the owner of a shared player, the former owner
+     * right after a split, else this one.
+     */
+    internal val pictureSource: DisplayScreen
+        get() = sharedFrom
+            ?: heldPicture?.takeIf { it.media.player != null && it.videoUrl == videoUrl && !errored }
+            ?: this
+
+    /** `true` when this display, or the one it shares a player with, is popped out. */
+    internal val isPairPoppedOut: Boolean
+        get() = displayMode.isPoppedOut || (sharedFrom ?: sharedTo)?.displayMode?.isPoppedOut == true
+
+    /** The loop choice of a fullscreen overlay showing this display's player, or `null` without one. */
+    internal val fullscreenLoop: Boolean?
+        get() = (displayMode as? DisplayMode.Fullscreen ?: sharedTo?.displayMode as? DisplayMode.Fullscreen)?.loop
 
     init {
         // Ask the server for the current timeline / session; it replies only if it has one
@@ -367,6 +435,7 @@ class DisplayScreen(
      * Re-attempts current video after failure.
      */
     fun retryVideo() {
+        sharedFrom?.let { return it.retryVideo() }
         val url = videoUrl ?: return
         media.load(url, lang ?: "")
     }
@@ -388,8 +457,10 @@ class DisplayScreen(
      */
     fun unregister() {
         captureReplayCache()
+        popoutManager.unregister(mediaPlayer)
+        LinkedPlayback.release(this)
+        heldPicture = null
         val currentPlayer = media.shutdown()
-        popoutManager.unregister(currentPlayer)
         currentPlayer?.stop()
 
         textureResource.releaseAsync()
@@ -483,6 +554,17 @@ class DisplayScreen(
      */
     fun updateData(packet: DisplaySync) {
         if (watchParty != null) return
+        val now = System.nanoTime()
+        sharedFrom?.let { owner ->
+            // The owner gets its own copy of the pair's clock. Only when it is too far from the player for
+            // the server to send that does this display's copy steer the shared player.
+            val silent = owner.lastSyncNanos == 0L || now - owner.lastSyncNanos > OWNER_SYNC_SILENCE_NANOS
+            if (silent && owner.videoUrl == videoUrl) {
+                owner.timelineFollower.apply(packet.currentTimeMs, packet.serverTimeMs, packet.isPaused, packet.loop)
+            }
+            return
+        }
+        lastSyncNanos = now
         timelineFollower.apply(packet.currentTimeMs, packet.serverTimeMs, packet.isPaused, packet.loop)
     }
 
@@ -512,7 +594,11 @@ class DisplayScreen(
                 .takeIf { state == WatchPartySessionState.COUNTDOWN && it > 0 },
         )
 
+        // A party runs on its own clock, so this display needs its own player for it
+        val needsPlayer = LinkedPlayback.split(this)
+
         if (packet.url.isNotEmpty() && packet.url != videoUrl) loadVideo(packet.url, packet.lang)
+        else if (needsPlayer) retryVideo()
 
         when (state) {
             WatchPartySessionState.PLAYING, WatchPartySessionState.PAUSED ->
@@ -642,6 +728,7 @@ class DisplayScreen(
      * new frame (render thread only).
      */
     fun beginQualityHandoff() {
+        if (sharedFrom != null) return
         textureResource.allocatePending(width, height, parseQualityOrDefault())
     }
 
@@ -657,6 +744,7 @@ class DisplayScreen(
      * Pushes the current quality setting to the media player.
      */
     fun reloadQuality() {
+        if (sharedFrom != null) return
         mediaPlayer?.setQuality(VideoQuality.Fixed(effectiveQuality().targetHeight ?: DEFAULT_QUALITY))
     }
 
@@ -664,37 +752,44 @@ class DisplayScreen(
      * Called every game tick to update distance-based volume attenuation from [pos].
      */
     fun tick(pos: BlockPos) {
-        val distance = getDistanceToScreen(pos)
-        val maxRadius = maxAudibleRadius()
+        if (sharedFrom != null) {
+            // The owner's tick covers the shared player: sound, quality steps and the load timeout
+            publishStartedFlip()
+            return
+        }
+        chooseSoundSource(pos)
+        val source = soundSource
+        val distance = source.getDistanceToScreen(pos)
+        val maxRadius = source.maxAudibleRadius()
         mediaPlayer?.tick(distance, maxRadius)
         checkLoadTimeout()
         restoreAudioTrackIfPending()
         restoreSubtitleTrackIfPending()
         publishStartedFlip()
-        if (displayMode.isPoppedOut) {
+        if (isPairPoppedOut) {
             if (distanceQuality.reset()) reloadQuality()
         } else {
-            updateDistanceQuality((distance / renderDistance.coerceAtLeast(1)).toFloat())
+            updateDistanceQuality((getPairDistance(pos) / renderDistance.coerceAtLeast(1)).toFloat())
         }
         if (ClientState.current.config.audioAcoustics == AcousticQuality.OFF) return
-        val plane = sourcePlane()
+        val plane = source.sourcePlane()
         // The 3D path has its own distance falloff and never sees the legacy attenuation, so the
         // display's Audio range (and this viewer's max audible radius) is applied here as a cap.
         val rangeGain = AudioRangeGain.of(distance, maxRadius).toFloat()
-        val probed = acousticTracker.update(
+        val probed = source.acousticTracker.update(
             tier = ClientState.current.config.audioAcoustics,
-            enabled = !displayMode.isPoppedOut && acousticsEnabled,
-            silent = muted || focusMuted || volume <= 0f || rangeGain <= 0f,
+            enabled = !source.displayMode.isPoppedOut && source.acousticsEnabled,
+            silent = source.effectiveVolume <= 0f || rangeGain <= 0f,
             distance = distance,
-        ) { resolveProbe(plane) }
+        ) { source.resolveProbe(plane) }
         DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.updateSource(
             uuid,
             SourceAcousticState(
                 plane = plane,
-                userVolume = volume * rangeGain,
-                muted = muted || focusMuted,
-                bypassSpatial = displayMode.isPoppedOut,
-                acousticsEnabled = acousticsEnabled,
+                userVolume = source.volume * rangeGain,
+                muted = source.muted || source.focusMuted,
+                bypassSpatial = source.displayMode.isPoppedOut,
+                acousticsEnabled = source.acousticsEnabled,
                 environment = probed,
             ),
         )
@@ -730,8 +825,9 @@ class DisplayScreen(
      * upstream per mode.
      */
     fun afterSeek() {
-        if (!canSeekHere) return
-        emitPlaybackIntent(PlaybackAction.SEEK)
+        // On a shared player the seek may come from the menu of either display
+        val from = if (canSeekHere) this else sharedTo?.takeIf { it.canSeekHere } ?: return
+        from.emitPlaybackIntent(PlaybackAction.SEEK)
     }
 
     /**
@@ -751,9 +847,8 @@ class DisplayScreen(
      * Attaches or clears the menu preview raw-frame sink on the current player.
      */
     fun setPreviewFrameSink(sink: ((ByteBuffer, Int, Int, UploadPixelFormat) -> Unit)?) {
-        mediaPlayer?.setPreviewSink(
-            if (sink == null) null else { buf, w, h, fmt -> sink(buf, w, h, fmt.toUploadFormat()) },
-        )
+        previewSink = if (sink == null) null else { buf, w, h, fmt -> sink(buf, w, h, fmt.toUploadFormat()) }
+        mediaPlayer?.setPreviewSink(previewSink)
     }
 
     /**
@@ -761,6 +856,7 @@ class DisplayScreen(
      * the current quality setting.
      */
     fun createTexture() {
+        if (sharedFrom != null) return
         hasEverRendered = false
         firstFrameNanos = 0L
         textureResource.allocate(width, height, parseQualityOrDefault())
@@ -772,6 +868,9 @@ class DisplayScreen(
      * Called on the render thread once per frame.
      */
     fun fitTexture() {
+        val shown = pictureSource
+        if (shown !== this) shown.fitTexture()
+        if (sharedFrom != null) return
         val mp = mediaPlayer ?: return
         frameUploader.upload(mp, textureResource, onRendered)
     }
@@ -780,7 +879,7 @@ class DisplayScreen(
      * Uploads the latest decoded frame to the GPU texture(s) if a new frame is pending.
      */
     fun fitTextureWhileHidden() {
-        if (textureResource.pending != null) fitTexture()
+        if (sharedFrom == null && textureResource.pending != null) fitTexture()
     }
 
     /**
@@ -794,6 +893,16 @@ class DisplayScreen(
      */
     fun getDistanceToScreen(pos: BlockPos): Double =
         if (virtual) box.distanceTo(pos.x, pos.y, pos.z) else MovedDisplays.distance(stored, pos)
+
+    /**
+     * [getDistanceToScreen] for the display and the one it shares a player with, whichever is nearer:
+     * the two load, unload and count against the display limit as one.
+     */
+    internal fun getPairDistance(pos: BlockPos): Double {
+        val own = getDistanceToScreen(pos)
+        val partner = sharedFrom ?: sharedTo ?: return own
+        return minOf(own, partner.getDistanceToScreen(pos))
+    }
 
     /**
      * Returns true if the media player is ready and the stream supports seeking.
@@ -969,8 +1078,10 @@ class DisplayScreen(
      * also auto-closes a non-looping fullscreen overlay.
      */
     internal fun onPlaybackEnded(positionNanos: Long) {
-        val shown = displayMode
-        if (shown is DisplayMode.Fullscreen && !shown.loop) deactivateFullscreen()
+        for (screen in listOfNotNull(this, sharedTo)) {
+            val shown = screen.displayMode
+            if (shown is DisplayMode.Fullscreen && !shown.loop) screen.deactivateFullscreen()
+        }
 
         if (effectiveMode != PlaybackMode.LOCAL) return
         savedTimeNanos = positionNanos.coerceAtLeast(0L)
@@ -995,7 +1106,8 @@ class DisplayScreen(
      * Applies effective volume (0 if muted/unfocused, else user volume).
      */
     internal fun applyEffectiveVolume() {
-        mediaPlayer?.setVolume(effectiveVolume)
+        sharedFrom?.let { return it.applyEffectiveVolume() }
+        mediaPlayer?.setVolume(soundSource.effectiveVolume)
     }
 
     /**
@@ -1003,7 +1115,10 @@ class DisplayScreen(
      */
     internal fun primeNewPlayerVolume(mp: MediaPlayer) {
         val player = Minecraft.getInstance().player ?: return
-        mp.primeVolume(effectiveVolume, getDistanceToScreen(player.blockPosition()), maxAudibleRadius())
+        val pos = player.blockPosition()
+        chooseSoundSource(pos)
+        val source = soundSource
+        mp.primeVolume(source.effectiveVolume, source.getDistanceToScreen(pos), source.maxAudibleRadius())
     }
 
     /**
@@ -1050,6 +1165,81 @@ class DisplayScreen(
      */
     internal fun attachPopout(player: MediaPlayer) {
         popoutManager.attachTo(player) { videoContentAspect }
+        sharedTo?.let { partner -> partner.popoutManager.attachTo(player) { partner.videoContentAspect } }
+    }
+
+    /**
+     * Connects this display's popout surfaces to [player]. A shared player has one sink for both
+     * displays, so each keeps its own part here and the owner joins them.
+     */
+    internal fun setPopoutSink(player: MediaPlayer, sink: ((ByteBuffer, Int, Int, FramePixelFormat) -> Unit)?) {
+        popoutSink = sink
+        val owner = sharedFrom ?: this
+        if (player === owner.media.player) owner.wirePopoutSinks() else player.setPopoutSink(sink)
+    }
+
+    private fun wirePopoutSinks() {
+        val player = media.player ?: return
+        val own = popoutSink
+        val partner = sharedTo?.popoutSink
+        player.setPopoutSink(
+            if (own == null || partner == null) own ?: partner
+            else { buf, w, h, format -> own(buf, w, h, format); partner(buf, w, h, format) },
+        )
+    }
+
+    /**
+     * Shows [owner]'s player on this display from now on. This display's own player must already be
+     * shut down. Client thread only; see [LinkedPlayback].
+     */
+    internal fun shareFrom(owner: DisplayScreen) {
+        heldPicture = null
+        mediaError = null
+        timelineFollower.reset()
+        sharedFrom = owner
+        owner.sharedTo = this
+        owner.soundFromPartner = false
+        textureResource.releaseAsync()
+        owner.media.player?.let { player ->
+            popoutManager.attachTo(player) { videoContentAspect }
+            previewSink?.let(player::setPreviewSink)
+        }
+        owner.applyEffectiveVolume()
+    }
+
+    /**
+     * Ends [shareFrom] and returns the former owner. The caller starts a player here if one is needed;
+     * with [holdPicture] the owner's picture stays up until that player shows its first one.
+     */
+    internal fun endSharing(holdPicture: Boolean): DisplayScreen? {
+        val owner = sharedFrom ?: return null
+        if (previewSink != null) owner.media.player?.setPreviewSink(owner.previewSink)
+        val aspect = owner.videoContentAspect
+        splitPositionNanos = if (owner.videoUrl == videoUrl) owner.currentTimeNanos else 0L
+        sharedFrom = null
+        owner.sharedTo = null
+        owner.soundFromPartner = false
+        paused = owner.paused
+        videoContentAspect = aspect
+        hasEverRendered = false
+        firstFrameNanos = 0L
+        heldPicture = owner.takeIf { holdPicture }
+        owner.wirePopoutSinks()
+        owner.applyEffectiveVolume()
+        return owner
+    }
+
+    /**
+     * Starts this display's own player for its current video, in step with the server.
+     */
+    internal fun startOwnPlayer() {
+        if (!powered) return
+        val url = videoUrl?.takeIf { it.isNotEmpty() } ?: return
+        media.load(url, lang ?: "")
+        // Until the server's timeline arrives; without it the video started over at its first picture
+        primeTimelineStart(splitPositionNanos)
+        splitPositionNanos = 0L
+        sendRequestSyncPacket()
     }
 
     /**
@@ -1073,6 +1263,7 @@ class DisplayScreen(
     }
 
     private fun applyPausedLocal(paused: Boolean) {
+        sharedFrom?.let { return it.applyPausedLocal(paused) }
         if (!videoStarted) {
             this.paused = paused
             LiveDisplays.current.recordScreen(this)
@@ -1121,6 +1312,7 @@ class DisplayScreen(
     }
 
     private fun stillWaitingForInitialTimeline(): Boolean {
+        sharedFrom?.let { return it.stillWaitingForInitialTimeline() }
         if (waitingForInitialTimeline && waitingSinceNanos != 0L &&
             System.nanoTime() - waitingSinceNanos > WAITING_FOR_TIMELINE_TIMEOUT_NANOS
         ) {
@@ -1137,8 +1329,26 @@ class DisplayScreen(
     }
 
     private fun markRendered() {
-        if (!hasEverRendered) firstFrameNanos = System.nanoTime()
+        // No fade-in over a picture that was held through a split
+        if (!hasEverRendered) firstFrameNanos = if (heldPicture == null) System.nanoTime() else 0L
         hasEverRendered = true
+        heldPicture = null
+    }
+
+    /**
+     * Picks which display of a pair on one player the sound comes from; see [SharedPlayback.movesVoice].
+     */
+    private fun chooseSoundSource(pos: BlockPos) {
+        val partner = sharedTo ?: return
+        fun voice(screen: DisplayScreen) = SharedPlayback.Voice(
+            distance = screen.getDistanceToScreen(pos),
+            silent = screen.muted || screen.volume <= 0f,
+            poppedOut = screen.displayMode.isPoppedOut,
+        )
+        val current = soundSource
+        if (!SharedPlayback.movesVoice(voice(current), voice(if (current === this) partner else this))) return
+        soundFromPartner = !soundFromPartner
+        applyEffectiveVolume()
     }
 
     private fun maxAudibleRadius(): Double = if (displayMode.isPoppedOut) {
@@ -1149,10 +1359,14 @@ class DisplayScreen(
         minOf(audioRange?.toDouble() ?: Double.MAX_VALUE, audibleRadius())
     }
 
-    private fun effectiveQuality(requested: VideoQuality = quality): VideoQuality {
+    private fun effectiveQuality(requested: VideoQuality = wantedQuality()): VideoQuality {
         val base = if (qualityCap > 0) VideoQuality.Fixed(qualityCap) else requested
         return distanceQuality.apply(base)
     }
+
+    // A popped-out display can carry its own quality (a server's fullscreen session sets one)
+    private fun wantedQuality(): VideoQuality =
+        sharedTo?.takeIf { it.displayMode.isPoppedOut && !displayMode.isPoppedOut }?.quality ?: quality
 
     private fun parseQualityOrDefault(): Int = effectiveQuality().targetHeight ?: DEFAULT_QUALITY
 
@@ -1190,7 +1404,7 @@ class DisplayScreen(
     private fun captureReplayCache() {
         if (mode != PlaybackMode.LOCAL || watchParty != null || isLive) return
         val url = videoUrl ?: return
-        val mp = mediaPlayer ?: return
+        val mp = media.player ?: return
         val position = currentTimeNanos
         val started = System.nanoTime()
         val snapshot = mp.captureReplaySnapshot() ?: return
@@ -1232,6 +1446,9 @@ class DisplayScreen(
 
         /** A longer gap between ticks than this restarts the load wait (the display wasn't ticking). */
         private const val LOAD_WAIT_TICK_GAP_NANOS = 2_000_000_000L
+
+        /** Timelines arrive every 5 s; an owner that missed two isn't being sent any. */
+        private const val OWNER_SYNC_SILENCE_NANOS = 12_000_000_000L
 
         private const val DEFAULT_QUALITY = 1080
         private const val RESTORE_SEEK_TOLERANCE_NS = 250_000_000L

@@ -2,7 +2,6 @@
 
 package com.dreamdisplays.platform.client.display.registry
 
-import com.dreamdisplays.platform.client.display.mode.isPoppedOut
 import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.display.model.property.DisplayId
 import com.dreamdisplays.api.media.model.VideoQuality
@@ -109,7 +108,7 @@ class DefaultLiveDisplays : AbstractLiveDisplays() {
         val now = System.currentTimeMillis()
         val carried = mutableSetOf<UUID>()
         for (screen in screens.values.toList()) {
-            if (screen.displayMode.isPoppedOut) {
+            if (screen.isPairPoppedOut) {
                 carried += screen.uuid
                 awaitingReconfirm[screen.uuid] = now + RECONFIRM_GRACE_MS
             } else {

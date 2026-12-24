@@ -152,7 +152,7 @@ class ScreenPopout(
      * Back to [DisplayMode.InWorld], closing every surface and detaching the frame sink.
      */
     fun deactivate(player: MediaPlayer?) {
-        player?.setPopoutSink(null)
+        player?.let { displayScreen.setPopoutSink(it, null) }
         closeAll()
     }
 
@@ -160,7 +160,7 @@ class ScreenPopout(
      * Tears down every surface without close animations when the display is unregistered.
      */
     fun unregister(player: MediaPlayer?) {
-        player?.setPopoutSink(null)
+        player?.let { displayScreen.setPopoutSink(it, null) }
         popoutWindow?.let { if (it.isOpen) it.close() }
         PipOverlays.current.remove(displayScreen)
         FullscreenOverlays.current.remove(displayScreen)
@@ -231,9 +231,9 @@ class ScreenPopout(
             }
         }
         when (targets.size) {
-            0 -> player.setPopoutSink(null)
-            1 -> player.setPopoutSink(targets[0])
-            else -> player.setPopoutSink { buf, fw, fh, format -> for (t in targets) t(buf, fw, fh, format) }
+            0 -> displayScreen.setPopoutSink(player, null)
+            1 -> displayScreen.setPopoutSink(player, targets[0])
+            else -> displayScreen.setPopoutSink(player) { buf, fw, fh, format -> for (t in targets) t(buf, fw, fh, format) }
         }
     }
 
