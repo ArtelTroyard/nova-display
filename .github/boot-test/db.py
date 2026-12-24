@@ -46,11 +46,12 @@ if mode != "check":
     values = {k: v for k, v in values.items() if k in cols}
     rows = [values]
     if sys.argv[4:5] == ["pair"]:
+        values["name"] = "Lobby right"
         second = {
             **values, "id": uuid.UUID("00000000-0000-4000-8000-00000000d15c").bytes,
             "pos1": signed64(pack_pos(3, -60, 5)), "pos2": signed64(pack_pos(5, -59, 5)), "name": "Lobby left",
         }
-        rows = [{**values, "name": "Lobby right"}, second]
+        rows = [values, second]
         for row in rows:
             row.update(isSync=1)  # read as synced while the mode column holds its default
     q = f'insert into "{table}" ({",".join(values)}) values ({",".join("?" * len(values))})'
