@@ -408,6 +408,10 @@ message AdminDisplayList {
   repeated AdminDisplaySummary displays = 1;
   // WARNING: a default value decoded when value is missing
   optional bool hasDetails = 2;
+  // WARNING: a default value decoded when value is missing
+  optional bool hasLockout = 3;
+  // WARNING: a default value decoded when value is missing
+  optional bool lockout = 4;
 }
 
 // serial name 'com.dreamdisplays.core.protocol.common.packets.AdminSetPowered'
@@ -490,6 +494,12 @@ message AdminDisplayDetail {
   optional bool paused = 11;
   // WARNING: a default value decoded when value is missing
   repeated string queue = 12;
+}
+
+// serial name 'com.dreamdisplays.core.protocol.common.packets.AdminSetLockout'
+message AdminSetLockout {
+  // WARNING: a default value decoded when value is missing
+  optional bool on = 1;
 }
 
 message Uuid {

@@ -179,6 +179,7 @@ enum class ClientMessage(val key: String) {
     UI_ADMIN_NO_VIDEO("dreamdisplays.ui.admin_no_video"),
     UI_ADMIN_FOOTER("dreamdisplays.ui.admin_footer"),
     UI_ADMIN_ROW_HINT("dreamdisplays.ui.admin_row_hint"),
+    UI_ADMIN_LOCKOUT("dreamdisplays.ui.admin_lockout"),
     UI_ADMIN_DETAIL_NAME("dreamdisplays.ui.admin_detail.name"),
     UI_ADMIN_DETAIL_OWNER("dreamdisplays.ui.admin_detail.owner"),
     UI_ADMIN_DETAIL_LOCATION("dreamdisplays.ui.admin_detail.location"),

@@ -238,6 +238,7 @@
   "dreamdisplays.ui.admin_no_video": "Nessun video",
   "dreamdisplays.ui.admin_footer": "Aperto con /display admin. Ogni azione raggiunge qualsiasi display caricato sul server, senza doverci stare vicino.",
   "dreamdisplays.ui.admin_row_hint": "Fai clic su un display per vederne i dettagli.",
+  "dreamdisplays.ui.admin_lockout": "Blocco: solo lo staff può modificare i display",
   "dreamdisplays.ui.admin_detail.name": "Nome",
   "dreamdisplays.ui.admin_detail.owner": "Proprietario",
   "dreamdisplays.ui.admin_detail.location": "Posizione",

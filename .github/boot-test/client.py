@@ -11,6 +11,9 @@
 #
 # STEPS (environment, optional) drives the client after the video shows, to look at the menus: steps
 # separated by ";", see run_steps below. Every "shot <name>" is saved to shots/<name>.jpg.
+#
+# DIRECT_JOIN=true (environment, optional) makes versions before 1.20 join with the launcher's --server
+# option instead of clicking through the server list.
 import concurrent.futures, glob, json, os, re, shutil, struct, subprocess, sys, time, urllib.request, zipfile
 
 loader, mc, jar = sys.argv[1:4]
@@ -169,7 +172,10 @@ def nbt_string(value):
 # --server exists before 1.20, but it connects while the game is still loading, which vanilla 1.18.2 can crash on.
 quick_play = tuple(int(p) for p in mc.split(".")) >= (1, 20)
 join = ["--quickPlayMultiplayer", "localhost:25565"] if quick_play else []
-if not quick_play:
+from_list = not quick_play and os.environ.get("DIRECT_JOIN") != "true"
+if not quick_play and not from_list:
+    join = ["--server", "localhost", "--port", "25565"]
+if from_list:
     entry = b"".join(b"\x08" + nbt_string(k) + nbt_string(v) for k, v in (("ip", "localhost:25565"), ("name", "Boot test")))
     with open(f"{ROOT}/servers.dat", "wb") as f:
         f.write(b"\x0a" + nbt_string("") + b"\x09" + nbt_string("servers") + b"\x0a" + struct.pack(">i", 1) + entry + b"\x00\x00")
@@ -234,8 +240,9 @@ def run_steps(steps):
             xdo("click", "--repeat", args[1], "--delay", 60, 4 if args[0] == "up" else 5)
         elif action == "key":  # key <xdotool key name>
             xdo("key", rest)
-        elif action == "type":  # type <text>
-            xdo("type", "--delay", 60, rest)
+        elif action == "type":  # type <text>, where {+40} becomes the time 40 seconds from now (HH:MM:SS)
+            at = lambda m: time.strftime("%H:%M:%S", time.localtime(time.time() + int(m.group(1))))
+            xdo("type", "--delay", 60, re.sub(r"\{\+(\d+)\}", at, rest))
         elif action == "console":  # console <server command>
             console(rest)
             time.sleep(1)
@@ -267,7 +274,7 @@ with open(LOG, "w") as log:
     deadline = time.time() + 420
     while time.time() < deadline and game.poll() is None and f"{PLAYER} joined the game" not in read(SERVER_LOG):
         time.sleep(2)
-        if not quick_play:
+        if from_list:
             join_from_server_list()
     if f"{PLAYER} joined the game" not in read(SERVER_LOG):
         failures.append("the client never joined the server")

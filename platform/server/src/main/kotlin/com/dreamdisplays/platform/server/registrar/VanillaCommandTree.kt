@@ -21,6 +21,7 @@ import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.utils.MessageUtil
 import com.dreamdisplays.platform.server.utils.ScheduleTimeUtil
 import com.dreamdisplays.platform.server.utils.VanillaPermissions
+import com.dreamdisplays.platform.server.utils.net.VanillaDisplayActions
 import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
@@ -84,14 +85,14 @@ object VanillaCommandTree {
     private fun LiteralArgumentBuilder<CommandSourceStack>.createBranch() {
         literal("create", tip("suggestCreate")) {
             requires { permitted(it, { p -> p.create }, VanillaPermissions.Fallback.EVERYONE) }
-            executes { ctx -> VanillaCreateCommand.execute(ctx) }
+            executes { ctx -> if (locked(ctx)) 0 else VanillaCreateCommand.execute(ctx) }
         }
     }
 
     private fun LiteralArgumentBuilder<CommandSourceStack>.deleteBranch() {
         literal("delete", tip("suggestDelete")) {
             target {
-                executesCommand { ctx -> VanillaDeleteCommand.execute(ctx, target(ctx)) }
+                executesCommand { ctx -> if (!locked(ctx)) VanillaDeleteCommand.execute(ctx, target(ctx)) }
             }
         }
     }
@@ -123,6 +124,15 @@ object VanillaCommandTree {
         literal("admin", tip("suggestAdmin")) {
             requires { permitted(it, { p -> p.deleteOthers }, VanillaPermissions.Fallback.OP) }
             executesCommand { ctx -> VanillaAdminCommand.execute(ctx) }
+            literal("lockout", tip("suggestAdminLockout")) {
+                executes { ctx -> VanillaAdminCommand.lockout(ctx, null) }
+                literal("on", tip("suggestAdminLockoutOn")) {
+                    executes { ctx -> VanillaAdminCommand.lockout(ctx, true) }
+                }
+                literal("off", tip("suggestAdminLockoutOff")) {
+                    executes { ctx -> VanillaAdminCommand.lockout(ctx, false) }
+                }
+            }
         }
     }
 
@@ -133,7 +143,7 @@ object VanillaCommandTree {
                 argument("url_and_lang", StringArgumentType.greedyString()) {
                     suggests(suggesting(tips) { _, remaining, typed -> DisplaySuggestions.link(remaining, typed, ::languages) })
                     executesCommand { ctx ->
-                        VanillaVideoCommand.execute(ctx, target(ctx), StringArgumentType.getString(ctx, "url_and_lang"))
+                        if (!locked(ctx)) VanillaVideoCommand.execute(ctx, target(ctx), StringArgumentType.getString(ctx, "url_and_lang"))
                     }
                 }
             }
@@ -148,7 +158,7 @@ object VanillaCommandTree {
                 argument("name", StringArgumentType.word()) {
                     suggests(suggesting(tips) { ctx, _, typed -> DisplaySuggestions.currentName(target(ctx), typed) })
                     executes { ctx ->
-                        VanillaNameCommand.execute(ctx, target(ctx), StringArgumentType.getString(ctx, "name"))
+                        if (locked(ctx)) 0 else VanillaNameCommand.execute(ctx, target(ctx), StringArgumentType.getString(ctx, "name"))
                     }
                 }
             }
@@ -161,10 +171,10 @@ object VanillaCommandTree {
             target {
                 executesCommand { ctx -> VanillaLoopCommand.execute(ctx, target(ctx), null) }
                 literal("on") {
-                    executesCommand { ctx -> VanillaLoopCommand.execute(ctx, target(ctx), "on") }
+                    executesCommand { ctx -> if (!locked(ctx)) VanillaLoopCommand.execute(ctx, target(ctx), "on") }
                 }
                 literal("off") {
-                    executesCommand { ctx -> VanillaLoopCommand.execute(ctx, target(ctx), "off") }
+                    executesCommand { ctx -> if (!locked(ctx)) VanillaLoopCommand.execute(ctx, target(ctx), "off") }
                 }
             }
         }
@@ -173,6 +183,7 @@ object VanillaCommandTree {
     private fun LiteralArgumentBuilder<CommandSourceStack>.pauseBranch(name: String, tooltip: String, paused: Boolean) {
         literal(name, tip(tooltip)) {
             requires { permitted(it, { p -> p.video }, VanillaPermissions.Fallback.EVERYONE) }
+            executes { ctx -> VanillaPauseCommand.execute(ctx, "this", paused) }
             target {
                 executes { ctx -> VanillaPauseCommand.execute(ctx, target(ctx), paused) }
             }
@@ -185,10 +196,10 @@ object VanillaCommandTree {
             target {
                 executesCommand { ctx -> VanillaPowerCommand.execute(ctx, target(ctx), null) }
                 literal("on") {
-                    executesCommand { ctx -> VanillaPowerCommand.execute(ctx, target(ctx), "on") }
+                    executesCommand { ctx -> if (!locked(ctx)) VanillaPowerCommand.execute(ctx, target(ctx), "on") }
                 }
                 literal("off") {
-                    executesCommand { ctx -> VanillaPowerCommand.execute(ctx, target(ctx), "off") }
+                    executesCommand { ctx -> if (!locked(ctx)) VanillaPowerCommand.execute(ctx, target(ctx), "off") }
                 }
             }
         }
@@ -200,11 +211,11 @@ object VanillaCommandTree {
             target {
                 executesCommand { ctx -> VanillaAudioRangeCommand.execute(ctx, target(ctx), null) }
                 literal("auto") {
-                    executesCommand { ctx -> VanillaAudioRangeCommand.execute(ctx, target(ctx), "auto") }
+                    executesCommand { ctx -> if (!locked(ctx)) VanillaAudioRangeCommand.execute(ctx, target(ctx), "auto") }
                 }
                 argument("blocks", IntegerArgumentType.integer(AudioRange.MIN, AudioRange.MAX)) {
                     executesCommand { ctx ->
-                        VanillaAudioRangeCommand.execute(
+                        if (!locked(ctx)) VanillaAudioRangeCommand.execute(
                             ctx,
                             target(ctx),
                             IntegerArgumentType.getInteger(ctx, "blocks").toString(),
@@ -224,7 +235,7 @@ object VanillaCommandTree {
                         DisplaySuggestions.linkPartners(typed, remote(ctx.source), (ctx.source.entity as? ServerPlayer)?.uuid)
                     })
                     executesCommand { ctx ->
-                        VanillaLinkCommand.executeLink(ctx, target(ctx), StringArgumentType.getString(ctx, "other"))
+                        if (!locked(ctx)) VanillaLinkCommand.executeLink(ctx, target(ctx), StringArgumentType.getString(ctx, "other"))
                     }
                 }
             }
@@ -235,7 +246,7 @@ object VanillaCommandTree {
         literal("unlink", tip("suggestUnlink")) {
             requires { permitted(it, { p -> p.lock }, VanillaPermissions.Fallback.EVERYONE) }
             target {
-                executesCommand { ctx -> VanillaLinkCommand.executeUnlink(ctx, target(ctx)) }
+                executesCommand { ctx -> if (!locked(ctx)) VanillaLinkCommand.executeUnlink(ctx, target(ctx)) }
             }
         }
     }
@@ -249,22 +260,22 @@ object VanillaCommandTree {
                         executesCommand { ctx ->
                             val parts = StringArgumentType.getString(ctx, "url_and_lang").trim().split(" ")
                             val lang = if (parts.size > 1) parts.last() else ""
-                            VanillaQueueCommand.execute(ctx, target(ctx), "add", parts[0], lang)
+                            if (!locked(ctx)) VanillaQueueCommand.execute(ctx, target(ctx), "add", parts[0], lang)
                         }
                     }
                 }
                 literal("remove") {
                     argument("index", IntegerArgumentType.integer(1)) {
                         executesCommand { ctx ->
-                            VanillaQueueCommand.execute(ctx, target(ctx), "remove", IntegerArgumentType.getInteger(ctx, "index").toString(), null)
+                            if (!locked(ctx)) VanillaQueueCommand.execute(ctx, target(ctx), "remove", IntegerArgumentType.getInteger(ctx, "index").toString(), null)
                         }
                     }
                 }
                 literal("clear") {
-                    executesCommand { ctx -> VanillaQueueCommand.execute(ctx, target(ctx), "clear", null, null) }
+                    executesCommand { ctx -> if (!locked(ctx)) VanillaQueueCommand.execute(ctx, target(ctx), "clear", null, null) }
                 }
                 literal("skip") {
-                    executesCommand { ctx -> VanillaQueueCommand.execute(ctx, target(ctx), "skip", null, null) }
+                    executesCommand { ctx -> if (!locked(ctx)) VanillaQueueCommand.execute(ctx, target(ctx), "skip", null, null) }
                 }
                 literal("list") {
                     executesCommand { ctx -> VanillaQueueCommand.execute(ctx, target(ctx), "list", null, null) }
@@ -281,7 +292,7 @@ object VanillaCommandTree {
                 scheduleAction("play", "suggestSchedulePlay")
                 scheduleAction("pause", "suggestSchedulePause")
                 literal("cancel", tip("suggestScheduleCancel")) {
-                    executes { ctx -> VanillaScheduleCommand.execute(ctx, target(ctx), "cancel", null) }
+                    executes { ctx -> if (locked(ctx)) 0 else VanillaScheduleCommand.execute(ctx, target(ctx), "cancel", null) }
                 }
             }
         }
@@ -289,7 +300,7 @@ object VanillaCommandTree {
 
     private fun RequiredArgumentBuilder<CommandSourceStack, String>.scheduleAction(action: String, tooltip: String) {
         literal(action, tip(tooltip)) {
-            executes { ctx -> VanillaScheduleCommand.execute(ctx, target(ctx), action, null) }
+            executes { ctx -> if (locked(ctx)) 0 else VanillaScheduleCommand.execute(ctx, target(ctx), action, null) }
             argument("time", BareTokenArgumentType) {
                 suggests(suggesting(tips) { ctx, _, typed ->
                     val player = ctx.source.entity as? ServerPlayer
@@ -297,7 +308,7 @@ object VanillaCommandTree {
                     DisplaySuggestions.scheduleTimes(offset, typed)
                 })
                 executes { ctx ->
-                    VanillaScheduleCommand.execute(ctx, target(ctx), action, StringArgumentType.getString(ctx, "time"))
+                    if (locked(ctx)) 0 else VanillaScheduleCommand.execute(ctx, target(ctx), action, StringArgumentType.getString(ctx, "time"))
                 }
             }
         }
@@ -494,6 +505,13 @@ object VanillaCommandTree {
         val player = source.entity as? ServerPlayer
         return player == null || VanillaPermissions.has(player, node(VanillaServerState.config.permissions), fallback)
     }
+
+    /**
+     * Whether the server-wide lockout stops this command, which has then told the player so. The
+     * console and command blocks count as staff.
+     */
+    private fun locked(ctx: CommandContext<CommandSourceStack>): Boolean =
+        (ctx.source.entity as? ServerPlayer)?.let { VanillaDisplayActions.refusedByLockout(it) } ?: false
 
     private fun remote(source: CommandSourceStack): Boolean =
         permitted(source, { p -> p.remote }, VanillaPermissions.Fallback.OP)

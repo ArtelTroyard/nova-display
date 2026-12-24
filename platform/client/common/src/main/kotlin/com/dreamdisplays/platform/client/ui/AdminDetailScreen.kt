@@ -7,13 +7,9 @@ import com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetail
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetailRequest
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
-import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.core.ui.UiRect
-import com.dreamdisplays.media.source.youtube.cache.VideoMetadataCache
-import com.dreamdisplays.media.source.youtube.cache.VideoTitleCache
 import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.compat.minecraft.client.Screens
-import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_H
 import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_SPRITE
 import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_W
@@ -71,7 +67,6 @@ class AdminDetailScreen internal constructor(
         if (packet.id != summary.id) return
         detail = packet
         receivedAtMs = System.currentTimeMillis()
-        (listOf(packet.summary.url) + packet.queue).forEach { url -> videoIdOf(url)?.let(VideoMetadataCache::requestAsync) }
     }
 
     override fun drawScreen(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) {
@@ -168,7 +163,7 @@ class AdminDetailScreen internal constructor(
     }
 
     private fun videoLines(s: AdminDisplaySummary): List<Line> = listOfNotNull(
-        titleOf(s.url)?.let { Line(text(ClientMessage.UI_ADMIN_DETAIL_TITLE), it) },
+        VideoTitles.of(s.url)?.let { Line(text(ClientMessage.UI_ADMIN_DETAIL_TITLE), it) },
         Line(text(ClientMessage.UI_ADMIN_DETAIL_LINK), s.url.ifBlank { text(ClientMessage.UI_ADMIN_NO_VIDEO) }),
         Line(text(ClientMessage.BUTTON_SYNCHRONIZATION), AdminScreen.modeName(s.modeLabel)),
         detail?.takeIf { it.found && s.url.isNotBlank() }?.let { Line(text(ClientMessage.UI_ADMIN_DETAIL_POSITION), positionText(it)) },
@@ -176,7 +171,7 @@ class AdminDetailScreen internal constructor(
 
     private fun queueLines(d: AdminDisplayDetail): List<Line> =
         if (d.queue.isEmpty()) listOf(Line("", text(ClientMessage.UI_ADVANCED_QUEUE_EMPTY), UiTheme.TEXT_SECONDARY))
-        else d.queue.mapIndexed { i, url -> Line("${i + 1}.", titleOf(url) ?: url) }
+        else d.queue.mapIndexed { i, url -> Line("${i + 1}.", VideoTitles.of(url) ?: url) }
 
     /** The clock runs on between two replies of the server, as the display itself does. */
     private fun positionText(d: AdminDisplayDetail): String {
@@ -264,11 +259,5 @@ class AdminDetailScreen internal constructor(
             DisplayAccess.STAFF -> text(ClientMessage.ACCESS_STAFF)
             null -> "?"
         }
-
-        private fun videoIdOf(url: String): String? =
-            url.takeIf { it.isNotBlank() }?.let { DreamServices.registry.getOrNull(CoreServices.SEARCH)?.extractVideoId(it) }
-
-        /** The video's title when this client knows it already. */
-        private fun titleOf(url: String): String? = videoIdOf(url)?.let(VideoTitleCache::get)
     }
 }

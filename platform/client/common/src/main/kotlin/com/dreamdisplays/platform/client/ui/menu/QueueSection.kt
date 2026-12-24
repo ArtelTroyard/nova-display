@@ -7,6 +7,7 @@ import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
 import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.platform.client.ui.ClientMessage
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
+import com.dreamdisplays.platform.client.ui.VideoTitles
 import com.dreamdisplays.platform.client.ui.drawText
 import com.dreamdisplays.platform.client.ui.kit.UiText
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
@@ -73,23 +74,20 @@ class QueueSection(
             return
         }
 
+        val entryH = font.lineHeight * 2 + ENTRY_PAD * 2 + ENTRY_LINE_GAP
         val moreH = font.lineHeight + 4
         var shownCount = 0
         for ((i, button) in removeButtons.withIndex()) {
-            val fits = y + rowH + moreH <= bottom
+            val fits = y + entryH + moreH <= bottom
             if (i >= queue.size || !fits) {
                 button.shown = false
                 continue
             }
-            g.fill(x, y, x + w, y + rowH, UiTheme.ROW_BG)
+            g.fill(x, y, x + w, y + entryH, UiTheme.ROW_BG)
             button.shown = true
-            button.place(UiRect(x + w - btn, y, btn, rowH))
-            val number = "${i + 1}."
-            val ty = y + (rowH - font.lineHeight) / 2
-            g.drawText(font, number, x + 6, ty, UiTheme.TEXT_SECONDARY, false)
-            val urlX = x + 6 + font.width("00.") + 4
-            g.drawText(font, UiText.trim(font, queue[i], x + w - btn - 8 - urlX), urlX, ty, UiTheme.TEXT_PRIMARY, false)
-            y += rowH + UiTheme.ROW_GAP
+            button.place(UiRect(x + w - btn, y + (entryH - btn) / 2, btn, btn))
+            drawEntry(g, i, queue[i], x, y, w - btn, entryH)
+            y += entryH + UiTheme.ROW_GAP
             shownCount++
         }
         val hidden = queue.size - shownCount
@@ -99,6 +97,23 @@ class QueueSection(
                 x + 6, y + 2, UiTheme.TEXT_SECONDARY, false,
             )
         }
+    }
+
+    /** One queued video: its title over its link, or only the link while the title isn't known (#46). */
+    private fun drawEntry(g: GuiGraphicsCompat, index: Int, url: String, x: Int, y: Int, w: Int, h: Int) {
+        val font = Minecraft.getInstance().font
+        val centerY = y + (h - font.lineHeight) / 2
+        g.drawText(font, "${index + 1}.", x + 6, centerY, UiTheme.TEXT_SECONDARY, false)
+        val textX = x + 6 + font.width("00.") + 4
+        val textW = x + w - 8 - textX
+        val title = VideoTitles.of(url)
+        if (title == null) {
+            g.drawText(font, UiText.trim(font, url, textW), textX, centerY, UiTheme.TEXT_PRIMARY, false)
+            return
+        }
+        g.drawText(font, UiText.trim(font, title, textW), textX, y + ENTRY_PAD, UiTheme.TEXT_PRIMARY, false)
+        val linkY = y + ENTRY_PAD + font.lineHeight + ENTRY_LINE_GAP
+        g.drawText(font, UiText.trim(font, url, textW), textX, linkY, UiTheme.TEXT_SECONDARY, false)
     }
 
     /** Height of the Sync Group block for a column [width] wide. */
@@ -179,6 +194,10 @@ class QueueSection(
         /** Queue rows the Queue tab can show at once; the rest are counted as "+N more". */
         const val MAX_VISIBLE_ENTRIES: Int = 10
         private const val PAD = 6
+
+        /** Space above and below an entry's two lines, and between them. */
+        private const val ENTRY_PAD = 3
+        private const val ENTRY_LINE_GAP = 1
         private const val MAX_HINT_LINES = 4
     }
 }

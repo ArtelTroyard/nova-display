@@ -238,6 +238,7 @@
   "dreamdisplays.ui.admin_no_video": "Žádné video",
   "dreamdisplays.ui.admin_footer": "Otevřeno přes /display admin. Každá akce zde působí na kterýkoli načtený displej serveru, bez nutnosti stát poblíž.",
   "dreamdisplays.ui.admin_row_hint": "Kliknutím na displej zobrazíte podrobnosti.",
+  "dreamdisplays.ui.admin_lockout": "Uzamčení: displeje může měnit jen personál",
   "dreamdisplays.ui.admin_detail.name": "Název",
   "dreamdisplays.ui.admin_detail.owner": "Vlastník",
   "dreamdisplays.ui.admin_detail.location": "Umístění",

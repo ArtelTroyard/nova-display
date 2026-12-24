@@ -238,6 +238,7 @@
   "dreamdisplays.ui.admin_no_video": "Немає відео",
   "dreamdisplays.ui.admin_footer": "Відкрито через /display admin. Кожна дія тут стосується будь-якого завантаженого дисплея сервера на будь-якій відстані.",
   "dreamdisplays.ui.admin_row_hint": "Натисніть на дисплей, щоб побачити подробиці.",
+  "dreamdisplays.ui.admin_lockout": "Блокування: змінювати дисплеї може лише персонал",
   "dreamdisplays.ui.admin_detail.name": "Назва",
   "dreamdisplays.ui.admin_detail.owner": "Власник",
   "dreamdisplays.ui.admin_detail.location": "Місце",

@@ -1,3 +1,40 @@
+# Nova Display 1.0.2-beta.2
+
+A test build for 1.0.2, with everything from 1.0.2-beta.1 below. Expect rough edges, back up your
+world and server folders first, and report anything that breaks on the
+[issue tracker](https://github.com/ArtelTroyard/nova-display/issues). For normal play, use 1.0.1.
+
+Update the server and every client, then restart the server (`/reload` isn't enough). There are no
+config or database changes.
+
+## Client
+
+- The Queue tab shows each video's title above its link. A link without a known title shows on its
+  own, as before ([#46](https://github.com/ArtelTroyard/nova-display/issues/46))
+- The Admin details also show titles for Twitch, Vimeo, Kick and Bilibili videos
+- Powered on the Advanced tab is marked "Owner only". Other players were told that a watch party or
+  broadcast locked it, even when there was none
+- Displays load on 1.18.2 when a launcher joins the server directly (the `--server` option). Joining
+  from the server list already worked
+- The Admin screen has a **Lockout** switch at the top right, if the server runs this version too
+  ([#138](https://github.com/ArtelTroyard/nova-display/issues/138))
+
+## Server
+
+- New server-wide lockout: while it is on, only staff can place, change or delete displays. Videos and
+  queues keep running, and players can still play, pause and seek
+  ([#12](https://github.com/ArtelTroyard/nova-display/issues/12))
+- `/display admin lockout on` and `/display admin lockout off` set it, also from the console;
+  `/display admin lockout` shows it. It needs the same permission as the Admin screen
+  (`delete_others`, operators by default)
+- The lockout is off by default, works at once without a reload, and stays on after a restart. The
+  server keeps it in `config/novadisplay/change-lockout.json`, on every platform
+- `/display admin` opens even when the server has no displays, so staff can reach the switch
+- The message that the Admin list was cut short shows its two numbers again
+- `/display play` and `/display pause` work without a target: they use the display you look at
+- A scheduled pause on two linked displays pauses both. In 1.0.2-beta.1, one of them could start
+  playing again right away
+
 # Nova Display 1.0.2-beta.1
 
 A test build for 1.0.2, made in December 2026. Expect rough edges, back up your world and server

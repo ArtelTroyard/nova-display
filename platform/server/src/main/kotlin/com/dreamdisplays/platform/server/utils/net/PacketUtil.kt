@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.server.utils.net
 
+import com.dreamdisplays.core.server.managers.ChangeLockout
 import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
 import com.dreamdisplays.api.display.model.property.DisplayRotation
 import com.dreamdisplays.api.playback.model.DisplayAccess
@@ -153,7 +154,7 @@ object PacketUtil {
      * Sends [player]'s `/display admin` screen the full server-wide display listing.
      */
     fun sendAdminDisplayList(player: Player, displays: List<AdminDisplaySummary>) {
-        PaperV2Networking.send(v2Players([player]), AdminDisplayList(displays, hasDetails = true))
+        PaperV2Networking.send(v2Players([player]), AdminDisplayList(displays, hasDetails = true, hasLockout = true, lockout = ChangeLockout.enabled))
     }
 
     /**

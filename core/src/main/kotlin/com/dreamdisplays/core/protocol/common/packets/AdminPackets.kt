@@ -48,6 +48,10 @@ data class AdminDisplayList(
     @ProtoNumber(1) val displays: List<AdminDisplaySummary> = [],
     // Whether the server answers [AdminDisplayDetailRequest]; false from a server older than it.
     @ProtoNumber(2) val hasDetails: Boolean = false,
+    // Whether the server answers [AdminSetLockout]; false from a server older than it.
+    @ProtoNumber(3) val hasLockout: Boolean = false,
+    // Whether the server-wide change lockout is on.
+    @ProtoNumber(4) val lockout: Boolean = false,
 ) : DreamPacket {
     companion object {
         /**
@@ -134,4 +138,13 @@ data class AdminDeleteDisplay(
 @Serializable
 data class AdminSetAllPowered(
     @ProtoNumber(1) val powered: Boolean = true,
+) : DreamPacket
+
+/**
+ * Admin action: turns the server-wide change lockout (#12) on or off. While it is on, only staff
+ * may place, change or delete displays; playback keeps running.
+ */
+@Serializable
+data class AdminSetLockout(
+    @ProtoNumber(1) val on: Boolean = true,
 ) : DreamPacket

@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.server
 
+import com.dreamdisplays.platform.server.storage.ServerStores
+import com.dreamdisplays.core.server.managers.ChangeLockout
 import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.managers.StorageManager
 import com.dreamdisplays.platform.server.managers.VanillaSelectionVisualizer
@@ -44,6 +46,7 @@ object VanillaBootstrap {
         FullscreenBroadcastManager.restore()
         PipPinManager.init(VanillaPlaybackTransport)
         PipPinManager.restore()
+        ChangeLockout.init(ServerStores.changeLockout)
         ScheduledPlaybackManager.init(VanillaPlaybackTransport)
         ScheduledPlaybackManager.restoreOnStartup()
         VanillaProxyBridge.init(

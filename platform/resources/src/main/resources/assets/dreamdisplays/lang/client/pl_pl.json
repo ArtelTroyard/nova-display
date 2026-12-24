@@ -238,6 +238,7 @@
   "dreamdisplays.ui.admin_no_video": "Brak wideo",
   "dreamdisplays.ui.admin_footer": "Otwarto przez /display admin. Każda akcja działa na dowolny załadowany wyświetlacz serwera, bez podchodzenia do niego.",
   "dreamdisplays.ui.admin_row_hint": "Kliknij wyświetlacz, aby zobaczyć szczegóły.",
+  "dreamdisplays.ui.admin_lockout": "Blokada: tylko ekipa może zmieniać wyświetlacze",
   "dreamdisplays.ui.admin_detail.name": "Nazwa",
   "dreamdisplays.ui.admin_detail.owner": "Właściciel",
   "dreamdisplays.ui.admin_detail.location": "Położenie",

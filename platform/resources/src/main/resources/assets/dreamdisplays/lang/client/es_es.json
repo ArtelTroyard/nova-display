@@ -238,6 +238,7 @@
   "dreamdisplays.ui.admin_no_video": "Sin vídeo",
   "dreamdisplays.ui.admin_footer": "Abierto con /display admin. Cada acción llega a cualquier pantalla cargada del servidor, sin tener que estar cerca.",
   "dreamdisplays.ui.admin_row_hint": "Haz clic en una pantalla para ver sus detalles.",
+  "dreamdisplays.ui.admin_lockout": "Bloqueo: solo el personal puede cambiar pantallas",
   "dreamdisplays.ui.admin_detail.name": "Nombre",
   "dreamdisplays.ui.admin_detail.owner": "Propietario",
   "dreamdisplays.ui.admin_detail.location": "Ubicación",
