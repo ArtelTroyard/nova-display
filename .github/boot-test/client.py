@@ -16,8 +16,7 @@
 # step (see nova-audio.py).
 #
 # SHADER_PACK=<Modrinth project>:<version>[:<option>=<value>,...] (environment, optional) adds Sodium, Iris and
-# that shader pack to a Fabric client, to see how displays look with it. Photon needs SH_SKYLIGHT=false here:
-# that part of it takes more shared memory than software OpenGL has.
+# that shader pack to a Fabric client, to see how displays look with it.
 #
 # DIRECT_JOIN=true (environment, optional) makes versions before 1.20 join with the launcher's --server
 # option instead of clicking through the server list.
@@ -114,12 +113,24 @@ def modrinth(project, folder, version="", **filters):
     return file["filename"]
 
 
+def shrink_photon_sky_light(path):
+    """Halves the samples of Photon's sky light: the full 256 need more shared memory than software OpenGL has."""
+    with zipfile.ZipFile(path) as z:
+        files = [(i, z.read(i)) for i in z.infolist()]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for info, data in files:
+            if info.filename.endswith("d4a_generate_sky_sh.csh"):
+                data = data.replace(b"256", b"128").replace(b"    PARALLEL_REDUCTION_ITER(128u)\n", b"")
+            z.writestr(info, data)
+
+
 SHADER_PACK = os.environ.get("SHADER_PACK", "")
 if SHADER_PACK and loader == "fabric":
     for mod in ("sodium", "iris"):
         modrinth(mod, "mods", loaders="fabric", game_versions=mc)
     project, version, options = (SHADER_PACK.split(":", 2) + ["", ""])[:3]
     pack = modrinth(project, "shaderpacks", version)
+    shrink_photon_sky_light(f"{ROOT}/shaderpacks/{pack}")
     with open(f"{ROOT}/shaderpacks/{pack}.txt", "w") as f:
         f.write(options.replace(",", "\n") + "\n")
     os.makedirs(f"{ROOT}/config", exist_ok=True)
