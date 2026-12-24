@@ -42,7 +42,7 @@ on:
         type: boolean
         default: false
       shader_pack:
-        description: Add Sodium, Iris and this shader pack to the Fabric clients, as <Modrinth project>:<version>
+        description: Add Sodium, Iris and this shader pack to the Fabric clients, as <Modrinth project>:<version>[:<option>=<value>,...]
         default: ""
 
 permissions:

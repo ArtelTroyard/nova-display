@@ -15,8 +15,9 @@
 # NOVA_AUDIO=true (environment, optional) keeps the display alone between its two speakers, for the "sound"
 # step (see nova-audio.py).
 #
-# SHADER_PACK=<Modrinth project>:<version> (environment, optional) adds Sodium, Iris and that shader pack to
-# a Fabric client, to see how displays look with it.
+# SHADER_PACK=<Modrinth project>:<version>[:<option>=<value>,...] (environment, optional) adds Sodium, Iris and
+# that shader pack to a Fabric client, to see how displays look with it. Photon needs SH_SKYLIGHT=false here:
+# that part of it takes more shared memory than software OpenGL has.
 #
 # DIRECT_JOIN=true (environment, optional) makes versions before 1.20 join with the launcher's --server
 # option instead of clicking through the server list.
@@ -117,7 +118,10 @@ SHADER_PACK = os.environ.get("SHADER_PACK", "")
 if SHADER_PACK and loader == "fabric":
     for mod in ("sodium", "iris"):
         modrinth(mod, "mods", loaders="fabric", game_versions=mc)
-    pack = modrinth(SHADER_PACK.partition(":")[0], "shaderpacks", SHADER_PACK.partition(":")[2])
+    project, version, options = (SHADER_PACK.split(":", 2) + ["", ""])[:3]
+    pack = modrinth(project, "shaderpacks", version)
+    with open(f"{ROOT}/shaderpacks/{pack}.txt", "w") as f:
+        f.write(options.replace(",", "\n") + "\n")
     os.makedirs(f"{ROOT}/config", exist_ok=True)
     with open(f"{ROOT}/config/iris.properties", "w") as f:
         f.write(f"enableShaders=true\nshaderPack={pack}\n")
