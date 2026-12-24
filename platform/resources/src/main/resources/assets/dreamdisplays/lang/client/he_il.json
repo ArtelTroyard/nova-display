@@ -238,6 +238,7 @@
   "dreamdisplays.ui.admin_no_video": "אין וידאו",
   "dreamdisplays.ui.admin_footer": "נפתח עם /display admin. כל פעולה כאן חלה על כל תצוגה טעונה בשרת, בלי צורך לעמוד לידה.",
   "dreamdisplays.ui.admin_row_hint": "לחץ על תצוגה כדי לראות את הפרטים שלה.",
+  "dreamdisplays.ui.admin_lockout": "נעילה: רק הצוות יכול לשנות תצוגות",
   "dreamdisplays.ui.admin_detail.name": "שם",
   "dreamdisplays.ui.admin_detail.owner": "בעלים",
   "dreamdisplays.ui.admin_detail.location": "מיקום",

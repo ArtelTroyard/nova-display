@@ -110,7 +110,7 @@ class CrossVersionCompatTest {
 
         val onOldClient = proto.decodeFromByteArray(
             LegacyAdminDisplayList.serializer(),
-            proto.encodeToByteArray(AdminDisplayList.serializer(), AdminDisplayList(rows, hasDetails = true)),
+            proto.encodeToByteArray(AdminDisplayList.serializer(), AdminDisplayList(rows, hasDetails = true, hasLockout = true, lockout = true)),
         )
         assertEquals(rows, onOldClient.displays)
 
@@ -121,5 +121,6 @@ class CrossVersionCompatTest {
         )
         assertEquals(rows, fromOldServer.displays)
         assertEquals(false, fromOldServer.hasDetails)
+        assertEquals(false, fromOldServer.hasLockout)
     }
 }

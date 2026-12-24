@@ -8,6 +8,16 @@ import net.minecraft.client.Minecraft
  */
 object ClientCompat {
     /**
+     * Whether the player is on a server, their own world included. 1.18.2 forgets which server
+     * it is on when a launcher joins one directly (`--server`), so there the connection counts.
+     */
+    fun isOnServer(mc: Minecraft): Boolean =
+        //? if >=1.19 {
+        mc.currentServer != null || mc.isLocalServer
+        //?} else
+        /*mc.connection != null*/
+
+    /**
      * Game-tick fraction of the current frame.
      */
     fun partialTick(mc: Minecraft): Float {

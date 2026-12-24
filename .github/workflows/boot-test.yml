@@ -33,6 +33,10 @@ on:
       steps:
         description: Input steps to play on the clients, for screenshots of the menus (see .github/boot-test/client.py)
         default: ""
+      direct_join:
+        description: Before 1.20, join with the launcher's --server option instead of the server list
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -199,6 +203,7 @@ jobs:
           LOADER: ${{ matrix.loader }}
           CONSOLE_CMDS: ""
           STEPS: ${{ inputs.steps }}
+          DIRECT_JOIN: ${{ inputs.direct_join }}
         run: |
           set -euo pipefail
           .github/boot-test/setup-server.sh "$LOADER" "$MC"
@@ -217,6 +222,7 @@ jobs:
           # 26.4 refuses software Vulkan, and Xvfb has no GLX visual its OpenGL fallback accepts.
           SDL_VIDEO_FORCE_EGL: "1"
           STEPS: ${{ inputs.steps }}
+          DIRECT_JOIN: ${{ inputs.direct_join }}
         run: |
           jar=$(ls "$PWD"/jars/novadisplay-$LOADER-$MC-*.jar)
           export WHILE_UP="xvfb-run -a -s '-screen 0 1280x720x24' python3 .github/boot-test/client.py $LOADER $MC $jar"

@@ -238,6 +238,7 @@
   "dreamdisplays.ui.admin_no_video": "Няма відэа",
   "dreamdisplays.ui.admin_footer": "Адкрыта праз /display admin. Кожнае дзеянне тут датычыцца любога загружанага дысплэя сервера на любой адлегласці.",
   "dreamdisplays.ui.admin_row_hint": "Націсніце на дысплэй, каб убачыць падрабязнасці.",
+  "dreamdisplays.ui.admin_lockout": "Блакіроўка: змяняць дысплэі можа толькі персанал",
   "dreamdisplays.ui.admin_detail.name": "Назва",
   "dreamdisplays.ui.admin_detail.owner": "Уладальнік",
   "dreamdisplays.ui.admin_detail.location": "Месца",

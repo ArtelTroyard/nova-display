@@ -15,6 +15,7 @@ import com.dreamdisplays.platform.server.commands.suggest.suggesting
 import com.dreamdisplays.platform.server.commands.tree.FullscreenFlags
 import com.dreamdisplays.platform.server.utils.MessageUtil
 import com.dreamdisplays.platform.server.utils.ScheduleTimeUtil
+import com.dreamdisplays.platform.server.utils.net.DisplayActions
 import com.mojang.brigadier.Command
 import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
@@ -80,7 +81,7 @@ object CommandRegistrar {
     private fun LiteralArgumentBuilder<CommandSourceStack>.createBranch() {
         literal("create", tip("suggestCreate")) {
             requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.create) }
-            executesCommand { ctx -> CreateCommand().execute(ctx.source.sender, emptyArray()) }
+            executesCommand { ctx -> if (!locked(ctx)) CreateCommand().execute(ctx.source.sender, emptyArray()) }
         }
     }
 
@@ -88,7 +89,7 @@ object CommandRegistrar {
         literal("delete", tip("suggestDelete")) {
             requires { it.sender is Player }
             target {
-                executesCommand { ctx -> DeleteCommand().execute(ctx.source.sender, arrayOf(target(ctx))) }
+                executesCommand { ctx -> if (!locked(ctx)) DeleteCommand().execute(ctx.source.sender, arrayOf(target(ctx))) }
             }
         }
     }
@@ -118,8 +119,17 @@ object CommandRegistrar {
 
     private fun LiteralArgumentBuilder<CommandSourceStack>.adminBranch() {
         literal("admin", tip("suggestAdmin")) {
-            requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.deleteOthers) }
+            requires { it.sender.hasPermission(PaperServer.config.permissions.deleteOthers) }
             executesCommand { ctx -> AdminCommand().execute(ctx.source.sender, emptyArray()) }
+            literal("lockout", tip("suggestAdminLockout")) {
+                executesCommand { ctx -> AdminCommand().execute(ctx.source.sender, arrayOf("lockout")) }
+                literal("on", tip("suggestAdminLockoutOn")) {
+                    executesCommand { ctx -> AdminCommand().execute(ctx.source.sender, arrayOf("lockout", "on")) }
+                }
+                literal("off", tip("suggestAdminLockoutOff")) {
+                    executesCommand { ctx -> AdminCommand().execute(ctx.source.sender, arrayOf("lockout", "off")) }
+                }
+            }
         }
     }
 
@@ -134,7 +144,7 @@ object CommandRegistrar {
                     executesCommand { ctx ->
                         val parts = StringArgumentType.getString(ctx, "url_and_lang").trim().split(" ")
                         val lang = if (parts.size > 1) parts.last() else ""
-                        VideoCommand().execute(ctx.source.sender, arrayOf(target(ctx), parts[0], lang))
+                        if (!locked(ctx)) VideoCommand().execute(ctx.source.sender, arrayOf(target(ctx), parts[0], lang))
                     }
                 }
             }
@@ -149,7 +159,7 @@ object CommandRegistrar {
                 argument("name", StringArgumentType.word()) {
                     suggests(suggesting(tips) { ctx, _, typed -> DisplaySuggestions.currentName(target(ctx), typed) })
                     executesCommand { ctx ->
-                        NameCommand().execute(
+                        if (!locked(ctx)) NameCommand().execute(
                             ctx.source.sender,
                             arrayOf(target(ctx), StringArgumentType.getString(ctx, "name")),
                         )
@@ -165,10 +175,10 @@ object CommandRegistrar {
             target {
                 executesCommand { ctx -> LoopCommand().execute(ctx.source.sender, arrayOf(target(ctx))) }
                 literal("on") {
-                    executesCommand { ctx -> LoopCommand().execute(ctx.source.sender, arrayOf(target(ctx), "on")) }
+                    executesCommand { ctx -> if (!locked(ctx)) LoopCommand().execute(ctx.source.sender, arrayOf(target(ctx), "on")) }
                 }
                 literal("off") {
-                    executesCommand { ctx -> LoopCommand().execute(ctx.source.sender, arrayOf(target(ctx), "off")) }
+                    executesCommand { ctx -> if (!locked(ctx)) LoopCommand().execute(ctx.source.sender, arrayOf(target(ctx), "off")) }
                 }
             }
         }
@@ -177,6 +187,7 @@ object CommandRegistrar {
     private fun LiteralArgumentBuilder<CommandSourceStack>.pauseBranch(name: String, tooltip: String, paused: Boolean) {
         literal(name, tip(tooltip)) {
             requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.video) }
+            executesCommand { ctx -> PauseCommand(paused).execute(ctx.source.sender, arrayOf("this")) }
             target {
                 executesCommand { ctx -> PauseCommand(paused).execute(ctx.source.sender, arrayOf(target(ctx))) }
             }
@@ -189,10 +200,10 @@ object CommandRegistrar {
             target {
                 executesCommand { ctx -> PowerCommand().execute(ctx.source.sender, arrayOf(target(ctx))) }
                 literal("on") {
-                    executesCommand { ctx -> PowerCommand().execute(ctx.source.sender, arrayOf(target(ctx), "on")) }
+                    executesCommand { ctx -> if (!locked(ctx)) PowerCommand().execute(ctx.source.sender, arrayOf(target(ctx), "on")) }
                 }
                 literal("off") {
-                    executesCommand { ctx -> PowerCommand().execute(ctx.source.sender, arrayOf(target(ctx), "off")) }
+                    executesCommand { ctx -> if (!locked(ctx)) PowerCommand().execute(ctx.source.sender, arrayOf(target(ctx), "off")) }
                 }
             }
         }
@@ -204,11 +215,11 @@ object CommandRegistrar {
             target {
                 executesCommand { ctx -> AudioRangeCommand().execute(ctx.source.sender, arrayOf(target(ctx))) }
                 literal("auto") {
-                    executesCommand { ctx -> AudioRangeCommand().execute(ctx.source.sender, arrayOf(target(ctx), "auto")) }
+                    executesCommand { ctx -> if (!locked(ctx)) AudioRangeCommand().execute(ctx.source.sender, arrayOf(target(ctx), "auto")) }
                 }
                 argument("blocks", IntegerArgumentType.integer(AudioRange.MIN, AudioRange.MAX)) {
                     executesCommand { ctx ->
-                        AudioRangeCommand().execute(
+                        if (!locked(ctx)) AudioRangeCommand().execute(
                             ctx.source.sender,
                             arrayOf(target(ctx), IntegerArgumentType.getInteger(ctx, "blocks").toString()),
                         )
@@ -227,7 +238,7 @@ object CommandRegistrar {
                         DisplaySuggestions.linkPartners(typed, remote(ctx.source), (ctx.source.sender as? Player)?.uniqueId)
                     })
                     executesCommand { ctx ->
-                        LinkCommand().execute(
+                        if (!locked(ctx)) LinkCommand().execute(
                             ctx.source.sender,
                             arrayOf(target(ctx), StringArgumentType.getString(ctx, "other")),
                         )
@@ -241,7 +252,7 @@ object CommandRegistrar {
         literal("unlink", tip("suggestUnlink")) {
             requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.lock) }
             target {
-                executesCommand { ctx -> UnlinkCommand().execute(ctx.source.sender, arrayOf(target(ctx))) }
+                executesCommand { ctx -> if (!locked(ctx)) UnlinkCommand().execute(ctx.source.sender, arrayOf(target(ctx))) }
             }
         }
     }
@@ -255,14 +266,14 @@ object CommandRegistrar {
                         executesCommand { ctx ->
                             val parts = StringArgumentType.getString(ctx, "url_and_lang").trim().split(" ")
                             val lang = if (parts.size > 1) parts.last() else ""
-                            QueueCommand().execute(ctx.source.sender, arrayOf(target(ctx), "add", parts[0], lang))
+                            if (!locked(ctx)) QueueCommand().execute(ctx.source.sender, arrayOf(target(ctx), "add", parts[0], lang))
                         }
                     }
                 }
                 literal("remove") {
                     argument("index", IntegerArgumentType.integer(1)) {
                         executesCommand { ctx ->
-                            QueueCommand().execute(
+                            if (!locked(ctx)) QueueCommand().execute(
                                 ctx.source.sender,
                                 arrayOf(target(ctx), "remove", IntegerArgumentType.getInteger(ctx, "index").toString()),
                             )
@@ -270,10 +281,10 @@ object CommandRegistrar {
                     }
                 }
                 literal("clear") {
-                    executesCommand { ctx -> QueueCommand().execute(ctx.source.sender, arrayOf(target(ctx), "clear")) }
+                    executesCommand { ctx -> if (!locked(ctx)) QueueCommand().execute(ctx.source.sender, arrayOf(target(ctx), "clear")) }
                 }
                 literal("skip") {
-                    executesCommand { ctx -> QueueCommand().execute(ctx.source.sender, arrayOf(target(ctx), "skip")) }
+                    executesCommand { ctx -> if (!locked(ctx)) QueueCommand().execute(ctx.source.sender, arrayOf(target(ctx), "skip")) }
                 }
                 literal("list") {
                     executesCommand { ctx -> QueueCommand().execute(ctx.source.sender, arrayOf(target(ctx), "list")) }
@@ -290,7 +301,7 @@ object CommandRegistrar {
                 scheduleAction("play", "suggestSchedulePlay")
                 scheduleAction("pause", "suggestSchedulePause")
                 literal("cancel", tip("suggestScheduleCancel")) {
-                    executesCommand { ctx -> schedule(ctx, "cancel", null) }
+                    executesCommand { ctx -> if (!locked(ctx)) schedule(ctx, "cancel", null) }
                 }
             }
         }
@@ -298,14 +309,14 @@ object CommandRegistrar {
 
     private fun RequiredArgumentBuilder<CommandSourceStack, String>.scheduleAction(action: String, tooltip: String) {
         literal(action, tip(tooltip)) {
-            executesCommand { ctx -> schedule(ctx, action, null) }
+            executesCommand { ctx -> if (!locked(ctx)) schedule(ctx, action, null) }
             argument("time", BareTokenArgumentType) {
                 suggests(suggesting(tips) { ctx, _, typed ->
                     val player = ctx.source.sender as? Player
                     val offset = player?.let { ScheduleTimeUtil.offsetMinutesOf(it.uniqueId) } ?: 0
                     DisplaySuggestions.scheduleTimes(offset, typed)
                 })
-                executesCommand { ctx -> schedule(ctx, action, StringArgumentType.getString(ctx, "time")) }
+                executesCommand { ctx -> if (!locked(ctx)) schedule(ctx, action, StringArgumentType.getString(ctx, "time")) }
             }
         }
     }
@@ -434,6 +445,12 @@ object CommandRegistrar {
         ctx: CommandContext<CommandSourceStack>,
         args: Array<String?>,
     ): List<Suggestion> = cmd.complete(ctx.source.sender, args).map { Suggestion(it) }
+
+    /**
+     * Whether the server-wide lockout stops this command, which has then told the player so.
+     */
+    private fun locked(ctx: CommandContext<CommandSourceStack>): Boolean =
+        (ctx.source.sender as? Player)?.let { DisplayActions.refusedByLockout(it) } ?: false
 
     private fun remote(source: CommandSourceStack): Boolean =
         source.sender.hasPermission(PaperServer.config.permissions.remote)

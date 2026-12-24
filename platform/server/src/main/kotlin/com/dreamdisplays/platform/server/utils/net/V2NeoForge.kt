@@ -88,6 +88,7 @@ object NeoForgeV2Networking {
     }
 
     private fun dispatch(player: ServerPlayer, server: MinecraftServer, packet: DreamPacket) {
+        if (VanillaDisplayActions.refusedByLockout(player, packet)) return
         when (packet) {
             is ClientHello -> handleHello(player, server, packet)
             is RequestSync -> VanillaDisplayActions.requestSync(player, packet.id)
@@ -150,6 +151,11 @@ object NeoForgeV2Networking {
 
             is AdminSetAllPowered -> {
                 VanillaDisplayActions.adminSetAllPowered(player, server, packet.powered)
+                VanillaDisplayActions.sendAdminList(player)
+            }
+
+            is AdminSetLockout -> {
+                VanillaDisplayActions.adminSetLockout(player, packet.on)
                 VanillaDisplayActions.sendAdminList(player)
             }
 

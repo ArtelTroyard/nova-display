@@ -634,7 +634,7 @@ class DisplayMenu private constructor(
                             translatableText(if (ds.powered) ClientMessage.MODE_POWERED_ON.key else ClientMessage.MODE_POWERED_OFF.key),
                         ),
                     )
-                    if (!ds.canTogglePowerHere) {
+                    if (ds.effectiveMode == PlaybackMode.WATCH_PARTY || ds.effectiveMode == PlaybackMode.BROADCAST) {
                         add(literalText(""))
                         add(
                             ClientMessage.BUTTON_POWERED_TOOLTIP_4.component()
@@ -773,7 +773,7 @@ class DisplayMenu private constructor(
      * Adds a suggested/searched result (or a pasted link) to the Queue instead of playing it now --
      * the small "+" badge on a [SuggestionsPanel] card. Same permission as [onPickSuggested]
      * (queueing is just a deferred video change); unlike picking, nothing here is playing yet, so
-     * there's no related-video list or title/metadata cache to update.
+     * there's no related-video list to update.
      */
     private fun onQueueSuggested(info: MediaSearchResult) {
         val ds = displayScreen
@@ -783,7 +783,11 @@ class DisplayMenu private constructor(
         // A pasted link exists nowhere else, so remember it locally the moment it is used
         if (info.isCustom) {
             Stores.custom.remember(info.getWatchUrl(), info.title)
+            return
         }
+        // The Queue tab can then show the title at once, without looking it up.
+        DreamServices.registry.getOrNull(CoreServices.SEARCH)?.extractVideoId(info.getWatchUrl())
+            ?.let { VideoTitleCache.put(it, info.title) }
     }
 
     override fun drawScreen(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) {
@@ -1522,7 +1526,7 @@ class DisplayMenu private constructor(
             SectionSpec(
                 ClientMessage.UI_SECTION_VIDEO.key, listOf(
                     CardSpec(ClientMessage.BUTTON_BRIGHTNESS.key),
-                    CardSpec(ClientMessage.BUTTON_POWERED.key, ClientMessage.UI_SUBTITLE_POWERED.key),
+                    CardSpec(ClientMessage.BUTTON_POWERED.key, ClientMessage.UI_SUBTITLE_POWERED.key, ownerOnly = true),
                 ),
             ),
             SectionSpec(

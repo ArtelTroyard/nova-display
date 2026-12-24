@@ -25,6 +25,7 @@ import com.dreamdisplays.platform.client.acoustics.CameraListener
 import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.platform.client.input.*
+import com.dreamdisplays.platform.client.compat.minecraft.client.ClientCompat
 import com.dreamdisplays.platform.client.compat.minecraft.client.Screens
 import com.dreamdisplays.platform.client.render.types.DisplayRenderTypes
 import net.minecraft.client.Minecraft
@@ -62,7 +63,7 @@ object ClientTick : ClientSystem("tick", Stage.DISPLAYS) {
         LiveDisplays.current.tickReconfirm()
 
         val level = minecraft.level
-        if (level != null && (minecraft.currentServer != null || minecraft.isLocalServer)) {
+        if (level != null && ClientCompat.isOnServer(minecraft)) {
             val connection = minecraft.connection
             val newBackend = connection != null && lastConnection != null && connection !== lastConnection
             if (connection != null) lastConnection = connection
