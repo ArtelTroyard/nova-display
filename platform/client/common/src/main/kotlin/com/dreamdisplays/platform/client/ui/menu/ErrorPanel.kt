@@ -20,6 +20,8 @@ import kotlin.math.min
  */
 class ErrorPanel(
     private val retryButton: IconButton,
+    private val skipButton: IconButton,
+    private val clearQueueButton: IconButton,
     private val deleteButton: IconButton,
     private val reportButton: IconButton?,
     private val canPickVideo: () -> Boolean,
@@ -60,18 +62,22 @@ class ErrorPanel(
 
         g.drawText(font, hint, screenW / 2 - font.width(hint) / 2, y, UiTheme.TEXT_PRIMARY, false)
 
-        // Action row centered along the bottom edge: Retry, Report (when enabled), Delete.
-        val count = 2 + (if (reportButton != null) 1 else 0)
-        val rowW = count * BUTTON_SIZE + (count - 1) * BUTTON_GAP
+        // Action row centered along the bottom edge: Retry, Skip and Clear queue (while videos wait in the
+        // queue), Report (when enabled), Delete.
+        val buttons = listOfNotNull(
+            retryButton,
+            skipButton.takeIf { it.visibleWhen() },
+            clearQueueButton.takeIf { it.visibleWhen() },
+            reportButton,
+            deleteButton,
+        )
+        val rowW = buttons.size * BUTTON_SIZE + (buttons.size - 1) * BUTTON_GAP
         val by = panel.bottom - UiTheme.PANEL_PADDING_Y - BUTTON_SIZE
         var bx = panel.centerX - rowW / 2
-        retryButton.place(UiRect(bx, by, BUTTON_SIZE, BUTTON_SIZE))
-        bx += BUTTON_SIZE + BUTTON_GAP
-        if (reportButton != null) {
-            reportButton.place(UiRect(bx, by, BUTTON_SIZE, BUTTON_SIZE))
+        for (button in buttons) {
+            button.place(UiRect(bx, by, BUTTON_SIZE, BUTTON_SIZE))
             bx += BUTTON_SIZE + BUTTON_GAP
         }
-        deleteButton.place(UiRect(bx, by, BUTTON_SIZE, BUTTON_SIZE))
     }
 
     private fun detailLines(font: Font, message: String?, maxW: Int): List<String> {
