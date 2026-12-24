@@ -3,6 +3,7 @@ package com.dreamdisplays.platform.server.commands.subcommands
 import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.api.media.source.MediaSource
+import com.dreamdisplays.api.media.source.YouTubeUrls
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.shared.policy.LanguageTag
 import com.dreamdisplays.shared.policy.MediaUrlPolicy
@@ -62,6 +63,12 @@ class VideoCommand : SubCommand {
             ServerMessage.DISPLAY_VIDEO_NOT_OWNER.sendTo(player)
             return
         }
+
+        YouTubeUrls.extractPlaylistId(requestedUrl)?.let { playlistId ->
+            DisplayActions.addPlaylist(player, data, playlistId, LanguageTag.canonicalAudioCode(args.getOrNull(2)).value, playNow = true)
+            return
+        }
+        if (DisplayActions.refusedByPlaylist(player, data)) return
 
         CustomMediaGate.refusalKey(
             requestedUrl,
@@ -153,6 +160,12 @@ object VanillaVideoCommand {
             ServerMessage.DISPLAY_VIDEO_NOT_OWNER.sendTo(player)
             return 0
         }
+
+        YouTubeUrls.extractPlaylistId(requestedUrl)?.let { playlistId ->
+            VanillaDisplayActions.addPlaylist(player, ctx.source.server, data, playlistId, LanguageTag.canonicalAudioCode(langRaw).value, playNow = true)
+            return 1
+        }
+        if (VanillaDisplayActions.refusedByPlaylist(player, data)) return 0
 
         CustomMediaGate.refusalKey(
             requestedUrl,

@@ -54,6 +54,11 @@ interface DisplayMutationPort {
     fun queueSkip(id: DisplayId)
 
     /**
+     * Empties [id]'s queue.
+     */
+    fun queueClear(id: DisplayId)
+
+    /**
      * Removes [id] from its Sync Group.
      */
     fun unlink(id: DisplayId)

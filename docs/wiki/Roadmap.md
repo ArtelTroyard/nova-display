@@ -104,7 +104,7 @@ The December 23 release replaces the earlier alpha builds. If one of these still
 | [#61](https://github.com/ArtelTroyard/nova-display/issues/61) | Search, filters and teleport on the Admin screen |
 | [#63](https://github.com/ArtelTroyard/nova-display/issues/63) | Control a display's queue from the Admin screen |
 | [#103](https://github.com/ArtelTroyard/nova-display/issues/103) | Server-wide video controls on the Admin screen |
-| [#52](https://github.com/ArtelTroyard/nova-display/issues/52) | Import YouTube playlists, with shuffle and repeat-all |
+| [#52](https://github.com/ArtelTroyard/nova-display/issues/52) | Shuffle and repeat-all for the queue (playlist links are planned for 1.0.2) |
 | [#60](https://github.com/ArtelTroyard/nova-display/issues/60) | An activity log for staff |
 
 *Ideas*

@@ -23,11 +23,21 @@ setting, `audio-enhanced`, on by default.
   broadcast locked it, even when there was none
 - Displays load on 1.18.2 when a launcher joins the server directly (the `--server` option). Joining
   from the server list already worked
+- Paste a YouTube playlist link into the search box to play it, or to queue it with the **+**
+  ([#52](https://github.com/ArtelTroyard/nova-display/issues/52)). The server must run this version too
+- The Queue tab has a **Clear queue** button next to Skip
 - The Admin screen has a **Lockout** switch at the top right, if the server runs this version too
   ([#138](https://github.com/ArtelTroyard/nova-display/issues/138))
 
 ## Server
 
+- Public YouTube playlists: `/display video this <playlist link>` plays one, and
+  `/display queue this add <playlist link>` adds one to the end of the queue. A playlist adds its first 20
+  videos, or fewer if `max_queue_size` leaves less room. Live streams are left out, because they never end
+- While playlist videos wait in a queue, nobody can switch the display to another video. Clear the queue
+  first. You can still skip, remove videos and add more to the end
+- A link to one video that was opened from a playlist (`watch?v=...&list=...`) still means that one video
+- Going back to an older version empties queues that hold playlist videos
 - New server-wide lockout: while it is on, only staff can place, change or delete displays. Videos and
   queues keep running, and players can still play, pause and seek
   ([#12](https://github.com/ArtelTroyard/nova-display/issues/12))

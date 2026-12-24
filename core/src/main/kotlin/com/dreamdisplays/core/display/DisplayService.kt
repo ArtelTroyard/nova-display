@@ -72,6 +72,11 @@ interface DisplayService {
     fun queueSkip(id: DisplayId)
 
     /**
+     * Requests that [id]'s queue be emptied.
+     */
+    fun queueClear(id: DisplayId)
+
+    /**
      * Requests that [id] leave its Sync Group (both displays become unlinked).
      */
     fun unlink(id: DisplayId)

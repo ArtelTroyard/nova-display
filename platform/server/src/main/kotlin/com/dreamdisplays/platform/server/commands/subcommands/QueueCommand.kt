@@ -1,6 +1,7 @@
 // Nova Display: written by Artel Troyard (ArtelTroyard). Builds on Dream Displays by arnodoelinger; LGPL-3.0.
 package com.dreamdisplays.platform.server.commands.subcommands
 
+import com.dreamdisplays.api.media.source.YouTubeUrls
 import com.dreamdisplays.api.playback.model.QueueEntry
 import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.server.ModLoaderOnly
@@ -69,6 +70,10 @@ class QueueCommand : SubCommand {
                     ServerMessage.INVALID_URL.sendTo(player)
                     return
                 }
+                YouTubeUrls.extractPlaylistId(url)?.let { playlistId ->
+                    DisplayActions.addPlaylist(player, data, playlistId, args.getOrNull(3) ?: "", playNow = false)
+                    return
+                }
                 CustomMediaGate.refusalKey(
                     url,
                     PaperServer.config.settings.customMediaPolicy,
@@ -102,13 +107,7 @@ class QueueCommand : SubCommand {
                 ServerMessage.SETTED_QUEUE_REMOVE.sendTo(player)
             }
 
-            "clear" -> {
-                data.queue.clear()
-                runAsync { PaperServer.getInstance().storage.saveDisplay(data) }
-                mirrorToSibling(data) { it.queue.clear() }
-                DisplayManager.broadcastUpdate(data)
-                ServerMessage.SETTED_QUEUE_CLEAR.sendTo(player)
-            }
+            "clear" -> DisplayActions.clearQueue(player, data)
 
             "skip" -> {
                 if (!TimelineManager.skipQueue(data)) {
@@ -171,6 +170,10 @@ object VanillaQueueCommand {
                     ServerMessage.INVALID_URL.sendTo(player)
                     return
                 }
+                YouTubeUrls.extractPlaylistId(url)?.let { playlistId ->
+                    VanillaDisplayActions.addPlaylist(player, ctx.source.server, data, playlistId, lang ?: "", playNow = false)
+                    return
+                }
                 CustomMediaGate.refusalKey(
                     url,
                     VanillaServerState.config.settings.customMediaPolicy,
@@ -204,13 +207,7 @@ object VanillaQueueCommand {
                 ServerMessage.SETTED_QUEUE_REMOVE.sendTo(player)
             }
 
-            "clear" -> {
-                data.queue.clear()
-                ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(data) }
-                mirrorToSibling(data, ctx.source.server) { it.queue.clear() }
-                VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(data, ctx.source.server), data)
-                ServerMessage.SETTED_QUEUE_CLEAR.sendTo(player)
-            }
+            "clear" -> VanillaDisplayActions.clearQueue(player, ctx.source.server, data)
 
             "skip" -> {
                 if (!TimelineManager.skipQueue(data)) {

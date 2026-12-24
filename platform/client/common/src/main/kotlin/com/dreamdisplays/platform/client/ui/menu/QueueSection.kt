@@ -17,7 +17,7 @@ import net.minecraft.client.Minecraft
 
 /**
  * The display's Queue and Sync Group panels: the Queue tab's Up next list (each entry with a
- * remove button, plus Skip), and the Sync Group block on the Access & sync tab (the linked partner,
+ * remove button, plus Skip and Clear), and the Sync Group block on the Access & sync tab (the linked partner,
  * Remove sync, and how to link with `/display link`).
  *
  * Adding to the queue stays on the search cards' "+" and `/display queue this add`, and linking stays
@@ -30,6 +30,7 @@ class QueueSection(
     private val ds: DisplayScreen,
     private val removeButtons: List<IconButton>,
     private val skipButton: IconButton,
+    private val clearButton: IconButton,
     private val unlinkButton: IconButton,
 ) {
 
@@ -44,6 +45,7 @@ class QueueSection(
         if (!ds.menuControls) {
             removeButtons.forEach { it.shown = false }
             skipButton.shown = false
+            clearButton.shown = false
             unsupported(g, x, y, w, bottom)
             return
         }
@@ -62,8 +64,11 @@ class QueueSection(
         val btn = UiTheme.CONTROL_BUTTON
         val queue = ds.queue
         skipButton.shown = queue.isNotEmpty()
-        if (queue.isNotEmpty()) skipButton.place(UiRect(x + w - btn, y, btn, rowH))
-        y = header(g, ClientMessage.UI_SETTINGS_QUEUE, x, y, w, if (queue.isNotEmpty()) btn + 6 else 0)
+        clearButton.shown = queue.isNotEmpty() && ds.supportsQueueClear
+        if (skipButton.shown) skipButton.place(UiRect(x + w - btn, y, btn, rowH))
+        if (clearButton.shown) clearButton.place(UiRect(x + w - btn * 2 - 4, y, btn, rowH))
+        val buttonsW = if (clearButton.shown) btn * 2 + 4 else btn
+        y = header(g, ClientMessage.UI_SETTINGS_QUEUE, x, y, w, if (queue.isNotEmpty()) buttonsW + 6 else 0)
         if (queue.isEmpty()) {
             removeButtons.forEach { it.shown = false }
             g.fill(x, y, x + w, y + rowH, UiTheme.ROW_BG)

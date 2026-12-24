@@ -19,7 +19,7 @@ class ChangeLockoutTest {
 
     private val changes: List<DreamPacket> = listOf(
         DisplayDelete(id), SetVideo(id), SetLocked(id), SetLoop(id), SetPowered(id), SetAudioRange(id), SetMode(id),
-        QueueAdd(id), QueueRemove(id), QueueSkip(id), SyncUnlink(id), WatchPartyStart(id),
+        QueueAdd(id), QueueRemove(id), QueueSkip(id), QueueClear(id), SyncUnlink(id), WatchPartyStart(id),
     )
 
     /** Playback, a player's own view, reports, and the Admin screen (staff-only already). */

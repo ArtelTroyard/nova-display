@@ -91,6 +91,10 @@ class DefaultDisplaySystem(
         apply(commands.queueSkip(id))
     }
 
+    override fun queueClear(id: DisplayId) {
+        apply(commands.queueClear(id))
+    }
+
     override fun unlink(id: DisplayId) {
         apply(commands.unlink(id))
     }

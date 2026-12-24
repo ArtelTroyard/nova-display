@@ -59,6 +59,11 @@ interface DisplayExecutor {
     fun queueSkip(id: DisplayId): DisplayInfo? = null
 
     /**
+     * Empties [id]'s Queue.
+     */
+    fun queueClear(id: DisplayId): DisplayInfo? = null
+
+    /**
      * Removes [id] from its Sync Group; both displays become unlinked.
      */
     fun unlink(id: DisplayId): DisplayInfo? = null
