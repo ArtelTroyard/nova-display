@@ -24,6 +24,10 @@ config or database changes.
 - One YouTube cut-off uses one recovery try instead of up to four ([#183](https://github.com/ArtelTroyard/nova-display/issues/183))
 - Dragging the scrollbar in the video picker no longer makes the list jump, and the list ends with
   "No more results" ([#50](https://github.com/ArtelTroyard/nova-display/issues/50))
+- Hover hints are easier to find: they show along a setting's whole line, not only on its name, and the
+  icon buttons say what they do ([#137](https://github.com/ArtelTroyard/nova-display/issues/137))
+- Hovering a search result shows its full title when the card cuts it off
+  ([#142](https://github.com/ArtelTroyard/nova-display/issues/142))
 - Long hover hints wrap instead of running off the screen ([#42](https://github.com/ArtelTroyard/nova-display/issues/42))
 - On the Admin screen, click a display to see its details: size, access, audio range, Sync Group, the
   video and its position, and the whole queue. The server must run 1.0.2 too

@@ -83,6 +83,22 @@ class SuggestionsPanel(
     private var targetScroll: Int = 0
     private var lastScrollFrameNanos = 0L
     private var hoveredCard: Int = -1
+    private var hoveredCardW: Int = 0
+
+    /**
+     * What to show beside the cursor: the full title of a hovered result whose card can't fit it (#142),
+     * or what its "+" badge does. Null when there's nothing to add.
+     */
+    fun hoverHint(mouseX: Int, mouseY: Int): String? {
+        if (!shown) return null
+        val info = controller.visibleCards.getOrNull(hoveredCard) ?: return null
+        if (queueBadgeRects[hoveredCard]?.contains(mouseX, mouseY) == true) {
+            return ClientMessage.BUTTON_QUEUE_ADD.component().string
+        }
+        val textW = hoveredCardW - 8
+        val cut = compactCards || UiText.wrap(Minecraft.getInstance().font, info.title, textW, 3).size > 2
+        return info.title.takeIf { cut }
+    }
 
     // Per-card "add to queue" badge hit-rects, rebuilt from scratch each draw -- only the
     // currently-hovered card gets an entry, since the badge only shows on hover.
@@ -306,7 +322,10 @@ class SuggestionsPanel(
             if (visibleOnAxis) {
                 val hover = mouseX >= max(cardX, stripLeft) && mouseX < min(cardX + cw, stripRight) &&
                         mouseY >= max(cardY, stripTop) && mouseY < min(cardY + ch, stripBottom)
-                if (hover) hoveredCard = i
+                if (hover) {
+                    hoveredCard = i
+                    hoveredCardW = cw
+                }
                 drawCard(g, f, info, cardX, cardY, cw, th, ch, hover)
                 if (cardThumbnail(info) == null) requestCardThumbnail(info)
                 info.channelAvatarUrl?.let { url -> if (Thumbnails.get(url) == null) Thumbnails.request(url, url) }

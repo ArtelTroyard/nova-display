@@ -482,7 +482,15 @@ class DisplayMenu private constructor(
         ownerUnlinkButton.onlyOnTab(MenuTab.MODERATION)
         queueSection = QueueSection(ds, queueRemoveButtons, queueSkip, unlinkButton)
         buttonTooltips = queueRemoveButtons.map { it to ClientMessage.BUTTON_QUEUE_REMOVE } +
-            listOf(queueSkip to ClientMessage.BUTTON_QUEUE_SKIP, unlinkButton to ClientMessage.BUTTON_UNLINK)
+            listOf(
+                queueSkip to ClientMessage.BUTTON_QUEUE_SKIP,
+                unlinkButton to ClientMessage.BUTTON_UNLINK,
+                muteButton to ClientMessage.BUTTON_MUTE,
+                subtitleButton to ClientMessage.BUTTON_SUBTITLES,
+                audioTrackButton to ClientMessage.BUTTON_AUDIO_TRACK,
+                popoutButton to ClientMessage.BUTTON_POPOUT,
+                pauseButton to ClientMessage.BUTTON_PLAY_PAUSE,
+            ) + (playbackRows + accessRows + advancedRows).map { it.reset to ClientMessage.BUTTON_RESET }
         (queueRemoveButtons + queueSkip).forEach { it.onlyOnTab(MenuTab.QUEUE) }
         unlinkButton.onlyOnTab(MenuTab.ACCESS)
         settings = SettingsCards(cardSections(playbackRows, PLAYBACK_SECTIONS), showHints = false)
@@ -858,6 +866,7 @@ class DisplayMenu private constructor(
             else -> null
         }?.hoveredTooltip(mouseX, mouseY)?.let { showTooltip(g, it, mouseX, mouseY) }
         renderButtonTooltip(g, mouseX, mouseY)
+        if (tab == MenuTab.PLAYBACK) renderSuggestionTooltip(g, mouseX, mouseY)
     }
 
     /**
@@ -884,6 +893,7 @@ class DisplayMenu private constructor(
         //? if <1.21.11 {
         suggestions.redrawSortDropdownOnTop(g, mouseX, mouseY)
         //?}
+        if (strip != null) renderSuggestionTooltip(g, mouseX, mouseY)
     }
 
     /**
@@ -897,8 +907,14 @@ class DisplayMenu private constructor(
         g.fill(0, bandBottom - 1, width, bandBottom, UiTheme.TITLE_BAR_RULE)
     }
 
-    /** Names the hovered icon-only button (queue remove, Skip, Remove sync). */
+    /** The full title of a hovered search result that is cut off on its card (#142). */
+    private fun renderSuggestionTooltip(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int) {
+        suggestions.hoverHint(mouseX, mouseY)?.let { showTooltip(g, listOf(literalText(it)), mouseX, mouseY) }
+    }
+
+    /** Names the hovered icon-only button; not while a list opened from one of them covers that spot. */
     private fun renderButtonTooltip(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int) {
+        if (dropdown.visible || audioTrackDropdown.visible || subtitleDropdown.visible) return
         val hovered = buttonTooltips.firstOrNull { (button, _) ->
             button.shown && button.isMouseOver(mouseX.toDouble(), mouseY.toDouble())
         } ?: return

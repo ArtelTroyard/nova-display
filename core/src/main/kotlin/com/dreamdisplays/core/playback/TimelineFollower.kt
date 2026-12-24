@@ -178,7 +178,10 @@ class TimelineFollower(
                     )
                 }
             }
-            if (!packet.paused) player.clearRenderedFrameForTimeline()
+            // Only a display that is still loading drops its picture. One that already plays holds the last
+            // frame until the first new one: a loop restart costs a second or two, so the correction that
+            // follows it used to turn the display black for a moment (#100).
+            if (initialTimeline && !packet.paused) player.clearRenderedFrameForTimeline()
             player.seekVideoTo(seekMs * 1_000_000L)
             lastSeekNanos = nanoTime()
             awaitingLanding = catchUp

@@ -153,7 +153,7 @@ class SettingsCards(
         for (section in sections) for (card in section.cards) {
             val row = card.row ?: continue
             if (!row.control.shown) continue
-            if (row.labelHover?.contains(mx, my) == true) return row.tooltip()
+            if (row.isHovered(mx, my)) return row.tooltip()
         }
         return null
     }
@@ -203,7 +203,8 @@ class SettingsCards(
         val label = translatableText(card.labelKey)
         val labelColor = if (row != null) UiTheme.TEXT_PRIMARY else UiTheme.TEXT_SECONDARY
         g.drawText(font, UiText.trim(font, label.string, (textRight - x).coerceAtLeast(0)), x, textY, labelColor, false)
-        row?.labelHover = UiRect(x, textY, font.width(label), lh)
+        // The whole header line up to the control: the name alone is only a few pixels high and easy to miss.
+        row?.labelHover = UiRect(r.x, headerY, textRight - r.x, UiTheme.ROW_H)
         x += font.width(label) + 6
         card.subtitleKey?.let { key ->
             val sub = translatableText(key).string

@@ -956,7 +956,7 @@ class DisplayScreen(
     }
 
     /**
-     * Drops the rendered frame so the screen re-fades in after a timeline-driven seek.
+     * Drops the rendered frame so the screen fades in at the first timeline position after a load.
      */
     internal fun clearRenderedFrameForTimeline() {
         hasEverRendered = false
