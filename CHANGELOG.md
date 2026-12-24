@@ -21,6 +21,8 @@ setting, `audio-enhanced`, on by default.
 - The Admin details also show titles for Twitch, Vimeo, Kick and Bilibili videos
 - Powered on the Advanced tab is marked "Owner only". Other players were told that a watch party or
   broadcast locked it, even when there was none
+- With a shader pack on, a playing display no longer makes the ground and sky flash or turn white. Seen
+  with Photon at night, in 1.0.1 and 1.0.2-beta.1
 - Displays load on 1.18.2 when a launcher joins the server directly (the `--server` option). Joining
   from the server list already worked
 - Paste a YouTube playlist link into the search box to play it, or to queue it with the **+**

@@ -15,6 +15,9 @@
 # NOVA_AUDIO=true (environment, optional) keeps the display alone between its two speakers, for the "sound"
 # step (see nova-audio.py).
 #
+# SHADER_PACK=<Modrinth project>:<version>[:<option>=<value>,...] (environment, optional) adds Sodium, Iris and
+# that shader pack to a Fabric client, to see how displays look with it.
+#
 # DIRECT_JOIN=true (environment, optional) makes versions before 1.20 join with the launcher's --server
 # option instead of clicking through the server list.
 import concurrent.futures, glob, json, os, re, shutil, struct, subprocess, sys, time, urllib.request, zipfile
@@ -95,6 +98,44 @@ else:
 for old in glob.glob(f"{ROOT}/mods/novadisplay-*.jar"):
     os.remove(old)
 shutil.copy(jar, f"{ROOT}/mods/")
+
+
+def modrinth(project, folder, version="", **filters):
+    """Downloads the newest file of a Modrinth project that fits the filters and whose version contains the given text."""
+    query = "&".join(f"{k}=%5B%22{v}%22%5D" for k, v in filters.items())
+    found = json.loads(get(f"https://api.modrinth.com/v2/project/{project}/version?{query}"))
+    match = next((v for v in found if version in v["version_number"]), None)
+    if match is None:
+        raise SystemExit(f"{project} {version} is not on Modrinth; it has {[v['version_number'] for v in found][:20]}")
+    file = next((f for f in match["files"] if f["primary"]), match["files"][0])
+    get(file["url"], f"{ROOT}/{folder}/{file['filename']}")
+    print(f"{project}: {file['filename']}")
+    return file["filename"]
+
+
+def shrink_photon_sky_light(path):
+    """Halves the samples of Photon's sky light: the full 256 need more shared memory than software OpenGL has."""
+    with zipfile.ZipFile(path) as z:
+        files = [(i, z.read(i)) for i in z.infolist()]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for info, data in files:
+            if info.filename.endswith("d4a_generate_sky_sh.csh"):
+                data = data.replace(b"256", b"128").replace(b"    PARALLEL_REDUCTION_ITER(128u)\n", b"")
+            z.writestr(info, data)
+
+
+SHADER_PACK = os.environ.get("SHADER_PACK", "")
+if SHADER_PACK and loader == "fabric":
+    for mod in ("sodium", "iris"):
+        modrinth(mod, "mods", loaders="fabric", game_versions=mc)
+    project, version, options = (SHADER_PACK.split(":", 2) + ["", ""])[:3]
+    pack = modrinth(project, "shaderpacks", version)
+    shrink_photon_sky_light(f"{ROOT}/shaderpacks/{pack}")
+    with open(f"{ROOT}/shaderpacks/{pack}.txt", "w") as f:
+        f.write(options.replace(",", "\n") + "\n")
+    os.makedirs(f"{ROOT}/config", exist_ok=True)
+    with open(f"{ROOT}/config/iris.properties", "w") as f:
+        f.write(f"enableShaders=true\nshaderPack={pack}\n")
 print("mods:", os.listdir(f"{ROOT}/mods"))
 version_id = profile["id"]
 os.makedirs(f"{ROOT}/versions/{version_id}", exist_ok=True)
@@ -220,6 +261,17 @@ def run_steps(steps):
         if action == "shot":  # shot <name>
             name = re.sub(r"[^\w-]", "", rest) or "shot"
             subprocess.run(["import", "-window", "root", "-quality", "70", f"shots/{name}.jpg"], check=False)
+        elif action == "flicker":  # flicker <name>: prints the average color of the sky, the display and the ground over 24 frames
+            for n in range(24):
+                subprocess.run(["import", "-window", "root", "-quality", "70", "flicker.jpg"], check=False)
+                colors = [subprocess.run(["convert", "flicker.jpg", "-crop", crop, "-scale", "1x1!", "-format",
+                                          "%[fx:int(255*r)] %[fx:int(255*g)] %[fx:int(255*b)]", "info:"],
+                                         capture_output=True, text=True, check=False).stdout
+                          for crop in ("1280x200+0+0", "400x200+0+500", "400x150+840+560")]
+                print(f"flicker {rest} {n}: sky {colors[0]} | display {colors[1]} | ground {colors[2]}")
+                if n in (6, 7, 8):
+                    shutil.copy("flicker.jpg", f"shots/{rest}-{n}.jpg")
+                time.sleep(0.3)
         elif action == "wait":  # wait <seconds>
             time.sleep(min(float(rest), 60))
         elif action == "move":  # move <x> <y>, in window pixels
@@ -340,12 +392,16 @@ for name, pattern in checks.items():
     hits = [m.group(0) for m in re.finditer(pattern, text)]
     if hits:
         failures.append(f"{name}: {hits[0].strip()[:300]}")
+if SHADER_PACK and "disabling shaders" in text:
+    failures.append("Iris turned the shader pack off")
+    start = everything.index("disabling shaders")
+    print("--- Iris error ---\n" + everything[max(0, start - 200):start + 6000])
 for expected in ("Starting Nova Display", "Protocol v2 negotiated"):
     if expected not in text:
         failures.append(f"the client log never says '{expected}'")
 
 print("--- client WARN/ERROR and Nova Display lines ---")
-shown = [l for l in text.splitlines() if re.search(r"[/ ](WARN|ERROR|FATAL)\]|dreamdisplays|nova ?display|\[co\.dr\.|^\s+at com\.dream|Backend library|Using (graphics|OpenGL|Vulkan)", l, re.I)]
+shown = [l for l in text.splitlines() if re.search(r"[/ ](WARN|ERROR|FATAL)\]|dreamdisplays|nova ?display|\[co\.dr\.|^\s+at com\.dream|Backend library|Iris|shader|Using (graphics|OpenGL|Vulkan)", l, re.I)]
 print("\n".join(l[:400] for l in shown[:220]))
 if failures:
     print("--- Nova Display debug lines ---")
