@@ -28,6 +28,10 @@ Java: **17** up to 1.20.1, **21** for 1.21.x, **25** for 26.x.
 > Players need the mod on their **client** to see and hear displays. The server side decides who
 > can do what; the client does the video playback.
 
+> [!WARNING]
+> We can't test every shader pack. If you see flashing with one, turn it off right away and see
+> [Troubleshooting](Troubleshooting#shader-packs-flashing-or-wrong-colors).
+
 ### Optional mods
 - **Mod Menu** + **Cloth Config** (Fabric): adds a settings screen for the client-side options.
 - **LuckPerms**: fine-grained permissions (see [[Commands and Permissions]]).

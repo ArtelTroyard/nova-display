@@ -25,4 +25,5 @@ If they help, add screenshots or a short clip.
 - Minecraft version
 - Mod loader or server (Fabric, NeoForge, Forge, Paper or Folia)
 - Nova Display version
+- Shader pack and its version, and Iris, Oculus or OptiFine version (if you use shaders)
 - The client `logs/latest.log` (and the server log for command, sync or Admin screen problems)

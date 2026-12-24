@@ -16,6 +16,7 @@ display, and only works if they [set it up](Server-Admins#player-reports). It do
 - **The client log:** `.minecraft/logs/latest.log` from the session where it happened
 - **The server log** as well, if it involves commands, Sync Groups, the queue or the Admin screen
 - **The video link**, if it's about playback (freezing, stutter, no sound)
+- **The shader pack** and its version, plus your Iris, Oculus or OptiFine version, if you use shaders
 - **What happened and what you expected**, and the steps to make it happen again if you know them
 
 ## Before reporting
