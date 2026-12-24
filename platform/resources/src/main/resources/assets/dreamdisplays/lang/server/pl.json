@@ -33,7 +33,7 @@
   "settedUnlink": "&7N |&f Wyświetlacz odłączono od jego pary w grupie synchronizacji!",
   "displayAdminListTruncated": "&7N |&f Pokazano pierwsze {0} z {1} wyświetlaczy. Zawęź listę przez /display list.",
   "displayAlreadyLinked": "&7N |&f Jeden z tych wyświetlaczy jest już połączony z innym! Najpierw go rozłącz",
-  "displayNotAdjacent": "&7N |&f Można łączyć tylko wyświetlacze stojące tuż obok siebie!",
+  "displayNotAdjacent": "&7N |&f Można łączyć tylko wyświetlacze, które się stykają lub dzieli je jeden blok, w tym samym świecie!",
   "displayNotLinked": "&7N |&f Ten wyświetlacz nie jest z niczym połączony!",
   "displayLinkLimit": "&7N |&f Osiągnięto twój limit grup synchronizacji!",
   "settedQueueAdd": "&7N |&f Dodano do kolejki! Filmy w kolejce: %s",

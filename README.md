@@ -209,6 +209,9 @@ and the displays share one playback mode (linking sets both to Synced), Loop and
 volume, quality and brightness also apply to both. Access rules stay separate. The menu's
 Access & sync tab shows the linked display and has a **Remove sync** button; the Owner tab has one too.
 
+**Current limit:** displays that are further apart, or in different worlds, can't be linked, and staff
+can't get around that. It stays this way until linking has proven stable over a longer time.
+
 ### Access modes
 Nova Display adds a **Server Staff** level to the access modes. The display's owner can always
 manage it, except under Server Staff.
@@ -270,7 +273,7 @@ Leave out the last part of `loop`, `power`, `audiorange` or `schedule` to see th
 
 ### Sync Groups
 
-- `/display link <display> <other>`: Links two displays that sit next to each other so they play in sync. `<other>` is the second display's name or id.
+- `/display link <display> <other>`: Links two displays so they play in sync. They must touch or have one block between them, for staff too. `<other>` is the second display's name or id.
 - `/display unlink <display>`: Takes a display out of its Sync Group.
 
 ### Showing or hiding displays

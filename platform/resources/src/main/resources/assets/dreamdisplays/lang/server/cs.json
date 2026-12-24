@@ -33,7 +33,7 @@
   "settedUnlink": "&7N |&f Displej byl odpojen od svého partnera v synchronizační skupině!",
   "displayAdminListTruncated": "&7N |&f Zobrazeno prvních {0} z {1} displejů. Seznam zužte pomocí /display list.",
   "displayAlreadyLinked": "&7N |&f Jeden z těchto displejů je už propojen s jiným! Nejprve ho odpojte",
-  "displayNotAdjacent": "&7N |&f Propojit lze jen displeje, které stojí těsně vedle sebe!",
+  "displayNotAdjacent": "&7N |&f Propojit lze jen displeje, které se dotýkají nebo je mezi nimi jeden blok, ve stejném světě!",
   "displayNotLinked": "&7N |&f Tento displej není s ničím propojen!",
   "displayLinkLimit": "&7N |&f Dosáhli jste svého limitu synchronizačních skupin!",
   "settedQueueAdd": "&7N |&f Přidáno do fronty! Videa ve frontě: %s",

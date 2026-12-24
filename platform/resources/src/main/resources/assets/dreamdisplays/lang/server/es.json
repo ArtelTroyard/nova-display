@@ -33,7 +33,7 @@
   "settedUnlink": "&7N |&f ¡La pantalla se ha separado de su pareja del grupo de sincronización!",
   "displayAdminListTruncated": "&7N |&f Se muestran las primeras {0} de {1} pantallas. Acota la lista con /display list.",
   "displayAlreadyLinked": "&7N |&f ¡Una de esas pantallas ya está enlazada con otra! Desenlázala primero",
-  "displayNotAdjacent": "&7N |&f ¡Solo se pueden enlazar pantallas que estén justo una al lado de la otra!",
+  "displayNotAdjacent": "&7N |&f ¡Solo se pueden enlazar pantallas que se toquen o tengan un bloque entre ellas, en el mismo mundo!",
   "displayNotLinked": "&7N |&f ¡Esta pantalla no está enlazada con ninguna otra!",
   "displayLinkLimit": "&7N |&f ¡Has alcanzado tu límite de grupos de sincronización!",
   "settedQueueAdd": "&7N |&f ¡Añadido a la cola! Vídeos en la cola: %s",

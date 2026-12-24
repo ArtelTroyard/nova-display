@@ -33,7 +33,7 @@
   "settedUnlink": "&7N |&f The display has been unlinked from its Sync Group partner!",
   "displayAdminListTruncated": "&7N |&f Showing the first {0} of {1} displays. Narrow things down with /display list.",
   "displayAlreadyLinked": "&7N |&f One of those displays is already linked to something else! Unlink it first",
-  "displayNotAdjacent": "&7N |&f Displays can only be linked when they sit right next to each other!",
+  "displayNotAdjacent": "&7N |&f Displays can only be linked when they touch or have one block between them, in the same world!",
   "displayNotLinked": "&7N |&f This display isn't linked to anything!",
   "displayLinkLimit": "&7N |&f You've reached your limit on Sync Groups!",
   "settedQueueAdd": "&7N |&f Added to the queue! It's now %s video(s) deep",

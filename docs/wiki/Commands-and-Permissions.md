@@ -37,7 +37,7 @@ Leave out the last part of `loop`, `power`, `audiorange` or `schedule` to see th
 
 ## Sync Groups
 
-- `/display link <display> <other>`: Links two displays that sit next to each other so they play in sync. `<other>` is the second display's name or id.
+- `/display link <display> <other>`: Links two displays so they play in sync. They must touch or have one block between them, for staff too. `<other>` is the second display's name or id.
 - `/display unlink <display>`: Takes a display out of its Sync Group.
 
 ## Showing or hiding displays

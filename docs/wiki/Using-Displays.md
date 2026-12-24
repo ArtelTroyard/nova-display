@@ -101,6 +101,10 @@ Nova Display only asks WorldGuard who belongs to the region. It never changes re
 Two displays that **touch, or sit one wall block apart** (back-to-back screens, for example) can be
 linked so they always show the same thing.
 
+> [!IMPORTANT]
+> Displays that are further apart, or in different worlds, can't be linked. This applies to staff and
+> operators too, and stays this way until linking has proven stable over a longer time.
+
 ```
 /display link this <other display's name or id>
 /display unlink this
