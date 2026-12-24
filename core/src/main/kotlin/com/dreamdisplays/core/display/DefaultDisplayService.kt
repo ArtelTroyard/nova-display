@@ -24,6 +24,7 @@ class DefaultDisplayService(
     override fun queueAdd(id: DisplayId, url: String, lang: String?) = mutations.queueAdd(id, url, lang)
     override fun queueRemove(id: DisplayId, index: Int) = mutations.queueRemove(id, index)
     override fun queueSkip(id: DisplayId) = mutations.queueSkip(id)
+    override fun queueClear(id: DisplayId) = mutations.queueClear(id)
     override fun unlink(id: DisplayId) = mutations.unlink(id)
     override fun delete(id: DisplayId) = mutations.delete(id)
     override fun report(id: DisplayId) = mutations.report(id)

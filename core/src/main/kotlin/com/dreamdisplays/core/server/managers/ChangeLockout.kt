@@ -59,6 +59,7 @@ object ChangeLockout {
         is QueueAdd -> packet.id
         is QueueRemove -> packet.id
         is QueueSkip -> packet.id
+        is QueueClear -> packet.id
         is SyncUnlink -> packet.id
         // A watch party puts its own video on the display.
         is WatchPartyStart -> packet.id

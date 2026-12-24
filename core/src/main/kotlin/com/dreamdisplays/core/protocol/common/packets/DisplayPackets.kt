@@ -157,7 +157,7 @@ data class SetAudioRange(
 ) : DreamPacket
 
 /**
- * Client appends a video to a display's Queue instead of setting it as the one playing now --
+ * Client appends a video, or the videos of a YouTube playlist link, to a display's Queue instead of setting it as the one playing now --
  * e.g. picking a search result or pasting a link and choosing "Add to queue" over "Play now".
  * Subject to the same permission, URL policy and proximity checks as [SetVideo] (queueing is just
  * a deferred video change), plus the queue's own size cap; mirrors onto a linked Sync Group
@@ -187,6 +187,16 @@ data class QueueRemove(
  */
 @Serializable
 data class QueueSkip(
+    @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
+) : DreamPacket
+
+/**
+ * Client empties a display's Queue, like `/display queue <display> clear`. Same permission and
+ * proximity checks as [QueueAdd]; mirrors onto a linked Sync Group sibling. Only sent to servers
+ * with `ServerFeature.QUEUE_CLEAR`.
+ */
+@Serializable
+data class QueueClear(
     @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
 ) : DreamPacket
 

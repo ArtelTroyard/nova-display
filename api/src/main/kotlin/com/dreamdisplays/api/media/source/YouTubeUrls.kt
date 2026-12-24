@@ -15,6 +15,7 @@ import java.util.*
 @Experimental
 object YouTubeUrls {
     private val VIDEO_PATH_PREFIXES = setOf("shorts", "embed", "live", "v")
+    private val PLAYLIST_ID = Regex("^[A-Za-z0-9_-]{2,64}$")
 
     private fun watchUrl(videoId: YouTubeVideoId): String = "https://www.youtube.com/watch?v=${videoId.value}"
 
@@ -90,7 +91,7 @@ object YouTubeUrls {
             return null
         }
 
-        videoIdQueryParameter(uri.rawQuery)?.let { YouTubeVideoId.parse(it) }?.let { return it }
+        queryParameter(uri.rawQuery, "v")?.let { YouTubeVideoId.parse(it) }?.let { return it }
 
         if (pathSegments.size >= 2 && pathSegments[0].lowercase(Locale.ROOT) in VIDEO_PATH_PREFIXES) {
             return YouTubeVideoId.parse(pathSegments[1])
@@ -103,6 +104,21 @@ object YouTubeUrls {
         return null
     }
 
+    /**
+     * Extracts the playlist id from a link to a playlist itself, such as `youtube.com/playlist?list=...`.
+     *
+     * @return `null` for anything else, including a link to one video that was opened from a playlist
+     * (`watch?v=...&list=...`): that link means the video.
+     */
+    fun extractPlaylistId(input: String?): String? {
+        val value = input?.trim() ?: return null
+        if (extractVideoIdTyped(value) != null) return null
+        val uri = parseInputUri(value) ?: return null
+        val host = uri.host?.lowercase(Locale.ROOT) ?: return null
+        if (!isHost(host, "youtube.com")) return null
+        return queryParameter(uri.rawQuery, "list")?.takeIf(PLAYLIST_ID::matches)
+    }
+
     private fun parseInputUri(input: String): URI? {
         val direct = runCatching { URI(input) }.getOrNull()
         if (direct?.scheme != null) return direct
@@ -112,13 +128,13 @@ object YouTubeUrls {
     private fun isHost(host: String, root: String): Boolean =
         host == root || host.endsWith(".$root")
 
-    private fun videoIdQueryParameter(rawQuery: String?): String? =
+    private fun queryParameter(rawQuery: String?, name: String): String? =
         rawQuery
             ?.split('&')
             ?.firstNotNullOfOrNull { part ->
                 val separator = part.indexOf('=')
                 val rawKey = if (separator >= 0) part.substring(0, separator) else part
-                if (decode(rawKey) != "v") return@firstNotNullOfOrNull null
+                if (decode(rawKey) != name) return@firstNotNullOfOrNull null
                 val rawValue = if (separator >= 0) part.substring(separator + 1) else ""
                 decode(rawValue)
             }

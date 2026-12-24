@@ -462,6 +462,12 @@ class DisplayMenu private constructor(
         val queueSkip = addUi(IconButton("right") { displays.queueSkip(displayId) })
         queueSkip.enabledWhen = { ds.canSetVideoHere }
         queueSkip.visibleWhen = queueControls
+        val queueClear = addUi(
+            IconButton(icon = { IconButton.modIcon("delete") }, sprites = IconButton.RED_SPRITES) {
+                displays.queueClear(displayId)
+            })
+        queueClear.enabledWhen = { ds.canSetVideoHere }
+        queueClear.visibleWhen = { queueControls() && ds.supportsQueueClear }
         val unlinkButton = addUi(
             IconButton(icon = { IconButton.modIcon("cross") }, sprites = IconButton.RED_SPRITES) {
                 displays.unlink(displayId)
@@ -476,10 +482,11 @@ class DisplayMenu private constructor(
         ownerUnlinkButton.enabledWhen = { ds.canLinkHere }
         ownerUnlinkButton.visibleWhen = { queueControls() && ds.linkedTo != null }
         ownerUnlinkButton.onlyOnTab(MenuTab.MODERATION)
-        queueSection = QueueSection(ds, queueRemoveButtons, queueSkip, unlinkButton)
+        queueSection = QueueSection(ds, queueRemoveButtons, queueSkip, queueClear, unlinkButton)
         buttonTooltips = queueRemoveButtons.map { it to ClientMessage.BUTTON_QUEUE_REMOVE } +
             listOf(
                 queueSkip to ClientMessage.BUTTON_QUEUE_SKIP,
+                queueClear to ClientMessage.BUTTON_QUEUE_CLEAR,
                 unlinkButton to ClientMessage.BUTTON_UNLINK,
                 muteButton to ClientMessage.BUTTON_MUTE,
                 subtitleButton to ClientMessage.BUTTON_SUBTITLES,
@@ -487,7 +494,7 @@ class DisplayMenu private constructor(
                 popoutButton to ClientMessage.BUTTON_POPOUT,
                 pauseButton to ClientMessage.BUTTON_PLAY_PAUSE,
             ) + (playbackRows + accessRows + advancedRows).map { it.reset to ClientMessage.BUTTON_RESET }
-        (queueRemoveButtons + queueSkip).forEach { it.onlyOnTab(MenuTab.QUEUE) }
+        (queueRemoveButtons + queueSkip + queueClear).forEach { it.onlyOnTab(MenuTab.QUEUE) }
         unlinkButton.onlyOnTab(MenuTab.ACCESS)
         settings = SettingsCards(cardSections(playbackRows, PLAYBACK_SECTIONS), showHints = false)
         // Hints show on hover on every tab, as in the renders, so no tab turns into a long scroll.

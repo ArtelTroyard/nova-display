@@ -502,6 +502,12 @@ message AdminSetLockout {
   optional bool on = 1;
 }
 
+// serial name 'com.dreamdisplays.core.protocol.common.packets.QueueClear'
+message QueueClear {
+  // WARNING: a default value decoded when value is missing
+  optional Uuid id = 1;
+}
+
 message Uuid {
   // WARNING: a default value decoded when value is missing
   optional fixed64 msb = 1;

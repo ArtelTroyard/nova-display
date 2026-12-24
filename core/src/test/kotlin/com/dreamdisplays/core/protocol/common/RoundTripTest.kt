@@ -118,6 +118,7 @@ class RoundTripTest {
     fun menuQueueAndSyncGroupPackets() {
         roundTrip(QueueRemove(id, index = 2))
         roundTrip(QueueSkip(id))
+        roundTrip(QueueClear(id))
         roundTrip(SyncUnlink(id))
         roundTrip(
             DisplayInfo(

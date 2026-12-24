@@ -5,6 +5,7 @@ import com.dreamdisplays.core.server.managers.ChangeLockout
 import com.dreamdisplays.platform.server.managers.OwnerNames
 import com.dreamdisplays.core.server.utils.net.CustomMediaGate
 
+import com.dreamdisplays.api.media.source.YouTubeUrls
 import com.dreamdisplays.api.playback.model.AudioRange
 import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackAction
@@ -21,10 +22,13 @@ import com.dreamdisplays.platform.server.api.ServerApiHost
 import com.dreamdisplays.platform.server.datatypes.display.PaperDisplayData
 import com.dreamdisplays.platform.server.datatypes.display.shortLabel
 import com.dreamdisplays.core.server.managers.ActionThrottle
+import com.dreamdisplays.core.server.playlist.PlaylistQueue
+import com.dreamdisplays.core.server.playlist.YouTubePlaylist
 import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.managers.PlayerManager
 import com.dreamdisplays.platform.server.meta.Scheduler
 import com.dreamdisplays.platform.server.meta.Scheduler.runAsync
+import com.dreamdisplays.platform.server.meta.Scheduler.runPlayer
 import com.dreamdisplays.core.server.meta.VersionState
 import com.dreamdisplays.platform.server.playback.PlaybackContexts
 import com.dreamdisplays.platform.server.playback.FullscreenBroadcastManager
@@ -55,9 +59,11 @@ object DisplayActions {
     private val setVideoThrottle = ActionThrottle()
     private val requestSyncThrottle = ActionThrottle()
     private val outdatedNoticeThrottle = ActionThrottle()
+    private val playlistThrottle = ActionThrottle()
 
     private const val SET_VIDEO_COOLDOWN_MS = 250L
     private const val REQUEST_SYNC_COOLDOWN_MS = 250L
+    private const val PLAYLIST_COOLDOWN_MS = 3_000L
 
     /**
      * Handles a client-requested deletion, enforcing owner-or-permission
@@ -95,6 +101,12 @@ object DisplayActions {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
         if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
         if (!MediaUrlPolicy.isAllowed(url)) return
+        YouTubeUrls.extractPlaylistId(url)?.let { playlistId ->
+            if (DisplayManager.isPlayerInRange(player, displayData)) {
+                addPlaylist(player, displayData, playlistId, lang, playNow = true)
+            }
+            return
+        }
         // Custom links go through the server's own policy on top of the URL-shape check: a player
         // is told why the link was refused rather than watching the display silently not change.
         CustomMediaGate.refusalKey(
@@ -106,6 +118,7 @@ object DisplayActions {
         // Checked before the throttle below: an attacker who is never nearby must not be able to
         // burn the per-display cooldown window against the display's real, present owner.
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
+        if (refusedByPlaylist(player, displayData)) return
         if (!setVideoThrottle.tryAcquire(displayId, SET_VIDEO_COOLDOWN_MS)) return
 
         val sanitizedLang = MediaUrlPolicy.sanitizeLang(lang)
@@ -161,6 +174,12 @@ object DisplayActions {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
         if (!canEditQueue(player, displayData)) return
         if (!MediaUrlPolicy.isAllowed(url)) return
+        YouTubeUrls.extractPlaylistId(url)?.let { playlistId ->
+            if (DisplayManager.isPlayerInRange(player, displayData)) {
+                addPlaylist(player, displayData, playlistId, lang, playNow = false)
+            }
+            return
+        }
         CustomMediaGate.refusalKey(
             url,
             PaperServer.config.settings.customMediaPolicy,
@@ -185,6 +204,121 @@ object DisplayActions {
         }
         // Menus showing this display's queue list pick the new entry up from the rebroadcast.
         DisplayManager.broadcastUpdate(displayData)
+    }
+
+    /**
+     * Whether a playlist in the queue of [displayData] or its linked sibling keeps other videos from
+     * being played (#52). Tells [player] to clear the queue first.
+     */
+    fun refusedByPlaylist(player: Player, displayData: PaperDisplayData): Boolean {
+        val sibling = displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData }
+        if (listOfNotNull(displayData, sibling).none { PlaylistQueue.holdsPlaylist(it.queue) }) return false
+        ServerMessage.PLAYLIST_ACTIVE.sendTo(player)
+        return true
+    }
+
+    /**
+     * Looks up the public YouTube playlist [playlistId] and puts its videos into the queue of
+     * [displayData] and its linked sibling (#52). With [playNow], or on a display that has no video
+     * yet, the first one starts right away. Shared by the menu, `/display video` and
+     * `/display queue add`.
+     *
+     * The lookup runs off the server thread and everything is checked again after it, because the
+     * display, its queue and the player's rights may have changed in the meantime.
+     */
+    fun addPlaylist(player: Player, displayData: PaperDisplayData, playlistId: String, lang: String, playNow: Boolean) {
+        if (!mayAddPlaylist(player, displayData, playNow)) return
+        if (!playlistThrottle.tryAcquire(player.uniqueId, PLAYLIST_COOLDOWN_MS)) {
+            MessageUtil.sendMessage(player, "customMediaTooFast")
+            return
+        }
+        ServerMessage.PLAYLIST_LOADING.sendTo(player)
+
+        runAsync {
+            val videoIds = runCatching { YouTubePlaylist.fetchVideoIds(playlistId) }
+                .onFailure { logger.warn("Couldn't read YouTube playlist $playlistId.", it) }
+                .getOrNull()
+            runPlayer(player) {
+                when {
+                    videoIds == null -> ServerMessage.PLAYLIST_FAILED.sendTo(player)
+                    videoIds.isEmpty() -> ServerMessage.PLAYLIST_UNAVAILABLE.sendTo(player)
+                    DisplayManager.getDisplayData(displayData.id) !== displayData -> ServerMessage.NO_DISPLAY.sendTo(player)
+                    refusedByLockout(player) || !mayAddPlaylist(player, displayData, playNow) -> {}
+                    else -> queuePlaylist(player, displayData, playlistId, videoIds, lang, playNow)
+                }
+            }
+        }
+    }
+
+    private fun mayAddPlaylist(player: Player, displayData: PaperDisplayData, playNow: Boolean): Boolean {
+        val refusal = when {
+            !canEditQueue(player, displayData) -> ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION
+            playNow && displayData.queue.isNotEmpty() -> ServerMessage.PLAYLIST_QUEUE_NOT_EMPTY
+            !playNow && displayData.queue.size >= PaperServer.config.settings.maxQueueSize -> ServerMessage.DISPLAY_QUEUE_FULL
+            else -> return true
+        }
+        refusal.sendTo(player)
+        return false
+    }
+
+    private fun queuePlaylist(
+        player: Player, displayData: PaperDisplayData, playlistId: String, videoIds: List<String>, lang: String,
+        playNow: Boolean,
+    ) {
+        val startNow = playNow || (displayData.url.isBlank() && displayData.queue.isEmpty())
+        val plan = PlaylistQueue.plan(
+            playlistId, videoIds, MediaUrlPolicy.sanitizeLang(lang), startNow,
+            displayData.queue.size, PaperServer.config.settings.maxQueueSize,
+        ) ?: return ServerMessage.DISPLAY_QUEUE_FULL.sendTo(player)
+
+        plan.playNow?.let { first ->
+            ServerApiHost.current?.askSetUrl(displayData, first.url, first.lang, player.uniqueId)?.let { reason ->
+                if (reason.isNotEmpty()) MessageUtil.sendColoredMessage(player, reason)
+                return
+            }
+        }
+
+        val sibling = displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData }
+        for (display in listOfNotNull(displayData, sibling)) display.queue.addAll(plan.queued)
+        val first = plan.playNow
+        if (first != null) {
+            // Saves and sends both displays, queue included.
+            applyVideo(player, displayData, first.url, first.lang)
+            ServerMessage.PLAYLIST_STARTED.sendTo(player, plan.queued.size.toString())
+        } else {
+            for (display in listOfNotNull(displayData, sibling)) {
+                runAsync { PaperServer.getInstance().storage.saveDisplay(display) }
+                DisplayManager.broadcastUpdate(display)
+            }
+            ServerMessage.PLAYLIST_ADDED.sendTo(player, plan.size.toString(), displayData.queue.size.toString())
+        }
+        if (plan.cut) ServerMessage.PLAYLIST_CUT.sendTo(player, plan.size.toString())
+        if (displayData.loop && displayData.queue.isNotEmpty()) ServerMessage.DISPLAY_QUEUE_LOOP_ON.sendTo(player)
+    }
+
+    /**
+     * Empties the queue from the menu, like `/display queue clear`. Same permission and proximity
+     * checks as [queueAdd].
+     */
+    fun queueClear(player: Player, displayId: UUID) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+        if (!canEditQueue(player, displayData)) return
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+        clearQueue(player, displayData)
+    }
+
+    /**
+     * Empties the queue of [displayData] and its linked sibling. Shared by the menu and
+     * `/display queue clear`; callers check the permission themselves.
+     */
+    fun clearQueue(player: Player, displayData: PaperDisplayData) {
+        val sibling = displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData }
+        for (display in listOfNotNull(displayData, sibling)) {
+            display.queue.clear()
+            runAsync { PaperServer.getInstance().storage.saveDisplay(display) }
+            DisplayManager.broadcastUpdate(display)
+        }
+        ServerMessage.SETTED_QUEUE_CLEAR.sendTo(player)
     }
 
     /**

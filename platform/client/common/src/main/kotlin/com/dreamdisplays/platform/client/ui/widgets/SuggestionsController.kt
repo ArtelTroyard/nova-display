@@ -593,7 +593,8 @@ class SuggestionsController {
 
     private fun customResult(url: String): MediaSearchResult = MediaSearchResult(
         id = url,
-        title = CustomMediaUrls.displayName(url),
+        title = if (YouTubeUrls.extractPlaylistId(url) != null) ClientMessage.UI_PLAYLIST_CARD.component().string
+        else CustomMediaUrls.displayName(url),
         uploader = CustomMediaUrls.hostOf(url),
         durationSec = null,
         viewCount = null,
