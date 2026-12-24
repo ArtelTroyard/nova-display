@@ -67,6 +67,14 @@ internal object DisplaySuggestions {
         ([THIS] + if (remote) displays() else []).startingWith(typed)
 
     /**
+     * [targets] for the second display of `/display link`: without [remote] targeting, the
+     * displays [playerId] owns are still offered (#189).
+     */
+    fun linkPartners(typed: String, remote: Boolean, playerId: UUID?): List<Suggestion> =
+        if (remote) targets(typed, true)
+        else ([THIS] + displays { it.ownerId == playerId }).startingWith(typed)
+
+    /**
      * The name [token] currently carries, offered so it can be edited
      * instead of retyped.
      */
@@ -182,8 +190,9 @@ internal object DisplaySuggestions {
         return [Suggestion(text, "suggestCoordinate", [axis.uppercase()])].startingWith(typed)
     }
 
-    private fun displays(): List<Suggestion> =
+    private fun displays(filter: (DisplayData) -> Boolean = { true }): List<Suggestion> =
         DisplayManager.getDisplays()
+            .filter(filter)
             .sortedBy { it.shortLabel.lowercase() }
             .map { describe(it) }
 

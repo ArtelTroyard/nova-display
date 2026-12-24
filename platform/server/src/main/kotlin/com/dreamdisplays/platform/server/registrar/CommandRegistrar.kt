@@ -212,7 +212,9 @@ object CommandRegistrar {
             requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.lock) }
             target {
                 argument("other", BareTokenArgumentType) {
-                    suggests(suggesting(tips) { ctx, _, typed -> DisplaySuggestions.targets(typed, remote(ctx.source)) })
+                    suggests(suggesting(tips) { ctx, _, typed ->
+                        DisplaySuggestions.linkPartners(typed, remote(ctx.source), (ctx.source.sender as? Player)?.uniqueId)
+                    })
                     executesCommand { ctx ->
                         LinkCommand().execute(
                             ctx.source.sender,

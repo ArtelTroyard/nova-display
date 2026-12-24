@@ -47,7 +47,7 @@ class LinkCommand : SubCommand {
         }
 
         val data = resolvePaperDisplayTarget(sender, player, token) as? PaperDisplayData ?: return
-        val other = resolvePaperDisplayTarget(sender, player, otherToken) as? PaperDisplayData ?: return
+        val other = resolvePaperLinkPartner(sender, player, otherToken) as? PaperDisplayData ?: return
         if (data.id == other.id) {
             ServerMessage.DISPLAY_WRONG_COMMAND.sendTo(player)
             return
@@ -130,7 +130,7 @@ object VanillaLinkCommand {
             ?: return ctx.source.sendFailure(literalText("Players only.")).let { 0 }
 
         val data = resolveVanillaDisplayTarget(player, token) as? VanillaDisplayData ?: return 0
-        val other = resolveVanillaDisplayTarget(player, otherToken) as? VanillaDisplayData ?: return 0
+        val other = resolveVanillaLinkPartner(player, otherToken) as? VanillaDisplayData ?: return 0
         if (data.id == other.id) {
             ServerMessage.DISPLAY_WRONG_COMMAND.sendTo(player)
             return 0

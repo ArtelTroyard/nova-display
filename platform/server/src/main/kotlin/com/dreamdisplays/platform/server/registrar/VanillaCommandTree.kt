@@ -209,7 +209,9 @@ object VanillaCommandTree {
             requires { permitted(it, { p -> p.lock }, VanillaPermissions.Fallback.EVERYONE) }
             target {
                 argument("other", BareTokenArgumentType) {
-                    suggests(suggesting(tips) { ctx, _, typed -> DisplaySuggestions.targets(typed, remote(ctx.source)) })
+                    suggests(suggesting(tips) { ctx, _, typed ->
+                        DisplaySuggestions.linkPartners(typed, remote(ctx.source), (ctx.source.entity as? ServerPlayer)?.uuid)
+                    })
                     executesCommand { ctx ->
                         VanillaLinkCommand.executeLink(ctx, target(ctx), StringArgumentType.getString(ctx, "other"))
                     }
