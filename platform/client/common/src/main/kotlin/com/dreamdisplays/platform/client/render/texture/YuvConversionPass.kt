@@ -43,6 +43,44 @@ internal object YuvConversionPass : AbstractRenderFeature("GPU YUV conversion") 
      * `false` when it could not. Render thread only.
      */
     fun convert(y: Int, u: Int, v: Int, target: Int, width: Int, height: Int): Boolean {
+        val before = probe()
+        val ok = convertProbed(y, u, v, target, width, height)
+        val after = probe()
+        val changed = before.keys.filter { before[it] != after[it] }.joinToString("; ") { "$it: ${before[it]} -> ${after[it]}" }
+        if (seen.add("${before["blend"]} ${before["mask"]} $changed")) {
+            org.slf4j.LoggerFactory.getLogger("probe").warn("PROBE novadisplay blend=${before["blend"]} mask=${before["mask"]} fbo=${before["draw"]} CHANGED[$changed]")
+        }
+        return ok
+    }
+
+    private val seen = HashSet<String>()
+
+    private fun probe(): Map<String, String> {
+        val m = LinkedHashMap<String, String>()
+        m["blend"] = (0 until 8).joinToString("") { if (GL30.glIsEnabledi(GL11.GL_BLEND, it)) "1" else "0" }
+        MemoryStack.stackPush().use { st ->
+            m["mask"] = (0 until 8).joinToString("") { i ->
+                val b = st.malloc(4)
+                GL30.glGetBooleani_v(GL11.GL_COLOR_WRITEMASK, i, b)
+                if ((0 until 4).all { b.get(it).toInt() != 0 }) "1" else "0"
+            }
+        }
+        m["draw"] = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING).toString()
+        m["read"] = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING).toString()
+        m["program"] = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM).toString()
+        m["vao"] = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING).toString()
+        val active = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE)
+        m["active"] = active.toString()
+        m["units"] = (0 until 24).joinToString(",") {
+            GL13.glActiveTexture(GL13.GL_TEXTURE0 + it)
+            "${GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D)}/${GL11.glGetInteger(GL33.GL_SAMPLER_BINDING)}"
+        }
+        GL13.glActiveTexture(active)
+        m["caps"] = CAPS.joinToString("") { if (GL11.glIsEnabled(it)) "1" else "0" }
+        return m
+    }
+
+    private fun convertProbed(y: Int, u: Int, v: Int, target: Int, width: Int, height: Int): Boolean {
         if (!isActive) return false
         val prevFbo = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING)
         val prevProgram = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM)
