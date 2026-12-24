@@ -187,6 +187,7 @@ object CommandRegistrar {
     private fun LiteralArgumentBuilder<CommandSourceStack>.pauseBranch(name: String, tooltip: String, paused: Boolean) {
         literal(name, tip(tooltip)) {
             requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.video) }
+            executesCommand { ctx -> PauseCommand(paused).execute(ctx.source.sender, arrayOf("this")) }
             target {
                 executesCommand { ctx -> PauseCommand(paused).execute(ctx.source.sender, arrayOf(target(ctx))) }
             }
