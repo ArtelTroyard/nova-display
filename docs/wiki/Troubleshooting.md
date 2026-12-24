@@ -26,8 +26,7 @@ To find out whether the shader pack is involved:
 
 1. Turn the shader pack off. If the problem stays, the pack isn't the cause.
 2. If the problem went away and it was **not** flashing, try the pack's default settings, or another pack.
-3. [Report it](Reporting-Bugs) with the shader pack's name and version, and your Iris, Oculus or
-   OptiFine version. Don't bring flashing back just to record it: a description is enough.
+3. [Report it](Reporting-Bugs#shader-pack-problems), so we can look into a fix.
 
 ## My displays are gone after updating from 1.0.0
 **Don't delete anything: the old file isn't lost.** If another program had the old database open during

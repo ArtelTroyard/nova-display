@@ -117,9 +117,9 @@ for us to test them all. A pack may change how displays or the world around them
 **If you see flashing, turn the shader pack off right away, or run `/display off` to hide all displays
 for yourself.** Rapid flashing can be unsafe for people with photosensitive epilepsy. Then please
 [report it](https://github.com/ArtelTroyard/nova-display/issues/new?template=bug_report.md) with the
-shader pack's name and version. The
-[Troubleshooting page](https://github.com/ArtelTroyard/nova-display/wiki/Troubleshooting#shader-packs-flashing-or-wrong-colors)
-has more.
+shader pack's name and version, and a video if you already have one, so we can look into a fix. Don't
+bring flashing back just to record it. The wiki lists
+[what else helps](https://github.com/ArtelTroyard/nova-display/wiki/Reporting-Bugs#shader-pack-problems).
 
 ## What's new compared with Dream Displays
 
