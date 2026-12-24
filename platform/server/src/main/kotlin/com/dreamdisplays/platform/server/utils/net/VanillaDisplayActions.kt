@@ -5,7 +5,6 @@ import com.dreamdisplays.platform.server.managers.OwnerNames
 import com.dreamdisplays.core.server.utils.net.CustomMediaGate
 
 //? if >=1.21.11 {
-import com.dreamdisplays.shared.capability.ServerFeature
 import net.minecraft.server.players.NameAndId
 //?}
 import com.dreamdisplays.api.playback.model.AudioRange
@@ -17,6 +16,7 @@ import com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetail
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.core.protocol.common.packets.ServerHello
+import com.dreamdisplays.shared.capability.ServerFeature
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.api.playback.model.WatchPartyAction
 import com.dreamdisplays.shared.policy.MediaUrlPolicy
