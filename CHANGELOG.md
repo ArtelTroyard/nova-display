@@ -25,6 +25,8 @@ config or database changes.
 - Dragging the scrollbar in the video picker no longer makes the list jump, and the list ends with
   "No more results" ([#50](https://github.com/ArtelTroyard/nova-display/issues/50))
 - Long hover hints wrap instead of running off the screen ([#42](https://github.com/ArtelTroyard/nova-display/issues/42))
+- Click the number beside the Audio range slider to type an exact distance
+  ([#163](https://github.com/ArtelTroyard/nova-display/issues/163))
 - With 3D audio on, a display straight behind you sounds centered instead of jumping to one ear, and
   the sound fades out over the outer half of the audio range instead of the last quarter
   ([#163](https://github.com/ArtelTroyard/nova-display/issues/163))

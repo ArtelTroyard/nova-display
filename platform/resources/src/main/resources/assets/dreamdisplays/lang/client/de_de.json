@@ -75,6 +75,7 @@
   "dreamdisplays.button.audio_range.tooltip.1": "Hörweite",
   "dreamdisplays.button.audio_range.tooltip.2": "Maximale Entfernung in Blöcken, in der dieses Display zu hören ist. Sie kann nur einschränken, was die eigenen Einstellungen eines Zuschauers erlauben, und nie erweitern",
   "dreamdisplays.button.audio_range.tooltip.3": "Aktuell: %s",
+  "dreamdisplays.button.audio_range.tooltip.4": "Zieh den Regler oder klicke auf die Zahl, um eine genaue Entfernung einzugeben",
   "dreamdisplays.mode.audio_range_auto": "Auto",
   "dreamdisplays.button.delete.tooltip.1": "Display löschen",
   "dreamdisplays.button.delete.tooltip.2": "Entfernt dieses Display dauerhaft",

@@ -75,6 +75,7 @@
   "dreamdisplays.button.audio_range.tooltip.1": "Zasięg dźwięku",
   "dreamdisplays.button.audio_range.tooltip.2": "Maksymalna odległość w blokach, z której słychać ten wyświetlacz. Może tylko zmniejszyć to, na co pozwalają ustawienia widza, nigdy zwiększyć",
   "dreamdisplays.button.audio_range.tooltip.3": "Obecnie: %s",
+  "dreamdisplays.button.audio_range.tooltip.4": "Przeciągnij suwak albo kliknij liczbę, aby wpisać dokładną odległość",
   "dreamdisplays.mode.audio_range_auto": "Auto",
   "dreamdisplays.button.delete.tooltip.1": "Usuń wyświetlacz",
   "dreamdisplays.button.delete.tooltip.2": "Trwale usuwa ten wyświetlacz",

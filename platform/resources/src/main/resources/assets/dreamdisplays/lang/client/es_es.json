@@ -75,6 +75,7 @@
   "dreamdisplays.button.audio_range.tooltip.1": "Alcance del audio",
   "dreamdisplays.button.audio_range.tooltip.2": "Distancia máxima en bloques a la que se oye esta pantalla. Solo puede reducir lo que ya permiten los ajustes de cada espectador, nunca ampliarlo",
   "dreamdisplays.button.audio_range.tooltip.3": "Ahora: %s",
+  "dreamdisplays.button.audio_range.tooltip.4": "Arrastra el control o haz clic en el número para escribir una distancia exacta",
   "dreamdisplays.mode.audio_range_auto": "Auto",
   "dreamdisplays.button.delete.tooltip.1": "Eliminar pantalla",
   "dreamdisplays.button.delete.tooltip.2": "Elimina permanentemente esta pantalla",

@@ -75,6 +75,7 @@
   "dreamdisplays.button.audio_range.tooltip.1": "Далёкасць гуку",
   "dreamdisplays.button.audio_range.tooltip.2": "Максімальная адлегласць у блоках, на якой чуваць гэты дысплэй. Можа толькі паменшыць тое, што дазваляюць налады гледача, але не павялічыць",
   "dreamdisplays.button.audio_range.tooltip.3": "Зараз: %s",
+  "dreamdisplays.button.audio_range.tooltip.4": "Перацягніце паўзунок або націсніце на лік, каб увесці дакладную адлегласць",
   "dreamdisplays.mode.audio_range_auto": "Аўта",
   "dreamdisplays.button.delete.tooltip.1": "Выдаліць дысплэй",
   "dreamdisplays.button.delete.tooltip.2": "Назаўсёды выдаляе гэты дысплэй",

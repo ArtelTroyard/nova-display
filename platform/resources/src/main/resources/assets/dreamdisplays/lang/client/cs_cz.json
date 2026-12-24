@@ -75,6 +75,7 @@
   "dreamdisplays.button.audio_range.tooltip.1": "Dosah zvuku",
   "dreamdisplays.button.audio_range.tooltip.2": "Největší vzdálenost v blocích, na kterou je tento displej slyšet. Může pouze omezit to, co dovoluje nastavení diváka, nikdy to nerozšíří",
   "dreamdisplays.button.audio_range.tooltip.3": "Nyní: %s",
+  "dreamdisplays.button.audio_range.tooltip.4": "Přetáhněte posuvník, nebo klikněte na číslo a zadejte přesnou vzdálenost",
   "dreamdisplays.mode.audio_range_auto": "Auto",
   "dreamdisplays.button.delete.tooltip.1": "Smazat displej",
   "dreamdisplays.button.delete.tooltip.2": "Trvale odstraní tento displej",

@@ -75,6 +75,7 @@
   "dreamdisplays.button.audio_range.tooltip.1": "Audio range",
   "dreamdisplays.button.audio_range.tooltip.2": "The max distance in blocks this display can be heard at. Only ever narrows what a viewer's own settings already allow -- never widens it",
   "dreamdisplays.button.audio_range.tooltip.3": "Now: %s",
+  "dreamdisplays.button.audio_range.tooltip.4": "Drag the slider, or click the number to type an exact distance",
   "dreamdisplays.mode.audio_range_auto": "Auto",
   "dreamdisplays.button.delete.tooltip.1": "Delete display",
   "dreamdisplays.button.delete.tooltip.2": "Permanently removes this display",

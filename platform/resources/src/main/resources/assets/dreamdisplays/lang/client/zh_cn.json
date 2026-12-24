@@ -75,6 +75,7 @@
   "dreamdisplays.button.audio_range.tooltip.1": "音频范围",
   "dreamdisplays.button.audio_range.tooltip.2": "能听到此显示屏声音的最大距离（方块）。它只会缩小观众自身设置所允许的范围，不会扩大",
   "dreamdisplays.button.audio_range.tooltip.3": "当前：%s",
+  "dreamdisplays.button.audio_range.tooltip.4": "拖动滑块，或点击数字输入精确距离",
   "dreamdisplays.mode.audio_range_auto": "自动",
   "dreamdisplays.button.delete.tooltip.1": "删除显示屏",
   "dreamdisplays.button.delete.tooltip.2": "永久移除此显示屏",

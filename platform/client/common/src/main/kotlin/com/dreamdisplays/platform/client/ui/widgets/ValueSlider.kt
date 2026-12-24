@@ -7,16 +7,24 @@ import com.dreamdisplays.platform.client.ui.drawText
 import com.dreamdisplays.platform.client.ui.kit.UiText
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.ui.kit.UiWidget
+import com.dreamdisplays.platform.client.ui.kit.renderChild
 //? if >=1.21.11 {
 import com.mojang.blaze3d.platform.cursor.CursorTypes
 //?}
+//? if >=26.3 {
+import com.mojang.blaze3d.platform.InputConstants
+//?} else
+/*import org.lwjgl.glfw.GLFW*/
 //? if >=1.19.4 {
 import net.minecraft.client.InputType
 //?}
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.narration.NarratedElementType
 import net.minecraft.client.gui.narration.NarrationElementOutput
 //? if >=1.21.11 {
+import net.minecraft.client.input.CharacterEvent
+import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 //?}
 import net.minecraft.network.chat.Component
@@ -27,12 +35,16 @@ import net.minecraft.network.chat.MutableComponent
  * Flat horizontal slider over a fractional value in [0, 1]: a thin red track with a round knob, and the
  * [label] (the current value) in a small dark box on the right when the widget is wide enough. Drawn with
  * plain fills and text only, so it needs no texture. The label and the apply action are consumer-supplied.
+ *
+ * With [onTyped], clicking the value box lets the player type a whole number there instead of dragging
+ * (#163). Enter or a click elsewhere applies it.
  */
 class ValueSlider(
     initial: Double,
     private val label: (Double) -> Component,
     private val live: Boolean = true,
     step: Double? = null,
+    private val onTyped: ((Int) -> Unit)? = null,
     private val onApply: (Double) -> Unit,
 ) : UiWidget(emptyText()) {
 
@@ -49,6 +61,43 @@ class ValueSlider(
         }
 
     private var sliderFocused: Boolean = false
+
+    /** The text field over the value box while the player types a number, else `null`. */
+    private var typing: EditBox? = null
+
+    /** True while a number is being typed, so screen-level hotkeys must stand aside. */
+    val isTyping: Boolean get() = typing != null
+
+    private fun overBox(mx: Double): Boolean = boxW() > 0 && mx >= x + width - boxW()
+
+    /** Opens the number field when [mx] is on the value box; `false` when this click moves the knob. */
+    private fun startTyping(mx: Double): Boolean {
+        if (onTyped == null || !overBox(mx)) return false
+        if (typing != null) return true
+        typing = EditBox(Minecraft.getInstance().font, 0, 0, boxW(), height - 4, emptyText()).also {
+            it.setMaxLength(MAX_DIGITS)
+            it.value = label(value).string.filter(Char::isDigit)
+            //? if >=1.19.4 {
+            it.isFocused = true
+            //?}
+            //? if <1.19.4 {
+            /*it.setFocus(true)*/
+            //?}
+        }
+        return true
+    }
+
+    /** Closes the number field and applies what was typed; anything but a whole number is dropped. */
+    fun finishTyping() {
+        val field = typing ?: return
+        typing = null
+        if (active) field.value.trim().toIntOrNull()?.let { onTyped?.invoke(it) }
+    }
+
+    /** Closes the number field on a click outside the value box. */
+    fun finishTypingUnlessAt(mx: Double, my: Double) {
+        if (typing != null && !(isMouseOver(mx, my) && overBox(mx))) finishTyping()
+    }
 
     override fun handlesWholeWidgetCursor(): Boolean = false
 
@@ -101,7 +150,13 @@ class ValueSlider(
         g.fill(kx, ky + 1, kx + KNOB, ky + KNOB - 1, knobColor)
 
         val box = boxW()
-        if (box > 0) {
+        val field = typing
+        if (box > 0 && field != null) {
+            field.x = x + width - box
+            field.y = y + 2
+            field.width = box
+            field.renderChild(g, mouseX, mouseY, partialTick)
+        } else if (box > 0) {
             val bx = x + width - box
             val by = y + 2
             val bh = height - 4
@@ -141,17 +196,20 @@ class ValueSlider(
     // onDrag is unchanged across platforms.
     //? if >=1.21.11 {
     override fun onClick(event: MouseButtonEvent, doubleClick: Boolean) {
+        if (startTyping(event.x())) return
         setValueFromMouse(event.x())
         playDownSound(Minecraft.getInstance().soundManager)
     }
 
     override fun onDrag(event: MouseButtonEvent, dragX: Double, dragY: Double) {
         super.onDrag(event, dragX, dragY)
+        if (isTyping) return
         setValueFromMouse(event.x())
     }
     //?} else
     /*override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         if (!isValidClickButton(button) || !clicked(mouseX, mouseY)) return false
+        if (startTyping(mouseX)) return true
         setValueFromMouse(mouseX)
         playDownSound(Minecraft.getInstance().soundManager)
         return true
@@ -159,8 +217,39 @@ class ValueSlider(
 
     override fun onDrag(mouseX: Double, mouseY: Double, dragX: Double, dragY: Double) {
         super.onDrag(mouseX, mouseY, dragX, dragY)
+        if (isTyping) return
         setValueFromMouse(mouseX)
     }*/
+
+    //? if >=1.21.11 {
+    override fun keyPressed(event: KeyEvent): Boolean {
+        val field = typing ?: return super.keyPressed(event)
+        if (event.key() ==
+            //? if >=26.3 {
+            InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER
+            //?} else
+            /*GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER*/
+        ) {
+            finishTyping()
+            return true
+        }
+        return field.keyPressed(event)
+    }
+
+    override fun charTyped(event: CharacterEvent): Boolean =
+        typing?.charTyped(event) ?: super.charTyped(event)
+    //?} else
+    /*override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
+        val field = typing ?: return super.keyPressed(keyCode, scanCode, modifiers)
+        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+            finishTyping()
+            return true
+        }
+        return field.keyPressed(keyCode, scanCode, modifiers)
+    }
+
+    override fun charTyped(chr: Char, modifiers: Int): Boolean =
+        typing?.charTyped(chr, modifiers) ?: super.charTyped(chr, modifiers)*/
 
     override fun setFocused(focused: Boolean) {
         super.setFocused(focused)
@@ -201,6 +290,7 @@ class ValueSlider(
     companion object {
         private const val KNOB = 8
         private const val BOX_W = 36
+        private const val MAX_DIGITS = 4
         private const val BOX_MIN_WIDGET_W = 100
         private const val BOX_BG = 0xFF0E0303.toInt()
         private const val KNOB_IDLE = 0xFFF0E6E6.toInt()

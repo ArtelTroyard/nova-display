@@ -192,8 +192,17 @@ class DisplayMenu private constructor(
         audioRange = addUi(
             ValueSlider(
                 initial = audioRangeFraction(ds.audioRange),
-                label = { literalText(audioRangeLabel(audioRangeFromFraction(it))) },
+                label = {
+                    // The slider's left end stands for Auto, but a typed range can be the smallest one too.
+                    val shown = if (it == audioRangeFraction(ds.audioRange)) ds.audioRange else audioRangeFromFraction(it)
+                    literalText(audioRangeLabel(shown))
+                },
                 step = AUDIO_RANGE_STEP_FRACTION,
+                onTyped = { blocks ->
+                    val range = AudioRange.clamp(blocks)
+                    displays.setAudioRange(displayId, range)
+                    audioRange.value = audioRangeFraction(range)
+                },
             ) { frac -> displays.setAudioRange(displayId, audioRangeFromFraction(frac)) })
         audioRange.enabledWhen = { ds.canChangeAudioRangeHere }
         audioRange.visibleWhen = notErrored
@@ -644,6 +653,7 @@ class DisplayMenu private constructor(
                 [
                     tooltipTitle(ClientMessage.BUTTON_AUDIO_RANGE_TOOLTIP_1.key),
                     tooltipBody(ClientMessage.BUTTON_AUDIO_RANGE_TOOLTIP_2.key),
+                    tooltipBody(ClientMessage.BUTTON_AUDIO_RANGE_TOOLTIP_4.key),
                     literalText(""),
                     tooltipValue(
                         ClientMessage.BUTTON_AUDIO_RANGE_TOOLTIP_3.key,
@@ -1211,6 +1221,7 @@ class DisplayMenu private constructor(
         val volumeStep = if (coarse) VOLUME_STEP_COARSE else VOLUME_STEP
         if (::suggestions.isInitialized && suggestions.isTyping) return false
         if (::settingsSearch.isInitialized && settingsSearch.isTyping) return false
+        if (::audioRange.isInitialized && audioRange.isTyping) return false
         val ds = displayScreen
         if (ds.errored) return false
         val displayId = DisplayId(ds.uuid)
@@ -1297,6 +1308,7 @@ class DisplayMenu private constructor(
         if (::settingsSearch.isInitialized && !settingsSearch.isMouseOver(mx.toDouble(), my.toDouble())) {
             settingsSearch.unfocus()
         }
+        if (::audioRange.isInitialized) audioRange.finishTypingUnlessAt(mx.toDouble(), my.toDouble())
         val onPopoutButton = popoutButton.isMouseOver(mx.toDouble(), my.toDouble())
         if (dropdown.visible && MouseButtons.isLeft(event.button()) && !onPopoutButton && dropdown.handleClick(mx, my)) return true
         val onAudioTrackButton = audioTrackButton.isMouseOver(mx.toDouble(), my.toDouble())
@@ -1322,6 +1334,7 @@ class DisplayMenu private constructor(
         if (::settingsSearch.isInitialized && !settingsSearch.isMouseOver(mx.toDouble(), my.toDouble())) {
             settingsSearch.unfocus()
         }
+        if (::audioRange.isInitialized) audioRange.finishTypingUnlessAt(mx.toDouble(), my.toDouble())
         val onPopoutButton = popoutButton.isMouseOver(mouseX, mouseY)
         if (dropdown.visible && button == 0 && !onPopoutButton && dropdown.handleClick(mx, my)) return true
         val onAudioTrackButton = audioTrackButton.isMouseOver(mouseX, mouseY)
@@ -1377,9 +1390,8 @@ class DisplayMenu private constructor(
     }
 
     private fun audioRangeFromFraction(fraction: Double): Int? {
-        if (fraction <= AUDIO_RANGE_STEP_FRACTION / 2) return null
-        val raw = AUDIO_RANGE_MIN + fraction * (AUDIO_RANGE_MAX - AUDIO_RANGE_MIN)
-        return (raw / AUDIO_RANGE_STEP).roundToInt() * AUDIO_RANGE_STEP
+        if (fraction <= 0.0) return null
+        return (AUDIO_RANGE_MIN + fraction * (AUDIO_RANGE_MAX - AUDIO_RANGE_MIN)).roundToInt()
     }
 
     private fun audioRangeLabel(blocks: Int?): String =

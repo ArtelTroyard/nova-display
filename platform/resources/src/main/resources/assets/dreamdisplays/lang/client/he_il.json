@@ -75,6 +75,7 @@
   "dreamdisplays.button.audio_range.tooltip.1": "טווח שמע",
   "dreamdisplays.button.audio_range.tooltip.2": "המרחק המרבי בבלוקים שבו שומעים את התצוגה הזו. הוא יכול רק לצמצם את מה שהגדרות הצופה מאפשרות, ולעולם לא להרחיב",
   "dreamdisplays.button.audio_range.tooltip.3": "כעת: %s",
+  "dreamdisplays.button.audio_range.tooltip.4": "גרור את המחוון, או לחץ על המספר כדי להקליד מרחק מדויק",
   "dreamdisplays.mode.audio_range_auto": "אוטומטי",
   "dreamdisplays.button.delete.tooltip.1": "מחק תצוגה",
   "dreamdisplays.button.delete.tooltip.2": "מוחק לצמיתות את התצוגה הזו",
