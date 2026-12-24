@@ -27,6 +27,8 @@ setting, `audio-enhanced`, on by default.
   ([#52](https://github.com/ArtelTroyard/nova-display/issues/52)). The server must run this version too
 - The Queue tab has a **Clear queue** button next to Skip. Both also show in the menu of a display whose
   video failed to load, so a video that can't play no longer holds up the queue
+- The first video no longer depends on one FFmpeg download that is sometimes offline. On Windows and Linux,
+  the mod now gets a fixed FFmpeg 9.1 build and checks its checksum, and uses the old address as the backup
 - The Admin screen has a **Lockout** switch at the top right, if the server runs this version too
   ([#138](https://github.com/ArtelTroyard/nova-display/issues/138))
 
