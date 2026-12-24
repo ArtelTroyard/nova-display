@@ -5,10 +5,16 @@ world and server folders first, and report anything that breaks on the
 [issue tracker](https://github.com/ArtelTroyard/nova-display/issues). For normal play, use 1.0.1.
 
 Update the server and every client, then restart the server (`/reload` isn't enough). There are no
-config or database changes.
+server config or database changes. Each player's own `config.yml` gets one new setting, `audio-enhanced`,
+on by default.
 
 ## Client
 
+- First test with [Nova Audio](https://github.com/ArtelTroyard/nova-audio), the speaker add-on that is
+  still in development. With it installed, **3D audio** offers Off, **Standard** (the 3D audio you know)
+  and **Enhanced**, which also plays a display's left and right speakers. Without it, nothing changes and
+  no extra choice shows. Fabric 26.3 only, on the server and the client; linked displays keep their normal
+  sound for now
 - The Queue tab shows each video's title above its link. A link without a known title shows on its
   own, as before ([#46](https://github.com/ArtelTroyard/nova-display/issues/46))
 - The Admin details also show titles for Twitch, Vimeo, Kick and Bilibili videos

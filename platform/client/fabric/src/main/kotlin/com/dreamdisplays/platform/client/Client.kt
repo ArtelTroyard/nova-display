@@ -61,11 +61,13 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 import com.dreamdisplays.platform.client.compat.minecraft.network.CustomPacketPayload*/
 import net.fabricmc.loader.api.FabricLoader
 import com.dreamdisplays.platform.client.render.backend.ModPresence
+import com.dreamdisplays.platform.client.speakers.NovaAudioSpeakers
 import java.lang.reflect.Method
 
 class Client : ClientModInitializer, DreamDisplaysMod {
     override fun onInitializeClient() {
         ModPresence.install { FabricLoader.getInstance().isModLoaded(it) }
+        if (ModPresence.isLoaded("novaaudio")) NovaAudioSpeakers.install()
 
         // The Platform must be in the registry before onModInit so DreamDisplaysInit
         // can start the module runtime during bootstrap.

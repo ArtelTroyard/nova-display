@@ -3,6 +3,7 @@ package com.dreamdisplays.media.audio.engine
 import com.dreamdisplays.api.media.audio.AcousticQuality
 import com.dreamdisplays.api.media.audio.AudioDspStage
 import com.dreamdisplays.api.media.audio.SourceAcousticState
+import com.dreamdisplays.api.media.audio.SpeakerSource
 import com.dreamdisplays.media.audio.dsp.*
 import com.dreamdisplays.media.audio.math.Vec3
 import com.dreamdisplays.media.audio.spatial.EmitterLayout
@@ -40,6 +41,12 @@ internal class AudioRenderChain(
     private var floatL = FloatArray(0)
     private var floatR = FloatArray(0)
     private var lastMakeup = 1f
+    private val screenGain = ParamSmoother(GAIN_SMOOTH_SECONDS, 1f)
+    private val screenMono = ParamSmoother(GAIN_SMOOTH_SECONDS, 0f)
+
+    // Replaced as a whole, never changed in place: reset() runs on another thread than process().
+    @Volatile
+    private var speakers: List<SpeakerVoice> = []
 
     /**
      * Publishes the latest geometry / mix state; called from the game thread.
@@ -53,6 +60,7 @@ internal class AudioRenderChain(
         val tier = engine.currentQuality()
         val normalize = engine.currentNormalization()
         if (tier == AcousticQuality.OFF || st == null || st.bypassSpatial || !st.acousticsEnabled) {
+            speakers = []
             if (normalize) applyNormalizedGain(buf, len, legacyGain) else applyLegacyGain(buf, len, legacyGain)
             return
         }
@@ -102,16 +110,20 @@ internal class AudioRenderChain(
         val userGain = if (st.muted) 0f else st.userVolume
         val makeupFrom = lastMakeup
         val makeupStep = (nextMakeup(normalize, dtBlock) - makeupFrom) / frames
-        val limit = advanced || normalize
+        val voices = nextVoices(st.speakers)
+        for (voice in voices) {
+            voice.prepare(listenerPos, listenerForward, listenerRight, binaural, advanced, st.muted, frames)
+        }
+        val screenGainFrom = screenGain.value
+        val screenGainStep = (screenGain.next(st.screenGain, dtBlock) - screenGainFrom) / frames
+        val screenMonoFrom = screenMono.value
+        val screenMonoStep = (screenMono.next(st.screenMono, dtBlock) - screenMonoFrom) / frames
+        val limit = advanced || normalize || voices.isNotEmpty()
 
         val env = st.environment
         val occ = env.occlusion.coerceIn(0f, 1f)
         val cutoffTarget = if (advanced) {
-            val occCutoff = MAX_CUTOFF_HZ * (MIN_OCCLUSION_CUTOFF_HZ / MAX_CUTOFF_HZ).pow(occ)
-            val centerDist = max(AIR_ABSORPTION_REF_DISTANCE, (listenerPos - center).length().toFloat())
-            val airCutoff =
-                max(AIR_ABSORPTION_MIN_CUTOFF_HZ, MAX_CUTOFF_HZ * (AIR_ABSORPTION_REF_DISTANCE / centerDist))
-            min(occCutoff, airCutoff)
+            cutoffFor(occ, (listenerPos - center).length().toFloat())
         } else MAX_CUTOFF_HZ
         val cutoff = occlusionCutoff.next(cutoffTarget, dtBlock)
         occlusionFilterL.configure(Biquad.Type.LOW_PASS, sampleRate, cutoff, 0.707f)
@@ -131,20 +143,35 @@ internal class AudioRenderChain(
             val rawR = floatR[i]
             loudness.observe(rawL, rawR, dtSample)
 
-            val srcL = if (advanced) occlusionFilterL.process(rawL) else rawL
-            val srcR = if (advanced) occlusionFilterR.process(rawR) else rawR
+            val toMono = (rawR - rawL) * 0.5f * (screenMonoFrom + screenMonoStep * (i + 1))
+            val screenL = rawL + toMono
+            val screenR = rawR - toMono
+            val srcL = if (advanced) occlusionFilterL.process(screenL) else screenL
+            val srcR = if (advanced) occlusionFilterR.process(screenR) else screenR
             val makeup = makeupFrom + makeupStep * (i + 1)
-            val l = srcL * gL * userGain * makeup * occGain
-            val r = srcR * gR * userGain * makeup * occGain
+            val screen = screenGainFrom + screenGainStep * (i + 1)
+            val l = srcL * gL * userGain * makeup * occGain * screen
+            val r = srcR * gR * userGain * makeup * occGain * screen
+
+            var speakerL = 0f
+            var speakerR = 0f
+            var speakerDry = 0f
+            for (v in voices.indices) {
+                val voice = voices[v]
+                voice.render(rawL, rawR, makeup, i)
+                speakerL += voice.lastL
+                speakerR += voice.lastR
+                speakerDry += voice.lastDry
+            }
 
             if (binaural) {
                 leftBinaural.renderSample(l)
                 rightBinaural.renderSample(r)
-                var outL = leftBinaural.lastL + rightBinaural.lastL
-                var outR = leftBinaural.lastR + rightBinaural.lastR
+                var outL = leftBinaural.lastL + rightBinaural.lastL + speakerL
+                var outR = leftBinaural.lastR + rightBinaural.lastR + speakerR
 
                 if (reverbActive) {
-                    reverb.process((l + r) * 0.5f)
+                    reverb.process((l + r + speakerDry) * 0.5f)
                     outL += reverb.lastL * wetGain
                     outR += reverb.lastR * wetGain
                 }
@@ -159,11 +186,11 @@ internal class AudioRenderChain(
             } else {
                 leftPanner.pan(l, azL.toDouble())
                 rightPanner.pan(r, azR.toDouble())
-                var outL = leftPanner.lastL + rightPanner.lastL
-                var outR = leftPanner.lastR + rightPanner.lastR
+                var outL = leftPanner.lastL + rightPanner.lastL + speakerL
+                var outR = leftPanner.lastR + rightPanner.lastR + speakerR
 
                 if (reverbActive) {
-                    reverb.process((l + r) * 0.5f)
+                    reverb.process((l + r + speakerDry) * 0.5f)
                     outL += reverb.lastL * wetGain
                     outR += reverb.lastR * wetGain
                 }
@@ -194,6 +221,29 @@ internal class AudioRenderChain(
         occlusionCutoff.snap(MAX_CUTOFF_HZ)
         occlusionGain.snap(1f)
         reverbWet.snap(0f)
+        screenGain.snap(1f)
+        screenMono.snap(0f)
+        speakers = []
+    }
+
+    /**
+     * The voices for this block: one per speaker in [sources], plus those of speakers that just went
+     * away and still fade out. A speaker that changes its channel gets a new voice, so the two crossfade.
+     */
+    private fun nextVoices(sources: List<SpeakerSource>): List<SpeakerVoice> {
+        val current = speakers
+        if (current.isEmpty() && sources.isEmpty()) return current
+        for (voice in current) voice.source = null
+        val next = ArrayList<SpeakerVoice>(current)
+        for (source in sources) {
+            val voice = current.firstOrNull { it.plays(source) } ?: run {
+                if (next.size >= MAX_SPEAKER_VOICES) return@run null
+                SpeakerVoice(sampleRate, source.id, source.channel).also { next += it }
+            }
+            voice?.source = source
+        }
+        next.removeAll { it.isDone }
+        return next.also { speakers = it }
     }
 
     private fun nextMakeup(normalize: Boolean, dtBlock: Float): Float {
@@ -281,7 +331,19 @@ internal class AudioRenderChain(
         }
     }
 
-    private companion object {
+    internal companion object {
+        /**
+         * Low-pass cutoff for a source behind [occlusion] (0 to 1) at [distance]: walls and air both dull the sound.
+         */
+        fun cutoffFor(occlusion: Float, distance: Float): Float {
+            val occCutoff = MAX_CUTOFF_HZ * (MIN_OCCLUSION_CUTOFF_HZ / MAX_CUTOFF_HZ).pow(occlusion)
+            val dist = max(AIR_ABSORPTION_REF_DISTANCE, distance)
+            val airCutoff = max(AIR_ABSORPTION_MIN_CUTOFF_HZ, MAX_CUTOFF_HZ * (AIR_ABSORPTION_REF_DISTANCE / dist))
+            return min(occCutoff, airCutoff)
+        }
+
+        // One left and one right speaker, plus room for the ones that fade out while they are swapped.
+        const val MAX_SPEAKER_VOICES = 4
         const val TARGET_LUFS = -16f
         const val MAX_LOUDNESS_BOOST_DB = 12f
         const val MAX_LOUDNESS_CUT_DB = 12f

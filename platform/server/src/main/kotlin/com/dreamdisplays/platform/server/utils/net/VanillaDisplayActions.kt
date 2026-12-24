@@ -460,11 +460,7 @@ object VanillaDisplayActions {
     fun setAudioRange(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, range: Int?) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData
             ?: return ServerMessage.NO_DISPLAY.sendTo(player)
-        if (!VanillaPermissions.has(player, VanillaServerState.config.permissions.lock, VanillaPermissions.Fallback.EVERYONE)) {
-            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
-            return
-        }
-        if (!PlaybackPermissions.canChangeAudioRange(lockContext(displayData, player))) {
+        if (!mayChangeAudioRange(player, displayData)) {
             ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
             return
         }
@@ -472,6 +468,13 @@ object VanillaDisplayActions {
 
         applyAudioRange(player, server, displayData, range)
     }
+
+    /**
+     * Whether [player] may change how [displayData] sounds for everyone. The lockout is a separate check.
+     */
+    fun mayChangeAudioRange(player: ServerPlayer, displayData: VanillaDisplayData): Boolean =
+        VanillaPermissions.has(player, VanillaServerState.config.permissions.lock, VanillaPermissions.Fallback.EVERYONE) &&
+                PlaybackPermissions.canChangeAudioRange(lockContext(displayData, player))
 
     /**
      * Sets the audio range on [displayData], and on its linked sibling if [player] may change that
@@ -653,10 +656,15 @@ object VanillaDisplayActions {
      * them so. Staff are never stopped.
      */
     fun refusedByLockout(player: ServerPlayer): Boolean {
-        if (!ChangeLockout.enabled || isAdmin(player)) return false
+        if (!isLockedOut(player)) return false
         ServerMessage.DISPLAY_CHANGES_LOCKED.sendTo(player)
         return true
     }
+
+    /**
+     * [refusedByLockout] without telling the player.
+     */
+    fun isLockedOut(player: ServerPlayer): Boolean = ChangeLockout.enabled && !isAdmin(player)
 
     /**
      * [refusedByLockout] for a menu action. The display is sent again when it is refused, because

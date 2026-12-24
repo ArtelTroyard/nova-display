@@ -12,6 +12,9 @@
 # STEPS (environment, optional) drives the client after the video shows, to look at the menus: steps
 # separated by ";", see run_steps below. Every "shot <name>" is saved to shots/<name>.jpg.
 #
+# NOVA_AUDIO=true (environment, optional) keeps the display alone between its two speakers, for the "sound"
+# step (see nova-audio.py).
+#
 # DIRECT_JOIN=true (environment, optional) makes versions before 1.20 join with the launcher's --server
 # option instead of clicking through the server list.
 import concurrent.futures, glob, json, os, re, shutil, struct, subprocess, sys, time, urllib.request, zipfile
@@ -231,6 +234,10 @@ def run_steps(steps):
             xdo("keydown", "shift")
             xdo("click", 3)
             xdo("keyup", "shift")
+        elif action == "rightclick":
+            xdo("click", 3)
+        elif action == "sound":  # sound <name>: prints how loud each tone of the test video is in each ear
+            subprocess.run([sys.executable, ".github/boot-test/sound.py", rest], check=False)
         elif action == "drag":  # drag <x1> <y1> <x2> <y2>
             xdo("mousemove", *args[:2])
             xdo("mousedown", 1)
@@ -261,8 +268,9 @@ def display_brightness():
 
 # The display's blocks. They must be there before the player joins: two seconds after a join the server
 # deletes displays whose blocks are gone, and a slow first join can use up those two seconds.
-# With STEPS a second display stands to the left of the first (see db.py plant-nova pair).
-RIGHT_EDGE = 5 if os.environ.get("STEPS") else 2
+# With STEPS, and without Nova Audio, a second display stands to the left of the first (see db.py plant-nova pair).
+NOVA_AUDIO = os.environ.get("NOVA_AUDIO") == "true"
+RIGHT_EDGE = 5 if os.environ.get("STEPS") and not NOVA_AUDIO else 2
 BLOCKS = ("forceload add 0 5", f"fill 0 -60 5 {RIGHT_EDGE} -59 5 minecraft:black_concrete")
 for block_line in BLOCKS:
     console(block_line)

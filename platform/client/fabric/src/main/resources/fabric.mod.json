@@ -22,7 +22,8 @@
       "com.dreamdisplays.platform.client.Client"
     ],
     "main": [
-      "com.dreamdisplays.platform.server.Server"
+      "com.dreamdisplays.platform.server.Server",
+      "com.dreamdisplays.platform.server.speakers.NovaAudioEntrypoint"
     ],
     "modmenu": [
       "com.dreamdisplays.platform.client.ModMenuIntegration"

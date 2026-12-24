@@ -4,6 +4,7 @@ import com.dreamdisplays.platform.client.display.mode.isPoppedOut
 import com.dreamdisplays.platform.client.ui.kit.shown
 import com.dreamdisplays.core.popout.WindowConfig
 import com.dreamdisplays.platform.client.runtime.ServiceKeys
+import com.dreamdisplays.platform.client.acoustics.WorldSpeakers
 import com.dreamdisplays.platform.client.compat.minecraft.window.WindowBackends
 
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
@@ -94,7 +95,7 @@ class DisplayMenu private constructor(
     private lateinit var quality: ValueSlider
     private lateinit var brightness: ValueSlider
     private lateinit var audioRange: ValueSlider
-    private lateinit var audio3d: ModeSlider<AcousticQuality>
+    private lateinit var audio3d: ModeSlider<Audio3dMode>
     private lateinit var sync: ModeSlider<PlaybackMode>
     private lateinit var access: ModeSlider<DisplayAccess>
     private lateinit var progress: SeekBar
@@ -209,16 +210,13 @@ class DisplayMenu private constructor(
 
         audio3d = addUi(
             ModeSlider(
-                modes = AUDIO_3D_MODES,
+                modes = audio3dModes(),
                 initial = audio3dMode(),
                 current = ::audio3dMode,
                 enabledFor = { true },
                 label = { translatableText(audio3dModeLabel(it)) },
-            ) { quality ->
-                ClientState.current.config.audioAcoustics = quality
-                ClientState.current.config.save()
-                DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.setGlobalQuality(quality)
-            })
+                onApply = ::applyAudio3dMode,
+            ))
         audio3d.visibleWhen = notErrored
 
         sync = addUi(
@@ -281,11 +279,9 @@ class DisplayMenu private constructor(
         audioRangeReset.visibleWhen = notErrored
 
         val audio3dReset = addUi(IconButton.resetGlyph {
-            ClientState.current.config.audioAcoustics = AUDIO_3D_DEFAULT
-            ClientState.current.config.save()
-            DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.setGlobalQuality(AUDIO_3D_DEFAULT)
+            applyAudio3dMode(audio3dDefault())
         })
-        audio3dReset.enabledWhen = { audio3dMode() != AUDIO_3D_DEFAULT }
+        audio3dReset.enabledWhen = { audio3dMode() != audio3dDefault() }
         audio3dReset.visibleWhen = notErrored
 
         val syncReset = addUi(IconButton.resetGlyph {
@@ -644,18 +640,31 @@ class DisplayMenu private constructor(
                 }
             },
             SettingsSection.Row(ClientMessage.BUTTON_AUDIO3D.key, audio3d, audio3dReset) {
-                [
-                    tooltipTitle(ClientMessage.BUTTON_AUDIO3D_TOOLTIP_1.key),
-                    tooltipBody(ClientMessage.BUTTON_AUDIO3D_TOOLTIP_2.key),
-                    literalText(""),
-                    tooltipModeBullet(ClientMessage.MODE_AUDIO_OFF.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_3.key),
-                    tooltipModeBullet(ClientMessage.MODE_AUDIO_ON.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_4.key),
-                    literalText(""),
-                    tooltipValue(
-                        ClientMessage.BUTTON_AUDIO3D_TOOLTIP_5.key,
-                        translatableText(audio3dModeLabel(audio3d.mode)),
-                    ),
-                ]
+                buildList {
+                    val speakers = WorldSpeakers.current
+                    add(tooltipTitle(ClientMessage.BUTTON_AUDIO3D_TOOLTIP_1.key))
+                    add(tooltipBody(ClientMessage.BUTTON_AUDIO3D_TOOLTIP_2.key))
+                    add(literalText(""))
+                    add(tooltipModeBullet(ClientMessage.MODE_AUDIO_OFF.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_3.key))
+                    add(tooltipModeBullet(audio3dModeLabel(Audio3dMode.STANDARD), ClientMessage.BUTTON_AUDIO3D_TOOLTIP_4.key))
+                    if (speakers != null) {
+                        add(tooltipModeBullet(ClientMessage.MODE_AUDIO_ENHANCED.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_6.key))
+                    }
+                    add(literalText(""))
+                    add(
+                        tooltipValue(
+                            ClientMessage.BUTTON_AUDIO3D_TOOLTIP_5.key,
+                            translatableText(audio3dModeLabel(audio3d.mode)),
+                        ),
+                    )
+                    if (speakers != null && audio3d.mode == Audio3dMode.ENHANCED && !speakers.hasSpeakers(ds.uuid)) {
+                        add(literalText(""))
+                        add(
+                            ClientMessage.BUTTON_AUDIO3D_TOOLTIP_7.component()
+                                .withStyle { it.withColor(ChatFormatting.YELLOW) },
+                        )
+                    }
+                }
             },
             SettingsSection.Row(ClientMessage.BUTTON_AUDIO_RANGE.key, audioRange, audioRangeReset) {
                 [
@@ -1465,16 +1474,37 @@ class DisplayMenu private constructor(
             PlaybackMode.BROADCAST -> ClientMessage.MODE_BROADCAST.key
         }
 
-        // ULTRA behaves exactly like ADVANCED so far, so the menu only offers off and on (#163, #169).
-        private val AUDIO_3D_MODES = [AcousticQuality.OFF, AcousticQuality.ADVANCED]
-        private val AUDIO_3D_DEFAULT = AcousticQuality.ADVANCED
+        private fun audio3dModes(): List<Audio3dMode> =
+            if (WorldSpeakers.current == null) [Audio3dMode.OFF, Audio3dMode.STANDARD] else Audio3dMode.entries
+
+        private fun audio3dDefault(): Audio3dMode = audio3dModes().last()
 
         /** The menu's view of the saved setting: any level other than off, such as an earlier ULTRA, counts as on. */
-        private fun audio3dMode(): AcousticQuality =
-            if (ClientState.current.config.audioAcoustics == AcousticQuality.OFF) AcousticQuality.OFF else AcousticQuality.ADVANCED
+        private fun audio3dMode(): Audio3dMode {
+            val config = ClientState.current.config
+            return when {
+                config.audioAcoustics == AcousticQuality.OFF -> Audio3dMode.OFF
+                config.audioEnhanced && WorldSpeakers.current != null -> Audio3dMode.ENHANCED
+                else -> Audio3dMode.STANDARD
+            }
+        }
 
-        private fun audio3dModeLabel(quality: AcousticQuality): String =
-            if (quality == AcousticQuality.OFF) ClientMessage.MODE_AUDIO_OFF.key else ClientMessage.MODE_AUDIO_ON.key
+        private fun applyAudio3dMode(mode: Audio3dMode) {
+            val config = ClientState.current.config
+            val quality = if (mode == Audio3dMode.OFF) AcousticQuality.OFF else AcousticQuality.ADVANCED
+            config.audioAcoustics = quality
+            // Without speakers there is no choice between the two, so the saved one stays for later.
+            if (mode != Audio3dMode.OFF && WorldSpeakers.current != null) config.audioEnhanced = mode == Audio3dMode.ENHANCED
+            config.save()
+            DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.setGlobalQuality(quality)
+        }
+
+        private fun audio3dModeLabel(mode: Audio3dMode): String = when (mode) {
+            Audio3dMode.OFF -> ClientMessage.MODE_AUDIO_OFF.key
+            Audio3dMode.STANDARD ->
+                if (WorldSpeakers.current == null) ClientMessage.MODE_AUDIO_ON.key else ClientMessage.MODE_AUDIO_STANDARD.key
+            Audio3dMode.ENHANCED -> ClientMessage.MODE_AUDIO_ENHANCED.key
+        }
 
         /** Rows shown on the Access & sync tab. */
         private val ACCESS_TAB_ROWS = setOf(ClientMessage.BUTTON_SYNCHRONIZATION.key, ClientMessage.BUTTON_ACCESS.key)
@@ -1610,3 +1640,9 @@ private fun planned(id: String, ownerOnly: Boolean = false) =
 
 /** A card section of a [DisplayMenu] tab: its heading and cards, in order. */
 private class SectionSpec(val titleKey: String, val cards: List<CardSpec>)
+
+/**
+ * The menu's levels of 3D audio. ENHANCED adds speakers in the world, so it needs an add-on that has
+ * them. ULTRA behaves exactly like ADVANCED so far, so the menu doesn't offer it (#163, #169).
+ */
+private enum class Audio3dMode { OFF, STANDARD, ENHANCED }

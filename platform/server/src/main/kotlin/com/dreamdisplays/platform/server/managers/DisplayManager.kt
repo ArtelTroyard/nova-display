@@ -71,6 +71,12 @@ object DisplayManager {
     private const val REPORT_PLAYER_COOLDOWN_MS = 10_000L
 
     /**
+     * Called with the id of every display that was removed, whatever the reason. Used to connect other mods.
+     */
+    @Volatile
+    var onRemoved: ((UUID) -> Unit)? = null
+
+    /**
      * @return the display registered under [id], or `null` if none exists.
      */
     @JvmStatic
@@ -575,6 +581,7 @@ object DisplayManager {
         ServerCoroutines.io.launch { VanillaServerState.storage?.deleteDisplay(data) }
         if (receivers.isNotEmpty()) VanillaPacketUtil.sendDelete(receivers, data.id)
         ServerApiHost.current?.removed(data)
+        onRemoved?.invoke(data.id)
     }
 
     /**
@@ -720,6 +727,7 @@ object DisplayManager {
             ScheduledPlaybackManager.onDisplayRemoved(display.id)
             delete(display)
             ServerApiHost.current?.removed(display)
+            onRemoved?.invoke(display.id)
             display.id
         }
     }
