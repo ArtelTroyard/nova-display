@@ -41,6 +41,9 @@ on:
         description: Add Nova Audio and two speakers to the Fabric 26.3 client, for the "sound" step
         type: boolean
         default: false
+      shader_pack:
+        description: Add Sodium, Iris and this shader pack to the Fabric clients, as <Modrinth project>:<version>
+        default: ""
 
 permissions:
   contents: read
@@ -252,6 +255,7 @@ jobs:
           STEPS: ${{ inputs.steps }}
           DIRECT_JOIN: ${{ inputs.direct_join }}
           NOVA_AUDIO: ${{ inputs.nova_audio }}
+          SHADER_PACK: ${{ inputs.shader_pack }}
         run: |
           jar=$(ls "$PWD"/jars/novadisplay-$LOADER-$MC-*.jar)
           export WHILE_UP="xvfb-run -a -s '-screen 0 1280x720x24' python3 .github/boot-test/client.py $LOADER $MC $jar"

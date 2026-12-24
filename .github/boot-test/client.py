@@ -15,6 +15,9 @@
 # NOVA_AUDIO=true (environment, optional) keeps the display alone between its two speakers, for the "sound"
 # step (see nova-audio.py).
 #
+# SHADER_PACK=<Modrinth project>:<version> (environment, optional) adds Sodium, Iris and that shader pack to
+# a Fabric client, to see how displays look with it.
+#
 # DIRECT_JOIN=true (environment, optional) makes versions before 1.20 join with the launcher's --server
 # option instead of clicking through the server list.
 import concurrent.futures, glob, json, os, re, shutil, struct, subprocess, sys, time, urllib.request, zipfile
@@ -95,6 +98,29 @@ else:
 for old in glob.glob(f"{ROOT}/mods/novadisplay-*.jar"):
     os.remove(old)
 shutil.copy(jar, f"{ROOT}/mods/")
+
+
+def modrinth(project, folder, version="", **filters):
+    """Downloads the newest file of a Modrinth project that fits the filters and whose version contains the given text."""
+    query = "&".join(f"{k}=%5B%22{v}%22%5D" for k, v in filters.items())
+    found = json.loads(get(f"https://api.modrinth.com/v2/project/{project}/version?{query}"))
+    match = next((v for v in found if version in v["version_number"]), None)
+    if match is None:
+        raise SystemExit(f"{project} {version} is not on Modrinth; it has {[v['version_number'] for v in found][:20]}")
+    file = next((f for f in match["files"] if f["primary"]), match["files"][0])
+    get(file["url"], f"{ROOT}/{folder}/{file['filename']}")
+    print(f"{project}: {file['filename']}")
+    return file["filename"]
+
+
+SHADER_PACK = os.environ.get("SHADER_PACK", "")
+if SHADER_PACK and loader == "fabric":
+    for mod in ("sodium", "iris"):
+        modrinth(mod, "mods", loaders="fabric", game_versions=mc)
+    pack = modrinth(SHADER_PACK.partition(":")[0], "shaderpacks", SHADER_PACK.partition(":")[2])
+    os.makedirs(f"{ROOT}/config", exist_ok=True)
+    with open(f"{ROOT}/config/iris.properties", "w") as f:
+        f.write(f"enableShaders=true\nshaderPack={pack}\n")
 print("mods:", os.listdir(f"{ROOT}/mods"))
 version_id = profile["id"]
 os.makedirs(f"{ROOT}/versions/{version_id}", exist_ok=True)
@@ -345,7 +371,7 @@ for expected in ("Starting Nova Display", "Protocol v2 negotiated"):
         failures.append(f"the client log never says '{expected}'")
 
 print("--- client WARN/ERROR and Nova Display lines ---")
-shown = [l for l in text.splitlines() if re.search(r"[/ ](WARN|ERROR|FATAL)\]|dreamdisplays|nova ?display|\[co\.dr\.|^\s+at com\.dream|Backend library|Using (graphics|OpenGL|Vulkan)", l, re.I)]
+shown = [l for l in text.splitlines() if re.search(r"[/ ](WARN|ERROR|FATAL)\]|dreamdisplays|nova ?display|\[co\.dr\.|^\s+at com\.dream|Backend library|Iris|shader|Using (graphics|OpenGL|Vulkan)", l, re.I)]
 print("\n".join(l[:400] for l in shown[:220]))
 if failures:
     print("--- Nova Display debug lines ---")
