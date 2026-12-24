@@ -59,6 +59,11 @@ internal interface FramePipe {
     fun trimForPark() = clear()
 
     /**
+     * Shows the first decoded frame of a session that was opened while parked.
+     */
+    fun showOneFrameWhileParked()
+
+    /**
      * Releases GPU resources. Must be called from the render thread
      * on permanent shutdown.
      */

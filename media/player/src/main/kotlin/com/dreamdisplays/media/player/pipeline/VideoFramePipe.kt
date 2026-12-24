@@ -65,6 +65,10 @@ internal class VideoFramePipe(
 
     override fun clear() = surface.clear()
 
+    override fun showOneFrameWhileParked() {
+        activePrebuffer?.showOneFrameWhileParked()
+    }
+
     override fun trimForPark() {
         activePrebuffer?.trimForPark()
         surface.clear()
@@ -139,8 +143,8 @@ internal class VideoFramePipe(
                     // Parked (warm pause / out of render distance): idle without reading; the full pipe
                     // back-pressures FFmpeg into a standstill, keeping the decode and connection warm.
                     val pk = parked
-                    if (pk != null && pk.get()) {
-                        while (pk.get() && !terminated.get() && !stopFlag.get()) {
+                    if (pk != null && pk.get() && !prebuffer.needsParkedFrame()) {
+                        while (pk.get() && !terminated.get() && !stopFlag.get() && !prebuffer.needsParkedFrame()) {
                             try {
                                 Thread.sleep(PARK_POLL_MS)
                             } catch (_: InterruptedException) {
@@ -179,7 +183,7 @@ internal class VideoFramePipe(
                     lastFrameReceivedNanos.set(System.nanoTime())
 
                     val pk2 = parked
-                    if (pk2 != null && pk2.get()) {
+                    if (pk2 != null && pk2.get() && !prebuffer.needsParkedFrame()) {
                         continue
                     }
 

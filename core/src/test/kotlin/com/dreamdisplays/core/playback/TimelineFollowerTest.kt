@@ -228,4 +228,24 @@ class TimelineFollowerTest {
         assertEquals(true, LoopRestart.movesServerClock(PlaybackMode.SYNCED, displayLoops = false))
         assertEquals(true, LoopRestart.movesServerClock(PlaybackMode.WATCH_PARTY, displayLoops = true))
     }
+
+    /** Sends one paused packet at [serverMs] to a display standing at [localMs]. */
+    private fun pausedSeeks(localMs: Long, serverMs: Long, durationMs: Long = 240_000L): List<Long> {
+        val player = FakePlayer().apply { positionMs = localMs; this.durationMs = durationMs }
+        TimelineFollower(player, tuning) { 0L }.apply(serverMs, serverTimeMs = 0L, paused = true, loop = false)
+        return player.seeks
+    }
+
+    @Test
+    fun pausedDisplaysSettleOnTheServersPosition() {
+        // #180: both of these stayed put before, half a second apart on the same paused video.
+        assertEquals(listOf(75_000L), pausedSeeks(localMs = 74_800L, serverMs = 75_000L))
+        assertEquals(listOf(75_000L), pausedSeeks(localMs = 75_300L, serverMs = 75_000L))
+        assertEquals(emptyList(), pausedSeeks(localMs = 75_040L, serverMs = 75_000L))
+    }
+
+    @Test
+    fun pausedAtTheEndIsLeftAlone() {
+        assertEquals(emptyList(), pausedSeeks(localMs = 239_700L, serverMs = 240_000L))
+    }
 }

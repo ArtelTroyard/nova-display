@@ -35,6 +35,9 @@ internal class FrameSurface(
 
     @Volatile
     private var displayToleranceNs = 0L
+
+    @Volatile
+    private var parkFlag: AtomicBoolean? = null
     private val textureReady = AtomicBoolean(false)
     private val readyDrops = AtomicLong()
     private val reusableFrameBuffers = ConcurrentLinkedQueue<ByteBuffer>()
@@ -63,9 +66,12 @@ internal class FrameSurface(
 
     /**
      * Enables display sync, so frames are only surfaced when their PTS is due
-     * according to [clock] and [frameNs].
+     * according to [clock] and [frameNs]. While [parkFlag] is set the clock stands still, so the few
+     * frames already handed over are shown at once: the menu preview and the pop-out window have them too,
+     * and would otherwise stay ahead of the display for as long as it is paused (#181).
      */
-    fun enableDisplaySync(clock: () -> Long, frameNs: Long) {
+    fun enableDisplaySync(clock: () -> Long, frameNs: Long, parkFlag: AtomicBoolean? = null) {
+        this.parkFlag = parkFlag
         displayToleranceNs = (frameNs / 2).coerceIn(0L, MAX_DISPLAY_TOLERANCE_NS)
         displayClock = clock
     }
@@ -227,7 +233,7 @@ internal class FrameSurface(
     }
 
     private fun takeDueFrame(): ByteBuffer? {
-        val clock = displayClock?.invoke() ?: -1L
+        val clock = if (parkFlag?.get() == true) -1L else displayClock?.invoke() ?: -1L
         val horizon = if (clock >= 0L) clock + displayToleranceNs else Long.MAX_VALUE
         var chosen: ByteBuffer? = null
         synchronized(displayQueue) {

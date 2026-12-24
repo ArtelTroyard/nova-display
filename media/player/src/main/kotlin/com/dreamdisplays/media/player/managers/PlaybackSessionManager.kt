@@ -174,8 +174,10 @@ internal class PlaybackSessionManager(
         /**
          * Seeks the in-process LAV decoder without replacing this channel.
          */
-        fun seekInProcess(offsetNanos: Long, startGate: (() -> Boolean)?, onFirstFrame: () -> Unit): Boolean =
-            inProcess && nativePipe?.seekInProcess(offsetNanos, startGate, onFirstFrame) == true
+        fun seekInProcess(
+            offsetNanos: Long, startGate: (() -> Boolean)?, showWhileParked: Boolean, onFirstFrame: () -> Unit,
+        ): Boolean =
+            inProcess && nativePipe?.seekInProcess(offsetNanos, startGate, showWhileParked, onFirstFrame) == true
 
         /**
          * Stops the decode and joins the reader thread (blocking). Must not run on the render thread.
@@ -445,7 +447,27 @@ internal class PlaybackSessionManager(
      * Seamless in-place seek: silences old audio, freezes picture on last frame, warms new stream at offset.
      */
     fun beginSeek(streamSet: ActiveStreams, offsetNanos: Long, lastQuality: Int, hwAccel: HwAccelBackend): Boolean {
-        if (!isPlaying || terminated.get() || parkFlag.get()) return false
+        if (parkFlag.get()) return false
+        return seekSession(streamSet, offsetNanos, lastQuality, hwAccel)
+    }
+
+    /**
+     * [beginSeek] for a warm-paused session: it stays paused, shows the picture at [offsetNanos], and plays on
+     * from there after [resume].
+     */
+    fun seekWhileParked(
+        streamSet: ActiveStreams, offsetNanos: Long, lastQuality: Int, hwAccel: HwAccelBackend,
+    ): Boolean {
+        if (!parkFlag.get() || !seekSession(streamSet, offsetNanos, lastQuality, hwAccel)) return false
+        phase.set(Phase.Parked(offsetNanos, System.nanoTime()))
+        return true
+    }
+
+    private fun seekSession(
+        streamSet: ActiveStreams, offsetNanos: Long, lastQuality: Int, hwAccel: HwAccelBackend,
+    ): Boolean {
+        if (!isPlaying || terminated.get()) return false
+        val stayParked = parkFlag.get()
         // The shadows hold PCM for the position we are leaving; the refresh pass re-warms at the new one.
         audioWarmPool.invalidateAll()
         if (bridging) return false
@@ -474,7 +496,7 @@ internal class PlaybackSessionManager(
             val soundReady: () -> Boolean = {
                 ap == null || !ap.isAlive || runCatching { ap.inputStream.available() > 0 }.getOrDefault(true)
             }
-            val seeked = old.seekInProcess(offsetNanos, soundReady) {
+            val seeked = old.seekInProcess(offsetNanos, soundReady, stayParked) {
                 clock.markFirstFrame()
                 firstVideoFrame.countDown()
             }
@@ -548,6 +570,7 @@ internal class PlaybackSessionManager(
                 )
             }
             updateRawFrameSink()
+            if (stayParked) channel.pipe.showOneFrameWhileParked()
             // The old halves are already stopping; finish dismantling them off-thread so the new decode
             // never waits on process destruction or reader joins.
             discardHalvesAsync(old, oldAudio)
