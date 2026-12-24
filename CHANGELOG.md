@@ -25,7 +25,8 @@ setting, `audio-enhanced`, on by default.
   from the server list already worked
 - Paste a YouTube playlist link into the search box to play it, or to queue it with the **+**
   ([#52](https://github.com/ArtelTroyard/nova-display/issues/52)). The server must run this version too
-- The Queue tab has a **Clear queue** button next to Skip
+- The Queue tab has a **Clear queue** button next to Skip. Both also show in the menu of a display whose
+  video failed to load, so a video that can't play no longer holds up the queue
 - The Admin screen has a **Lockout** switch at the top right, if the server runs this version too
   ([#138](https://github.com/ArtelTroyard/nova-display/issues/138))
 
