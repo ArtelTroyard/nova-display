@@ -12,6 +12,8 @@ config or database changes.
 - The Queue tab shows each video's title above its link. A link without a known title shows on its
   own, as before ([#46](https://github.com/ArtelTroyard/nova-display/issues/46))
 - The Admin details also show titles for Twitch, Vimeo, Kick and Bilibili videos
+- Powered on the Advanced tab is marked "Owner only". Other players were told that a watch party or
+  broadcast locked it, even when there was none
 - Displays load again on 1.18.2 and 1.19.4 when a launcher joins the server directly (the `--server`
   option). Joining from the server list already worked
 - The Admin screen has a **Lockout** switch at the top right, if the server runs this version too

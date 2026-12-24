@@ -634,7 +634,7 @@ class DisplayMenu private constructor(
                             translatableText(if (ds.powered) ClientMessage.MODE_POWERED_ON.key else ClientMessage.MODE_POWERED_OFF.key),
                         ),
                     )
-                    if (!ds.canTogglePowerHere) {
+                    if (ds.effectiveMode == PlaybackMode.WATCH_PARTY || ds.effectiveMode == PlaybackMode.BROADCAST) {
                         add(literalText(""))
                         add(
                             ClientMessage.BUTTON_POWERED_TOOLTIP_4.component()
@@ -1526,7 +1526,7 @@ class DisplayMenu private constructor(
             SectionSpec(
                 ClientMessage.UI_SECTION_VIDEO.key, listOf(
                     CardSpec(ClientMessage.BUTTON_BRIGHTNESS.key),
-                    CardSpec(ClientMessage.BUTTON_POWERED.key, ClientMessage.UI_SUBTITLE_POWERED.key),
+                    CardSpec(ClientMessage.BUTTON_POWERED.key, ClientMessage.UI_SUBTITLE_POWERED.key, ownerOnly = true),
                 ),
             ),
             SectionSpec(
