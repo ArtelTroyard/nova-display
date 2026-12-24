@@ -87,17 +87,20 @@ object ScheduledPlaybackManager {
         ServerCoroutines.io.launch {
             val remaining = at - Clock.System.now()
             if (remaining > Duration.ZERO) delay(remaining)
-            transport.runOnMainThread { fire(displayId) }
+            transport.runOnMainThread { fire(displayId, at) }
         }
 
-    private fun fire(displayId: UUID) {
-        jobs.remove(displayId)
+    private fun fire(displayId: UUID, at: Instant) {
         val display = DisplayManager.getDisplayData(displayId) ?: return
-        val at = display.scheduledStart
+        // Both countdowns of a linked pair end at the same moment, so this one can already be waiting its turn
+        // when the other display's has applied the action to both. The same goes for a schedule that was
+        // cancelled or replaced just before: only the one that is still set may fire. Storage keeps milliseconds.
+        if (display.scheduledStart?.toEpochMilliseconds() != at.toEpochMilliseconds()) return
+        jobs.remove(displayId)
         val action = display.scheduledAction ?: PlaybackAction.PLAY
         // A Sync Group pair holds the same schedule on both displays (see ScheduleCommand): fire it once for both.
         val sibling = display.linkedTo?.let(DisplayManager::getDisplayData)
-            ?.takeIf { at != null && it.scheduledStart == at && it.scheduledAction == display.scheduledAction }
+            ?.takeIf { it.scheduledStart == display.scheduledStart && it.scheduledAction == display.scheduledAction }
         sibling?.let { jobs.remove(it.id)?.cancel() }
 
         apply(display, action)

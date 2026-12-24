@@ -12,6 +12,8 @@ config or database changes.
 - The Queue tab shows each video's title above its link. A link without a known title shows on its
   own, as before ([#46](https://github.com/ArtelTroyard/nova-display/issues/46))
 - The Admin details also show titles for Twitch, Vimeo, Kick and Bilibili videos
+- Displays load again on 1.18.2 and 1.19.4 when a launcher joins the server directly (the `--server`
+  option). Joining from the server list already worked
 - The Admin screen has a **Lockout** switch at the top right, if the server runs this version too
   ([#138](https://github.com/ArtelTroyard/nova-display/issues/138))
 
@@ -27,6 +29,8 @@ config or database changes.
   server keeps it in `config/novadisplay/change-lockout.json`, on every platform
 - `/display admin` opens even when the server has no displays, so staff can reach the switch
 - The message that the Admin list was cut short shows its two numbers again
+- A scheduled pause on two linked displays pauses both. In 1.0.2-beta.1, one of them could start
+  playing again right away
 
 # Nova Display 1.0.2-beta.1
 
