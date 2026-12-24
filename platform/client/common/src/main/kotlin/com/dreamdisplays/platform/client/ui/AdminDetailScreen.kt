@@ -50,8 +50,8 @@ class AdminDetailScreen internal constructor(
 
     private val backButton = addUi(TextButton(CommonComponents.GUI_BACK) { onClose() })
 
-    /** A label and its value; a null [label] makes the value span the whole card. */
-    private class Line(val label: String?, val value: String, val color: Int = UiTheme.TEXT_PRIMARY)
+    /** A label and its value; an empty [label] makes the value span the whole card. */
+    private class Line(val label: String, val value: String, val color: Int = UiTheme.TEXT_PRIMARY)
 
     override fun minContentSize(): Pair<Int, Int> = 420 to 260
 
@@ -116,7 +116,7 @@ class AdminDetailScreen internal constructor(
         /*g.enableScissorPoseAware(inner.x, top, inner.right, bottom)*/
         var leftY = top - scrollOffset
         if (note != null) {
-            for (line in UiText.wrap(f, note.component().string, bodyW, MAX_VALUE_LINES)) {
+            for (line in UiText.wrap(f, note.component().string, bodyW, MAX_NOTE_LINES)) {
                 g.drawText(f, line, inner.x, leftY, UiTheme.TEXT_WARNING, false)
                 leftY += f.lineHeight + 1
             }
@@ -175,8 +175,8 @@ class AdminDetailScreen internal constructor(
     )
 
     private fun queueLines(d: AdminDisplayDetail): List<Line> =
-        if (d.queue.isEmpty()) listOf(Line(null, text(ClientMessage.UI_ADVANCED_QUEUE_EMPTY), UiTheme.TEXT_SECONDARY))
-        else d.queue.mapIndexed { i, url -> Line(null, "${i + 1}. ${titleOf(url) ?: url}") }
+        if (d.queue.isEmpty()) listOf(Line("", text(ClientMessage.UI_ADVANCED_QUEUE_EMPTY), UiTheme.TEXT_SECONDARY))
+        else d.queue.mapIndexed { i, url -> Line("${i + 1}.", titleOf(url) ?: url) }
 
     /** The clock runs on between two replies of the server, as the display itself does. */
     private fun positionText(d: AdminDisplayDetail): String {
@@ -197,17 +197,17 @@ class AdminDetailScreen internal constructor(
         val lh = f.lineHeight + 1
         val textX = x + CARD_PAD
         val textW = w - CARD_PAD * 2
-        val labelW = (lines.mapNotNull { it.label }.maxOfOrNull { f.width(it) } ?: 0).coerceAtMost(textW / 2)
+        val labelW = (lines.maxOfOrNull { f.width(it.label) } ?: 0).coerceAtMost(textW / 2)
         val wrapped = lines.map { line ->
-            line to UiText.wrap(f, line.value, if (line.label == null) textW else textW - labelW - LABEL_GAP, MAX_VALUE_LINES)
+            line to UiText.wrapFully(f, line.value, if (line.label.isEmpty()) textW else textW - labelW - LABEL_GAP)
         }
         val h = CARD_PAD * 2 + lh + 3 + wrapped.sumOf { (_, value) -> value.size * lh + LINE_GAP } - LINE_GAP
         g.fill(x, y, x + w, y + h, UiTheme.ROW_BG)
         g.drawText(f, UiText.trim(f, text(title).uppercase(), textW), textX, y + CARD_PAD, UiTheme.ACCENT, false)
         var lineY = y + CARD_PAD + lh + 3
         for ((line, value) in wrapped) {
-            line.label?.let { g.drawText(f, UiText.trim(f, it, labelW), textX, lineY, UiTheme.TEXT_SECONDARY, false) }
-            val valueX = if (line.label == null) textX else textX + labelW + LABEL_GAP
+            g.drawText(f, UiText.trim(f, line.label, labelW), textX, lineY, UiTheme.TEXT_SECONDARY, false)
+            val valueX = if (line.label.isEmpty()) textX else textX + labelW + LABEL_GAP
             for (part in value) {
                 g.drawText(f, part, valueX, lineY, line.color, false)
                 lineY += lh
@@ -231,7 +231,7 @@ class AdminDetailScreen internal constructor(
         private const val CARD_PAD = 6
         private const val LABEL_GAP = 8
         private const val LINE_GAP = 2
-        private const val MAX_VALUE_LINES = 3
+        private const val MAX_NOTE_LINES = 3
         private const val SCROLL_STEP = 24
 
         /** Shows [packet] when its display's details are still open. */

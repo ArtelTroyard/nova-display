@@ -58,6 +58,29 @@ object UiText {
     }
 
     /**
+     * [wrap] for text that must stay readable to its end, such as a link: a word wider than a line
+     * goes on in the next line instead of being trimmed.
+     */
+    fun wrapFully(font: Font, s: String, maxW: Int): List<String> {
+        val pieces = s.split(' ').joinToString(" ") { word ->
+            if (font.width(word) <= maxW) return@joinToString word
+            val sb = StringBuilder()
+            var lineStart = 0
+            var i = 0
+            while (i < word.length) {
+                val next = i + Character.charCount(word.codePointAt(i))
+                if (i > lineStart && font.width(word.substring(lineStart, next)) > maxW) {
+                    sb.append(word, lineStart, i).append(' ')
+                    lineStart = i
+                }
+                i = next
+            }
+            sb.append(word, lineStart, word.length).toString()
+        }
+        return wrap(font, pieces, maxW, Int.MAX_VALUE)
+    }
+
+    /**
      * Word-wraps [s] into at most [maxLines] lines of [maxW] pixels; over-long words are ellipsis-trimmed.
      * Chinese has no spaces between words, so a line may also break between two of its characters.
      */
