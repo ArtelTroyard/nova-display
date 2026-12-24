@@ -46,6 +46,8 @@ internal object YuvConversionPass : AbstractRenderFeature("GPU YUV conversion") 
      */
     fun convert(y: Int, u: Int, v: Int, target: Int, width: Int, height: Int): Boolean {
         if (!isActive) return false
+        if ("EXP3" in System.getenv("STEPS").orEmpty()) Class.forName("com.mojang.renderpearl.backend.opengl.GlStateManager")
+            .getMethod("_enableBlend", Int::class.javaPrimitiveType).invoke(null, 0)
         val prevFbo = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING)
         val prevProgram = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM)
         val prevVao = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING)
