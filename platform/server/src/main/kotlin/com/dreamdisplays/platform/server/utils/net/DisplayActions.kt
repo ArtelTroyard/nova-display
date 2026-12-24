@@ -553,7 +553,12 @@ object DisplayActions {
      */
     fun playbackCommand(player: Player, displayId: UUID, action: PlaybackAction, positionMs: Long) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
-        if (!TimelineManager.onCommand(displayData, player.uniqueId, action, positionMs)) return
+        if (!TimelineManager.onCommand(displayData, player.uniqueId, action, positionMs)) {
+            // The client already moved its own picture; when the player may not control this display
+            // (any more), send the real position back at once (#197).
+            if (!PlaybackPermissions.canPlayPause(context(displayData, player))) requestSync(player, displayId)
+            return
+        }
 
         // Pairs linked before 1.0.1 may still have two different modes; put them right first.
         mirrorModeToSibling(player, displayData)
