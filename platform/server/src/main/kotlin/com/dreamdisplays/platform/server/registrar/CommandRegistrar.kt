@@ -47,6 +47,8 @@ object CommandRegistrar {
             nameBranch()
             loopBranch()
             powerBranch()
+            pauseBranch("play", "suggestPlay", paused = false)
+            pauseBranch("pause", "suggestPause", paused = true)
             audioRangeBranch()
             linkBranch()
             unlinkBranch()
@@ -168,6 +170,15 @@ object CommandRegistrar {
                 literal("off") {
                     executesCommand { ctx -> LoopCommand().execute(ctx.source.sender, arrayOf(target(ctx), "off")) }
                 }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.pauseBranch(name: String, tooltip: String, paused: Boolean) {
+        literal(name, tip(tooltip)) {
+            requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.video) }
+            target {
+                executesCommand { ctx -> PauseCommand(paused).execute(ctx.source.sender, arrayOf(target(ctx))) }
             }
         }
     }

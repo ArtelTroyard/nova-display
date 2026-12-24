@@ -51,6 +51,8 @@ object VanillaCommandTree {
             nameBranch()
             loopBranch()
             powerBranch()
+            pauseBranch("play", "suggestPlay", paused = false)
+            pauseBranch("pause", "suggestPause", paused = true)
             audioRangeBranch()
             linkBranch()
             unlinkBranch()
@@ -164,6 +166,15 @@ object VanillaCommandTree {
                 literal("off") {
                     executesCommand { ctx -> VanillaLoopCommand.execute(ctx, target(ctx), "off") }
                 }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.pauseBranch(name: String, tooltip: String, paused: Boolean) {
+        literal(name, tip(tooltip)) {
+            requires { permitted(it, { p -> p.video }, VanillaPermissions.Fallback.EVERYONE) }
+            target {
+                executes { ctx -> VanillaPauseCommand.execute(ctx, target(ctx), paused) }
             }
         }
     }

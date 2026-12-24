@@ -35,6 +35,10 @@ config or database changes.
 
 - `/display video`, `loop` and `audiorange` change the linked display too, if you may change that one.
   The menu now checks this for videos as well ([#179](https://github.com/ArtelTroyard/nova-display/issues/179))
+- New commands `/display play this|<id>` and `/display pause this|<id>`, the same as the menu's button.
+  They need `novadisplay.video`, which every player has by default
+- `/display play`, `pause` and `schedule` act on both displays of a Sync Group, like the other playback
+  commands already do
 - Players can link two displays they own without the `novadisplay.remote` permission. The distance
   rule and the Sync Group limit still apply ([#189](https://github.com/ArtelTroyard/nova-display/issues/189))
 - The message for a refused link says how close the displays must be

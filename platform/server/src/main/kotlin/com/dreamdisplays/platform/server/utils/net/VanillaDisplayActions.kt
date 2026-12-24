@@ -708,6 +708,27 @@ object VanillaDisplayActions {
             return
         }
 
+        echoToSibling(player, displayData, action, positionMs)
+    }
+
+    /**
+     * `/display play` and `/display pause`: plays or pauses [displayData], and its linked sibling with
+     * it. Returns false when [player] may not, or when its mode has no play / pause (`BROADCAST`).
+     */
+    fun setPaused(player: ServerPlayer, displayData: VanillaDisplayData, paused: Boolean): Boolean {
+        val sibling = displayData.linkedTo?.let { DisplayManager.getDisplayData(it) }
+        if (TimelineManager.toggleLocal(displayData, player.uuid, paused)) {
+            sibling?.let { TimelineManager.toggleLocal(it, player.uuid, paused) }
+            return true
+        }
+        val action = if (paused) PlaybackAction.PAUSE else PlaybackAction.PLAY
+        if (!TimelineManager.onCommand(displayData, player.uuid, action, 0, syncGroupEcho = true)) return false
+        echoToSibling(player, displayData, action, 0)
+        return true
+    }
+
+    /** Repeats a playback intent already applied to [displayData] on its linked sibling, if any. */
+    private fun echoToSibling(player: ServerPlayer, displayData: VanillaDisplayData, action: PlaybackAction, positionMs: Long) {
         // Pairs linked before 1.0.1 may still have two different modes; put them right first.
         mirrorModeToSibling(player, RegionUtil.playerServer(player), displayData)
         // Sync Groups: echo the applied intent to a linked sibling. onCommand still no-ops for a

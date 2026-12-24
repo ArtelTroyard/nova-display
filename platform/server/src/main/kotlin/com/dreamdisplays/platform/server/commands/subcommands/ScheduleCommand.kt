@@ -9,6 +9,7 @@ import com.dreamdisplays.platform.server.datatypes.display.DisplayData
 import com.dreamdisplays.platform.server.datatypes.display.PaperDisplayData
 import com.dreamdisplays.platform.server.datatypes.display.VanillaDisplayData
 import com.dreamdisplays.platform.server.datatypes.display.shortLabel
+import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.playback.ScheduledPlaybackManager
 import com.dreamdisplays.platform.server.utils.MessageUtil
 import com.dreamdisplays.core.server.utils.ServerMessage
@@ -50,7 +51,8 @@ class ScheduleCommand : SubCommand {
 
         val localize =
             { key: String, values: List<String> -> MessageUtil.formatIndexed(player, key, *values.toTypedArray()) }
-        val text = respond(data, args.getOrNull(1), args.getOrNull(2), player.uniqueId, localize)
+        val canManageOthers = player.hasPermission(PaperServer.config.permissions.scheduleOthers)
+        val text = respond(linkedPair(data, player.uniqueId, canManageOthers), args.getOrNull(1), args.getOrNull(2), player.uniqueId, localize)
         MessageUtil.sendColoredMessage(player, text)
     }
 }
@@ -75,23 +77,33 @@ object VanillaScheduleCommand {
 
         val localize =
             { key: String, values: List<String> -> MessageUtil.formatIndexed(player, key, *values.toTypedArray()) }
-        val text = respond(data, action, time, player.uuid, localize)
+        val text = respond(linkedPair(data, player.uuid, canManageOthers), action, time, player.uuid, localize)
         MessageUtil.sendColoredMessage(player, text)
         return 1
     }
 }
 
+/**
+ * [data], plus its Sync Group sibling when the player may schedule that one too: a schedule set or
+ * cancelled on one display of a pair counts for both.
+ */
+private fun linkedPair(data: DisplayData, playerId: UUID, canManageOthers: Boolean): List<DisplayData> =
+    listOfNotNull(
+        data,
+        data.linkedTo?.let(DisplayManager::getDisplayData)?.takeIf { canManage(it, playerId, canManageOthers) },
+    )
+
 private fun respond(
-    data: DisplayData,
+    displays: List<DisplayData>,
     action: String?,
     time: String?,
     playerId: UUID,
     localize: (String, List<String>) -> String,
 ): String = when (action) {
-    null -> showCurrent(data, playerId, localize)
-    CANCEL_TOKEN -> cancel(data, localize)
-    PLAY_TOKEN -> onAction(data, PlaybackAction.PLAY, time, playerId, localize)
-    PAUSE_TOKEN -> onAction(data, PlaybackAction.PAUSE, time, playerId, localize)
+    null -> showCurrent(displays.first(), playerId, localize)
+    CANCEL_TOKEN -> cancel(displays, localize)
+    PLAY_TOKEN -> onAction(displays, PlaybackAction.PLAY, time, playerId, localize)
+    PAUSE_TOKEN -> onAction(displays, PlaybackAction.PAUSE, time, playerId, localize)
     else -> localize("scheduleInvalidTime", [])
 }
 
@@ -108,12 +120,12 @@ private fun showCurrent(data: DisplayData, viewerId: UUID, localize: (String, Li
     )
 }
 
-private fun cancel(data: DisplayData, localize: (String, List<String>) -> String): String =
-    if (ScheduledPlaybackManager.cancel(data.id)) localize("scheduleCancelled", [])
+private fun cancel(displays: List<DisplayData>, localize: (String, List<String>) -> String): String =
+    if (displays.count { ScheduledPlaybackManager.cancel(it.id) } > 0) localize("scheduleCancelled", [])
     else localize("scheduleNoneSet", [])
 
 private fun onAction(
-    data: DisplayData,
+    displays: List<DisplayData>,
     action: PlaybackAction,
     time: String?,
     playerId: UUID,
@@ -133,7 +145,7 @@ private fun onAction(
     val secondsAhead = ScheduleTimeUtil.secondsUntil(targetSecond, offset, now)
     val target = ScheduleTimeUtil.resolveNextOccurrence(targetSecond, offset, now)
 
-    ScheduledPlaybackManager.schedule(data, target, action)
+    displays.forEach { ScheduledPlaybackManager.schedule(it, target, action) }
 
     val countdown = when {
         secondsAhead >= 3600 -> localize(
@@ -152,7 +164,7 @@ private fun onAction(
         "scheduleSet",
         [
             ScheduleTimeUtil.format(nowSecond, withSeconds = true),
-            data.shortLabel,
+            displays.first().shortLabel,
             localize(actionKey(action), []),
             ScheduleTimeUtil.format(targetSecond, withSeconds = true),
             countdown,

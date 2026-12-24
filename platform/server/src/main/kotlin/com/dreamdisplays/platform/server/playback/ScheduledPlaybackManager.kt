@@ -93,7 +93,23 @@ object ScheduledPlaybackManager {
     private fun fire(displayId: UUID) {
         jobs.remove(displayId)
         val display = DisplayManager.getDisplayData(displayId) ?: return
+        val at = display.scheduledStart
         val action = display.scheduledAction ?: PlaybackAction.PLAY
+        // A Sync Group pair holds the same schedule on both displays (see ScheduleCommand): fire it once for both.
+        val sibling = display.linkedTo?.let(DisplayManager::getDisplayData)
+            ?.takeIf { at != null && it.scheduledStart == at && it.scheduledAction == display.scheduledAction }
+        sibling?.let { jobs.remove(it.id)?.cancel() }
+
+        apply(display, action)
+        if (sibling != null) {
+            apply(sibling, action)
+            TimelineManager.alignLinked(display, sibling)
+        }
+    }
+
+    /** Clears [display]'s schedule and plays or pauses it. */
+    private fun apply(display: DisplayData, action: PlaybackAction) {
+        val displayId = display.id
         display.scheduledStart = null
         display.scheduledAction = null
         transport.saveDisplay(display)
