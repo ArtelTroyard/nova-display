@@ -238,6 +238,7 @@
   "dreamdisplays.ui.admin_no_video": "无视频",
   "dreamdisplays.ui.admin_footer": "通过 /display admin 打开。此处的操作对服务器上任何已加载的显示屏都有效，无需站在旁边。",
   "dreamdisplays.ui.admin_row_hint": "点击显示屏可查看详情。",
+  "dreamdisplays.ui.admin_lockout": "锁定：仅管理人员可更改显示屏",
   "dreamdisplays.ui.admin_detail.name": "名称",
   "dreamdisplays.ui.admin_detail.owner": "所有者",
   "dreamdisplays.ui.admin_detail.location": "位置",

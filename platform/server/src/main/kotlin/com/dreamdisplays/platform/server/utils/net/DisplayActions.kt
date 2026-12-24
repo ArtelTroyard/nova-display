@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.server.utils.net
 
+import com.dreamdisplays.core.protocol.common.packets.DreamPacket
+import com.dreamdisplays.core.server.managers.ChangeLockout
 import com.dreamdisplays.platform.server.managers.OwnerNames
 import com.dreamdisplays.core.server.utils.net.CustomMediaGate
 
@@ -512,6 +514,37 @@ object DisplayActions {
         }
 
         affected.forEach { DisplayManager.broadcastUpdate(it) }
+    }
+
+    /**
+     * Whether the server-wide lockout (#12) stops [player] from changing displays right now. Tells
+     * them so. Staff are never stopped.
+     */
+    fun refusedByLockout(player: Player): Boolean {
+        if (!ChangeLockout.enabled || isAdmin(player)) return false
+        ServerMessage.DISPLAY_CHANGES_LOCKED.sendTo(player)
+        return true
+    }
+
+    /**
+     * [refusedByLockout] for a menu action. The display is sent again when it is refused, because
+     * the menu already shows the player's change.
+     */
+    fun refusedByLockout(player: Player, packet: DreamPacket): Boolean {
+        val displayId = ChangeLockout.changedDisplay(packet) ?: return false
+        if (!refusedByLockout(player)) return false
+        (DisplayManager.getDisplayData(displayId) as? PaperDisplayData)
+            ?.takeIf { DisplayManager.isPlayerInRange(player, it) }
+            ?.let { DisplayManager.sendUpdate(it, [player]) }
+        return true
+    }
+
+    /**
+     * Admin action: turns the server-wide lockout on or off.
+     */
+    fun adminSetLockout(player: Player, on: Boolean) {
+        if (!isAdmin(player)) return
+        ChangeLockout.set(on, player.name)
     }
 
     /**

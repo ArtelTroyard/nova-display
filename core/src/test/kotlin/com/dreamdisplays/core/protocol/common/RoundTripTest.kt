@@ -143,6 +143,9 @@ class RoundTripTest {
     fun adminDetailPackets() {
         val summary = AdminDisplaySummary(id = id, ownerId = owner, ownerName = "Steve", world = "overworld", x = -4, name = "Lobby")
         roundTrip(AdminDisplayList([summary], hasDetails = true))
+        roundTrip(AdminDisplayList([summary], hasLockout = true, lockout = true))
+        roundTrip(AdminSetLockout(false))
+        roundTrip(AdminSetLockout(true))
         roundTrip(AdminDisplayDetailRequest(id))
         roundTrip(
             AdminDisplayDetail(

@@ -6,6 +6,7 @@ import com.dreamdisplays.core.protocol.common.packets.AdminDeleteDisplay
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.core.protocol.common.packets.AdminSetAllPowered
+import com.dreamdisplays.core.protocol.common.packets.AdminSetLockout
 import com.dreamdisplays.core.protocol.common.packets.AdminSetLoop
 import com.dreamdisplays.core.protocol.common.packets.AdminSetPowered
 import com.dreamdisplays.core.protocol.common.packets.DreamPacket
@@ -46,6 +47,9 @@ import kotlin.math.max
  * The whole screen is simply rebuilt (via [handle]) every time a fresh [AdminDisplayList] arrives --
  * on open, and again after every action the admin takes -- rather than patching individual widgets
  * in place, which is simpler; only the scroll position carries over.
+ *
+ * The switch in the title line is the server-wide lockout: while it is on, only staff may place,
+ * change or delete displays.
  *
  * Clicking a row opens [AdminDetailScreen] for that display.
  */
@@ -165,6 +169,12 @@ class AdminScreen internal constructor(
         TextButton(ClientMessage.UI_ADMIN_DISABLE_ALL.component()) { send(AdminSetAllPowered(false)) }
     )
 
+    /** The server-wide lockout (#138); hidden when the server is older than it. */
+    private val lockoutSwitch = addUi(ToggleSwitch(
+        value = { listing.lockout },
+        onToggle = { send(AdminSetLockout(it)) },
+    )).also { it.visibleWhen = { listing.hasLockout } }
+
     private var viewportTop: Int = 0
     private var viewportBottom: Int = 0
 
@@ -191,6 +201,10 @@ class AdminScreen internal constructor(
             f, ClientMessage.UI_ADMIN_TITLE.component().string,
             titleX + NOVA_MARK_W + 4, titleY, UiTheme.TEXT_PRIMARY, false,
         )
+        if (listing.hasLockout) {
+            val titleRight = titleX + NOVA_MARK_W + 4 + f.width(ClientMessage.UI_ADMIN_TITLE.component())
+            drawLockout(g, f, titleRight + 12, panel.right - UiTheme.PANEL_PADDING_X, titleY)
+        }
 
         val innerX = panel.x + UiTheme.PANEL_PADDING_X
         val innerW = panel.w - UiTheme.PANEL_PADDING_X * 2
@@ -260,6 +274,15 @@ class AdminScreen internal constructor(
         if (maxOff > 0) drawScrollbar(g, innerX + innerW - 2, viewportTop, viewportBottom, maxOff)
 
         drawChildren(g, mouseX, mouseY, partialTick)
+    }
+
+    /** The lockout switch and its label, right-aligned on the title line between [left] and [right]. */
+    private fun drawLockout(g: GuiGraphicsCompat, f: Font, left: Int, right: Int, y: Int) {
+        val slot = UiRect(right - LOCKOUT_SWITCH_W, y + (f.lineHeight - LOCKOUT_SWITCH_H) / 2, LOCKOUT_SWITCH_W, LOCKOUT_SWITCH_H)
+        lockoutSwitch.place(slot)
+        val label = UiText.trim(f, ClientMessage.UI_ADMIN_LOCKOUT.component().string, slot.x - 6 - left)
+        val color = if (listing.lockout) UiTheme.TEXT_WARNING else UiTheme.TEXT_SECONDARY
+        g.drawText(f, label, slot.x - 6 - f.width(label), y, color, false)
     }
 
     private fun placeHeaderButtons(f: Font, innerX: Int, innerW: Int, y: Int) {
@@ -351,6 +374,9 @@ class AdminScreen internal constructor(
         /** Height of a row: two lines of text. */
         private const val ROW_H = 28
         private const val MAX_FOOTER_LINES = 3
+
+        private const val LOCKOUT_SWITCH_W = 26
+        private const val LOCKOUT_SWITCH_H = 18
 
         /** Room kept free for the scrollbar at the right of the rows. */
         private const val SCROLLBAR_SPACE = 6

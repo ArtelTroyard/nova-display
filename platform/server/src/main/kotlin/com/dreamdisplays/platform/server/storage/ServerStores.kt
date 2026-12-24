@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.server.storage
 
+import com.dreamdisplays.core.server.storage.ChangeLockoutStore
 import com.dreamdisplays.core.server.storage.FullscreenSessionStore
 import com.dreamdisplays.core.server.storage.PipPinStore
 import com.dreamdisplays.core.server.storage.ServerDisplayStore
@@ -17,4 +18,5 @@ object ServerStores {
     )
     val fullscreen = FullscreenSessionStore(files, "fullscreen-sessions.json")
     val pipPins = PipPinStore(files, "pip-pins.json")
+    val changeLockout = ChangeLockoutStore(files, "change-lockout.json")
 }

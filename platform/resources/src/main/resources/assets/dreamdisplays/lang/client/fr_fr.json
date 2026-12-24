@@ -238,6 +238,7 @@
   "dreamdisplays.ui.admin_no_video": "Aucune vidéo",
   "dreamdisplays.ui.admin_footer": "Ouvert avec /display admin. Chaque action atteint n'importe quel écran chargé du serveur, sans devoir être à côté.",
   "dreamdisplays.ui.admin_row_hint": "Cliquez sur un écran pour voir ses détails.",
+  "dreamdisplays.ui.admin_lockout": "Verrouillage : seul le staff peut modifier les écrans",
   "dreamdisplays.ui.admin_detail.name": "Nom",
   "dreamdisplays.ui.admin_detail.owner": "Propriétaire",
   "dreamdisplays.ui.admin_detail.location": "Emplacement",

@@ -238,6 +238,7 @@
   "dreamdisplays.ui.admin_no_video": "Kein Video",
   "dreamdisplays.ui.admin_footer": "Geöffnet mit /display admin. Jede Aktion wirkt auf alle geladenen Displays des Servers, egal wie weit du entfernt bist.",
   "dreamdisplays.ui.admin_row_hint": "Klicke auf ein Display, um seine Details zu sehen.",
+  "dreamdisplays.ui.admin_lockout": "Sperre: Nur das Team kann Displays ändern",
   "dreamdisplays.ui.admin_detail.name": "Name",
   "dreamdisplays.ui.admin_detail.owner": "Besitzer",
   "dreamdisplays.ui.admin_detail.location": "Ort",

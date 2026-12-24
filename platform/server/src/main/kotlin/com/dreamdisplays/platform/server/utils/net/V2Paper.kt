@@ -92,6 +92,7 @@ object PaperV2Networking : PluginMessageListener {
             .onFailure { PacketFailureLog.report(player.uniqueId, player.name, it) }
             .getOrNull() ?: return
 
+        if (DisplayActions.refusedByLockout(player, packet)) return
         when (packet) {
             is ClientHello -> handleHello(player, packet)
             is RequestSync -> DisplayActions.requestSync(player, packet.id)
@@ -153,6 +154,11 @@ object PaperV2Networking : PluginMessageListener {
 
             is AdminSetAllPowered -> {
                 DisplayActions.adminSetAllPowered(player, packet.powered)
+                DisplayActions.sendAdminList(player)
+            }
+
+            is AdminSetLockout -> {
+                DisplayActions.adminSetLockout(player, packet.on)
                 DisplayActions.sendAdminList(player)
             }
 

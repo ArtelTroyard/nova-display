@@ -1,5 +1,7 @@
 package com.dreamdisplays.platform.server
 
+import com.dreamdisplays.platform.server.storage.ServerStores
+import com.dreamdisplays.core.server.managers.ChangeLockout
 import com.dreamdisplays.platform.server.api.PaperServerApi
 import com.dreamdisplays.util.LegacyIdMigration
 import com.dreamdisplays.platform.server.datatypes.display.PaperDisplayData
@@ -83,6 +85,7 @@ class PaperServer : JavaPlugin() {
         FullscreenBroadcastManager.restore()
         PipPinManager.init(PaperPlaybackTransport)
         PipPinManager.restore()
+        ChangeLockout.init(ServerStores.changeLockout)
         ScheduledPlaybackManager.init(PaperPlaybackTransport)
         ScheduledPlaybackManager.restoreOnStartup()
 

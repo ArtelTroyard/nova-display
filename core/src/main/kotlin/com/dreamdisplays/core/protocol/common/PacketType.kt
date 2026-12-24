@@ -4,6 +4,7 @@ import com.dreamdisplays.core.protocol.PacketKind
 import com.dreamdisplays.core.protocol.common.packets.AdminDeleteDisplay
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetail
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetailRequest
+import com.dreamdisplays.core.protocol.common.packets.AdminSetLockout
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
 import com.dreamdisplays.core.protocol.common.packets.AdminSetAllPowered
 import com.dreamdisplays.core.protocol.common.packets.AdminSetLoop
@@ -87,4 +88,5 @@ enum class PacketType(
     SYNC_UNLINK(34, SyncUnlink::class, PacketDirection.CLIENT_TO_SERVER, SyncUnlink.serializer()),
     ADMIN_DISPLAY_DETAIL_REQUEST(35, AdminDisplayDetailRequest::class, PacketDirection.CLIENT_TO_SERVER, AdminDisplayDetailRequest.serializer()),
     ADMIN_DISPLAY_DETAIL(36, AdminDisplayDetail::class, PacketDirection.SERVER_TO_CLIENT, AdminDisplayDetail.serializer()),
+    ADMIN_SET_LOCKOUT(37, AdminSetLockout::class, PacketDirection.CLIENT_TO_SERVER, AdminSetLockout.serializer()),
 }

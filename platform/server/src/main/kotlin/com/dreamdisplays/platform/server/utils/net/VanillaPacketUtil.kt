@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.server.utils.net
 
+import com.dreamdisplays.core.server.managers.ChangeLockout
 import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetail
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
@@ -84,7 +85,7 @@ object VanillaPacketUtil {
      * Sends [player]'s `/display admin` screen the current server-wide display listing.
      */
     fun sendAdminDisplayList(player: ServerPlayer, displays: List<AdminDisplaySummary>) {
-        VanillaNetworking.adapter.sendV2(v2Players([player]), AdminDisplayList(displays, hasDetails = true))
+        VanillaNetworking.adapter.sendV2(v2Players([player]), AdminDisplayList(displays, hasDetails = true, hasLockout = true, lockout = ChangeLockout.enabled))
     }
 
     /**

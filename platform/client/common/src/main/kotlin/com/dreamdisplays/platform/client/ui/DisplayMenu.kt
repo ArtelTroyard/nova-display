@@ -773,7 +773,7 @@ class DisplayMenu private constructor(
      * Adds a suggested/searched result (or a pasted link) to the Queue instead of playing it now --
      * the small "+" badge on a [SuggestionsPanel] card. Same permission as [onPickSuggested]
      * (queueing is just a deferred video change); unlike picking, nothing here is playing yet, so
-     * there's no related-video list or title/metadata cache to update.
+     * there's no related-video list to update.
      */
     private fun onQueueSuggested(info: MediaSearchResult) {
         val ds = displayScreen
@@ -783,7 +783,11 @@ class DisplayMenu private constructor(
         // A pasted link exists nowhere else, so remember it locally the moment it is used
         if (info.isCustom) {
             Stores.custom.remember(info.getWatchUrl(), info.title)
+            return
         }
+        // The Queue tab can then show the title at once, without looking it up.
+        DreamServices.registry.getOrNull(CoreServices.SEARCH)?.extractVideoId(info.getWatchUrl())
+            ?.let { VideoTitleCache.put(it, info.title) }
     }
 
     override fun drawScreen(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) {
