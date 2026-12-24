@@ -37,7 +37,8 @@ If **Loop** is on, the current video keeps repeating. Turn it off to move throug
 
 ## Link two screens
 
-Two displays that touch, or sit one wall block apart, can play in step as a Sync Group.
+Two displays that touch, or sit one wall block apart, can play in step as a Sync Group. Displays
+that are further apart can't be linked, not even by staff.
 
 1. Look at the second display and give it a short name: `/display name this Screen2`.
 2. Look at the first display and run `/display link this Screen2`.

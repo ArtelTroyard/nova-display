@@ -33,7 +33,7 @@
   "settedUnlink": "&7N |&f L'écran a été dissocié de son partenaire du groupe de synchro !",
   "displayAdminListTruncated": "&7N |&f Affichage des {0} premiers écrans sur {1}. Affinez la liste avec /display list.",
   "displayAlreadyLinked": "&7N |&f L'un de ces écrans est déjà relié à un autre ! Dissociez-le d'abord",
-  "displayNotAdjacent": "&7N |&f Des écrans ne peuvent être reliés que s'ils sont juste à côté l'un de l'autre !",
+  "displayNotAdjacent": "&7N |&f Des écrans ne peuvent être reliés que s'ils se touchent ou sont séparés par un seul bloc, dans le même monde !",
   "displayNotLinked": "&7N |&f Cet écran n'est relié à aucun autre !",
   "displayLinkLimit": "&7N |&f Vous avez atteint votre limite de groupes de synchro !",
   "settedQueueAdd": "&7N |&f Ajoutée à la file d'attente ! Vidéos en attente : %s",

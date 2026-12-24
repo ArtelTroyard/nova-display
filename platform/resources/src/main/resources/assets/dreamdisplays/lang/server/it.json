@@ -33,7 +33,7 @@
   "settedUnlink": "&7N |&f Il display è stato scollegato dal suo partner del gruppo sync!",
   "displayAdminListTruncated": "&7N |&f Mostrati i primi {0} di {1} display. Restringi l'elenco con /display list.",
   "displayAlreadyLinked": "&7N |&f Uno di questi display è già collegato a un altro! Scollegalo prima",
-  "displayNotAdjacent": "&7N |&f I display possono essere collegati solo se sono uno accanto all'altro!",
+  "displayNotAdjacent": "&7N |&f I display possono essere collegati solo se si toccano o hanno un solo blocco tra loro, nello stesso mondo!",
   "displayNotLinked": "&7N |&f Questo display non è collegato a nessun altro!",
   "displayLinkLimit": "&7N |&f Hai raggiunto il tuo limite di gruppi sync!",
   "settedQueueAdd": "&7N |&f Aggiunto alla coda! Video in coda: %s",

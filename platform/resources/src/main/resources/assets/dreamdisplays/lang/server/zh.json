@@ -33,7 +33,7 @@
   "settedUnlink": "&7N |&f 该显示屏已与同步组中的另一个显示屏断开连接！",
   "displayAdminListTruncated": "&7N |&f 正在显示前 {0} 个显示屏，共 {1} 个。可使用 /display list 缩小范围。",
   "displayAlreadyLinked": "&7N |&f 其中一个显示屏已连接到其他显示屏！请先断开它",
-  "displayNotAdjacent": "&7N |&f 只有紧挨在一起的显示屏才能连接！",
+  "displayNotAdjacent": "&7N |&f 只有同一世界中紧挨在一起或中间只隔一个方块的显示屏才能连接！",
   "displayNotLinked": "&7N |&f 此显示屏没有连接任何显示屏！",
   "displayLinkLimit": "&7N |&f 你的同步组数量已达上限！",
   "settedQueueAdd": "&7N |&f 已加入队列！队列中现有 %s 个视频",

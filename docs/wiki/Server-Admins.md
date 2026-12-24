@@ -77,6 +77,9 @@ max_queue_size = 25
 
 Left out, they default to the values above.
 
+There is no setting for how far apart linked displays may be. They must touch or have one block
+between them, in the same world, and that applies to staff too.
+
 ### Server messages
 
 The `lang` folder next to `config.toml` holds the server's messages, one file per language. To

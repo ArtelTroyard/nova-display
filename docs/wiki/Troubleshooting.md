@@ -45,7 +45,7 @@ is running Nova Display too.
 ## Linking two displays fails
 **Read the chat message: it says which rule stopped the link.**
 
-- The displays must touch or sit exactly one wall block apart.
+- The displays must touch or sit one wall block apart, in the same world. Staff can't skip this rule.
 - Neither can already be linked.
 - You may be at your Sync Group limit (2 by default).
 - Naming the other display needs `novadisplay.remote` (operators by default), and you must be allowed to
