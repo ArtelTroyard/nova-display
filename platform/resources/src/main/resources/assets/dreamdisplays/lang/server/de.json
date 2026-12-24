@@ -43,6 +43,7 @@
   "displayQueueEmpty": "&7N |&f Die Warteschlange dieses Displays ist leer!",
   "displayQueueFull": "&7N |&f Die Warteschlange dieses Displays ist voll!",
   "displayQueueIndex": "&7N |&f Das ist keine gültige Position in der Warteschlange!",
+  "displayQueueLoopOn": "&7N |&f Die Schleife ist an. Die Warteschlange spielt erst, wenn du sie ausschaltest",
   "displayQueueHeader": "&7N |&f --- Warteschlange dieses Displays ---",
   "displayQueueEntry": "&7N |&f %s. %s",
   "invalidName": "&7N |&f Ungültiger Name! Verwende bis zu 32 Buchstaben, Ziffern, - oder _, ohne Leerzeichen",

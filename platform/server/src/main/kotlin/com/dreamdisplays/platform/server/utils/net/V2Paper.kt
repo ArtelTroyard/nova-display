@@ -64,6 +64,16 @@ object PaperV2Networking : PluginMessageListener {
         maxDisplays = maxDisplaysFor(player.hasPermission(PaperServer.config.permissions.createBypass)),
     )
 
+    /**
+     * Tells [player] what they may do here, unless they already know. Runs when they join and once a
+     * second after that, so the menu follows a change of staff rights without rejoining (#197).
+     */
+    fun sendServerHelloIfChanged(player: Player) {
+        if (!V2PlayerTracker.isV2(player.uniqueId)) return
+        val hello = buildServerHello(player)
+        if (V2PlayerTracker.recordServerHello(player.uniqueId, hello)) send([player], hello)
+    }
+
     private fun serverFeatureWires(): List<String> =
         if (WorldGuardRegions.isAvailable()) {
             ServerFeature.playbackFeatureWires + ServerFeature.REGION_ACCESS.wire
@@ -151,7 +161,7 @@ object PaperV2Networking : PluginMessageListener {
     private fun handleHello(player: Player, hello: ClientHello) {
         if (V2PlayerTracker.isV2(player.uniqueId)) return
         V2PlayerTracker.markV2(player.uniqueId, hello)
-        send([player], buildServerHello(player))
+        sendServerHelloIfChanged(player)
         DisplayActions.recordVersionAndCheckUpdates(player, hello.modVersion)
         DisplayActions.sendAllDisplays(player)
         FullscreenBroadcastManager.onPlayerJoin(player.uniqueId)

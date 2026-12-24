@@ -12,14 +12,12 @@ import com.dreamdisplays.platform.client.network.protocol.ProxyPayload
 import com.dreamdisplays.platform.client.network.protocol.V2Payload
 import com.dreamdisplays.platform.client.compat.minecraft.network.CustomPacketPayload
 import com.dreamdisplays.platform.client.compat.minecraft.network.CompatPayloads
-import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.managers.PlayerManager
 import com.dreamdisplays.platform.server.playback.FullscreenBroadcastManager
 import com.dreamdisplays.platform.server.playback.PipPinManager
 import com.dreamdisplays.platform.server.proxy.VanillaProxyBridge
 import com.dreamdisplays.platform.server.utils.RegionUtil
-import com.dreamdisplays.shared.capability.ServerFeature
 import com.dreamdisplays.shared.playback.FullscreenAckAction
 import com.dreamdisplays.shared.protocol.PacketDirection
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket
@@ -189,17 +187,7 @@ object ForgeV2Networking {
     private fun handleHello(player: ServerPlayer, server: MinecraftServer, hello: ClientHello) {
         if (V2PlayerTracker.isV2(player.uuid)) return
         V2PlayerTracker.markV2(player.uuid, hello)
-        send(
-            [player],
-            ServerHello(
-                isPremium = VanillaDisplayActions.isPremium(player),
-                isAdmin = VanillaDisplayActions.isAdmin(player),
-                isReportingEnabled = VanillaServerState.config.settings.webhookUrl.isNotEmpty(),
-                allowedFeatures = ServerFeature.playbackFeatureWires,
-                defaultVolume = VanillaServerState.config.settings.defaultVolume,
-                maxDisplays = VanillaDisplayActions.maxDisplaysFor(player),
-            ),
-        )
+        VanillaDisplayActions.sendServerHelloIfChanged(player)
         VanillaDisplayActions.recordVersionAndCheckUpdates(player, hello.modVersion)
         VanillaDisplayActions.sendAllDisplays(player, server)
         FullscreenBroadcastManager.onPlayerJoin(player.uuid)

@@ -13,14 +13,13 @@ import com.dreamdisplays.platform.server.meta.Scheduler.runAsync
 import com.dreamdisplays.core.server.meta.ServerCoroutines
 import com.dreamdisplays.core.server.utils.net.CustomMediaGate
 import com.dreamdisplays.core.server.utils.ServerMessage
-import com.dreamdisplays.platform.server.playback.PlaybackContexts
 import com.dreamdisplays.platform.server.playback.TimelineManager
 import com.dreamdisplays.platform.server.utils.MessageUtil
 import com.dreamdisplays.platform.server.utils.VanillaPermissions
+import com.dreamdisplays.platform.server.utils.net.DisplayActions
 import com.dreamdisplays.platform.server.utils.net.VanillaDisplayActions
 import com.dreamdisplays.platform.server.utils.net.VanillaPacketUtil
 import com.dreamdisplays.platform.server.utils.sendTo
-import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.shared.policy.MediaUrlPolicy
 import com.mojang.brigadier.context.CommandContext
 import io.github.arnodoelinger.platformweaver.PaperOnly
@@ -34,7 +33,7 @@ import org.bukkit.entity.Player
 /**
  * Handles the `/display queue <add|remove|clear|skip|list>` commands -- a display's Queue of
  * videos to play after the one currently showing. Uses the same permission as directly setting
- * the video ([PlaybackPermissions.canSetVideo]): queueing is just a deferred video change.
+ * the video ([DisplayActions.canEditQueue]): queueing is just a deferred video change.
  *
  * A Sync Group's two displays are meant to feel like one display, so `add`/`remove`/`clear`
  * mirror onto a linked sibling too -- otherwise a linked pair's queues would silently drift apart,
@@ -54,8 +53,7 @@ class QueueCommand : SubCommand {
         val token = args.getOrNull(0) ?: "this"
         val data = resolvePaperDisplayTarget(sender, player, token) as? PaperDisplayData ?: return
 
-        val isAdmin = player.hasPermission(PaperServer.config.permissions.deleteOthers)
-        if (!PlaybackPermissions.canSetVideo(PlaybackContexts.of(data, player.uniqueId, isAdmin))) {
+        if (!DisplayActions.canEditQueue(player, data)) {
             ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
             return
         }
@@ -88,6 +86,7 @@ class QueueCommand : SubCommand {
                 mirrorToSibling(data) { it.queue.add(entry) }
                 DisplayManager.broadcastUpdate(data)
                 ServerMessage.SETTED_QUEUE_ADD.sendTo(player, data.queue.size.toString())
+                if (data.loop) ServerMessage.DISPLAY_QUEUE_LOOP_ON.sendTo(player)
             }
 
             "remove" -> {
@@ -157,7 +156,7 @@ object VanillaQueueCommand {
 
         val data = resolveVanillaDisplayTarget(player, token) as? VanillaDisplayData ?: return
 
-        if (!PlaybackPermissions.canSetVideo(PlaybackContexts.of(data, player.uuid, VanillaDisplayActions.isAdmin(player)))) {
+        if (!VanillaDisplayActions.canEditQueue(player, data)) {
             ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
             return
         }
@@ -189,6 +188,7 @@ object VanillaQueueCommand {
                 mirrorToSibling(data, ctx.source.server) { it.queue.add(entry) }
                 VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(data, ctx.source.server), data)
                 ServerMessage.SETTED_QUEUE_ADD.sendTo(player, data.queue.size.toString())
+                if (data.loop) ServerMessage.DISPLAY_QUEUE_LOOP_ON.sendTo(player)
             }
 
             "remove" -> {

@@ -43,6 +43,7 @@
   "displayQueueEmpty": "&7N |&f Fronta tohoto displeje je prázdná!",
   "displayQueueFull": "&7N |&f Fronta tohoto displeje je plná!",
   "displayQueueIndex": "&7N |&f Toto není platná pozice ve frontě!",
+  "displayQueueLoopOn": "&7N |&f Smyčka je zapnutá, takže se fronta začne přehrávat, až ji vypnete",
   "displayQueueHeader": "&7N |&f --- Fronta tohoto displeje ---",
   "displayQueueEntry": "&7N |&f %s. %s",
   "invalidName": "&7N |&f Neplatný název! Použijte až 32 písmen, číslic, - nebo _, bez mezer",

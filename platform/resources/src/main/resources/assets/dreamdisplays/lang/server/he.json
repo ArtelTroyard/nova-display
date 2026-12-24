@@ -43,6 +43,7 @@
   "displayQueueEmpty": "&7N |&f התור של התצוגה הזו ריק!",
   "displayQueueFull": "&7N |&f התור של התצוגה הזו מלא!",
   "displayQueueIndex": "&7N |&f זה לא מיקום תקין בתור!",
+  "displayQueueLoopOn": "&7N |&f הלולאה פועלת, ולכן התור לא יתקדם עד שתכבה אותה",
   "displayQueueHeader": "&7N |&f --- התור של התצוגה הזו ---",
   "displayQueueEntry": "&7N |&f %s. %s",
   "invalidName": "&7N |&f שם לא תקין! השתמש עד 32 אותיות, ספרות, - או _, ללא רווחים",

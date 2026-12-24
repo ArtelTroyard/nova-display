@@ -1,6 +1,7 @@
 package com.dreamdisplays.core.server.utils.net
 
 import com.dreamdisplays.core.protocol.common.packets.ClientHello
+import com.dreamdisplays.core.protocol.common.packets.ServerHello
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
@@ -11,11 +12,14 @@ import java.util.concurrent.ConcurrentHashMap
  */
 object V2PlayerTracker {
     private val players = ConcurrentHashMap<UUID, ClientHello>()
+    private val sentHellos = ConcurrentHashMap<UUID, ServerHello>()
 
     /**
-     * Marks [uuid] as a v2 peer and remembers its advertised capabilities.
+     * Marks [uuid] as a v2 peer and remembers its advertised capabilities. A client that says hello
+     * again is owed an answer again.
      */
     fun markV2(uuid: UUID, hello: ClientHello) {
+        sentHellos.remove(uuid)
         players[uuid] = hello
     }
 
@@ -30,6 +34,13 @@ object V2PlayerTracker {
     fun helloOf(uuid: UUID): ClientHello? = players[uuid]
 
     /**
+     * Remembers [hello] as the last capabilities told to [uuid]. `true` when they differ from what
+     * that player was told before and so need sending, `false` for v1 peers.
+     */
+    fun recordServerHello(uuid: UUID, hello: ServerHello): Boolean =
+        isV2(uuid) && sentHellos.put(uuid, hello) != hello
+
+    /**
      * Snapshot of all currently remembered v2 peers and their advertised capabilities.
      */
     fun snapshot(): Map<UUID, ClientHello> = players.toMap()
@@ -39,5 +50,6 @@ object V2PlayerTracker {
      */
     fun clear(uuid: UUID) {
         players.remove(uuid)
+        sentHellos.remove(uuid)
     }
 }

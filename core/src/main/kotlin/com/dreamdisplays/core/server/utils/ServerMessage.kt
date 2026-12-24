@@ -30,6 +30,7 @@ enum class ServerMessage(val key: String) {
     DISPLAY_QUEUE_FULL("displayQueueFull"),
     DISPLAY_QUEUE_HEADER("displayQueueHeader"),
     DISPLAY_QUEUE_INDEX("displayQueueIndex"),
+    DISPLAY_QUEUE_LOOP_ON("displayQueueLoopOn"),
     DISPLAY_BLOCK_BREAK("displayBlockBreak"),
     DISPLAY_COMMAND_MISSING_PERMISSION("displayCommandMissingPermission"),
     DISPLAY_DELETED("displayDeleted"),

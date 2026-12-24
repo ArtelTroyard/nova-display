@@ -43,6 +43,7 @@
   "displayQueueEmpty": "&7N |&f La coda di questo display è vuota!",
   "displayQueueFull": "&7N |&f La coda di questo display è piena!",
   "displayQueueIndex": "&7N |&f Questa posizione nella coda non è valida!",
+  "displayQueueLoopOn": "&7N |&f La ripetizione è attiva, quindi la coda non andrà avanti finché non la disattivi",
   "displayQueueHeader": "&7N |&f --- Coda di questo display ---",
   "displayQueueEntry": "&7N |&f %s. %s",
   "invalidName": "&7N |&f Nome non valido! Usa fino a 32 lettere, cifre, - o _, senza spazi",

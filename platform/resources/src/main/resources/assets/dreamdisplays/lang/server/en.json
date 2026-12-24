@@ -43,6 +43,7 @@
   "displayQueueEmpty": "&7N |&f This display's queue is empty!",
   "displayQueueFull": "&7N |&f This display's queue is full!",
   "displayQueueIndex": "&7N |&f That's not a valid queue position!",
+  "displayQueueLoopOn": "&7N |&f Loop is on, so the queue won't play until you turn Loop off",
   "displayQueueHeader": "&7N |&f --- Queue for this display ---",
   "displayQueueEntry": "&7N |&f %s. %s",
   "invalidName": "&7N |&f Invalid name! Use up to 32 letters, digits, - or _, with no spaces",

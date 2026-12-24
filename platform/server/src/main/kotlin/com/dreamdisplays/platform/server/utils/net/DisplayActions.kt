@@ -139,6 +139,15 @@ object DisplayActions {
     }
 
     /**
+     * Whether [player] may change [displayData]'s queue. A linked pair shares one queue, so they must
+     * be allowed to set the video of both displays.
+     */
+    fun canEditQueue(player: Player, displayData: PaperDisplayData): Boolean {
+        val sibling = displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData }
+        return listOfNotNull(displayData, sibling).all { PlaybackPermissions.canSetVideo(context(it, player)) }
+    }
+
+    /**
      * Appends a client-supplied URL / language to a display's Queue -- e.g. picking a search
      * result or pasting a link and choosing "Add to queue" over "Play now". Subject to the same
      * permission, URL policy, and proximity checks as [setVideo] (queueing is just a deferred
@@ -147,7 +156,7 @@ object DisplayActions {
      */
     fun queueAdd(player: Player, displayId: UUID, url: String, lang: String) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
-        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!canEditQueue(player, displayData)) return
         if (!MediaUrlPolicy.isAllowed(url)) return
         CustomMediaGate.refusalKey(
             url,
@@ -181,7 +190,7 @@ object DisplayActions {
      */
     fun queueRemove(player: Player, displayId: UUID, index: Int) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
-        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!canEditQueue(player, displayData)) return
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
         if (index < 1 || index > displayData.queue.size) {
             ServerMessage.DISPLAY_QUEUE_INDEX.sendTo(player)
@@ -205,7 +214,7 @@ object DisplayActions {
      */
     fun queueSkip(player: Player, displayId: UUID) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
-        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!canEditQueue(player, displayData)) return
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
         if (!TimelineManager.skipQueue(displayData)) {
             ServerMessage.DISPLAY_QUEUE_EMPTY.sendTo(player)

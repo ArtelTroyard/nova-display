@@ -9,6 +9,7 @@ import com.dreamdisplays.platform.server.playback.*
 import com.dreamdisplays.platform.server.proxy.VanillaProxyBridge
 import com.dreamdisplays.platform.server.api.VanillaServerApi
 import com.dreamdisplays.core.server.storage.StorageBackend
+import com.dreamdisplays.platform.server.utils.net.VanillaDisplayActions
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import net.minecraft.server.MinecraftServer
@@ -72,6 +73,7 @@ object VanillaBootstrap {
                 runCatching {
                     server.execute {
                         DisplayManager.updateAllDisplays(server)
+                        server.playerList.players.forEach(VanillaDisplayActions::sendServerHelloIfChanged)
                         TimelineManager.tick()
                         WatchPartyManager.tick()
                         FullscreenBroadcastManager.tick()

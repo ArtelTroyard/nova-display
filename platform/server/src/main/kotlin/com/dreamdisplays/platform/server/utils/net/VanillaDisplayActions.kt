@@ -1,9 +1,11 @@
 package com.dreamdisplays.platform.server.utils.net
 
+import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
 import com.dreamdisplays.platform.server.managers.OwnerNames
 import com.dreamdisplays.core.server.utils.net.CustomMediaGate
 
 //? if >=1.21.11 {
+import com.dreamdisplays.shared.capability.ServerFeature
 import net.minecraft.server.players.NameAndId
 //?}
 import com.dreamdisplays.api.playback.model.AudioRange
@@ -13,6 +15,7 @@ import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.api.playback.model.QueueEntry
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
+import com.dreamdisplays.core.protocol.common.packets.ServerHello
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.api.playback.model.WatchPartyAction
 import com.dreamdisplays.shared.policy.MediaUrlPolicy
@@ -220,6 +223,15 @@ object VanillaDisplayActions {
     }
 
     /**
+     * Whether [player] may change [displayData]'s queue. A linked pair shares one queue, so they must
+     * be allowed to set the video of both displays.
+     */
+    fun canEditQueue(player: ServerPlayer, displayData: VanillaDisplayData): Boolean {
+        val sibling = displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData }
+        return listOfNotNull(displayData, sibling).all { PlaybackPermissions.canSetVideo(context(it, player)) }
+    }
+
+    /**
      * Appends a client-supplied URL / language to a display's Queue -- e.g. picking a search
      * result or pasting a link and choosing "Add to queue" over "Play now". Subject to the same
      * permission, URL policy, and proximity checks as [setVideo] (queueing is just a deferred
@@ -228,7 +240,7 @@ object VanillaDisplayActions {
      */
     fun queueAdd(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, url: String, lang: String) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
-        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!canEditQueue(player, displayData)) return
         if (!MediaUrlPolicy.isAllowed(url)) return
         CustomMediaGate.refusalKey(
             url,
@@ -266,7 +278,7 @@ object VanillaDisplayActions {
      */
     fun queueRemove(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, index: Int) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
-        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!canEditQueue(player, displayData)) return
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
         if (index < 1 || index > displayData.queue.size) {
             ServerMessage.DISPLAY_QUEUE_INDEX.sendTo(player)
@@ -290,7 +302,7 @@ object VanillaDisplayActions {
      */
     fun queueSkip(player: ServerPlayer, displayId: java.util.UUID) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
-        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!canEditQueue(player, displayData)) return
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
         if (!TimelineManager.skipQueue(displayData)) {
             ServerMessage.DISPLAY_QUEUE_EMPTY.sendTo(player)
@@ -854,6 +866,23 @@ object VanillaDisplayActions {
             else -> return true
         }
         return VanillaPermissions.has(player, node, VanillaPermissions.Fallback.EVERYONE)
+    }
+
+    /**
+     * Tells [player] what they may do here, unless they already know. Runs when they join and once a
+     * second after that, so the menu follows a change of staff rights without rejoining (#197).
+     */
+    fun sendServerHelloIfChanged(player: ServerPlayer) {
+        if (!V2PlayerTracker.isV2(player.uuid)) return
+        val hello = ServerHello(
+            isPremium = isPremium(player),
+            isAdmin = isAdmin(player),
+            isReportingEnabled = VanillaServerState.config.settings.webhookUrl.isNotEmpty(),
+            allowedFeatures = ServerFeature.playbackFeatureWires,
+            defaultVolume = VanillaServerState.config.settings.defaultVolume,
+            maxDisplays = maxDisplaysFor(player),
+        )
+        if (V2PlayerTracker.recordServerHello(player.uuid, hello)) VanillaNetworking.adapter.sendV2([player], hello)
     }
 
     /**
