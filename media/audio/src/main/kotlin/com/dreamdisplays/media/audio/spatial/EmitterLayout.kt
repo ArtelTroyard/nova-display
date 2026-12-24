@@ -1,6 +1,8 @@
 package com.dreamdisplays.media.audio.spatial
 
 import com.dreamdisplays.media.audio.math.Vec3
+import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.max
 import kotlin.math.pow
 
@@ -19,6 +21,13 @@ object EmitterLayout {
      * 25% in from the right edge.
      */
     fun rightEmitter(center: Vec3, uAxis: Vec3, width: Double): Vec3 = center + uAxis * (width * 0.25)
+
+    /**
+     * How far to the side a source at [rel] from the listener is: 0 = centered, a quarter turn = fully
+     * to one side, positive = right. Behind mirrors the front, so a screen straight behind the listener is
+     * centered too instead of jumping to one ear (#163).
+     */
+    fun lateralAngle(rel: Vec3, forward: Vec3, right: Vec3): Double = atan2(rel dot right, abs(rel dot forward))
 
     /**
      * Distance-based gain for a point source at [distance] from the listener,

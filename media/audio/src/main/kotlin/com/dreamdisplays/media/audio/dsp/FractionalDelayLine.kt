@@ -27,8 +27,10 @@ class FractionalDelayLine(private val capacity: Int = 128) {
         val pos = (writeIdx - 1 - d)
         var wrapped = pos % capacity
         if (wrapped < 0f) wrapped += capacity
-        val i0 = floor(wrapped).toInt()
-        val frac = wrapped - i0
+        val whole = floor(wrapped)
+        val frac = wrapped - whole
+        // A tiny delay just after the write position wrapped can round up to exactly [capacity].
+        val i0 = whole.toInt() % capacity
         val i1 = (i0 + 1) % capacity
         return buf[i0] * (1f - frac) + buf[i1] * frac
     }

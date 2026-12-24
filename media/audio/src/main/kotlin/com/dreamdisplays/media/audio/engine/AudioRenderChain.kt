@@ -264,8 +264,7 @@ internal class AudioRenderChain(
     }
 
     private fun azimuthOf(emitter: Vec3, listenerPos: Vec3, forward: Vec3, right: Vec3): Float {
-        val rel = emitter - listenerPos
-        return atan2(rel dot right, rel dot forward).toFloat()
+        return EmitterLayout.lateralAngle(emitter - listenerPos, forward, right).toFloat()
     }
 
     private fun applyLegacyGain(buf: ByteArray, len: Int, gain: Double) {

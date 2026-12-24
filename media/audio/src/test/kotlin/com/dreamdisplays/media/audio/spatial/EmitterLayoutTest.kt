@@ -29,4 +29,16 @@ class EmitterLayoutTest {
         assertEquals(0.6, behind, 1e-6, "Expected the back floor directly behind the screen.")
         assertTrue(front > behind)
     }
+
+    @Test
+    fun `a source behind the listener is mirrored, not pushed to one side`() {
+        val forward = Vec3(0.0, 0.0, 1.0)
+        val right = Vec3(1.0, 0.0, 0.0)
+        fun angle(x: Double, z: Double) = EmitterLayout.lateralAngle(Vec3(x, 0.0, z), forward, right)
+        assertEquals(0.0, angle(0.0, 5.0), 1e-9)
+        assertEquals(0.0, angle(0.0, -5.0), 1e-9)
+        assertEquals(angle(3.0, 5.0), angle(3.0, -5.0), 1e-9)
+        assertEquals(kotlin.math.PI / 2, angle(3.0, 0.0), 1e-9)
+        assertEquals(-angle(3.0, -5.0), angle(-3.0, -5.0), 1e-9)
+    }
 }
