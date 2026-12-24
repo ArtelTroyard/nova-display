@@ -26,7 +26,7 @@ This is a known issue, planned for 1.0.2 ([#2](https://github.com/ArtelTroyard/n
 
 ## Nobody else sees my display / players are told to install the mod
 **Every player needs Nova Display on their client.** The chat message links them to the
-[Releases page](https://github.com/ArtelTroyard/nova-display/releases).
+[Releases page](https://github.com/ArtelTroyard/nova-display/releases/latest).
 
 ## I can't change a display's settings
 **Ask the display's owner or a staff member.** The display's **Access** level doesn't include you (see

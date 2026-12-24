@@ -38,6 +38,10 @@ mod_detection_enabled = true
 # Update notifications
 updates = true
 
+# Whether update messages and download links include beta and alpha builds
+# false: only full releases. true: the newest build of any kind
+beta_updates = false
+
 # Default volume for newly seen displays, in the same units as the client slider (0 to 200, default 50)
 default_volume = 50
 

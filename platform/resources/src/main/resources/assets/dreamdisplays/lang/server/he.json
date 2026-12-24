@@ -92,7 +92,7 @@
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",
@@ -132,11 +132,11 @@
       },
       {
         "text": "Nova Display",
-        "color": "#5555FF",
+        "color": "#FF5555",
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",
@@ -162,11 +162,11 @@
       },
       {
         "text": "הורד את Nova Display",
-        "color": "#5555FF",
+        "color": "#FF5555",
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://github.com/ArtelTroyard/nova-display/releases"
+          "value": "https://github.com/ArtelTroyard/nova-display/releases/latest"
         },
         "hoverEvent": {
           "action": "show_text",

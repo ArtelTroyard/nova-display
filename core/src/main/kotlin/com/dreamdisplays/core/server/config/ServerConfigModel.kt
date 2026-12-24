@@ -46,6 +46,7 @@ data class SettingsSection(
     val repoName get() = updates.repo_name
     val repoOwner get() = updates.repo_owner
     val updatesEnabled get() = display.updates && updates.enabled
+    val betaUpdates get() = display.beta_updates
 
     // Particles
     val particlesEnabled get() = display.particles
@@ -106,6 +107,9 @@ data class SettingsSection(
         val selection_material: String = "minecraft:diamond_axe",
         val base_material: String = "minecraft:black_concrete",
         val updates: Boolean = true,
+
+        /** Whether update messages and download links include beta and alpha builds, not only full releases. */
+        val beta_updates: Boolean = false,
         val particles: Boolean = true,
         val particles_color: String = "#00FFFF",
         val mod_detection_enabled: Boolean = true,
@@ -393,6 +397,7 @@ fun parseServerConfig(t: TomlTable?): ParsedServerConfig = ParsedServerConfig(
             selection_material = t?.getString("display.selection_material") ?: "minecraft:diamond_axe",
             base_material = t?.getString("display.base_material") ?: "minecraft:black_concrete",
             updates = t?.getBoolean("display.updates") ?: true,
+            beta_updates = t?.getBoolean("display.beta_updates") ?: false,
             particles = t?.getBoolean("display.particles") ?: true,
             particles_color = t?.getString("display.particles_color") ?: "#00FFFF",
             mod_detection_enabled = t?.getBoolean("display.mod_detection_enabled") ?: true,

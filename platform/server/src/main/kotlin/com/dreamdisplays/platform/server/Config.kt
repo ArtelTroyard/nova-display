@@ -7,6 +7,7 @@ import com.dreamdisplays.core.server.config.PermissionsSection
 import com.dreamdisplays.core.server.config.ProxySection
 import com.dreamdisplays.core.server.config.parseServerConfig
 import com.dreamdisplays.core.server.config.LanguageStore
+import com.dreamdisplays.core.server.meta.ReleaseLinks
 
 import io.github.arnodoelinger.platformweaver.PaperOnly
 import org.bukkit.entity.Player
@@ -118,5 +119,8 @@ class Config(private val plugin: PaperServer) {
      * then in the English fallback.
      */
     fun getMessageForPlayer(player: Player?, key: String): Any? =
-        langStore.getMessage(player?.locale()?.toString() ?: "en_us", language.default_language, key)
+        ReleaseLinks.apply(
+            langStore.getMessage(player?.locale()?.toString() ?: "en_us", language.default_language, key),
+            settings.betaUpdates,
+        )
 }
