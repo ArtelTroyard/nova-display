@@ -468,6 +468,19 @@ class DisplayMenu private constructor(
             })
         queueClear.enabledWhen = { ds.canSetVideoHere }
         queueClear.visibleWhen = { queueControls() && ds.supportsQueueClear }
+        // The same two on the error panel, which has no tabs: while playlist videos wait, no other video can be
+        // picked, so a video that can't load would leave no way on from the menu (#52). Clear is a cross here,
+        // because the bin next to it deletes the display.
+        val queueOnError = { ds.errored && ds.menuControls && ds.queue.isNotEmpty() }
+        val errorSkip = addUi(IconButton("right") { displays.queueSkip(displayId) })
+        errorSkip.enabledWhen = { ds.canSetVideoHere }
+        errorSkip.visibleWhen = queueOnError
+        val errorClear = addUi(
+            IconButton(icon = { IconButton.modIcon("cross") }, sprites = IconButton.RED_SPRITES) {
+                displays.queueClear(displayId)
+            })
+        errorClear.enabledWhen = { ds.canSetVideoHere }
+        errorClear.visibleWhen = { queueOnError() && ds.supportsQueueClear }
         val unlinkButton = addUi(
             IconButton(icon = { IconButton.modIcon("cross") }, sprites = IconButton.RED_SPRITES) {
                 displays.unlink(displayId)
@@ -487,6 +500,8 @@ class DisplayMenu private constructor(
             listOf(
                 queueSkip to ClientMessage.BUTTON_QUEUE_SKIP,
                 queueClear to ClientMessage.BUTTON_QUEUE_CLEAR,
+                errorSkip to ClientMessage.BUTTON_QUEUE_SKIP,
+                errorClear to ClientMessage.BUTTON_QUEUE_CLEAR,
                 unlinkButton to ClientMessage.BUTTON_UNLINK,
                 muteButton to ClientMessage.BUTTON_MUTE,
                 subtitleButton to ClientMessage.BUTTON_SUBTITLES,
@@ -520,7 +535,9 @@ class DisplayMenu private constructor(
                 ),
             ),
         )
-        errorPanel = ErrorPanel(retryButton, deleteButton, reportButton, { ds.canSetVideoHere }) { ds.mediaError }
+        errorPanel = ErrorPanel(
+            retryButton, errorSkip, errorClear, deleteButton, reportButton, { ds.canSetVideoHere },
+        ) { ds.mediaError }
 
         settingsSearch = addUi(SettingsSearchBox())
         settingsSearch.visibleWhen = notErrored
@@ -913,6 +930,7 @@ class DisplayMenu private constructor(
         //? if <1.21.11 {
         suggestions.redrawSortDropdownOnTop(g, mouseX, mouseY)
         //?}
+        renderButtonTooltip(g, mouseX, mouseY)
         if (strip != null) renderSuggestionTooltip(g, mouseX, mouseY)
     }
 

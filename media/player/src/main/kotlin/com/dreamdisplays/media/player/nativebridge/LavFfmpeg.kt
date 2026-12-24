@@ -12,13 +12,8 @@ import java.io.File
  */
 object LavFfmpeg {
     private val logger = LoggerFactory.getLogger(javaClass)
-    private const val FFMPEG_VERSION = "9.1"
 
-    private class Source(val arch: String, val extension: String, val libDir: String)
-
-    private fun url(source: Source): String =
-        "${FFmpegBinary.BTBN_RELEASES}/latest/ffmpeg-n$FFMPEG_VERSION-latest-" +
-                "${source.arch}-lgpl-shared-$FFMPEG_VERSION.${source.extension}"
+    private class Source(val arch: String, val extension: String, val libDir: String, val pinnedSha256: String)
 
     /**
      * Ensures [dir] contains `FFmpeg` libraries, downloading
@@ -29,27 +24,31 @@ object LavFfmpeg {
         val source = when {
             OsInfo.isMac -> return false
             OsInfo.isWindows -> if (OsInfo.isArm64) {
-                Source("winarm64", "zip", "bin")
+                Source("winarm64", "zip", "bin", "91171f33f07b04caa67289f8b84f95f67f33ced6a508def30188d635eb081a8e")
             } else {
-                Source("win64", "zip", "bin")
+                Source("win64", "zip", "bin", "6a8af335105d39a89a4314b03d913e5e2d37a54301ba3c88e9d4a02b04fdced7")
             }
             else -> if (OsInfo.isArm64) {
-                Source("linuxarm64", "tar.xz", "lib")
+                Source("linuxarm64", "tar.xz", "lib", "db3966c106193787308e1fcbdd3d5357f837c1fc51c3d48c2275fcc912ea9f59")
             } else {
-                Source("linux64", "tar.xz", "lib")
+                Source("linux64", "tar.xz", "lib", "aa4a7da5ba80ffa819dd4eed785a40a5b3e28b513d72e48670208ec8f2afbbfc")
             }
         }
         logger.info("FFmpeg libraries not found — downloading from BtbN builds...")
-        val ok = runCatching {
-            SourceLoader.downloadAndExtract(url(source), dir.toPath(), "FFmpeg libraries", null) { name ->
-                File(name).name.takeIf { wantedEntry(name, source.libDir) }
+        val downloads = FFmpegBinary.btbnDownloads("${source.arch}-lgpl-shared", source.extension, source.pinnedSha256)
+        for ((url, sha256) in downloads) {
+            val ok = runCatching {
+                SourceLoader.downloadAndExtract(url, dir.toPath(), "FFmpeg libraries", sha256) { name ->
+                    File(name).name.takeIf { wantedEntry(name, source.libDir) }
+                }
+                hasFfmpeg(dir)
+            }.getOrElse { e ->
+                logger.warn("Could not provision FFmpeg libraries from $url (${e.javaClass.simpleName}: ${e.message}).")
+                false
             }
-            hasFfmpeg(dir)
-        }.getOrElse { e ->
-            logger.warn("Could not provision FFmpeg libraries (${e.javaClass.simpleName}: ${e.message}).")
-            false
+            if (ok) return true
         }
-        return ok
+        return false
     }
 
     private fun hasFfmpeg(dir: File): Boolean =
