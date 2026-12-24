@@ -1,3 +1,34 @@
+# Nova Display 1.0.2-beta.1
+
+A test build for 1.0.2, made in December 2026. Expect rough edges, back up your world and server
+folders first, and report anything that breaks on the
+[issue tracker](https://github.com/ArtelTroyard/nova-display/issues). For normal play, use 1.0.1.
+
+Update the server and every client, then restart the server (`/reload` isn't enough). There are no
+config or database changes.
+
+## Client
+
+- The pop-out's close and resize buttons sit on a dark box with a light outline, so they show on any
+  video ([#175](https://github.com/ArtelTroyard/nova-display/issues/175))
+- **Report** says that it goes to the server's staff on Discord, and asks before sending
+  ([#194](https://github.com/ArtelTroyard/nova-display/issues/194))
+- The Queue tab shows the right commands: `/display queue this add <url>` and
+  `/display queue this list` ([#190](https://github.com/ArtelTroyard/nova-display/issues/190))
+- A display you see for the first time should no longer stay on its loading bar
+  ([#192](https://github.com/ArtelTroyard/nova-display/issues/192))
+
+## Server
+
+- `/display video`, `loop` and `audiorange` change the linked display too, if you may change that one.
+  The menu now checks this for videos as well ([#179](https://github.com/ArtelTroyard/nova-display/issues/179))
+- Players can link two displays they own without the `novadisplay.remote` permission. The distance
+  rule and the Sync Group limit still apply ([#189](https://github.com/ArtelTroyard/nova-display/issues/189))
+- After losing staff rights, a playback button you may no longer use puts your picture back in step
+  right away. The buttons still look active until you rejoin
+  ([#197](https://github.com/ArtelTroyard/nova-display/issues/197))
+- The message for a refused link says how close the displays must be
+
 # Nova Display 1.0.1
 
 Released December 23, 2026. This is the release where Nova Display becomes its own mod: its own
