@@ -145,6 +145,9 @@ class DisplayScreen(
     @Volatile
     private var heldPicture: DisplayScreen? = null
 
+    /** Where the shared player was when this display stopped using it, so its own can go on from there. */
+    private var splitPositionNanos = 0L
+
     /** `true` while the shared sound comes from [sharedTo] instead of this display. */
     @Volatile
     private var soundFromPartner = false
@@ -1212,6 +1215,7 @@ class DisplayScreen(
         val owner = sharedFrom ?: return null
         if (previewSink != null) owner.media.player?.setPreviewSink(owner.previewSink)
         val aspect = owner.videoContentAspect
+        splitPositionNanos = if (owner.videoUrl == videoUrl) owner.currentTimeNanos else 0L
         sharedFrom = null
         owner.sharedTo = null
         owner.soundFromPartner = false
@@ -1232,6 +1236,9 @@ class DisplayScreen(
         if (!powered) return
         val url = videoUrl?.takeIf { it.isNotEmpty() } ?: return
         media.load(url, lang ?: "")
+        // Until the server's timeline arrives; without it the video started over at its first picture
+        primeTimelineStart(splitPositionNanos)
+        splitPositionNanos = 0L
         sendRequestSyncPacket()
     }
 
