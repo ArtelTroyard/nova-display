@@ -20,7 +20,7 @@ object Exp {
     }
 
     private fun cached(): List<String> = runCatching {
-        val c = Class.forName("com.mojang.blaze3d.opengl.GlStateManager")
+        val c = Class.forName("com.mojang.renderpearl.backend.opengl.GlStateManager")
         val t = c.getDeclaredField("TEXTURES").apply { isAccessible = true }.get(null) as Array<*>
         t.map { e -> e!!.javaClass.getDeclaredField("binding").apply { isAccessible = true }.get(e).toString() } +
             "active=${c.getDeclaredField("activeTexture").apply { isAccessible = true }.get(null)}"
