@@ -198,12 +198,13 @@ jobs:
           MC: ${{ matrix.mc }}
           LOADER: ${{ matrix.loader }}
           CONSOLE_CMDS: ""
+          STEPS: ${{ inputs.steps }}
         run: |
           set -euo pipefail
           .github/boot-test/setup-server.sh "$LOADER" "$MC"
           cp jars/novadisplay-$LOADER-$MC-*.jar server/mods/
           .github/boot-test/boot.sh first-boot $(cat server-command)
-          python3 .github/boot-test/db.py plant-nova server https://raw.githubusercontent.com/mediaelement/mediaelement-files/master/big_buck_bunny.mp4
+          python3 .github/boot-test/db.py plant-nova server https://raw.githubusercontent.com/mediaelement/mediaelement-files/master/big_buck_bunny.mp4 ${STEPS:+pair}
 
       - name: Join with the real client
         timeout-minutes: 18

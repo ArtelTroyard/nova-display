@@ -1,6 +1,7 @@
 # db.py plant|check <server dir>: plants a display row in whatever schema the
 # original mod created, or checks it survived the Nova Display migration.
-# db.py plant-nova <server dir> <video url>: plants the row in Nova Display's own database.
+# db.py plant-nova <server dir> <video url> [pair]: plants the row in Nova Display's own database;
+# with "pair", two synced displays side by side, for looking at Sync Groups and the Admin screen.
 import glob, os, sqlite3, sys, uuid
 mode, root = sys.argv[1], sys.argv[2]
 # The original mod writes <world>/dreamdisplays/dreamdisplays.db; Nova Display moves it to
@@ -43,10 +44,19 @@ if mode != "check":
             t = (c[2] or "").upper()
             values[name] = 0 if ("INT" in t or "BOOL" in t) else ("" if "CHAR" in t or "TEXT" in t else b"")
     values = {k: v for k, v in values.items() if k in cols}
+    rows = [values]
+    if sys.argv[4:5] == ["pair"]:
+        second = {
+            **values, "id": uuid.UUID("00000000-0000-4000-8000-00000000d15c").bytes,
+            "pos1": signed64(pack_pos(3, -60, 5)), "pos2": signed64(pack_pos(5, -59, 5)), "name": "Lobby left",
+        }
+        rows = [{**values, "name": "Lobby right"}, second]
+        for row in rows:
+            row.update(isSync=1)  # read as synced while the mode column holds its default
     q = f'insert into "{table}" ({",".join(values)}) values ({",".join("?" * len(values))})'
-    con.execute(q, list(values.values()))
+    con.executemany(q, [[row[k] for k in values] for row in rows])
     con.commit()
-    print("planted", values)
+    print("planted", rows)
 else:
     for new_col in ("loop", "powered", "audioRange", "linkedTo", "queue"):
         if new_col not in cols:

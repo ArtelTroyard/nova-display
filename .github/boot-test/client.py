@@ -254,7 +254,9 @@ def display_brightness():
 
 # The display's blocks. They must be there before the player joins: two seconds after a join the server
 # deletes displays whose blocks are gone, and a slow first join can use up those two seconds.
-BLOCKS = ("forceload add 0 5", "fill 0 -60 5 2 -59 5 minecraft:black_concrete")
+# With STEPS a second display stands to the left of the first (see db.py plant-nova pair).
+RIGHT_EDGE = 5 if os.environ.get("STEPS") else 2
+BLOCKS = ("forceload add 0 5", f"fill 0 -60 5 {RIGHT_EDGE} -59 5 minecraft:black_concrete")
 for block_line in BLOCKS:
     console(block_line)
     time.sleep(3)
