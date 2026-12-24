@@ -246,6 +246,17 @@ def run_steps(steps):
         if action == "shot":  # shot <name>
             name = re.sub(r"[^\w-]", "", rest) or "shot"
             subprocess.run(["import", "-window", "root", "-quality", "70", f"shots/{name}.jpg"], check=False)
+        elif action == "flicker":  # flicker <name>: prints the average color above and below the horizon over 24 frames
+            for n in range(24):
+                subprocess.run(["import", "-window", "root", "-quality", "70", "flicker.jpg"], check=False)
+                colors = [subprocess.run(["convert", "flicker.jpg", "-crop", crop, "-scale", "1x1!", "-format",
+                                          "%[fx:int(255*r)] %[fx:int(255*g)] %[fx:int(255*b)]", "info:"],
+                                         capture_output=True, text=True, check=False).stdout
+                          for crop in ("1280x200+0+0", "400x200+0+500")]
+                print(f"flicker {rest} {n}: above {colors[0]} | below {colors[1]}")
+                if n in (6, 7, 8):
+                    shutil.copy("flicker.jpg", f"shots/{rest}-{n}.jpg")
+                time.sleep(0.3)
         elif action == "wait":  # wait <seconds>
             time.sleep(min(float(rest), 60))
         elif action == "move":  # move <x> <y>, in window pixels
@@ -366,6 +377,10 @@ for name, pattern in checks.items():
     hits = [m.group(0) for m in re.finditer(pattern, text)]
     if hits:
         failures.append(f"{name}: {hits[0].strip()[:300]}")
+if SHADER_PACK and "disabling shaders" in text:
+    failures.append("Iris turned the shader pack off")
+    start = everything.index("disabling shaders")
+    print("--- Iris error ---\n" + everything[max(0, start - 200):start + 6000])
 for expected in ("Starting Nova Display", "Protocol v2 negotiated"):
     if expected not in text:
         failures.append(f"the client log never says '{expected}'")
