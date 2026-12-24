@@ -37,6 +37,10 @@ on:
         description: Before 1.20, join with the launcher's --server option instead of the server list
         type: boolean
         default: false
+      nova_audio:
+        description: Add Nova Audio and two speakers to the Fabric 26.3 client, for the "sound" step
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -197,6 +201,20 @@ jobs:
           sudo apt-get install -y xvfb imagemagick libgl1-mesa-dri libglx-mesa0 libgl1 libegl1 mesa-vulkan-drivers libvulkan1 \
             libxcursor1 libxi6 libxinerama1 libxrandr2 libxss1 libxkbcommon0 libxkbcommon-x11-0 libopenal1 xdotool
 
+      # A sound card that only exists in software, so the "sound" step can record what the game plays.
+      - name: Set up Nova Audio and a virtual sound card
+        if: inputs.nova_audio
+        run: |
+          set -euo pipefail
+          git clone -q https://github.com/ArtelTroyard/nova-audio nova-audio
+          git -C nova-audio checkout -q 08cd798
+          (cd nova-audio && ./gradlew :platform:fabric:shadowJar --no-daemon -q)
+          sudo apt-get install -y pulseaudio pulseaudio-utils libasound2-plugins
+          printf 'pcm.!default pulse\nctl.!default pulse\n' > ~/.asoundrc
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=game rate=44100
+          pactl set-default-sink game
+
       - name: Set up server with a display in the world
         env:
           MC: ${{ matrix.mc }}
@@ -204,12 +222,19 @@ jobs:
           CONSOLE_CMDS: ""
           STEPS: ${{ inputs.steps }}
           DIRECT_JOIN: ${{ inputs.direct_join }}
+          NOVA_AUDIO: ${{ inputs.nova_audio }}
+          VIDEO: ${{ inputs.nova_audio && format('https://raw.githubusercontent.com/{0}/{1}/.github/boot-test/left-440-right-1000.mp4', github.repository, github.sha) || 'https://raw.githubusercontent.com/mediaelement/mediaelement-files/master/big_buck_bunny.mp4' }}
         run: |
           set -euo pipefail
           .github/boot-test/setup-server.sh "$LOADER" "$MC"
           cp jars/novadisplay-$LOADER-$MC-*.jar server/mods/
+          if [ "$NOVA_AUDIO" = true ]; then
+            cp nova-audio/build/libs/novaaudio-fabric-*.jar server/mods/
+            STEPS=
+          fi
           .github/boot-test/boot.sh first-boot $(cat server-command)
-          python3 .github/boot-test/db.py plant-nova server https://raw.githubusercontent.com/mediaelement/mediaelement-files/master/big_buck_bunny.mp4 ${STEPS:+pair}
+          python3 .github/boot-test/db.py plant-nova server "$VIDEO" ${STEPS:+pair}
+          [ "$NOVA_AUDIO" != true ] || python3 .github/boot-test/nova-audio.py server
 
       - name: Join with the real client
         timeout-minutes: 18
@@ -223,6 +248,7 @@ jobs:
           SDL_VIDEO_FORCE_EGL: "1"
           STEPS: ${{ inputs.steps }}
           DIRECT_JOIN: ${{ inputs.direct_join }}
+          NOVA_AUDIO: ${{ inputs.nova_audio }}
         run: |
           jar=$(ls "$PWD"/jars/novadisplay-$LOADER-$MC-*.jar)
           export WHILE_UP="xvfb-run -a -s '-screen 0 1280x720x24' python3 .github/boot-test/client.py $LOADER $MC $jar"
