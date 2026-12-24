@@ -1,33 +1,3 @@
-# Nova Display 1.0.2-beta.2
-
-The second test build for 1.0.2, made in December 2026. It adds to 1.0.2-beta.1. Expect rough edges,
-back up your world and server folders first, and report anything that breaks on the
-[issue tracker](https://github.com/ArtelTroyard/nova-display/issues). For normal play, use 1.0.1.
-
-Update the server and every client, then restart the server (`/reload` isn't enough). There are no
-config or database changes.
-
-## Client
-
-- Pausing a synced display moves it to the server's exact position and shows that picture, so linked
-  displays pause on the same one ([#180](https://github.com/ArtelTroyard/nova-display/issues/180))
-- The menu preview and the pop-out settle on the same picture as the paused display ([#181](https://github.com/ArtelTroyard/nova-display/issues/181))
-- Moving through a paused video shows the new picture right away
-- One YouTube cut-off uses one recovery try instead of up to four ([#183](https://github.com/ArtelTroyard/nova-display/issues/183))
-- Dragging the scrollbar in the video picker no longer makes the list jump, and the list ends with
-  "No more results" ([#50](https://github.com/ArtelTroyard/nova-display/issues/50))
-- Long hover hints wrap instead of running off the screen ([#42](https://github.com/ArtelTroyard/nova-display/issues/42))
-
-## Server
-
-- The menu's buttons follow a change of staff rights within about a second, without rejoining ([#197](https://github.com/ArtelTroyard/nova-display/issues/197))
-- Changing a queue checks your rights on the linked display too, because both share one queue
-- `/display queue this add` says so when Loop is on and the queue won't play ([#143](https://github.com/ArtelTroyard/nova-display/issues/143))
-- If the old `dreamdisplays.db` can't be renamed, the server keeps using it and tries again on the next
-  start, instead of starting with an empty database ([#184](https://github.com/ArtelTroyard/nova-display/issues/184))
-- On Paper, a grant of the old wildcard `dreamdisplays.*` should now cover the new permissions
-  ([#185](https://github.com/ArtelTroyard/nova-display/issues/185))
-
 # Nova Display 1.0.2-beta.1
 
 A test build for 1.0.2, made in December 2026. Expect rough edges, back up your world and server
@@ -47,6 +17,17 @@ config or database changes.
   `/display queue this list` ([#190](https://github.com/ArtelTroyard/nova-display/issues/190))
 - A display you see for the first time should no longer stay on its loading bar
   ([#192](https://github.com/ArtelTroyard/nova-display/issues/192))
+- Pausing a synced display moves it to the server's exact position and shows that picture, so linked
+  displays pause on the same one ([#180](https://github.com/ArtelTroyard/nova-display/issues/180))
+- The menu preview and the pop-out settle on the same picture as the paused display ([#181](https://github.com/ArtelTroyard/nova-display/issues/181))
+- Moving through a paused video shows the new picture right away
+- One YouTube cut-off uses one recovery try instead of up to four ([#183](https://github.com/ArtelTroyard/nova-display/issues/183))
+- Dragging the scrollbar in the video picker no longer makes the list jump, and the list ends with
+  "No more results" ([#50](https://github.com/ArtelTroyard/nova-display/issues/50))
+- Long hover hints wrap instead of running off the screen ([#42](https://github.com/ArtelTroyard/nova-display/issues/42))
+- With 3D audio on, a display straight behind you sounds centered instead of jumping to one ear, and
+  the sound fades out over the outer half of the audio range instead of the last quarter
+  ([#163](https://github.com/ArtelTroyard/nova-display/issues/163))
 
 ## Server
 
@@ -54,10 +35,15 @@ config or database changes.
   The menu now checks this for videos as well ([#179](https://github.com/ArtelTroyard/nova-display/issues/179))
 - Players can link two displays they own without the `novadisplay.remote` permission. The distance
   rule and the Sync Group limit still apply ([#189](https://github.com/ArtelTroyard/nova-display/issues/189))
-- After losing staff rights, a playback button you may no longer use puts your picture back in step
-  right away. The buttons still look active until you rejoin
-  ([#197](https://github.com/ArtelTroyard/nova-display/issues/197))
 - The message for a refused link says how close the displays must be
+- The menu's buttons follow a change of staff rights within about a second, without rejoining, and a
+  refused playback press puts your picture back in step right away ([#197](https://github.com/ArtelTroyard/nova-display/issues/197))
+- Changing a queue checks your rights on the linked display too, because both share one queue
+- `/display queue this add` says so when Loop is on and the queue won't play ([#143](https://github.com/ArtelTroyard/nova-display/issues/143))
+- If the old `dreamdisplays.db` can't be renamed, the server keeps using it and tries again on the next
+  start, instead of starting with an empty database ([#184](https://github.com/ArtelTroyard/nova-display/issues/184))
+- On Paper, a grant of the old wildcard `dreamdisplays.*` should now cover the new permissions
+  ([#185](https://github.com/ArtelTroyard/nova-display/issues/185))
 
 # Nova Display 1.0.1
 
