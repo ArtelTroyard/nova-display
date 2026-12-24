@@ -136,8 +136,6 @@ if SHADER_PACK and loader == "fabric":
     os.makedirs(f"{ROOT}/config", exist_ok=True)
     with open(f"{ROOT}/config/iris.properties", "w") as f:
         f.write(f"enableShaders=true\nshaderPack={pack}\n")
-for mod in re.findall(r"MOD=([a-z0-9-]+)", os.environ.get("STEPS", "")):  # TEMPORARY
-    modrinth(mod, "mods", loaders="fabric", game_versions=mc)
 print("mods:", os.listdir(f"{ROOT}/mods"))
 version_id = profile["id"]
 os.makedirs(f"{ROOT}/versions/{version_id}", exist_ok=True)

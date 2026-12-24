@@ -23,7 +23,6 @@ object DisplayRenderTypes {
     val yuvMode: YuvMode get() = when {
         !DisplayPipelines.yuvAvailable || !NativeMedia.isAvailable -> YuvMode.OFF
         !ShaderPackCompat.isShaderPackActive -> YuvMode.DIRECT
-        com.dreamdisplays.platform.client.render.Exp.rgba -> YuvMode.OFF
         YuvConversionPass.isActive -> YuvMode.CONVERTED
         else -> YuvMode.OFF
     }
@@ -34,7 +33,7 @@ object DisplayRenderTypes {
     fun stillDraws(mode: YuvMode): Boolean = when (mode) {
         YuvMode.OFF -> true
         YuvMode.DIRECT -> yuvMode == YuvMode.DIRECT
-        YuvMode.CONVERTED -> YuvConversionPass.isActive && !com.dreamdisplays.platform.client.render.Exp.rgba
+        YuvMode.CONVERTED -> YuvConversionPass.isActive
     }
 
     /**

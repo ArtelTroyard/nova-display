@@ -14,11 +14,13 @@ import org.lwjgl.system.MemoryStack
  * Converts the three I420 planes of a frame into one RGBA texture with raw GL, so shader packs
  * draw displays with their plain textured program.
  *
- * Every GL state it touches is put back.
+ * Every GL state it touches is put back. Blending and the color mask exist once per color buffer,
+ * and Minecraft caches them that way, so only those of buffer 0, the one drawn to, are touched:
+ * the all-buffer calls would leave blending on for buffers that shader packs believe it is off for.
  */
 internal object YuvConversionPass : AbstractRenderFeature("GPU YUV conversion") {
     private val CAPS = intArrayOf(
-        GL11.GL_BLEND, GL11.GL_DEPTH_TEST, GL11.GL_SCISSOR_TEST, GL11.GL_CULL_FACE,
+        GL11.GL_DEPTH_TEST, GL11.GL_SCISSOR_TEST, GL11.GL_CULL_FACE,
         GL11.GL_STENCIL_TEST, GL11.GL_POLYGON_OFFSET_FILL, GL11.GL_COLOR_LOGIC_OP,
     )
 
@@ -43,46 +45,6 @@ internal object YuvConversionPass : AbstractRenderFeature("GPU YUV conversion") 
      * `false` when it could not. Render thread only.
      */
     fun convert(y: Int, u: Int, v: Int, target: Int, width: Int, height: Int): Boolean {
-        com.dreamdisplays.platform.client.render.Exp.trace("convert")
-        com.dreamdisplays.platform.client.render.Exp.dirty()
-        val before = probe()
-        val ok = convertProbed(y, u, v, target, width, height)
-        val after = probe()
-        val changed = before.keys.filter { before[it] != after[it] }.joinToString("; ") { "$it: ${before[it]} -> ${after[it]}" }
-        if (seen.add("${before["blend"]} ${before["mask"]} $changed")) {
-            org.slf4j.LoggerFactory.getLogger("probe").warn("PROBE novadisplay blend=${before["blend"]} mask=${before["mask"]} fbo=${before["draw"]} CHANGED[$changed]")
-        }
-        return ok
-    }
-
-    private val seen = HashSet<String>()
-
-    private fun probe(): Map<String, String> {
-        val m = LinkedHashMap<String, String>()
-        m["blend"] = (0 until 8).joinToString("") { if (GL30.glIsEnabledi(GL11.GL_BLEND, it)) "1" else "0" }
-        MemoryStack.stackPush().use { st ->
-            m["mask"] = (0 until 8).joinToString("") { i ->
-                val b = st.malloc(4)
-                GL30.glGetBooleani_v(GL11.GL_COLOR_WRITEMASK, i, b)
-                if ((0 until 4).all { b.get(it).toInt() != 0 }) "1" else "0"
-            }
-        }
-        m["draw"] = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING).toString()
-        m["read"] = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING).toString()
-        m["program"] = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM).toString()
-        m["vao"] = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING).toString()
-        val active = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE)
-        m["active"] = active.toString()
-        m["units"] = (0 until 24).joinToString(",") {
-            GL13.glActiveTexture(GL13.GL_TEXTURE0 + it)
-            "${GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D)}/${GL11.glGetInteger(GL33.GL_SAMPLER_BINDING)}"
-        }
-        GL13.glActiveTexture(active)
-        m["caps"] = CAPS.joinToString("") { if (GL11.glIsEnabled(it)) "1" else "0" }
-        return m
-    }
-
-    private fun convertProbed(y: Int, u: Int, v: Int, target: Int, width: Int, height: Int): Boolean {
         if (!isActive) return false
         val prevFbo = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING)
         val prevProgram = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM)
@@ -117,9 +79,9 @@ internal object YuvConversionPass : AbstractRenderFeature("GPU YUV conversion") 
                 }
                 GL13.glActiveTexture(prevActive)
                 GL11.glViewport(viewport[0], viewport[1], viewport[2], viewport[3])
-                if (com.dreamdisplays.platform.client.render.Exp.fixed && blend) GL30.glEnablei(GL11.GL_BLEND, 0)
-                for (i in CAPS.indices) if (com.dreamdisplays.platform.client.render.Exp.fixed && CAPS[i] == GL11.GL_BLEND) continue else if (caps[i]) GL11.glEnable(CAPS[i]) else GL11.glDisable(CAPS[i])
-                GL11.glColorMask(mask[0].toInt() != 0, mask[1].toInt() != 0, mask[2].toInt() != 0, mask[3].toInt() != 0)
+                for (i in CAPS.indices) if (caps[i]) GL11.glEnable(CAPS[i]) else GL11.glDisable(CAPS[i])
+                if (blend) GL30.glEnablei(GL11.GL_BLEND, 0) else GL30.glDisablei(GL11.GL_BLEND, 0)
+                GL30.glColorMaski(0, mask[0].toInt() != 0, mask[1].toInt() != 0, mask[2].toInt() != 0, mask[3].toInt() != 0)
             }
         }
     }
@@ -133,8 +95,9 @@ internal object YuvConversionPass : AbstractRenderFeature("GPU YUV conversion") 
             checkedTarget = target
         }
         GL11.glViewport(0, 0, width, height)
-        for (cap in CAPS) if (com.dreamdisplays.platform.client.render.Exp.fixed && cap == GL11.GL_BLEND) GL30.glDisablei(GL11.GL_BLEND, 0) else GL11.glDisable(cap)
-        GL11.glColorMask(true, true, true, true)
+        for (cap in CAPS) GL11.glDisable(cap)
+        GL30.glDisablei(GL11.GL_BLEND, 0)
+        GL30.glColorMaski(0, true, true, true, true)
         GL20.glUseProgram(program)
         GL30.glBindVertexArray(vao)
         bindPlane(0, y)

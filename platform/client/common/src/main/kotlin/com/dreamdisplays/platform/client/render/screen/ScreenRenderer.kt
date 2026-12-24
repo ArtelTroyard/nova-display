@@ -72,7 +72,7 @@ object ScreenRenderer {
                 if (!replay) screen.fitTextureWhileHidden()
                 continue
             }
-            if (!replay) com.dreamdisplays.platform.client.render.Exp.watch { screen.fitTexture() }
+            if (!replay) screen.fitTexture()
             val surface = DisplaySurface.of(screen)
             if (surface.quads.isEmpty()) continue
             placement.set(screen, transform, cameraPos)
