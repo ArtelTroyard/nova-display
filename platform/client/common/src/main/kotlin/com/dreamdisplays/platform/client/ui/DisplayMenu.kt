@@ -657,7 +657,7 @@ class DisplayMenu private constructor(
                             translatableText(audio3dModeLabel(audio3d.mode)),
                         ),
                     )
-                    if (speakers != null && audio3d.mode == Audio3dMode.ENHANCED && !speakers.hasSpeakers(displayId)) {
+                    if (speakers != null && audio3d.mode == Audio3dMode.ENHANCED && !speakers.hasSpeakers(ds.uuid)) {
                         add(literalText(""))
                         add(
                             ClientMessage.BUTTON_AUDIO3D_TOOLTIP_7.component()
