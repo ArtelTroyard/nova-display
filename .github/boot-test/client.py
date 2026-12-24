@@ -263,14 +263,14 @@ def run_steps(steps):
         if action == "shot":  # shot <name>
             name = re.sub(r"[^\w-]", "", rest) or "shot"
             subprocess.run(["import", "-window", "root", "-quality", "70", f"shots/{name}.jpg"], check=False)
-        elif action == "flicker":  # flicker <name>: prints the average color above and below the horizon over 24 frames
+        elif action == "flicker":  # flicker <name>: prints the average color of the sky, the display and the ground over 24 frames
             for n in range(24):
                 subprocess.run(["import", "-window", "root", "-quality", "70", "flicker.jpg"], check=False)
                 colors = [subprocess.run(["convert", "flicker.jpg", "-crop", crop, "-scale", "1x1!", "-format",
                                           "%[fx:int(255*r)] %[fx:int(255*g)] %[fx:int(255*b)]", "info:"],
                                          capture_output=True, text=True, check=False).stdout
-                          for crop in ("1280x200+0+0", "400x200+0+500")]
-                print(f"flicker {rest} {n}: above {colors[0]} | below {colors[1]}")
+                          for crop in ("1280x200+0+0", "400x200+0+500", "400x150+840+560")]
+                print(f"flicker {rest} {n}: sky {colors[0]} | display {colors[1]} | ground {colors[2]}")
                 if n in (6, 7, 8):
                     shutil.copy("flicker.jpg", f"shots/{rest}-{n}.jpg")
                 time.sleep(0.3)
