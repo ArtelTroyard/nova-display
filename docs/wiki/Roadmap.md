@@ -81,7 +81,9 @@ The December 23 release replaces the earlier alpha builds. If one of these still
 |---|---|
 | [#43](https://github.com/ArtelTroyard/nova-display/issues/43) | Clickable rows on the Admin screen (display names and working switches are already in 1.0.1) |
 | [#102](https://github.com/ArtelTroyard/nova-display/issues/102) | Open a display's details from the Admin screen |
+| [#12](https://github.com/ArtelTroyard/nova-display/issues/12) | Server-wide lockout: one switch that stops non-staff players from placing or changing displays |
 | [#138](https://github.com/ArtelTroyard/nova-display/issues/138) | Turn the server-wide lockout for display changes on or off from the Admin screen |
+| [#46](https://github.com/ArtelTroyard/nova-display/issues/46) | Video titles in the queue list |
 | [#163](https://github.com/ArtelTroyard/nova-display/issues/163) | Audio range by exact number with a softer fade, and correct 3D audio for displays behind you |
 | [#142](https://github.com/ArtelTroyard/nova-display/issues/142) | Show the full video title when hovering a search result |
 | [#143](https://github.com/ArtelTroyard/nova-display/issues/143) | A tip when adding to the queue while Loop is on |
@@ -102,7 +104,6 @@ The December 23 release replaces the earlier alpha builds. If one of these still
 | [#61](https://github.com/ArtelTroyard/nova-display/issues/61) | Search, filters and teleport on the Admin screen |
 | [#63](https://github.com/ArtelTroyard/nova-display/issues/63) | Control a display's queue from the Admin screen |
 | [#103](https://github.com/ArtelTroyard/nova-display/issues/103) | Server-wide video controls on the Admin screen |
-| [#12](https://github.com/ArtelTroyard/nova-display/issues/12) | Server-wide lockout: one switch that stops non-staff players from placing or changing displays |
 | [#52](https://github.com/ArtelTroyard/nova-display/issues/52) | Import YouTube playlists, with shuffle and repeat-all |
 | [#60](https://github.com/ArtelTroyard/nova-display/issues/60) | An activity log for staff |
 
@@ -111,7 +112,6 @@ The December 23 release replaces the earlier alpha builds. If one of these still
 | Issue | What it adds |
 |---|---|
 | [#44](https://github.com/ArtelTroyard/nova-display/issues/44) | Powering a display off resets its player instead of only pausing it |
-| [#46](https://github.com/ArtelTroyard/nova-display/issues/46) | Video titles in the queue list |
 | [#47](https://github.com/ArtelTroyard/nova-display/issues/47) | A refreshed loading bar, error screen and menu header (the menu header and loading bar are done in 1.0.1) |
 | [#45](https://github.com/ArtelTroyard/nova-display/issues/45) | Owners can whitelist players on a Locked display |
 | [#10](https://github.com/ArtelTroyard/nova-display/issues/10) | UI color presets |
