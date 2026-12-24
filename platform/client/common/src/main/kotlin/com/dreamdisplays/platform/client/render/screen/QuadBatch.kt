@@ -32,6 +32,7 @@ internal class QuadBatch {
         var count = 0
 
         override fun invoke(pose: PoseStack.Pose, builder: VertexConsumer) {
+            com.dreamdisplays.platform.client.render.Exp.trace("draw")
             val d = data
             var j = 0
             while (j < count) {
@@ -79,7 +80,7 @@ internal class QuadBatch {
             snapshot.count = run.size
             run.generation = (run.generation + 1) % GENERATIONS
             run.size = 0
-            target.draw(run.type, snapshot)
+            if (!com.dreamdisplays.platform.client.render.Exp.noDraw) target.draw(run.type, snapshot)
         }
         used = 0
         last = null

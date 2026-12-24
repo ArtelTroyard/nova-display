@@ -20,5 +20,5 @@ object DisplaySolidPhase {
      * `true` when [type] is a display render type that must be drawn in
      * the solid phase this frame.
      */
-    fun drawsSolid(type: Any): Boolean = improvedTransparencyEnabled() && type in displayTypes
+    fun drawsSolid(type: Any): Boolean = (improvedTransparencyEnabled() || com.dreamdisplays.platform.client.render.Exp.solid) && type in displayTypes
 }

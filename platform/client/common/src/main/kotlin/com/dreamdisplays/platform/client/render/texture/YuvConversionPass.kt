@@ -43,6 +43,7 @@ internal object YuvConversionPass : AbstractRenderFeature("GPU YUV conversion") 
      * `false` when it could not. Render thread only.
      */
     fun convert(y: Int, u: Int, v: Int, target: Int, width: Int, height: Int): Boolean {
+        com.dreamdisplays.platform.client.render.Exp.trace("convert")
         val before = probe()
         val ok = convertProbed(y, u, v, target, width, height)
         val after = probe()
