@@ -406,6 +406,8 @@ message SetPowered {
 message AdminDisplayList {
   // WARNING: a default value decoded when value is missing
   repeated AdminDisplaySummary displays = 1;
+  // WARNING: a default value decoded when value is missing
+  optional bool hasDetails = 2;
 }
 
 // serial name 'com.dreamdisplays.core.protocol.common.packets.AdminSetPowered'
@@ -454,6 +456,40 @@ message QueueSkip {
 message SyncUnlink {
   // WARNING: a default value decoded when value is missing
   optional Uuid id = 1;
+}
+
+// serial name 'com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetailRequest'
+message AdminDisplayDetailRequest {
+  // WARNING: a default value decoded when value is missing
+  optional Uuid id = 1;
+}
+
+// serial name 'com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetail'
+message AdminDisplayDetail {
+  // WARNING: a default value decoded when value is missing
+  optional Uuid id = 1;
+  // WARNING: a default value decoded when value is missing
+  optional bool found = 2;
+  // WARNING: a default value decoded when value is missing
+  optional AdminDisplaySummary summary = 3;
+  // WARNING: a default value decoded when value is missing
+  optional int32 width = 4;
+  // WARNING: a default value decoded when value is missing
+  optional int32 height = 5;
+  // WARNING: a default value decoded when value is missing
+  optional int32 facing = 6;
+  // WARNING: a default value decoded when value is missing
+  optional int32 access = 7;
+  // WARNING: a default value decoded when value is missing
+  optional int32 audioRange = 8;
+  // WARNING: a default value decoded when value is missing
+  optional int64 positionMs = 9;
+  // WARNING: a default value decoded when value is missing
+  optional int64 durationMs = 10;
+  // WARNING: a default value decoded when value is missing
+  optional bool paused = 11;
+  // WARNING: a default value decoded when value is missing
+  repeated string queue = 12;
 }
 
 message Uuid {

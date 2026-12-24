@@ -8,6 +8,7 @@ import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.api.playback.model.QueueEntry
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetail
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.shared.playback.PlaybackPermissions
@@ -393,23 +394,38 @@ object DisplayActions {
                 )
             )
             .take(AdminDisplayList.MAX_ROWS)
-            .map { d ->
-                AdminDisplaySummary(
-                    id = d.id,
-                    ownerId = d.ownerId,
-                    ownerName = ownerNameCache.getOrPut(d.ownerId) { Bukkit.getOfflinePlayer(d.ownerId).name ?: OwnerNames.stored(d.ownerId) } ?: "",
-                    world = d.pos1.world?.name ?: "",
-                    x = d.pos1.blockX, y = d.pos1.blockY, z = d.pos1.blockZ,
-                    url = d.url,
-                    powered = d.powered,
-                    loop = d.loop,
-                    locked = d.isLocked,
-                    linked = d.linkedTo != null,
-                    modeLabel = d.mode.name,
-                    name = d.name.orEmpty(),
-                    linkedName = d.linkedTo?.let { DisplayManager.getDisplayData(it)?.shortLabel }.orEmpty(),
-                )
-            }
+            .map { d -> summaryOf(d, ownerNameCache.getOrPut(d.ownerId) { ownerNameOf(d.ownerId) } ?: "") }
+    }
+
+    private fun ownerNameOf(ownerId: UUID): String? =
+        Bukkit.getOfflinePlayer(ownerId).name ?: OwnerNames.stored(ownerId)
+
+    private fun summaryOf(d: PaperDisplayData, ownerName: String): AdminDisplaySummary =
+        AdminDisplaySummary(
+            id = d.id,
+            ownerId = d.ownerId,
+            ownerName = ownerName,
+            world = d.pos1.world?.name ?: "",
+            x = d.pos1.blockX, y = d.pos1.blockY, z = d.pos1.blockZ,
+            url = d.url,
+            powered = d.powered,
+            loop = d.loop,
+            locked = d.isLocked,
+            linked = d.linkedTo != null,
+            modeLabel = d.mode.name,
+            name = d.name.orEmpty(),
+            linkedName = d.linkedTo?.let { DisplayManager.getDisplayData(it)?.shortLabel }.orEmpty(),
+        )
+
+    /**
+     * Answers the Admin screen's detail view. Admins only, checked on every request.
+     */
+    fun sendAdminDetail(player: Player, displayId: UUID) {
+        if (!isAdmin(player)) return
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData
+        val detail = displayData?.let { adminDetailOf(it, summaryOf(it, ownerNameOf(it.ownerId).orEmpty())) }
+            ?: AdminDisplayDetail(displayId)
+        PacketUtil.sendAdminDisplayDetail(player, detail)
     }
 
     /**

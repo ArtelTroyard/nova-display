@@ -4,6 +4,7 @@ import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
 import com.dreamdisplays.api.display.model.property.DisplayRotation
 import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackMode
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetail
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.core.protocol.common.packets.ClearCache
@@ -152,7 +153,14 @@ object PacketUtil {
      * Sends [player]'s `/display admin` screen the full server-wide display listing.
      */
     fun sendAdminDisplayList(player: Player, displays: List<AdminDisplaySummary>) {
-        PaperV2Networking.send(v2Players([player]), AdminDisplayList(displays))
+        PaperV2Networking.send(v2Players([player]), AdminDisplayList(displays, hasDetails = true))
+    }
+
+    /**
+     * Sends [player]'s Admin screen one display's full state.
+     */
+    fun sendAdminDisplayDetail(player: Player, detail: AdminDisplayDetail) {
+        PaperV2Networking.send(v2Players([player]), detail)
     }
 
     private fun v2Players(players: List<Player?>): List<Player> =

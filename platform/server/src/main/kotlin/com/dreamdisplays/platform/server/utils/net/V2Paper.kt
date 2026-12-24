@@ -149,6 +149,8 @@ object PaperV2Networking : PluginMessageListener {
                 DisplayActions.sendAdminList(player)
             }
 
+            is AdminDisplayDetailRequest -> DisplayActions.sendAdminDetail(player, packet.id)
+
             is AdminSetAllPowered -> {
                 DisplayActions.adminSetAllPowered(player, packet.powered)
                 DisplayActions.sendAdminList(player)

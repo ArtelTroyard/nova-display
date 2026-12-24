@@ -25,6 +25,11 @@ config or database changes.
 - Dragging the scrollbar in the video picker no longer makes the list jump, and the list ends with
   "No more results" ([#50](https://github.com/ArtelTroyard/nova-display/issues/50))
 - Long hover hints wrap instead of running off the screen ([#42](https://github.com/ArtelTroyard/nova-display/issues/42))
+- On the Admin screen, click a display to see its details: size, access, audio range, Sync Group, the
+  video and its position, and the whole queue. The server must run 1.0.2 too
+  ([#102](https://github.com/ArtelTroyard/nova-display/issues/102))
+- The Admin list names a display without a name by its place, and keeps its scroll position after you
+  change something ([#43](https://github.com/ArtelTroyard/nova-display/issues/43))
 - Click the number beside the Audio range slider to type an exact distance
   ([#163](https://github.com/ArtelTroyard/nova-display/issues/163))
 - With 3D audio on, a display straight behind you sounds centered instead of jumping to one ear, and

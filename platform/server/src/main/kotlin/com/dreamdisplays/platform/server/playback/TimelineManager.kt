@@ -163,6 +163,14 @@ object TimelineManager {
     }
 
     /**
+     * [display]'s shared clock moved up to now, or `null` when it has none (`LOCAL`, or a watch party).
+     */
+    fun clockOf(display: DisplayData): Timeline? {
+        if (WatchPartyManager.hasSession(display.id)) return null
+        return timelines[display.id]?.anchoredAt(transport.nowMs())
+    }
+
+    /**
      * Sends the current timeline to one player (RequestSync reply / late-join catch-up).
      */
     fun sendCurrent(display: DisplayData, playerId: UUID) {

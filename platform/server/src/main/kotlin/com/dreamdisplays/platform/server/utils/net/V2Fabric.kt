@@ -136,6 +136,8 @@ object FabricV2Networking {
                 VanillaDisplayActions.sendAdminList(player)
             }
 
+            is AdminDisplayDetailRequest -> VanillaDisplayActions.sendAdminDetail(player, packet.id)
+
             is AdminSetAllPowered -> {
                 VanillaDisplayActions.adminSetAllPowered(player, server, packet.powered)
                 VanillaDisplayActions.sendAdminList(player)

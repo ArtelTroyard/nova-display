@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.client.network.packet
 
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetail
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
 import com.dreamdisplays.core.protocol.common.packets.ClearCache
 import com.dreamdisplays.core.protocol.common.packets.DisplayDelete
@@ -15,6 +16,7 @@ import com.dreamdisplays.platform.client.feature.fullscreen.FullscreenSessions
 import com.dreamdisplays.platform.client.network.packet.handler.DisplayRemovalHandlers
 import com.dreamdisplays.platform.client.network.packet.handler.DisplayUpdateHandlers
 import com.dreamdisplays.platform.client.runtime.ClientState
+import com.dreamdisplays.platform.client.ui.AdminDetailScreen
 import com.dreamdisplays.platform.client.ui.AdminScreen
 
 /**
@@ -32,6 +34,7 @@ class DefaultPackets : AbstractPackets() {
         on<DisplayDelete>(DisplayRemovalHandlers.Delete)
         on<ClearCache>(DisplayRemovalHandlers.Clear)
         on<AdminDisplayList> { AdminScreen.handle(it) }
+        on<AdminDisplayDetail> { AdminDetailScreen.handle(it) }
     }
 
     override fun reset() {

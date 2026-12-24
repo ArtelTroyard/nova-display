@@ -13,6 +13,7 @@ import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.api.playback.model.QueueEntry
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetail
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.core.protocol.common.packets.ServerHello
@@ -522,26 +523,39 @@ object VanillaDisplayActions {
                 )
             )
             .take(AdminDisplayList.MAX_ROWS)
-            .map { d ->
-                AdminDisplaySummary(
-                    id = d.id,
-                    ownerId = d.ownerId,
-                    ownerName = ownerNameCache.getOrPut(d.ownerId) {
-                        server.playerList.players.find { it.uuid == d.ownerId }?.name?.string
-                            ?: OwnerNames.stored(d.ownerId)
-                    } ?: "",
-                    world = d.worldKey.substringAfterLast(':'),
-                    x = d.minX, y = d.minY, z = d.minZ,
-                    url = d.url,
-                    powered = d.powered,
-                    loop = d.loop,
-                    locked = d.isLocked,
-                    linked = d.linkedTo != null,
-                    modeLabel = d.mode.name,
-                    name = d.name.orEmpty(),
-                    linkedName = d.linkedTo?.let { DisplayManager.getDisplayData(it)?.shortLabel }.orEmpty(),
-                )
-            }
+            .map { d -> summaryOf(d, ownerNameCache.getOrPut(d.ownerId) { ownerNameOf(server, d.ownerId) } ?: "") }
+    }
+
+    private fun ownerNameOf(server: MinecraftServer, ownerId: java.util.UUID): String? =
+        server.playerList.players.find { it.uuid == ownerId }?.name?.string ?: OwnerNames.stored(ownerId)
+
+    private fun summaryOf(d: VanillaDisplayData, ownerName: String): AdminDisplaySummary =
+        AdminDisplaySummary(
+            id = d.id,
+            ownerId = d.ownerId,
+            ownerName = ownerName,
+            world = d.worldKey.substringAfterLast(':'),
+            x = d.minX, y = d.minY, z = d.minZ,
+            url = d.url,
+            powered = d.powered,
+            loop = d.loop,
+            locked = d.isLocked,
+            linked = d.linkedTo != null,
+            modeLabel = d.mode.name,
+            name = d.name.orEmpty(),
+            linkedName = d.linkedTo?.let { DisplayManager.getDisplayData(it)?.shortLabel }.orEmpty(),
+        )
+
+    /**
+     * Answers the Admin screen's detail view. Admins only, checked on every request.
+     */
+    fun sendAdminDetail(player: ServerPlayer, displayId: java.util.UUID) {
+        if (!isAdmin(player)) return
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData
+        val detail = displayData?.let {
+            adminDetailOf(it, summaryOf(it, ownerNameOf(RegionUtil.playerServer(player), it.ownerId).orEmpty()))
+        } ?: AdminDisplayDetail(displayId)
+        VanillaPacketUtil.sendAdminDisplayDetail(player, detail)
     }
 
     /**

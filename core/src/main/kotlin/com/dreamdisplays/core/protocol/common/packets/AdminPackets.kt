@@ -46,6 +46,8 @@ data class AdminDisplaySummary(
 @Serializable
 data class AdminDisplayList(
     @ProtoNumber(1) val displays: List<AdminDisplaySummary> = [],
+    // Whether the server answers [AdminDisplayDetailRequest]; false from a server older than it.
+    @ProtoNumber(2) val hasDetails: Boolean = false,
 ) : DreamPacket {
     companion object {
         /**
@@ -60,6 +62,41 @@ data class AdminDisplayList(
         const val MAX_ROWS: Int = 500
     }
 }
+
+/**
+ * Asks for the full state of one display, for the Admin screen's detail view (#102). The server
+ * answers with an [AdminDisplayDetail] after checking the sender's admin permission.
+ */
+@Serializable
+data class AdminDisplayDetailRequest(
+    @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
+) : DreamPacket
+
+/**
+ * Reply to [AdminDisplayDetailRequest]: what the listing leaves out, so its rows stay small.
+ */
+@Serializable
+data class AdminDisplayDetail(
+    @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
+    // False when the display is gone; every other field is then empty.
+    @ProtoNumber(2) val found: Boolean = false,
+    @ProtoNumber(3) val summary: AdminDisplaySummary = AdminDisplaySummary(),
+    @ProtoNumber(4) val width: Int = 0,
+    @ProtoNumber(5) val height: Int = 0,
+    // DisplayFacing's wire byte.
+    @ProtoNumber(6) val facing: Int = 0,
+    // DisplayAccess's wire value.
+    @ProtoNumber(7) val access: Int = 2,
+    // -1 is Auto: each viewer's own setting.
+    @ProtoNumber(8) val audioRange: Int = -1,
+    // -1 when the display has no shared clock (each viewer plays on their own).
+    @ProtoNumber(9) val positionMs: Long = -1,
+    // 0 when no viewer has reported the length yet.
+    @ProtoNumber(10) val durationMs: Long = 0,
+    @ProtoNumber(11) val paused: Boolean = false,
+    // The waiting videos' links, next one first.
+    @ProtoNumber(12) val queue: List<String> = [],
+) : DreamPacket
 
 /**
  * Admin action: forces a specific display's `powered` state, bypassing the usual
