@@ -171,6 +171,7 @@
   "dreamdisplays.suggestions.search": "Search, or paste a video link...",
   "dreamdisplays.suggestions.loading": "Loading...",
   "dreamdisplays.suggestions.empty": "No results found.",
+  "dreamdisplays.suggestions.end": "No more results.",
   "dreamdisplays.suggestions.error": "Failed to load.",
   "dreamdisplays.suggestions.unavailable": "Suggestions unavailable.",
   "dreamdisplays.sort.relevance": "Relevance",

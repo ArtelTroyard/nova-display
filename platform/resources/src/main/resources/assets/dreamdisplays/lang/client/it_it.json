@@ -171,6 +171,7 @@
   "dreamdisplays.suggestions.search": "Cerca o incolla un link a un video...",
   "dreamdisplays.suggestions.loading": "Caricamento...",
   "dreamdisplays.suggestions.empty": "Nessun risultato trovato.",
+  "dreamdisplays.suggestions.end": "Nessun altro risultato.",
   "dreamdisplays.suggestions.error": "Caricamento fallito.",
   "dreamdisplays.suggestions.unavailable": "Suggerimenti non disponibili.",
   "dreamdisplays.sort.relevance": "Rilevanza",

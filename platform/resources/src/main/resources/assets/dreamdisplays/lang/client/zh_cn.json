@@ -171,6 +171,7 @@
   "dreamdisplays.suggestions.search": "搜索，或粘贴视频链接...",
   "dreamdisplays.suggestions.loading": "加载中...",
   "dreamdisplays.suggestions.empty": "未找到结果。",
+  "dreamdisplays.suggestions.end": "没有更多结果。",
   "dreamdisplays.suggestions.error": "加载失败。",
   "dreamdisplays.suggestions.unavailable": "推荐不可用。",
   "dreamdisplays.sort.relevance": "相关度",

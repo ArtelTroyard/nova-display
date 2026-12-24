@@ -171,6 +171,7 @@
   "dreamdisplays.suggestions.search": "Hledejte nebo vložte odkaz na video...",
   "dreamdisplays.suggestions.loading": "Načítání...",
   "dreamdisplays.suggestions.empty": "Nenalezen žádný výsledek.",
+  "dreamdisplays.suggestions.end": "Žádné další výsledky.",
   "dreamdisplays.suggestions.error": "Načítání se nezdařilo.",
   "dreamdisplays.suggestions.unavailable": "Návrhy nejsou dostupné.",
   "dreamdisplays.sort.relevance": "Relevance",

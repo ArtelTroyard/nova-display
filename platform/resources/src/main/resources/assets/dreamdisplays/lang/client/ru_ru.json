@@ -171,6 +171,7 @@
   "dreamdisplays.suggestions.search": "Поиск или вставьте ссылку на видео...",
   "dreamdisplays.suggestions.loading": "Загрузка...",
   "dreamdisplays.suggestions.empty": "Ничего не найдено.",
+  "dreamdisplays.suggestions.end": "Больше ничего нет.",
   "dreamdisplays.suggestions.error": "Не удалось загрузить.",
   "dreamdisplays.suggestions.unavailable": "Рекомендации недоступны.",
   "dreamdisplays.sort.relevance": "Релевантность",

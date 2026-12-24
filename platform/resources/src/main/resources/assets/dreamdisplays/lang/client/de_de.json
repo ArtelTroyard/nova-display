@@ -171,6 +171,7 @@
   "dreamdisplays.suggestions.search": "Suchen oder Videolink einfügen...",
   "dreamdisplays.suggestions.loading": "Laden...",
   "dreamdisplays.suggestions.empty": "Keine Ergebnisse gefunden.",
+  "dreamdisplays.suggestions.end": "Keine weiteren Ergebnisse.",
   "dreamdisplays.suggestions.error": "Laden fehlgeschlagen.",
   "dreamdisplays.suggestions.unavailable": "Vorschläge nicht verfügbar.",
   "dreamdisplays.sort.relevance": "Relevanz",

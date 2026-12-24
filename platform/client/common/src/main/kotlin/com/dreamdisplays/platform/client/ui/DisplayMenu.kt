@@ -898,11 +898,16 @@ class DisplayMenu private constructor(
     /**
      * Hover hint in Nova colors (dark #170606 body, dim red border) instead of vanilla's purple
      * tooltip, as in the renders. Drawn last, in the menu's own (virtual) coordinates, beside the
-     * cursor and kept on screen. On 1.21.11+ it starts a new stratum so it covers the widgets'
+     * cursor and kept on screen; long lines wrap (#42). On 1.21.11+ it starts a new stratum so it covers the widgets'
      * text too; older versions draw it in front by pushing it forward in z, like vanilla tooltips.
      */
-    private fun showTooltip(g: GuiGraphicsCompat, lines: List<Component>, mouseX: Int, mouseY: Int) {
-        if (lines.isEmpty()) return
+    private fun showTooltip(g: GuiGraphicsCompat, hint: List<Component>, mouseX: Int, mouseY: Int) {
+        if (hint.isEmpty()) return
+        val maxW = (width - 4 - TOOLTIP_PAD * 2).coerceIn(1, TOOLTIP_MAX_W)
+        val lines = hint.flatMap { line ->
+            if (font.width(line) <= maxW) listOf(line)
+            else UiText.wrap(font, line.string, maxW, Int.MAX_VALUE).map { literalText(it).withStyle(line.style) }
+        }
         val lh = font.lineHeight + 1
         val textW = lines.maxOf { font.width(it) }
         val w = textW + TOOLTIP_PAD * 2
@@ -1457,6 +1462,7 @@ class DisplayMenu private constructor(
         private const val SIDEBAR_MAX_W = 140
         private const val PREVIEW_MIN_H = 130
         private const val TOOLTIP_PAD = 4
+        private const val TOOLTIP_MAX_W = 240
 
         /** The player's share of the Playback column when there's no room for full-size search cards. */
         private const val PREVIEW_MIN_SHARE = 45

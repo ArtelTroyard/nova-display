@@ -104,6 +104,7 @@ enum class ClientMessage(val key: String) {
     SORT_UNWATCHED("dreamdisplays.sort.unwatched"),
     SORT_WATCHED("dreamdisplays.sort.watched"),
     SUGGESTIONS_EMPTY("dreamdisplays.suggestions.empty"),
+    SUGGESTIONS_END("dreamdisplays.suggestions.end"),
     SUGGESTIONS_ERROR("dreamdisplays.suggestions.error"),
     SUGGESTIONS_LOADING("dreamdisplays.suggestions.loading"),
     SUGGESTIONS_NO_LINKS("dreamdisplays.suggestions.no_links"),

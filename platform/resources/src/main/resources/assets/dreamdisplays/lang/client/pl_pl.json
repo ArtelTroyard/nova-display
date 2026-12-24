@@ -171,6 +171,7 @@
   "dreamdisplays.suggestions.search": "Szukaj lub wklej link do filmu...",
   "dreamdisplays.suggestions.loading": "Ładowanie...",
   "dreamdisplays.suggestions.empty": "Nie znaleziono żadnych wyników.",
+  "dreamdisplays.suggestions.end": "Nie ma więcej wyników.",
   "dreamdisplays.suggestions.error": "Nie udało się załadować.",
   "dreamdisplays.suggestions.unavailable": "Sugestie niedostępne.",
   "dreamdisplays.sort.relevance": "Trafność",
