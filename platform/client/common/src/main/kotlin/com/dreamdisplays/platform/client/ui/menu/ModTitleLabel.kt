@@ -64,13 +64,13 @@ class ModTitleLabel {
     }
 
     /**
-     * Opens the fork's releases page if an update arrow is shown and the click hits the label.
+     * Opens the newest full release if an update arrow is shown and the click hits the label.
      */
     fun handleClick(mx: Int, my: Int): Boolean {
         if (!UpdateCheck.shouldShowArrow()) return false
         if (hoverArea?.contains(mx, my) != true) return false
         try {
-            Desktop.getDesktop().browse(URI.create(MODRINTH_URL))
+            Desktop.getDesktop().browse(URI.create(LATEST_RELEASE_URL))
         } catch (_: Exception) {
         }
         return true
@@ -78,6 +78,6 @@ class ModTitleLabel {
 
     companion object {
         private const val MARK_GAP = 4
-        private const val MODRINTH_URL = "https://github.com/ArtelTroyard/nova-display/releases"
+        private const val LATEST_RELEASE_URL = "https://github.com/ArtelTroyard/nova-display/releases/latest"
     }
 }

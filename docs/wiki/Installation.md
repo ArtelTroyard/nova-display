@@ -4,7 +4,7 @@
 
 Every release has one jar per loader and Minecraft version, named
 `novadisplay-<loader>-<minecraft>-<version>.jar`. Download them from the
-[Releases page](https://github.com/ArtelTroyard/nova-display/releases).
+[Releases page](https://github.com/ArtelTroyard/nova-display/releases/latest).
 
 | You run | Use |
 |---|---|

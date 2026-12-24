@@ -21,18 +21,20 @@ object Updater {
     /**
      * Fetches GitHub releases and stores the latest mod and plugin versions in [VersionState].
      *
+     * Beta and alpha builds count only when [includeBetas] is on.
+     *
      * Network errors are logged but never propagated, so a transient outage is harmless.
      */
-    fun checkForUpdates(repoOwner: String, repoName: String) {
-        runCatching { fetchReleases(repoOwner, repoName) }
+    fun checkForUpdates(repoOwner: String, repoName: String, includeBetas: Boolean) {
+        runCatching { fetchReleases(repoOwner, repoName, includeBetas) }
             .onSuccess { releases ->
                 if (releases.isEmpty()) {
                     logger.warn("No releases found on GitHub. This may be due to network issues or API problems.")
                     return
                 }
 
-                val stableVersions = releases.mapNotNull { parseVersion(it.tagName) }
-                val latestMod = stableVersions.maxOrNull()
+                val versions = releases.mapNotNull { parseVersion(it.tagName, includeBetas) }
+                val latestMod = versions.maxOrNull()
                 VersionState.modLatestVersion = latestMod
 
                 VersionState.pluginLatestVersion = releases
@@ -42,7 +44,7 @@ object Updater {
                             ignoreCase = true
                         )
                     }
-                    .mapNotNull { parseVersion(it.tagName)?.toString() }
+                    .mapNotNull { parseVersion(it.tagName, includeBetas)?.toString() }
                     .maxOrNull() ?: latestMod?.toString()
             }
             .onFailure { e ->
@@ -56,7 +58,7 @@ object Updater {
             }
     }
 
-    private fun fetchReleases(owner: String, repo: String): List<Release> {
+    private fun fetchReleases(owner: String, repo: String, includeBetas: Boolean): List<Release> {
         val url = "https://api.github.com/repos/$owner/$repo/releases"
         val response = DreamHttpClient.execute(
             url,
@@ -72,16 +74,16 @@ object Updater {
         )
         if (response.code != 200) return []
 
-        return parseReleases(response.bodyString())
+        return parseReleases(response.bodyString(), includeBetas)
     }
 
-    /** Pre-releases are left out, as in the client's own check: players shouldn't be told to install a test build. */
-    internal fun parseReleases(body: String): List<Release> =
+    /** Pre-releases are left out unless [includeBetas] is on: players shouldn't be told to install a test build. */
+    internal fun parseReleases(body: String, includeBetas: Boolean): List<Release> =
         DreamJson.compact.parseToJsonElement(body)
             .asJsonArrayOrNull()
             ?.mapNotNull { element ->
                 val obj = element.asJsonObjectOrNull() ?: return@mapNotNull null
-                if (obj.optBoolean("prerelease")) return@mapNotNull null
+                if (!includeBetas && obj.optBoolean("prerelease")) return@mapNotNull null
                 Release(
                     tagName = obj.optString("tag_name").orEmpty(),
                     name = obj.optString("name").orEmpty(),
@@ -90,8 +92,8 @@ object Updater {
             ?.filter { it.tagName.isNotBlank() }
             ?: []
 
-    private fun parseVersion(tag: String): Semver? =
-        Semver.coerce(tag)?.takeIf { it.isStable() }
+    internal fun parseVersion(tag: String, includeBetas: Boolean): Semver? =
+        Semver.coerce(tag)?.takeIf { includeBetas || it.isStable() }
 
     data class Release(
         val tagName: String = "",

@@ -5,8 +5,9 @@ world and server folders first, and report anything that breaks on the
 [issue tracker](https://github.com/ArtelTroyard/nova-display/issues). For normal play, use 1.0.1.
 
 Update the server and every client, then restart the server (`/reload` isn't enough). There are no
-server config or database changes. Each player's own `config.yml` gets one new setting, `audio-enhanced`,
-on by default.
+database changes. The server's `config.toml` has one new setting, `beta_updates` under `[display]`. It is
+off when missing, so an existing file needs no change. Each player's own `config.yml` gets one new
+setting, `audio-enhanced`, on by default.
 
 ## Client
 
@@ -38,6 +39,12 @@ on by default.
 - `/display admin` opens even when the server has no displays, so staff can reach the switch
 - The message that the Admin list was cut short shows its two numbers again
 - `/display play` and `/display pause` work without a target: they use the display you look at
+- The download links in chat open the newest full release instead of the list of all releases, where a
+  beta can be at the top. They are red now, like the update messages. Messages you edited keep their
+  color. The update arrow in the menu opens the newest full release too
+- New setting `beta_updates` under `[display]` in `config.toml`, off by default. Turn it on if your
+  server runs a beta or alpha build: update messages and download links then include those builds.
+  Links follow `/display reload`; update messages follow within an hour or after a restart
 - A scheduled pause on two linked displays pauses both. In 1.0.2-beta.1, one of them could start
   playing again right away
 

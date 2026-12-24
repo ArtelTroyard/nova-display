@@ -7,6 +7,7 @@ import com.dreamdisplays.core.server.config.PermissionsSection
 import com.dreamdisplays.core.server.config.ProxySection
 import com.dreamdisplays.core.server.config.parseServerConfig
 import com.dreamdisplays.core.server.config.LanguageStore
+import com.dreamdisplays.core.server.meta.ReleaseLinks
 
 import net.minecraft.server.level.ServerPlayer
 import org.slf4j.LoggerFactory
@@ -87,7 +88,7 @@ class VanillaConfig(private val configDir: File) {
         val locale = player?.clientInformation()?.language() ?: "en"
         //?} else
         /*val locale = player?.let(VanillaServerState.playerLanguage) ?: "en"*/
-        return langStore.getMessage(locale, language.default_language, key)
+        return ReleaseLinks.apply(langStore.getMessage(locale, language.default_language, key), settings.betaUpdates)
     }
 }
 
