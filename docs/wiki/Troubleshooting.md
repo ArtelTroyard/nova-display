@@ -14,6 +14,20 @@ If it keeps happening, [report it](Reporting-Bugs) with your client's `logs/late
 YouTube videos are a known trigger: YouTube is still processing them, and some of the links it hands
 out are unreliable for a while. Details: [#1](https://github.com/ArtelTroyard/nova-display/issues/1).
 
+## Shader packs: flashing or wrong colors
+**If anything flashes, turn the shader pack off right away, or run `/display off` to hide all displays
+for yourself.** Rapid flashing can be unsafe for people with photosensitive epilepsy. In Iris, **K**
+turns shaders on and off unless you changed the key. `/display on` brings the displays back.
+
+Nova Display is meant to work with shader packs, but there are too many packs, versions and settings
+for us to test them all. Some may change how displays or the world around them look.
+
+To find out whether the shader pack is involved:
+
+1. Turn the shader pack off. If the problem stays, the pack isn't the cause.
+2. If the problem went away and it was **not** flashing, try the pack's default settings, or another pack.
+3. [Report it](Reporting-Bugs#shader-pack-problems), so we can look into a fix.
+
 ## My displays are gone after updating from 1.0.0
 **Don't delete anything: the old file isn't lost.** If another program had the old database open during
 the first start, the server can start with an empty one.

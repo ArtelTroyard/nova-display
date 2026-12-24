@@ -109,6 +109,18 @@ server, use the full Fabric API jar from Modrinth or CurseForge
 Picking the right file, upgrading from Dream Displays and server setup are covered in the
 **[wiki](https://github.com/ArtelTroyard/nova-display/wiki)**.
 
+### Using shader packs
+
+Nova Display is meant to work with shader packs, but there are too many packs, versions and settings
+for us to test them all. A pack may change how displays or the world around them look.
+
+**If you see flashing, turn the shader pack off right away, or run `/display off` to hide all displays
+for yourself.** Rapid flashing can be unsafe for people with photosensitive epilepsy. Then please
+[report it](https://github.com/ArtelTroyard/nova-display/issues/new?template=bug_report.md) with the
+shader pack's name and version, and a video if you already have one, so we can look into a fix. Don't
+bring flashing back just to record it. The wiki lists
+[what else helps](https://github.com/ArtelTroyard/nova-display/wiki/Reporting-Bugs#shader-pack-problems).
+
 ## What's new compared with Dream Displays
 
 | Area | Dream Displays | Nova Display |
@@ -527,6 +539,7 @@ comments, where it's easy to miss. Please include:
 - your mod loader (Fabric / NeoForge / Forge / Paper / Folia), Minecraft version and Nova Display version
 - the **client** `logs/latest.log`, plus the server log if it involves commands, syncing or the Admin screen
 - the video link, if it's about playback, and what you expected to happen
+- the shader pack and its version, plus your Iris, Oculus or OptiFine version, if you use shaders
 
 ## AI disclosure
 
