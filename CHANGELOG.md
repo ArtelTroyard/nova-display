@@ -1,48 +1,43 @@
-# Nova Display 1.0.1.1
-
-Hotfix, released December 24, 2026. This is 1.0.1 with one major bug fixed and a more reliable first
-download. It has no new features.
-
-This version is on GitHub only for now. Its release on CurseForge is pending.
-
-**If you play with a shader pack, please update.** In 1.0.1, a playing display could make the whole screen
-flash rapidly while a shader pack was on. Rapid flashing can be unsafe for people with
-photosensitive epilepsy.
-
-## Fixes
-
-- **Rapid flashing with shader packs.** The ground could flash and the night sky could turn white while a
-  display played. We found this with the Photon shader pack (v1.4) on Fabric 26.3. The cause was in Nova
-  Display's own code, not in Photon. In a live test with this fix, Photon no longer flashed, by day or at
-  night
-- **Failed first video on Windows and Linux.** Nova Display downloads FFmpeg before it plays its first
-  video, and that download was sometimes offline. The mod now gets a fixed FFmpeg 9.1 build, checks that
-  the file is intact, and keeps the old address as a backup
-
-## Other shader packs
-
-We don't know whether other shader packs had the same problem. The fix isn't specific to Photon, but we
-can't test every pack.
-
-**If anything still flashes, turn the shader pack off right away, or run `/display off` to hide all
-displays for yourself.** Then please
-[report it](https://github.com/ArtelTroyard/nova-display/issues/new?template=bug_report.md) with the
-shader pack's name and version. Don't bring the flashing back just to record it.
-
-## Updating from 1.0.1
-
-- Players: replace the 1.0.1 jar with this one and restart the game. Both fixes are in the client
-- Servers: updating is optional. 1.0.1 and 1.0.1.1 work together. If you do update, restart the server
-  (`/reload` isn't enough)
-- There are no config, permission or database changes
-- Updating from 1.0.0? Follow the
-  [1.0.1 upgrade steps](https://github.com/ArtelTroyard/nova-display/releases/tag/1.0.1) first
-- The test build 1.0.2-beta.1 still has the flashing bug. Use this version with shader packs until
-  1.0.2-beta.2 is out
-
 # Nova Display 1.0.1
 
-Released December 23, 2026. This is the release where Nova Display becomes its own mod: its own
+Released December 23, 2026, and **replaced on December 24, 2026 with a hotfix for a major bug**. The
+version number stayed the same.
+
+## Hotfix, December 24, 2026
+
+**If you downloaded 1.0.1 before this hotfix and play with a shader pack, please download it again.** In the
+first 1.0.1 files, a playing display could make the whole screen flash rapidly while a shader pack was on.
+Rapid flashing can be unsafe for people with photosensitive epilepsy.
+
+- **Rapid flashing with shader packs is fixed.** The ground could flash and the night sky could turn white
+  while a display played. We found this with the Photon shader pack (v1.4) on Fabric 26.3. The cause was in
+  Nova Display's own code, not in Photon. In a live test with this fix, Photon no longer flashed, by day or
+  at night
+- **The first video no longer depends on one FFmpeg download.** Nova Display downloads FFmpeg before it plays
+  its first video, and on Windows and Linux that download was sometimes offline. The mod now gets a fixed
+  FFmpeg 9.1 build, checks that the file is intact, and keeps the old address as a backup
+
+**Other shader packs:** we don't know whether others had the same problem. The fix isn't specific to Photon,
+but we can't test every pack. If anything still flashes, turn the shader pack off right away, or run
+`/display off` to hide all displays for yourself. Then please
+[report it](https://github.com/ArtelTroyard/nova-display/issues/new?template=bug_report.md) with the shader
+pack's name and version. Don't bring the flashing back just to record it.
+
+**Do you have the fixed file?** The old and new files have the same name and version, and the game can't tell
+you which one you have. If you aren't sure, download it again from this release. To check a file, compare its
+SHA-256 with `SHA256SUMS.txt` on this release. On Windows, `certutil -hashfile <file> SHA256` shows it. Files
+from before the hotfix don't match.
+
+**Updating:** players replace the old 1.0.1 file and restart the game. Both fixes are in the client, so
+updating a server is optional, and old and new 1.0.1 files work together. There are no config, permission or
+database changes. The test build 1.0.2-beta.1 still has the flashing bug.
+
+**CurseForge:** the hotfix is pending release there. The 1.0.1 files waiting for review on CurseForge don't
+have it yet.
+
+## About 1.0.1
+
+This is the release where Nova Display becomes its own mod: its own
 internal id, a new display menu and logo, and fixes for the problems found in 1.0.0. Back up your
 world and server folders before updating, and report anything that breaks on the
 [issue tracker](https://github.com/ArtelTroyard/nova-display/issues).
