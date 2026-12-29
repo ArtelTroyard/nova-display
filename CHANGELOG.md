@@ -14,6 +14,8 @@ Not released yet. Everything from 1.0.2-beta.2 below, plus:
   no longer saved into it. Dedicated servers never had this problem. A world that already holds such displays
   drops the ones without blocks when you open it first after starting the game, as before. Remove any others
   with `/display delete`
+- Singleplayer: display updates, queues and schedules keep running in the second world you open without
+  restarting the game, and a display you delete there stays deleted
 
 # Nova Display 1.0.2-beta.2
 

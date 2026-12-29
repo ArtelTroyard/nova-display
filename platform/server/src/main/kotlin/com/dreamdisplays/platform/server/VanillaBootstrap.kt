@@ -31,6 +31,7 @@ object VanillaBootstrap {
     fun onServerStarted(server: MinecraftServer, dataDir: File) {
         // First, so that nothing of the last singleplayer world is left even if the storage below fails to open.
         DisplayManager.clear()
+        ServerCoroutines.start()
         val s = VanillaServerState.config.storage
         val storage = StorageManager(
             backend = StorageBackend.fromConfig(s.type), dataDir = dataDir,
