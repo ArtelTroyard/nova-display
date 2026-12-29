@@ -59,7 +59,8 @@ import kotlin.math.roundToInt
  * The display configuration screen, split into tabs ([MenuTab]): Playback (video player, search,
  * Loop and Quality), Queue (Up next), Access & sync (Playback mode, Access, Sync Group), Advanced
  * (Brightness, Powered, 3D audio, Audio range), Owner (Report and Delete) and Coming soon (planned
- * features). Only Advanced and Coming soon have a sidebar; the rest use the full width (#122).
+ * features). Only Advanced and Coming soon have a sidebar, and only while they have to scroll; the
+ * rest use the full width (#122).
  */
 class DisplayMenu private constructor(
     val displayScreen: DisplayScreen,
@@ -847,7 +848,7 @@ class DisplayMenu private constructor(
 
         lastMouseX = mouseX
         lastMouseY = mouseY
-        val (side, main) = contentAreas(tabStripH, hasSidebar = tab in SIDEBAR_TABS)
+        val (side, main) = contentAreas(tabStripH, hasSidebar = needsSidebar(tabStripH))
         drawFooter(g)
         if (tab != MenuTab.PLAYBACK) suggestionsRect = null
 
@@ -871,10 +872,9 @@ class DisplayMenu private constructor(
             }
 
             MenuTab.ADVANCED -> {
-                drawSidebarPanel(g, side, main)
-                sectionNav.render(g, side, advancedNav, advancedColumn.firstDrawn)
-                advancedColumn.render(g, main)
-                if (advancedSettings.nothingMatches()) drawSearchEmpty(g, main)
+                val inner = drawSettingsPanel(g, side, main, advancedNav, advancedColumn)
+                advancedColumn.render(g, inner)
+                if (advancedSettings.nothingMatches()) drawSearchEmpty(g, inner)
             }
 
             MenuTab.MODERATION -> {
@@ -883,10 +883,9 @@ class DisplayMenu private constructor(
             }
 
             MenuTab.COMING_SOON -> {
-                drawSidebarPanel(g, side, main)
-                sectionNav.render(g, side, comingSoonNav, comingSoonColumn.firstDrawn)
-                comingSoonColumn.render(g, main)
-                if (comingSoon.nothingMatches()) drawSearchEmpty(g, main)
+                val inner = drawSettingsPanel(g, side, main, comingSoonNav, comingSoonColumn)
+                comingSoonColumn.render(g, inner)
+                if (comingSoon.nothingMatches()) drawSearchEmpty(g, inner)
             }
         }
 
@@ -1044,6 +1043,34 @@ class DisplayMenu private constructor(
         return side to UiRect(mainX, top + UiTheme.PANEL_PADDING_Y, mainW, mainH)
     }
 
+    /**
+     * Whether the open tab needs its sidebar. The sidebar only jumps to a setting, so it's left out
+     * while every setting fits on the page at full width. Always measured at full width, so the
+     * answer can't flip back and forth with the width it causes.
+     */
+    private fun needsSidebar(stripH: Int): Boolean {
+        if (tab !in SIDEBAR_TABS) return false
+        val full = contentAreas(stripH, hasSidebar = false).second
+        return columnFor(tab)?.fitsWithoutScrolling(full.inset(UiTheme.PANEL_PADDING_X, UiTheme.PANEL_PADDING_Y)) == false
+    }
+
+    /**
+     * Draws the panel of a [SIDEBAR_TABS] tab, with its sidebar unless [side] is empty, and returns
+     * the area left for the settings.
+     */
+    private fun drawSettingsPanel(
+        g: GuiGraphicsCompat, side: UiRect, main: UiRect, nav: List<SectionNav.Entry>, column: ScrollColumn,
+    ): UiRect {
+        if (side.w <= 0) {
+            sectionNav.hide()
+            g.drawPanelSprite(main)
+            return main.inset(UiTheme.PANEL_PADDING_X, UiTheme.PANEL_PADDING_Y)
+        }
+        drawSidebarPanel(g, side, main)
+        sectionNav.render(g, side, nav, column.firstDrawn)
+        return main
+    }
+
     /** The red panel around a tab's sidebar and content column, matching the tabs without one. */
     private fun drawSidebarPanel(g: GuiGraphicsCompat, side: UiRect, main: UiRect) {
         val x = side.x - PANEL_FRAME
@@ -1106,7 +1133,7 @@ class DisplayMenu private constructor(
                             SettingsCards.Planned(c.labelKey, "${c.labelKey}.hint"),
                         )
                     } else {
-                        byKey[c.labelKey]?.let { SettingsCards.Card(it, c.subtitleKey, c.ownerOnly) }
+                        byKey[c.labelKey]?.let { SettingsCards.Card(it, c.subtitleKey, c.ownerOnly, novaAudio = c.novaAudio) }
                     }
                 },
             )
@@ -1540,7 +1567,7 @@ class DisplayMenu private constructor(
             ClientMessage.BUTTON_AUDIO3D.key, ClientMessage.BUTTON_AUDIO_RANGE.key,
         )
 
-        /** Tabs long enough to need the section sidebar; the others use the full width. */
+        /** Tabs that show the section sidebar when they have to scroll; the others never need it. */
         private val SIDEBAR_TABS = setOf(MenuTab.ADVANCED, MenuTab.COMING_SOON)
 
         /** Width of the panel sprite's border, which the sidebar stays inside of. */
@@ -1586,7 +1613,7 @@ class DisplayMenu private constructor(
             ),
             SectionSpec(
                 ClientMessage.UI_SECTION_AUDIO.key, listOf(
-                    CardSpec(ClientMessage.BUTTON_AUDIO3D.key, ClientMessage.UI_SUBTITLE_AUDIO3D.key),
+                    CardSpec(ClientMessage.BUTTON_AUDIO3D.key, ClientMessage.UI_SUBTITLE_AUDIO3D.key, novaAudio = true),
                     CardSpec(ClientMessage.BUTTON_AUDIO_RANGE.key, ownerOnly = true),
                 ),
             ),
@@ -1657,6 +1684,7 @@ private class CardSpec(
     val subtitleKey: String? = null,
     val ownerOnly: Boolean = false,
     val planned: Boolean = false,
+    val novaAudio: Boolean = false,
 )
 
 /** A COMING SOON card for the planned feature `dreamdisplays.ui.planned.<id>`. */

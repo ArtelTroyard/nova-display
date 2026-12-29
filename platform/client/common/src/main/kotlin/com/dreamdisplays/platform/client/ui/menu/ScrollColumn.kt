@@ -46,6 +46,15 @@ class ScrollColumn {
     /** The visible block indexes as of the last frame; [Item.visible] can't be re-read between frames. */
     private var lastShown: List<Int> = emptyList()
 
+    /**
+     * Whether every block fits into [area] at once, so there is nothing to scroll. Counts filtered
+     * blocks too: the answer must not change while someone types in the settings search.
+     */
+    fun fitsWithoutScrolling(area: UiRect): Boolean {
+        val contentW = area.w - SCROLLBAR_W - SCROLLBAR_GAP
+        return items.sumOf { it.measure(contentW) + GAP } - GAP <= area.h
+    }
+
     /** Draws as many whole blocks as fit into [area], starting at the scroll position. */
     fun render(g: GuiGraphicsCompat, area: UiRect) {
         lastArea = area

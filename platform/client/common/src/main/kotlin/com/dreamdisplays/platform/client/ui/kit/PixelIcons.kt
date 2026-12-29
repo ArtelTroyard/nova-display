@@ -33,6 +33,19 @@ enum class PixelIcon(private val rows: List<String>) {
             "#######",
         ),
     ),
+
+    /** A speaker with two sound waves: Nova Audio is installed. */
+    SPEAKER(
+        listOf(
+            "..#..#.",
+            ".##...#",
+            "###.#.#",
+            "###.#.#",
+            "###.#.#",
+            ".##...#",
+            "..#..#.",
+        ),
+    ),
     ;
 
     /** Side length in pixels (every icon is square). */
