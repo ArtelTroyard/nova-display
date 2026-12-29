@@ -45,7 +45,7 @@ data class ClientHello(
 ) : DreamPacket
 
 /**
- * Server -> client capability snapshot (premium, admin, reporting); field 5 retired.
+ * Server -> client capability snapshot (premium, admin, reporting) and lockout state; field 5 retired.
  */
 @Serializable
 data class ServerHello(
@@ -57,6 +57,9 @@ data class ServerHello(
     @ProtoNumber(7) val allowedFeatures: List<String> = [],
     @EncodeDefault
     @ProtoNumber(8) val defaultVolume: Float = -1f,
+    // Whether the server-wide change lockout (#12) is on; null from a server older than this field.
+    // Only informs the menu: the server refuses changes on its own.
+    @ProtoNumber(9) val lockout: Boolean? = null,
 ) : DreamPacket
 
 /**

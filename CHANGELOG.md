@@ -1,3 +1,23 @@
+# Nova Display 1.0.2-beta.3
+
+The next test build for 1.0.2, still in development. It has everything from 1.0.2-beta.2 below.
+
+Update the server and every client, then restart the server (`/reload` isn't enough). There are no
+database, config or permission changes.
+
+## Client
+
+- While the server-wide lockout is on, an aqua **STAFF LOCKOUT** badge with a padlock shows after the title
+  on every tab of the display menu and on the Admin screen. Hover over it to see what it means. In a small
+  window, the Admin screen only shows the padlock. The server must run this version too, except for the
+  Admin screen, where 1.0.2-beta.2 is enough
+- The Lockout switch on the Admin screen follows a change made by someone else while the screen is open
+
+## Server
+
+- The server tells every player whether the lockout is on: when they join, and within about a second when it
+  changes. Older clients ignore this. The lockout itself works as before
+
 # Nova Display 1.0.2-beta.2
 
 A test build for 1.0.2, with everything from 1.0.2-beta.1 below. Expect rough edges, back up your

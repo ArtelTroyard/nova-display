@@ -13,6 +13,7 @@ class DefaultClientState : AbstractClientState() {
         isPremium = hello.isPremium
         isAdmin = hello.isAdmin
         isReportingEnabled = hello.isReportingEnabled
+        lockout = hello.lockout
         DreamServices.registry.getOrNull(ServiceKeys.CAPABILITIES)?.onServerCapabilities(hello)
         DreamDisplaysInit.sendPacket(SetDisplaysEnabled(displaysEnabled))
     }

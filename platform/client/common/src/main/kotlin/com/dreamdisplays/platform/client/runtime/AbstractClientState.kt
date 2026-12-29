@@ -27,5 +27,8 @@ abstract class AbstractClientState : ClientState {
     override var isReportingEnabled: Boolean = true
 
     @Volatile
+    override var lockout: Boolean? = null
+
+    @Volatile
     override var connectedServerId: String? = null
 }

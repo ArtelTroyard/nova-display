@@ -13,6 +13,12 @@ interface ClientState {
     var isPremium: Boolean
     var isAdmin: Boolean
     var isReportingEnabled: Boolean
+
+    /**
+     * Whether the server-wide change lockout is on; `null` when the server doesn't say (older than
+     * 1.0.2-beta.3, or not connected).
+     */
+    var lockout: Boolean?
     var connectedServerId: String?
 
     /**

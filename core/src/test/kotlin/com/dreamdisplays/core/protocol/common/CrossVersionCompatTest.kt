@@ -9,6 +9,7 @@ import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.core.protocol.common.packets.DisplayInfo
 import com.dreamdisplays.core.protocol.common.packets.QueueRemove
 import com.dreamdisplays.core.protocol.common.packets.QueueSkip
+import com.dreamdisplays.core.protocol.common.packets.ServerHello
 import com.dreamdisplays.core.protocol.common.packets.SyncUnlink
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -122,5 +123,43 @@ class CrossVersionCompatTest {
         assertEquals(rows, fromOldServer.displays)
         assertEquals(false, fromOldServer.hasDetails)
         assertEquals(false, fromOldServer.hasLockout)
+    }
+
+    /** [ServerHello] as 1.0.2-beta.2 and older declare it, before the lockout state. */
+    @Serializable
+    data class LegacyServerHello(
+        @ProtoNumber(1) val protocolVersion: Int = 2,
+        @ProtoNumber(2) val isPremium: Boolean = false,
+        @ProtoNumber(3) val isAdmin: Boolean = false,
+        @ProtoNumber(4) val isReportingEnabled: Boolean = false,
+        @ProtoNumber(6) val maxDisplays: Int = -1,
+        @ProtoNumber(7) val allowedFeatures: List<String> = [],
+        @ProtoNumber(8) val defaultVolume: Float = -1f,
+    )
+
+    @Test
+    fun olderClientReadsServerHelloWithLockout() {
+        val legacy = proto.decodeFromByteArray(
+            LegacyServerHello.serializer(),
+            proto.encodeToByteArray(
+                ServerHello.serializer(),
+                ServerHello(isAdmin = true, maxDisplays = 25, allowedFeatures = ["pip"], defaultVolume = 0.25f, lockout = true),
+            ),
+        )
+        assertEquals(true, legacy.isAdmin)
+        assertEquals(25, legacy.maxDisplays)
+        assertEquals(listOf("pip"), legacy.allowedFeatures)
+        assertEquals(0.25f, legacy.defaultVolume)
+    }
+
+    /** "Off" and "this server doesn't say" must stay apart: the Admin screen uses its own listing for the second. */
+    @Test
+    fun olderServerLeavesTheLockoutUnknown() {
+        val fromOldServer = proto.decodeFromByteArray(
+            ServerHello.serializer(),
+            proto.encodeToByteArray(LegacyServerHello.serializer(), LegacyServerHello(isAdmin = true)),
+        )
+        assertEquals(true, fromOldServer.isAdmin)
+        assertNull(fromOldServer.lockout)
     }
 }

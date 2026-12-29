@@ -84,6 +84,8 @@ message ServerHello {
   repeated string allowedFeatures = 7;
   // WARNING: a default value decoded when value is missing
   optional float defaultVolume = 8;
+  // WARNING: a default value decoded when value is missing
+  optional bool lockout = 9;
 }
 
 // serial name 'com.dreamdisplays.core.protocol.common.packets.DisplayInfo'

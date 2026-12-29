@@ -1,6 +1,8 @@
 package com.dreamdisplays.platform.client.ui.kit
 
+import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
+import com.dreamdisplays.platform.client.ui.drawText
 //? if >=26 {
 import net.minecraft.client.gui.GuiGraphicsExtractor
 //?} else
@@ -67,6 +69,50 @@ abstract class UiScreenBase(title: Component) : Screen(title) {
      * Maps a virtual Y coordinate back to a real screen Y (e.g. for tooltips, which render unscaled).
      */
     protected fun toRealY(virtualY: Int): Int = (virtualY * uiScale).toInt()
+
+    /**
+     * Hover hint in Nova colors (dark #170606 body, dim red border) instead of vanilla's purple
+     * tooltip, as in the renders. Drawn last, in the menu's own (virtual) coordinates, beside the
+     * cursor and kept on screen; long lines wrap (#42). On 1.21.11+ it starts a new stratum so it covers the widgets'
+     * text too; older versions draw it in front by pushing it forward in z, like vanilla tooltips.
+     */
+    protected fun showTooltip(g: GuiGraphicsCompat, hint: List<Component>, mouseX: Int, mouseY: Int) {
+        if (hint.isEmpty()) return
+        val maxW = (width - 4 - TOOLTIP_PAD * 2).coerceIn(1, TOOLTIP_MAX_W)
+        val lines = hint.flatMap { line ->
+            if (font.width(line) <= maxW) listOf(line)
+            else UiText.wrap(font, line.string, maxW, Int.MAX_VALUE).map { literalText(it).withStyle(line.style) }
+        }
+        val lh = font.lineHeight + 1
+        val textW = lines.maxOf { font.width(it) }
+        val w = textW + TOOLTIP_PAD * 2
+        val h = lines.size * lh - 1 + TOOLTIP_PAD * 2
+        var x = mouseX + 12
+        if (x + w > width - 2) x = mouseX - 12 - w
+        x = x.coerceIn(2, (width - w - 2).coerceAtLeast(2))
+        val y = (mouseY - 12).coerceIn(2, (height - h - 2).coerceAtLeast(2))
+
+        //? if >=1.21.11 {
+        g.nextStratum()
+        //?}
+        //? if <1.21.11 {
+        /*g.pose().pushPose()
+        g.pose().translate(0.0, 0.0, 400.0)*/
+        //?}
+        g.fill(x, y, x + w, y + h, UiTheme.WINDOW_BG)
+        g.fill(x, y, x + w, y + 1, UiTheme.PANEL_BORDER_DIM)
+        g.fill(x, y + h - 1, x + w, y + h, UiTheme.PANEL_BORDER_DIM)
+        g.fill(x, y + 1, x + 1, y + h - 1, UiTheme.PANEL_BORDER_DIM)
+        g.fill(x + w - 1, y + 1, x + w, y + h - 1, UiTheme.PANEL_BORDER_DIM)
+        var ly = y + TOOLTIP_PAD
+        for (line in lines) {
+            g.drawText(font, line, x + TOOLTIP_PAD, ly, UiTheme.TEXT_PRIMARY, false)
+            ly += lh
+        }
+        //? if <1.21.11 {
+        /*g.pose().popPose()*/
+        //?}
+    }
 
     private fun computeScale(): Double {
         val (mw, mh) = minContentSize() ?: return 1.0
@@ -252,4 +298,9 @@ abstract class UiScreenBase(title: Component) : Screen(title) {
     override fun renderBackground(g: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float) {}
     //?}
     */
+
+    private companion object {
+        const val TOOLTIP_PAD = 4
+        const val TOOLTIP_MAX_W = 240
+    }
 }

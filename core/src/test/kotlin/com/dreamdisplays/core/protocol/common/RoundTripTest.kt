@@ -56,6 +56,12 @@ class RoundTripTest {
     )
 
     @Test
+    fun serverHelloLockoutOnAndOff() {
+        roundTrip(ServerHello(lockout = true))
+        roundTrip(ServerHello(lockout = false))
+    }
+
+    @Test
     fun displayInfoWithNegativeCoordinatesAndUnicode() = roundTrip(
         DisplayInfo(
             id = id,

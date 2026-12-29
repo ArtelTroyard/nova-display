@@ -568,6 +568,8 @@ object DisplayActions {
      * Sends [player]'s `/display admin` screen the current server-wide display listing.
      */
     fun sendAdminList(player: Player) {
+        // First, so the screen the listing opens doesn't start with the lockout state from before.
+        PaperV2Networking.sendServerHelloIfChanged(player)
         PacketUtil.sendAdminDisplayList(player, adminListDisplays(player))
     }
 
