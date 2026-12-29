@@ -9,7 +9,7 @@ player[8] = player[8] & 0x3F | 0x80
 speakers = [{
     "id": f"00000000-0000-4000-8000-0000000000a{n}", "owner": str(uuid.UUID(bytes=bytes(player))),
     "display": "00000000-0000-4000-8000-00000000d15b", "world": "minecraft:overworld",
-    "min": [x, -60, 5], "max": [x, -59, 5], "side": side, "channel": side, "material": "minecraft:black_wool",
+    "min": [x, -60, 5], "max": [x, -59, 5], "side": side, "channel": side, "material": "minecraft:gray_concrete",
 } for n, (side, x) in enumerate((("LEFT", 7), ("RIGHT", -5)), 1)]
 os.makedirs(f"{world}/novaaudio", exist_ok=True)
 with open(f"{world}/novaaudio/speakers.json", "w") as f:

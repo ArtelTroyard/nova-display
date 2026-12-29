@@ -65,6 +65,12 @@ jobs:
           cd jars
           ls -la
           test -n "$(ls *.jar)"
+          # Only Nova Display's own jars. Its add-on Nova Audio is released from its own repository.
+          other=$(ls *.jar | grep -v '^novadisplay-' || true)
+          for jar in novadisplay-*.jar; do
+            if unzip -l "$jar" novaaudio.mixins.json >/dev/null; then other="$other $jar (is Nova Audio)"; fi
+          done
+          [ -z "$other" ] || { echo "::error::Not Nova Display: $other"; exit 1; }
           # The tag has to match the version inside the jars, or players get told the wrong one.
           ls novadisplay-paper-"$TAG".jar >/dev/null 2>&1 \
             || { echo "::error::The jars aren't version $TAG"; exit 1; }
