@@ -16,6 +16,9 @@ setting, `audio-enhanced`, on by default.
   and **Enhanced**, which also plays a display's left and right speakers. Without it, nothing changes and
   no extra choice shows. Fabric 26.3 only, on the server and the client; linked displays keep their normal
   sound for now
+- While Nova Audio is installed, the 3D audio setting has a green **NOVA AUDIO** badge with a speaker
+- The list of settings on the left of a tab only shows when the page has to scroll. The Advanced tab fits
+  on one page, so its settings now use the full width. Coming soon keeps its list
 - The Queue tab shows each video's title above its link. A link without a known title shows on its
   own, as before ([#46](https://github.com/ArtelTroyard/nova-display/issues/46))
 - The Admin details also show titles for Twitch, Vimeo, Kick and Bilibili videos

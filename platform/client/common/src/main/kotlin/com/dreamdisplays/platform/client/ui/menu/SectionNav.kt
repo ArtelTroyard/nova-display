@@ -73,6 +73,11 @@ class SectionNav {
         hitAreas = hits
     }
 
+    /** Forgets the lines of the last frame, for frames in which the sidebar isn't drawn. */
+    fun hide() {
+        hitAreas = emptyList()
+    }
+
     /** The [ScrollColumn] index under ([mx], [my]) from the last frame, or null. */
     fun targetAt(mx: Int, my: Int): Int? = hitAreas.firstOrNull { it.first.contains(mx, my) }?.second
 

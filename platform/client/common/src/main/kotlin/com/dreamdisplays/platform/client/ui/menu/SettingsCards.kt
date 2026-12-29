@@ -2,6 +2,7 @@
 package com.dreamdisplays.platform.client.ui.menu
 
 import com.dreamdisplays.core.ui.UiRect
+import com.dreamdisplays.platform.client.acoustics.WorldSpeakers
 import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
 import com.dreamdisplays.platform.client.ui.ClientMessage
@@ -49,6 +50,8 @@ class SettingsCards(
         val subtitleKey: String? = null,
         val ownerOnly: Boolean = false,
         val planned: Planned? = null,
+        /** Shows the NOVA AUDIO badge while that add-on is installed. */
+        val novaAudio: Boolean = false,
     ) {
         init {
             require((row == null) != (planned == null)) { "A card is either a setting row or a planned feature" }
@@ -206,8 +209,11 @@ class SettingsCards(
         // The whole header line up to the control: the name alone is only a few pixels high and easy to miss.
         row?.labelHover = UiRect(r.x, headerY, textRight - r.x, UiTheme.ROW_H)
         x += font.width(label) + 6
-        card.subtitleKey?.let { key ->
-            val sub = translatableText(key).string
+        val subtitle = card.subtitleKey?.let { translatableText(it).string }
+        if (card.novaAudio && WorldSpeakers.current != null) {
+            x += drawNovaAudioBadge(g, font, x, textY, textRight, subtitle?.let { font.width(it) } ?: 0)
+        }
+        subtitle?.let { sub ->
             if (x + font.width(sub) <= textRight) {
                 g.drawText(font, sub, x, textY, UiTheme.TEXT_SECONDARY, false)
                 x += font.width(sub) + 6
@@ -259,6 +265,25 @@ class SettingsCards(
     }
 
     /**
+     * Draws the NOVA AUDIO badge at [x] and returns the width it takes up, gap included. In a tight
+     * row it shrinks to its speaker if that keeps the subtitle ([subtitleW] wide) on the line.
+     */
+    private fun drawNovaAudioBadge(g: GuiGraphicsCompat, font: Font, x: Int, textY: Int, textRight: Int, subtitleW: Int): Int {
+        val icon = PixelIcon.SPEAKER
+        val iconW = icon.size + 6
+        val fullW = iconW + 3 + font.width(NOVA_AUDIO_NAME)
+        val room = textRight - x
+        val withSubtitle = if (subtitleW > 0) 6 + subtitleW else 0
+        val full = fullW + withSubtitle <= room || (iconW + withSubtitle > room && fullW <= room)
+        val badgeW = if (full) fullW else iconW
+        if (badgeW > room) return 0
+        g.drawOutline(UiRect(x, textY - 2, badgeW, font.lineHeight + 3), UiTheme.NOVA_AUDIO)
+        icon.draw(g, x + 3, textY + (font.lineHeight - 1 - icon.size) / 2, UiTheme.NOVA_AUDIO)
+        if (full) g.drawText(font, NOVA_AUDIO_NAME, x + 3 + icon.size + 3, textY, UiTheme.NOVA_AUDIO, false)
+        return badgeW + 6
+    }
+
+    /**
      * Word-wraps [line] to [maxW]. A line that fits keeps its mixed styles (bold names, colored
      * values); a longer one is re-flowed as plain text in the line's own base style.
      */
@@ -271,6 +296,9 @@ class SettingsCards(
         private const val PAD = 6
         private const val BOX_PAD = 4
         private const val MAX_WRAPPED_LINES = 6
+
+        /** The add-on's name, the same in every language. */
+        private const val NOVA_AUDIO_NAME = "NOVA AUDIO"
 
         private val TOOLS_ICON_SIZE = PixelIcon.TOOLS.size
 
