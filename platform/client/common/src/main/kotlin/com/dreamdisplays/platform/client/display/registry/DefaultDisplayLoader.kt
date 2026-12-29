@@ -97,7 +97,7 @@ class DefaultDisplayLoader : AbstractDisplayLoader() {
 
         displayScreen.createTexture()
         displays.registerScreen(displayScreen)
-        if (code != "") displayScreen.loadVideo(code, lang)
+        if (code != "") displayScreen.loadAnnouncedVideo(code, lang)
 
         if (Stores.settings.getSettings(uuid, DisplayScreen.defaultVolume()).pipOpen) {
             forgetSavedPip(uuid)
@@ -174,7 +174,7 @@ class DefaultDisplayLoader : AbstractDisplayLoader() {
         displays.recordScreen(displayScreen)
 
         if (data.videoUrl.isNotEmpty()) {
-            displayScreen.loadVideo(data.videoUrl, data.lang)
+            displayScreen.loadAnnouncedVideo(data.videoUrl, data.lang)
         }
     }
 }

@@ -1,3 +1,13 @@
+# Nova Display 1.0.2-beta.3
+
+Not released yet. Everything from 1.0.2-beta.2 below, plus:
+
+## Client
+
+- A display loads its video once when you join or walk back into range. It used to load twice within about a
+  second and drop the first one, which wasted a download and a decoder start
+  ([#203](https://github.com/ArtelTroyard/nova-display/issues/203))
+
 # Nova Display 1.0.2-beta.2
 
 A test build for 1.0.2, with everything from 1.0.2-beta.1 below. Expect rough edges, back up your
