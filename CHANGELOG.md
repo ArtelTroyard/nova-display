@@ -55,6 +55,11 @@ stay as they are. In each player's own `config.yml`, `audio-level` (`standard`, 
 - The Admin details have an **Audio** card with the Audio range. On a server with Nova Audio it also lists the
   display's speakers, where they are and who made them. Both sides need this version
 - NeoForge: a very quick sneak + right-click on a display opens its menu too, as on Fabric and Forge
+- The menu now shows the same picture as a paused display. It could show an older one, for example when a
+  synced display had moved to the server's picture while the menu was closed
+- A queued video keeps its title in the Queue tab. After half an hour it could fall back to its link
+- The list on the left of the Coming soon tab grows to fit its longest name where the window has room for it
+- Clearer punctuation in five hover texts (Loop, Powered, Audio range and Access)
 - The log has a line once a minute for each playing synced display, with how far it is from the server. It helps
   when you report displays that drift apart, and holds the display's id but no names or coordinates
 - The log says how long looking a video up again took, and what the player was doing when a display gives up

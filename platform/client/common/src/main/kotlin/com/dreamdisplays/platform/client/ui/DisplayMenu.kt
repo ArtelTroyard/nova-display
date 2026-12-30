@@ -1070,7 +1070,14 @@ class DisplayMenu private constructor(
         val bottom = height - footerHeight() - 6
         val h = (bottom - top).coerceAtLeast(0)
         if (!hasSidebar) return UiRect(pad, top, 0, h) to UiRect(pad, top, (width - pad * 2).coerceAtLeast(0), h)
-        val sideW = (width / 6).coerceIn(SIDEBAR_MIN_W, SIDEBAR_MAX_W)
+        val nav = when (tab) {
+            MenuTab.COMING_SOON -> comingSoonNav
+            MenuTab.AUDIO -> audioNav
+            else -> advancedNav
+        }
+        // At most 3/10 of the window, so a small one keeps room for the settings.
+        val maxW = (width * 3 / 10).coerceIn(SIDEBAR_MIN_W, SIDEBAR_MAX_W)
+        val sideW = maxOf(width / 6, sectionNav.widthFor(nav) + PANEL_FRAME * 2).coerceIn(SIDEBAR_MIN_W, maxW)
         val side = UiRect(pad, top, sideW, h).inset(PANEL_FRAME)
         val mainX = side.right + UiTheme.PANEL_GAP
         val mainH = (h - UiTheme.PANEL_PADDING_Y * 2).coerceAtLeast(0)
@@ -1643,7 +1650,7 @@ class DisplayMenu private constructor(
         /** Width of the panel sprite's border, which the sidebar stays inside of. */
         private const val PANEL_FRAME = 2
         private const val SIDEBAR_MIN_W = 90
-        private const val SIDEBAR_MAX_W = 140
+        private const val SIDEBAR_MAX_W = 190
         private const val PREVIEW_MIN_H = 130
 
         /** The player's share of the Playback column when there's no room for full-size search cards. */

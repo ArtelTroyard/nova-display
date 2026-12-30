@@ -45,13 +45,12 @@ internal class NativeVideoFramePipe(
 
     @Volatile
     private var rawPopoutFrameSink: ((ByteBuffer, Int, Int, FramePixelFormat) -> Unit)? = null
-    private val lastFrame = LastFrameCache()
 
     override var popoutFrameSink: ((ByteBuffer, Int, Int, FramePixelFormat) -> Unit)?
         get() = rawPopoutFrameSink
         set(value) {
             rawPopoutFrameSink = value
-            if (value != null) lastFrame.replay(value)
+            if (value != null) replayShown(value)
         }
 
     @Volatile
@@ -520,6 +519,22 @@ internal class NativeVideoFramePipe(
         }
     }
 
+    /** Starts a newly attached [sink] with the picture on the display, so a paused one shows the same (#181). */
+    private fun replayShown(sink: (ByteBuffer, Int, Int, FramePixelFormat) -> Unit) = surface.readShown { buf ->
+        val w = expectedW
+        val h = expectedH
+        val size = frameBytesFor(w, h)
+        if (size <= 0 || buf.capacity() < size) return@readShown
+        buf.limit(size)
+        if (planarOutput) {
+            // Not popoutRgba: the playback thread may be filling that one right now.
+            val rgba = surface.allocateFrameBuffer(w * h * 4)
+            if (NativeMedia.i420ToRgba(buf, size, rgba, w, h) == 0) sink(rgba, w, h, FramePixelFormat.RGBA32)
+        } else {
+            sink(buf, w, h, outputFormat)
+        }
+    }
+
     private fun feedPopout(spare: ByteBuffer, w: Int, h: Int, frameSize: Int, metrics: NativeReadMetrics) {
         val sink = popoutFrameSink ?: return
         val popoutStartNs = if (MediaPlayer.DEBUG) System.nanoTime() else 0L
@@ -531,12 +546,10 @@ internal class NativeVideoFramePipe(
             rgba.clear()
             if (NativeMedia.i420ToRgba(spare, frameSize, rgba, w, h) == 0) {
                 rgba.limit(rgbaSize).position(0)
-                lastFrame.store(rgba, w, h, rgbaSize, FramePixelFormat.RGBA32)
                 sink(rgba, w, h, FramePixelFormat.RGBA32)
             }
             spare.rewind()
         } else {
-            lastFrame.store(spare, w, h, frameSize, outputFormat)
             sink(spare, w, h, outputFormat); spare.rewind()
         }
         if (MediaPlayer.DEBUG) metrics.recordPopout(System.nanoTime() - popoutStartNs)

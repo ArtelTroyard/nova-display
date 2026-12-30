@@ -73,6 +73,16 @@ class SectionNav {
         hitAreas = hits
     }
 
+    /** The width [render] needs to show every one of [entries] uncut. */
+    fun widthFor(entries: List<Entry>): Int {
+        val font = Minecraft.getInstance().font
+        return entries.filter { it.visible() }.maxOfOrNull { entry ->
+            val label = translatableText(entry.labelKey).string
+            if (entry.target == null) font.width(label.uppercase())
+            else font.width(label) + (entry.icon()?.let { it.size + 4 } ?: 0)
+        }?.plus(PAD_X * 2) ?: 0
+    }
+
     /** Forgets the lines of the last frame, for frames in which the sidebar isn't drawn. */
     fun hide() {
         hitAreas = emptyList()
