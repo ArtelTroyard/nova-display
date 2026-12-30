@@ -35,6 +35,9 @@ Not released yet. Everything from 1.0.2-beta.2 below, plus:
   restarting the game, and a display you delete there stays deleted
 - A synced display that is already paused when you join shows the picture it is paused on. It used to show its
   loading bar until someone pressed Play
+- When YouTube refuses a video and the display looks it up again, pressing Play (or the server starting it)
+  during that lookup counts. It was ignored, and the display gave up after a minute on its loading bar
+- The log says how long looking a video up again took, and what the player was doing when a display gives up
 - NeoForge: a very quick sneak + right-click on a display opens its menu too, as on Fabric and Forge
 
 # Nova Display 1.0.2-beta.2

@@ -760,7 +760,10 @@ class DisplayScreen(
         if (now - loadWaitStartNanos < LOAD_TIMEOUT_NANOS) return
         loadWaitStartNanos = 0L
         val seconds = LOAD_TIMEOUT_NANOS / 1_000_000_000L
-        logger.warn("Display {} showed no picture after {} s of loading {}; giving up.", uuid, seconds, videoUrl)
+        logger.warn(
+            "Display {} showed no picture after {} s of loading {} (player: {}); giving up.",
+            uuid, seconds, videoUrl, mediaPlayer?.stateName,
+        )
         mediaError = DreamMediaException.Timeout("The video didn't start within $seconds seconds.")
         media.shutdown()?.stop()
     }
