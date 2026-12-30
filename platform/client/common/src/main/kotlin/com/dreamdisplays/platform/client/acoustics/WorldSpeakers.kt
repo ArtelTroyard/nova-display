@@ -10,19 +10,37 @@ import kotlin.math.sqrt
 
 /**
  * Where a display's sound comes from besides the screen. An add-on that has speaker blocks, such as
- * Nova Audio, installs itself here; without one, 3D audio has no Enhanced level.
+ * Nova Audio, installs itself here; without one, 3D audio has no Enhanced and Advanced levels.
  */
 interface WorldSpeakers {
     /**
-     * Whether [displayId] has speakers, near or far.
+     * Every speaker of [displayId] the player's game knows about, for the menu.
      */
-    fun hasSpeakers(displayId: UUID): Boolean
+    fun ofDisplay(displayId: UUID): List<LinkedSpeaker>
 
     /**
      * The balance between the screen and the speakers of [displayId] for a listener at [x], [y], [z].
-     * [rangeGain] turns a distance into the display's audio range gain, from 0 to 1.
+     * [rear] says whether the rear speakers play too. [rangeGain] turns a distance into the display's audio
+     * range gain, from 0 to 1.
      */
-    fun mix(displayId: UUID, x: Double, y: Double, z: Double, rangeGain: (Double) -> Double): SpeakerBalance
+    fun mix(
+        displayId: UUID, x: Double, y: Double, z: Double, rear: Boolean, rangeGain: (Double) -> Double,
+    ): SpeakerBalance
+
+    /**
+     * Whether the server the player is on has the add-on too. Without it, displays there can't have speakers.
+     */
+    val isOnServer: Boolean
+
+    /**
+     * The chat command that makes a speaker at [place], or `null` when the server doesn't offer it to this player.
+     */
+    fun createCommand(place: SpeakerPlace): String?
+
+    /**
+     * Asks the server to remove the speaker with [speakerId]. The server checks whether the player may.
+     */
+    fun remove(speakerId: UUID)
 
     companion object {
         /**
@@ -32,6 +50,22 @@ interface WorldSpeakers {
         var current: WorldSpeakers? = null
     }
 }
+
+/**
+ * The places around a display a speaker can have, seen by someone facing the screen. The order is the
+ * number in [com.dreamdisplays.core.protocol.common.packets.AdminSpeaker.place].
+ */
+enum class SpeakerPlace(val isRear: Boolean) {
+    FRONT_LEFT(false),
+    FRONT_RIGHT(false),
+    REAR_LEFT(true),
+    REAR_RIGHT(true),
+}
+
+/**
+ * A speaker of a display and its lowest block.
+ */
+class LinkedSpeaker(val id: UUID, val place: SpeakerPlace, val x: Int, val y: Int, val z: Int)
 
 /**
  * How a screen and its speakers share the sound for one listener.

@@ -186,6 +186,8 @@ class AdminDetailScreen internal constructor(
             val label = when (speaker.place) {
                 0 -> ClientMessage.UI_ADMIN_DETAIL_SPEAKER_LEFT
                 1 -> ClientMessage.UI_ADMIN_DETAIL_SPEAKER_RIGHT
+                2 -> ClientMessage.UI_ADMIN_DETAIL_SPEAKER_REAR_LEFT
+                3 -> ClientMessage.UI_ADMIN_DETAIL_SPEAKER_REAR_RIGHT
                 else -> ClientMessage.UI_ADMIN_DETAIL_SPEAKERS
             }
             val maker = speaker.ownerName.ifBlank { text(ClientMessage.UI_ADMIN_OWNER_UNKNOWN) }

@@ -110,7 +110,7 @@ data class AdminDisplayDetail(
  */
 @Serializable
 data class AdminSpeaker(
-    // 0 is left, 1 is right. Other numbers are free for more speakers later.
+    // 0 front left, 1 front right, 2 rear left, 3 rear right. Other numbers are free for more speakers later.
     @ProtoNumber(1) val place: Int = 0,
     // Its lowest block, in the display's world.
     @ProtoNumber(2) val x: Int = 0,

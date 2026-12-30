@@ -27,6 +27,11 @@ internal object NovaAudioDisplays : DisplayProvider, ServerSpeakers {
     private val logger = LoggerFactory.getLogger(javaClass)
 
     /**
+     * Whether the installed Nova Audio asks for the owner of a display. Version 1.0.0-beta.1 doesn't.
+     */
+    private val tellsOwner = DisplayInfo::class.java.constructors.any { it.parameterCount == 5 && it.parameterTypes[4] == UUID::class.java }
+
+    /**
      * Connects for as long as the game runs.
      */
     fun connect() {
@@ -37,6 +42,8 @@ internal object NovaAudioDisplays : DisplayProvider, ServerSpeakers {
     }
 
     override fun byId(id: UUID): DisplayInfo? = info(DisplayManager.getDisplayData(id))
+
+    override fun all(): List<DisplayInfo> = DisplayManager.getDisplays().mapNotNull(::info)
 
     override fun byToken(token: String): DisplayInfo? = info(DisplayManager.resolveByIdOrPrefix(token))
 
@@ -61,7 +68,7 @@ internal object NovaAudioDisplays : DisplayProvider, ServerSpeakers {
 
     override fun ofDisplay(displayId: UUID): List<ServerSpeaker> =
         if (!NovaAudio.isAvailable) [] else NovaAudio.speakers.ofDisplay(displayId).map {
-            ServerSpeaker(if (it.side == SpeakerSide.LEFT) 0 else 1, it.box.minX, it.box.minY, it.box.minZ, it.ownerId)
+            ServerSpeaker(placeOf(it.side), it.box.minX, it.box.minY, it.box.minZ, it.ownerId)
         }
 
     override fun removeCommand(displayId: UUID): String? {
@@ -70,12 +77,18 @@ internal object NovaAudioDisplays : DisplayProvider, ServerSpeakers {
         return if (audio?.getChild("unlink") == null) null else "/audio unlink $displayId"
     }
 
+    private fun placeOf(side: SpeakerSide): Int = when (side.name) {
+        "LEFT" -> 0
+        "RIGHT" -> 1
+        "REAR_LEFT" -> 2
+        else -> 3
+    }
+
     private fun player(id: UUID): ServerPlayer? = VanillaServerState.server?.playerList?.getPlayer(id)
 
     private fun info(display: DisplayData?): DisplayInfo? = (display as? VanillaDisplayData)?.let {
-        DisplayInfo(
-            it.id, it.name, BlockBox(it.worldKey, it.minX, it.minY, it.minZ, it.maxX, it.maxY, it.maxZ),
-            it.linkedTo != null,
-        )
+        val box = BlockBox(it.worldKey, it.minX, it.minY, it.minZ, it.maxX, it.maxY, it.maxZ)
+        val linked = it.linkedTo != null
+        if (tellsOwner) DisplayInfo(it.id, it.name, box, linked, it.ownerId) else DisplayInfo(it.id, it.name, box, linked)
     }
 }

@@ -117,11 +117,14 @@ class SettingsCards(
         visible = visible,
     )
 
-    private class CardLayout(val warnings: List<Component>, val hints: List<Component>, val boxed: Boolean) {
+    private class CardLayout(
+        val warnings: List<Component>, val hints: List<Component>, val boxed: Boolean, val stacked: Boolean,
+    ) {
         val height: Int
             get() {
                 val lh = Minecraft.getInstance().font.lineHeight
                 var h = UiTheme.ROW_H + PAD
+                if (stacked) h += UiTheme.ROW_H + 2
                 if (warnings.isNotEmpty()) h += warnings.size * (lh + 1) + 2
                 // Plain (unboxed) hint lines skip the box padding.
                 if (hints.isNotEmpty()) h += hints.size * (lh + 1) + if (boxed) BOX_PAD * 2 + 2 else 0
@@ -144,8 +147,13 @@ class SettingsCards(
             // A planned card's description is plain text (no box), so it always shows.
             if (showHints || card.planned != null) hints.flatMap { wrap(font, it, width - PAD * 2 - BOX_PAD * 2) } else emptyList(),
             boxed = card.planned == null,
+            stacked = isStacked(card, width),
         )
     }
+
+    /** Whether the choices don't fit beside the name, so they get a line of their own. */
+    private fun isStacked(card: Card, width: Int): Boolean =
+        (card.row?.control as? ModeSlider<*>)?.let { it.compactWidth(Minecraft.getInstance().font) > (width - PAD * 2) / 2 } == true
 
     /**
      * The tooltip of the setting whose name is under ([mx], [my]) this frame, or null. Only used
@@ -195,8 +203,15 @@ class SettingsCards(
             val control = row.control
             // Segmented mode pickers size to their labels; everything else gets the standard width.
             val controlW = if (control is ModeSlider<*>) min(control.preferredWidth(font), maxW) else min(UiTheme.CONTROL_W, maxW)
-            row.control.place(UiRect(rightEdge - controlW, headerY, controlW, UiTheme.ROW_H))
-            rightEdge - controlW - 8
+            if (isStacked(card, r.w)) {
+                val lineW = r.w - PAD * 2
+                val lineControlW = min((control as ModeSlider<*>).preferredWidth(font), lineW)
+                control.place(UiRect(r.x + PAD, headerY + UiTheme.ROW_H + 2, lineControlW, UiTheme.ROW_H))
+                rightEdge - 8
+            } else {
+                row.control.place(UiRect(rightEdge - controlW, headerY, controlW, UiTheme.ROW_H))
+                rightEdge - controlW - 8
+            }
         } else {
             r.right - PAD
         }
@@ -241,6 +256,7 @@ class SettingsCards(
         // Warnings, then the explanation box.
         val layout = layout(card, r.w)
         var y = headerY + UiTheme.ROW_H + PAD / 2
+        if (layout.stacked) y += UiTheme.ROW_H + 2
         for (line in layout.warnings) {
             g.drawText(font, line, r.x + PAD, y, UiTheme.TEXT_WARNING, false)
             y += lh + 1

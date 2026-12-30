@@ -18,6 +18,7 @@ enum class MenuTab(val label: ClientMessage) {
     PLAYBACK(ClientMessage.UI_TAB_PLAYBACK),
     QUEUE(ClientMessage.UI_TAB_QUEUE),
     ACCESS(ClientMessage.UI_TAB_ACCESS),
+    AUDIO(ClientMessage.UI_SECTION_AUDIO),
     ADVANCED(ClientMessage.UI_TAB_ADVANCED),
     MODERATION(ClientMessage.UI_TAB_MODERATION),
     COMING_SOON(ClientMessage.UI_TAB_COMING_SOON),

@@ -17,9 +17,12 @@ class SpeakerTracker(private val probe: VoxelProbe, private val occlusionInterva
     private var countdown = 0
 
     /**
-     * The sources for [speakers] at the viewer's own [volume].
+     * The sources for [speakers] at the viewer's own [volume]. [behindCue] makes speakers behind the listener
+     * sound like they are behind.
      */
-    fun update(speakers: List<PlacedSpeaker>, listener: ListenerPose, volume: Float): List<SpeakerSource> {
+    fun update(
+        speakers: List<PlacedSpeaker>, listener: ListenerPose, volume: Float, behindCue: Boolean,
+    ): List<SpeakerSource> {
         if (speakers.isEmpty()) {
             occlusion = emptyMap()
             countdown = 0
@@ -32,7 +35,7 @@ class SpeakerTracker(private val probe: VoxelProbe, private val occlusionInterva
             countdown = occlusionIntervalTicks
         }
         return speakers.map {
-            SpeakerSource(it.id, it.x, it.y, it.z, it.channel, it.gain * volume, occlusion[it.id] ?: 0f)
+            SpeakerSource(it.id, it.x, it.y, it.z, it.channel, it.gain * volume, occlusion[it.id] ?: 0f, behindCue)
         }
     }
 }

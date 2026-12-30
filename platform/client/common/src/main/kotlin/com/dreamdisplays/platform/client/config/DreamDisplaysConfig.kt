@@ -10,6 +10,20 @@ import java.io.File
 import kotlin.math.roundToInt
 
 /**
+ * Which speakers in the world 3D audio plays on, besides the display itself.
+ */
+enum class SpeakerLevel {
+    /** None: all sound comes from the display. */
+    STANDARD,
+
+    /** The front left and front right speaker. */
+    ENHANCED,
+
+    /** The rear speakers too. */
+    ADVANCED,
+}
+
+/**
  * Client configuration.
  */
 class DreamDisplaysConfig(private val baseDir: File) {
@@ -27,11 +41,11 @@ class DreamDisplaysConfig(private val baseDir: File) {
     var audioAcoustics: AcousticQuality = AcousticQuality.ADVANCED
 
     /**
-     * Whether 3D audio also plays on speakers in the world. Has no effect without an add-on that has them.
-     * Saved as `audio-level`, which leaves room for more levels. The `audio-enhanced` key of 1.0.2-beta.2 is
-     * ignored: that version wrote `true` into every file, so it can't tell who chose it.
+     * Which speakers in the world 3D audio plays on. Has no effect without an add-on that has them. Saved as
+     * `audio-level`. The `audio-enhanced` key of 1.0.2-beta.2 is ignored: that version wrote `true` into every
+     * file, so it can't tell who chose it.
      */
-    var audioEnhanced: Boolean = false
+    var audioLevel: SpeakerLevel = SpeakerLevel.STANDARD
     var audioBinauralOutput: Boolean = true
     var audioNormalization: Boolean = true
     var newDisplayVolume: Double = DEFAULT_NEW_DISPLAY_VOLUME
@@ -64,7 +78,7 @@ class DreamDisplaysConfig(private val baseDir: File) {
             appendLine("use-hw-accel: $useHwAccel")
             appendLine("unshaded-displays: $unshadedDisplays")
             appendLine("audio-acoustics: ${audioAcoustics.name.lowercase()}")
-            appendLine("audio-level: ${if (audioEnhanced) "enhanced" else "standard"}")
+            appendLine("audio-level: ${audioLevel.name.lowercase()}")
             appendLine("audio-output-profile: ${if (audioBinauralOutput) "headphones" else "speakers"}")
             appendLine("audio-normalization: $audioNormalization")
             appendLine("new-display-volume: $newDisplayVolume")
@@ -104,7 +118,9 @@ class DreamDisplaysConfig(private val baseDir: File) {
         audioAcoustics = data["audio-acoustics"]?.let { token ->
             AcousticQuality.entries.firstOrNull { it.name.equals(token, ignoreCase = true) }
         } ?: audioAcoustics
-        audioEnhanced = data["audio-level"]?.let { it.equals("enhanced", ignoreCase = true) } ?: audioEnhanced
+        audioLevel = data["audio-level"]?.let { token ->
+            SpeakerLevel.entries.firstOrNull { it.name.equals(token, ignoreCase = true) }
+        } ?: audioLevel
         audioNormalization = data["audio-normalization"]?.toBooleanStrictOrNull() ?: audioNormalization
         newDisplayVolume = data["new-display-volume"]?.toDoubleOrNull()?.coerceIn(0.0, 1.0) ?: newDisplayVolume
         newDisplayQuality = data["new-display-quality"]?.let { VideoQuality.parse(it).limited().serialize() } ?: newDisplayQuality

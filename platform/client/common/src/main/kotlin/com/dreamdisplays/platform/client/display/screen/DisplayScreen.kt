@@ -49,6 +49,7 @@ import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.acoustics.CLIENT_ACOUSTIC_PROBE_TUNING
 import com.dreamdisplays.platform.client.acoustics.CameraListener
 import com.dreamdisplays.platform.client.acoustics.SpeakerBalance
+import com.dreamdisplays.platform.client.config.SpeakerLevel
 import com.dreamdisplays.platform.client.acoustics.SpeakerTracker
 import com.dreamdisplays.platform.client.acoustics.VoxelProbe
 import com.dreamdisplays.platform.client.acoustics.WorldSpeakers
@@ -732,7 +733,9 @@ class DisplayScreen(
                 bypassSpatial = displayMode.isPoppedOut,
                 acousticsEnabled = acousticsEnabled,
                 environment = probed,
-                speakers = speakerTracker.update(balance.speakers, listener, volume),
+                speakers = speakerTracker.update(
+                    balance.speakers, listener, volume, ClientState.current.config.audioLevel == SpeakerLevel.ADVANCED,
+                ),
                 screenGain = balance.screenGain,
                 screenMono = balance.screenMono,
             ),
@@ -751,8 +754,9 @@ class DisplayScreen(
      */
     private fun speakerBalance(listener: ListenerPose, maxRadius: Double): SpeakerBalance {
         val speakers = worldSpeakers()
-        if (speakers == null || !acousticsEnabled || !ClientState.current.config.audioEnhanced) return SpeakerBalance.SCREEN_ONLY
-        return speakers.mix(uuid, listener.x, listener.y, listener.z) { AudioRangeGain.of(it, maxRadius) }
+        val level = ClientState.current.config.audioLevel
+        if (speakers == null || !acousticsEnabled || level == SpeakerLevel.STANDARD) return SpeakerBalance.SCREEN_ONLY
+        return speakers.mix(uuid, listener.x, listener.y, listener.z, rear = level == SpeakerLevel.ADVANCED) { AudioRangeGain.of(it, maxRadius) }
     }
 
     /**
@@ -764,7 +768,7 @@ class DisplayScreen(
         if (!flat) return toScreen
         val speakers = worldSpeakers() ?: return toScreen
         val listener = CameraListener.currentPose(Minecraft.getInstance())
-        return speakers.mix(uuid, listener.x, listener.y, listener.z) { AudioRangeGain.of(it, maxRadius) }
+        return speakers.mix(uuid, listener.x, listener.y, listener.z, rear = true) { AudioRangeGain.of(it, maxRadius) }
             .nearest(toScreen, listener.x, listener.y, listener.z)
     }
 
