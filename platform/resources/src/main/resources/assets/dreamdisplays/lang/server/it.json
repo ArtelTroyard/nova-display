@@ -42,6 +42,8 @@
   "displayNotAdjacent": "&7N |&f I display possono essere collegati solo se si toccano o hanno un solo blocco tra loro, nello stesso mondo!",
   "displayNotLinked": "&7N |&f Questo display non è collegato a nessun altro!",
   "displayLinkLimit": "&7N |&f Hai raggiunto il tuo limite di gruppi sync!",
+  "displayLinkSpeakers": "&7N |&f %s ha altoparlanti Nova Audio. Per ora i display collegati non possono averne. Rimuovili prima e collega di nuovo.",
+  "displayLinkSpeakersRemove": "&7N |&f &c&nFai clic qui per rimuovere gli altoparlanti di questo display",
   "settedQueueAdd": "&7N |&f Aggiunto alla coda! Video in coda: %s",
   "settedQueueRemove": "&7N |&f Video rimosso dalla coda!",
   "settedQueueClear": "&7N |&f Coda svuotata!",

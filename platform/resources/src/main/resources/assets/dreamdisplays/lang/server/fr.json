@@ -42,6 +42,8 @@
   "displayNotAdjacent": "&7N |&f Des écrans ne peuvent être reliés que s'ils se touchent ou sont séparés par un seul bloc, dans le même monde !",
   "displayNotLinked": "&7N |&f Cet écran n'est relié à aucun autre !",
   "displayLinkLimit": "&7N |&f Vous avez atteint votre limite de groupes de synchro !",
+  "displayLinkSpeakers": "&7N |&f %s a des enceintes Nova Audio. Pour l'instant, les écrans reliés ne peuvent pas en avoir. Retirez-les d'abord, puis reliez à nouveau.",
+  "displayLinkSpeakersRemove": "&7N |&f &c&nCliquez ici pour retirer les enceintes de cet écran",
   "settedQueueAdd": "&7N |&f Ajoutée à la file d'attente ! Vidéos en attente : %s",
   "settedQueueRemove": "&7N |&f Cette vidéo a été retirée de la file d'attente !",
   "settedQueueClear": "&7N |&f File d'attente vidée !",

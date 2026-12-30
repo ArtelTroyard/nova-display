@@ -700,7 +700,7 @@ class DisplayScreen(
     fun tick(pos: BlockPos) {
         val distance = getDistanceToScreen(pos)
         val maxRadius = maxAudibleRadius()
-        mediaPlayer?.tick(distance, maxRadius)
+        mediaPlayer?.tick(flatDistance(distance, maxRadius), maxRadius)
         checkLoadTimeout()
         restoreAudioTrackIfPending()
         restoreSubtitleTrackIfPending()
@@ -740,15 +740,32 @@ class DisplayScreen(
     }
 
     /**
-     * How the screen and its speakers share the sound right now. A popped-out display has no place in the
-     * world, so it always plays its normal sound.
+     * The add-on with this display's speakers, or `null` when none may play: a popped-out display has no place
+     * in the world, and linked displays stay without speakers until their pictures and sound can't drift apart.
+     */
+    private fun worldSpeakers(): WorldSpeakers? =
+        WorldSpeakers.current.takeIf { !displayMode.isPoppedOut && linkedTo == null }
+
+    /**
+     * How the screen and its speakers share the sound right now.
      */
     private fun speakerBalance(listener: ListenerPose, maxRadius: Double): SpeakerBalance {
-        val speakers = WorldSpeakers.current
-        if (speakers == null || !ClientState.current.config.audioEnhanced || displayMode.isPoppedOut || !acousticsEnabled) {
-            return SpeakerBalance.SCREEN_ONLY
-        }
+        val speakers = worldSpeakers()
+        if (speakers == null || !acousticsEnabled || !ClientState.current.config.audioEnhanced) return SpeakerBalance.SCREEN_ONLY
         return speakers.mix(uuid, listener.x, listener.y, listener.z) { AudioRangeGain.of(it, maxRadius) }
+    }
+
+    /**
+     * The distance that decides how loud this display is with 3D audio off. That sound has no direction, so
+     * a speaker plays exactly what the screen plays: whichever is closer counts. [toScreen] without speakers.
+     */
+    private fun flatDistance(toScreen: Double, maxRadius: Double): Double {
+        val flat = ClientState.current.config.audioAcoustics == AcousticQuality.OFF || !acousticsEnabled
+        if (!flat) return toScreen
+        val speakers = worldSpeakers() ?: return toScreen
+        val listener = CameraListener.currentPose(Minecraft.getInstance())
+        return speakers.mix(uuid, listener.x, listener.y, listener.z) { AudioRangeGain.of(it, maxRadius) }
+            .nearest(toScreen, listener.x, listener.y, listener.z)
     }
 
     /**
@@ -1057,7 +1074,8 @@ class DisplayScreen(
      */
     internal fun primeNewPlayerVolume(mp: MediaPlayer) {
         val player = Minecraft.getInstance().player ?: return
-        mp.primeVolume(effectiveVolume, getDistanceToScreen(player.blockPosition()), maxAudibleRadius())
+        val maxRadius = maxAudibleRadius()
+        mp.primeVolume(effectiveVolume, flatDistance(getDistanceToScreen(player.blockPosition()), maxRadius), maxRadius)
     }
 
     /**

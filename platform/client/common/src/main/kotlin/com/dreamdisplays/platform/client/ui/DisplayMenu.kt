@@ -285,9 +285,9 @@ class DisplayMenu private constructor(
         audioRangeReset.visibleWhen = notErrored
 
         val audio3dReset = addUi(IconButton.resetGlyph {
-            applyAudio3dMode(audio3dDefault())
+            applyAudio3dMode(Audio3dMode.STANDARD)
         })
-        audio3dReset.enabledWhen = { audio3dMode() != audio3dDefault() }
+        audio3dReset.enabledWhen = { audio3dMode() != Audio3dMode.STANDARD }
         audio3dReset.visibleWhen = notErrored
 
         val syncReset = addUi(IconButton.resetGlyph {
@@ -688,10 +688,17 @@ class DisplayMenu private constructor(
                             translatableText(audio3dModeLabel(audio3d.mode)),
                         ),
                     )
-                    if (speakers != null && audio3d.mode == Audio3dMode.ENHANCED && !speakers.hasSpeakers(ds.uuid)) {
+                    val hasSpeakers = speakers?.hasSpeakers(ds.uuid) == true
+                    val note = when {
+                        speakers == null -> null
+                        audio3d.mode != Audio3dMode.ENHANCED -> ClientMessage.BUTTON_AUDIO3D_TOOLTIP_8.takeIf { hasSpeakers }
+                        ds.linkedTo != null -> ClientMessage.BUTTON_AUDIO3D_TOOLTIP_9
+                        else -> ClientMessage.BUTTON_AUDIO3D_TOOLTIP_7.takeIf { !hasSpeakers }
+                    }
+                    if (note != null) {
                         add(literalText(""))
                         add(
-                            ClientMessage.BUTTON_AUDIO3D_TOOLTIP_7.component()
+                            note.component()
                                 .withStyle { it.withColor(ChatFormatting.YELLOW) },
                         )
                     }
@@ -1533,8 +1540,6 @@ class DisplayMenu private constructor(
 
         private fun audio3dModes(): List<Audio3dMode> =
             if (WorldSpeakers.current == null) [Audio3dMode.OFF, Audio3dMode.STANDARD] else Audio3dMode.entries
-
-        private fun audio3dDefault(): Audio3dMode = audio3dModes().last()
 
         /** The menu's view of the saved setting: any level other than off, such as an earlier ULTRA, counts as on. */
         private fun audio3dMode(): Audio3dMode {

@@ -42,6 +42,8 @@
   "displayNotAdjacent": "&7N |&f Displays can only be linked when they touch or have one block between them, in the same world!",
   "displayNotLinked": "&7N |&f This display isn't linked to anything!",
   "displayLinkLimit": "&7N |&f You've reached your limit on Sync Groups!",
+  "displayLinkSpeakers": "&7N |&f %s has Nova Audio speakers. Linked displays can't have speakers for now, so remove them first and link again.",
+  "displayLinkSpeakersRemove": "&7N |&f &c&nClick here to remove the speakers of this display",
   "settedQueueAdd": "&7N |&f Added to the queue! It's now %s video(s) deep",
   "settedQueueRemove": "&7N |&f Removed that video from the queue!",
   "settedQueueClear": "&7N |&f Queue cleared!",

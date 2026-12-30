@@ -560,7 +560,7 @@ object DisplayActions {
     fun sendAdminDetail(player: Player, displayId: UUID) {
         if (!isAdmin(player)) return
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData
-        val detail = displayData?.let { adminDetailOf(it, summaryOf(it, ownerNameOf(it.ownerId).orEmpty())) }
+        val detail = displayData?.let { adminDetailOf(it, summaryOf(it, ownerNameOf(it.ownerId).orEmpty()), ::ownerNameOf) }
             ?: AdminDisplayDetail(displayId)
         PacketUtil.sendAdminDisplayDetail(player, detail)
     }

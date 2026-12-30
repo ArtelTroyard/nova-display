@@ -129,6 +129,9 @@ class AdminDetailScreen internal constructor(
         }
         val cardsTop = leftY
         leftY = drawCard(g, f, inner.x, leftY, colW, ClientMessage.UI_SECTION_THIS_DISPLAY, displayLines(current))
+        detail?.takeIf { it.found }?.let {
+            leftY = drawCard(g, f, inner.x, leftY, colW, ClientMessage.UI_SECTION_AUDIO, audioLines(it))
+        }
         var rightY = if (wide) cardsTop else leftY
         rightY = drawCard(g, f, rightX, rightY, colW, ClientMessage.UI_SECTION_VIDEO, videoLines(current))
         detail?.takeIf { it.found }?.let {
@@ -160,7 +163,6 @@ class AdminDetailScreen internal constructor(
             Line(text(ClientMessage.BUTTON_POWERED), onOff(s.powered)),
             Line(text(ClientMessage.BUTTON_LOOP), onOff(s.loop)),
             d?.let { Line(text(ClientMessage.BUTTON_ACCESS), accessName(it.access)) },
-            d?.let { Line(text(ClientMessage.BUTTON_AUDIO_RANGE), audioRangeText(it.audioRange)) },
             Line(
                 text(ClientMessage.UI_SECTION_SYNC_GROUP),
                 when {
@@ -170,6 +172,26 @@ class AdminDetailScreen internal constructor(
                 },
             ),
         )
+    }
+
+    /** The Audio range, and each speaker with who made it when the server has Nova Audio. */
+    private fun audioLines(d: AdminDisplayDetail): List<Line> = buildList {
+        add(Line(text(ClientMessage.BUTTON_AUDIO_RANGE), audioRangeText(d.audioRange)))
+        if (!d.hasSpeakers) return@buildList
+        if (d.speakers.isEmpty()) {
+            add(Line(text(ClientMessage.UI_ADMIN_DETAIL_SPEAKERS), text(ClientMessage.UI_ADMIN_DETAIL_SPEAKERS_NONE)))
+            return@buildList
+        }
+        for (speaker in d.speakers.sortedBy { it.place }) {
+            val label = when (speaker.place) {
+                0 -> ClientMessage.UI_ADMIN_DETAIL_SPEAKER_LEFT
+                1 -> ClientMessage.UI_ADMIN_DETAIL_SPEAKER_RIGHT
+                else -> ClientMessage.UI_ADMIN_DETAIL_SPEAKERS
+            }
+            val maker = speaker.ownerName.ifBlank { text(ClientMessage.UI_ADMIN_OWNER_UNKNOWN) }
+            add(Line(text(label), ClientMessage.UI_ADMIN_DETAIL_SPEAKER_BY.component("${speaker.x}, ${speaker.y}, ${speaker.z}", maker).string))
+        }
+        if (d.summary.linked) add(Line("", text(ClientMessage.UI_ADMIN_DETAIL_SPEAKERS_LINKED), UiTheme.TEXT_WARNING))
     }
 
     private fun videoLines(s: AdminDisplaySummary): List<Line> = listOfNotNull(

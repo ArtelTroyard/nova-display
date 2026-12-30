@@ -42,6 +42,8 @@
   "displayNotAdjacent": "&7N |&f ¡Solo se pueden enlazar pantallas que se toquen o tengan un bloque entre ellas, en el mismo mundo!",
   "displayNotLinked": "&7N |&f ¡Esta pantalla no está enlazada con ninguna otra!",
   "displayLinkLimit": "&7N |&f ¡Has alcanzado tu límite de grupos de sincronización!",
+  "displayLinkSpeakers": "&7N |&f %s tiene altavoces de Nova Audio. Por ahora, las pantallas enlazadas no pueden tener altavoces. Quítalos primero y vuelve a enlazar.",
+  "displayLinkSpeakersRemove": "&7N |&f &c&nHaz clic aquí para quitar los altavoces de esta pantalla",
   "settedQueueAdd": "&7N |&f ¡Añadido a la cola! Vídeos en la cola: %s",
   "settedQueueRemove": "&7N |&f ¡Se ha quitado ese vídeo de la cola!",
   "settedQueueClear": "&7N |&f ¡Cola vaciada!",

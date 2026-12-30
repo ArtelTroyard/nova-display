@@ -42,6 +42,8 @@
   "displayNotAdjacent": "&7N |&f אפשר לקשר רק תצוגות שנוגעות זו בזו או שיש ביניהן בלוק אחד, באותו עולם!",
   "displayNotLinked": "&7N |&f התצוגה הזו לא מקושרת לשום דבר!",
   "displayLinkLimit": "&7N |&f הגעת למגבלת קבוצות הסנכרון שלך!",
+  "displayLinkSpeakers": "&7N |&f לתצוגה %s יש רמקולים של Nova Audio. בינתיים לתצוגות מקושרות לא יכולים להיות רמקולים, לכן הסר אותם קודם וקשר שוב.",
+  "displayLinkSpeakersRemove": "&7N |&f &c&nלחץ כאן כדי להסיר את הרמקולים של התצוגה הזו",
   "settedQueueAdd": "&7N |&f נוסף לתור! סרטונים בתור: %s",
   "settedQueueRemove": "&7N |&f הסרטון הוסר מהתור!",
   "settedQueueClear": "&7N |&f התור נוקה!",

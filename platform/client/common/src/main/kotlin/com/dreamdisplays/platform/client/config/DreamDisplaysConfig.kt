@@ -28,8 +28,10 @@ class DreamDisplaysConfig(private val baseDir: File) {
 
     /**
      * Whether 3D audio also plays on speakers in the world. Has no effect without an add-on that has them.
+     * Saved as `audio-level`, which leaves room for more levels. The `audio-enhanced` key of 1.0.2-beta.2 is
+     * ignored: that version wrote `true` into every file, so it can't tell who chose it.
      */
-    var audioEnhanced: Boolean = true
+    var audioEnhanced: Boolean = false
     var audioBinauralOutput: Boolean = true
     var audioNormalization: Boolean = true
     var newDisplayVolume: Double = DEFAULT_NEW_DISPLAY_VOLUME
@@ -62,7 +64,7 @@ class DreamDisplaysConfig(private val baseDir: File) {
             appendLine("use-hw-accel: $useHwAccel")
             appendLine("unshaded-displays: $unshadedDisplays")
             appendLine("audio-acoustics: ${audioAcoustics.name.lowercase()}")
-            appendLine("audio-enhanced: $audioEnhanced")
+            appendLine("audio-level: ${if (audioEnhanced) "enhanced" else "standard"}")
             appendLine("audio-output-profile: ${if (audioBinauralOutput) "headphones" else "speakers"}")
             appendLine("audio-normalization: $audioNormalization")
             appendLine("new-display-volume: $newDisplayVolume")
@@ -102,7 +104,7 @@ class DreamDisplaysConfig(private val baseDir: File) {
         audioAcoustics = data["audio-acoustics"]?.let { token ->
             AcousticQuality.entries.firstOrNull { it.name.equals(token, ignoreCase = true) }
         } ?: audioAcoustics
-        audioEnhanced = data["audio-enhanced"]?.toBooleanStrictOrNull() ?: audioEnhanced
+        audioEnhanced = data["audio-level"]?.let { it.equals("enhanced", ignoreCase = true) } ?: audioEnhanced
         audioNormalization = data["audio-normalization"]?.toBooleanStrictOrNull() ?: audioNormalization
         newDisplayVolume = data["new-display-volume"]?.toDoubleOrNull()?.coerceIn(0.0, 1.0) ?: newDisplayVolume
         newDisplayQuality = data["new-display-quality"]?.let { VideoQuality.parse(it).limited().serialize() } ?: newDisplayQuality

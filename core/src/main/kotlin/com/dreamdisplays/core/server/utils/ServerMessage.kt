@@ -24,6 +24,8 @@ enum class ServerMessage(val key: String) {
     DISPLAY_ALREADY_LINKED("displayAlreadyLinked"),
     DISPLAY_CHANGES_LOCKED("displayChangesLocked"),
     DISPLAY_LINK_LIMIT("displayLinkLimit"),
+    DISPLAY_LINK_SPEAKERS("displayLinkSpeakers"),
+    DISPLAY_LINK_SPEAKERS_REMOVE("displayLinkSpeakersRemove"),
     DISPLAY_NOT_ADJACENT("displayNotAdjacent"),
     DISPLAY_NOT_LINKED("displayNotLinked"),
     DISPLAY_QUEUE_EMPTY("displayQueueEmpty"),

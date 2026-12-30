@@ -159,6 +159,8 @@ class RoundTripTest {
                 id = id, found = true, summary = summary, width = 16, height = 9, facing = 3, access = 0,
                 audioRange = 48, positionMs = 12_345, durationMs = 600_000, paused = true,
                 queue = ["https://youtu.be/one", "https://example.com/two.mp4"],
+                hasSpeakers = true,
+                speakers = [AdminSpeaker(0, -5, 64, 5, "Steve"), AdminSpeaker(1, 7, 64, 5)],
             )
         )
         roundTrip(AdminDisplayDetail(id))

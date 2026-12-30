@@ -6,6 +6,7 @@ package com.dreamdisplays.platform.client.acoustics
 import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.media.audio.SpeakerChannel
 import java.util.*
+import kotlin.math.sqrt
 
 /**
  * Where a display's sound comes from besides the screen. An add-on that has speaker blocks, such as
@@ -40,6 +41,13 @@ class SpeakerBalance(
     val screenMono: Float,
     val speakers: List<PlacedSpeaker>,
 ) {
+    /**
+     * How far a listener at [x], [y], [z] is from the closest speaker in range, or from the screen when
+     * that is closer ([toScreen]).
+     */
+    fun nearest(toScreen: Double, x: Double, y: Double, z: Double): Double =
+        speakers.minOfOrNull { it.distanceTo(x, y, z) }?.let { minOf(it, toScreen) } ?: toScreen
+
     companion object {
         /**
          * All sound comes from the screen.
@@ -62,6 +70,13 @@ class PlacedSpeaker(
     private val blocksY: IntRange,
     private val blocksZ: IntRange,
 ) {
+    fun distanceTo(x: Double, y: Double, z: Double): Double {
+        val dx = this.x - x
+        val dy = this.y - y
+        val dz = this.z - z
+        return sqrt(dx * dx + dy * dy + dz * dz)
+    }
+
     fun contains(blockX: Int, blockY: Int, blockZ: Int): Boolean =
         blockX in blocksX && blockY in blocksY && blockZ in blocksZ
 }

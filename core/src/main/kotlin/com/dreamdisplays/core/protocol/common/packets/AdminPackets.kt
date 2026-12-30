@@ -100,7 +100,25 @@ data class AdminDisplayDetail(
     @ProtoNumber(11) val paused: Boolean = false,
     // The waiting videos' links, next one first.
     @ProtoNumber(12) val queue: List<String> = [],
+    // Whether the server has an add-on with speakers; false from a server older than this field.
+    @ProtoNumber(13) val hasSpeakers: Boolean = false,
+    @ProtoNumber(14) val speakers: List<AdminSpeaker> = [],
 ) : DreamPacket
+
+/**
+ * A speaker of the display in an [AdminDisplayDetail].
+ */
+@Serializable
+data class AdminSpeaker(
+    // 0 is left, 1 is right. Other numbers are free for more speakers later.
+    @ProtoNumber(1) val place: Int = 0,
+    // Its lowest block, in the display's world.
+    @ProtoNumber(2) val x: Int = 0,
+    @ProtoNumber(3) val y: Int = 0,
+    @ProtoNumber(4) val z: Int = 0,
+    // Who made it; blank when the server doesn't know the name.
+    @ProtoNumber(5) val ownerName: String = "",
+)
 
 /**
  * Admin action: forces a specific display's `powered` state, bypassing the usual

@@ -42,6 +42,8 @@
   "displayNotAdjacent": "&7N |&f Można łączyć tylko wyświetlacze, które się stykają lub dzieli je jeden blok, w tym samym świecie!",
   "displayNotLinked": "&7N |&f Ten wyświetlacz nie jest z niczym połączony!",
   "displayLinkLimit": "&7N |&f Osiągnięto twój limit grup synchronizacji!",
+  "displayLinkSpeakers": "&7N |&f Wyświetlacz %s ma głośniki Nova Audio. Połączone wyświetlacze nie mogą ich na razie mieć, więc najpierw je usuń i połącz ponownie.",
+  "displayLinkSpeakersRemove": "&7N |&f &c&nKliknij tutaj, aby usunąć głośniki tego wyświetlacza",
   "settedQueueAdd": "&7N |&f Dodano do kolejki! Filmy w kolejce: %s",
   "settedQueueRemove": "&7N |&f Usunięto ten film z kolejki!",
   "settedQueueClear": "&7N |&f Kolejka wyczyszczona!",

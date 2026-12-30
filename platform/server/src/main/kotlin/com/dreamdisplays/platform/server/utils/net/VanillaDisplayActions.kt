@@ -39,6 +39,7 @@ import com.dreamdisplays.platform.server.playback.PlaybackContexts
 import com.dreamdisplays.platform.server.playback.FullscreenBroadcastManager
 import com.dreamdisplays.platform.server.playback.TimelineManager
 import com.dreamdisplays.platform.server.playback.WatchPartyManager
+import com.dreamdisplays.platform.server.speakers.ServerSpeakers
 import com.dreamdisplays.platform.server.utils.MessageUtil
 import com.dreamdisplays.platform.server.utils.RegionUtil
 import com.dreamdisplays.core.server.utils.ServerMessage
@@ -692,7 +693,8 @@ object VanillaDisplayActions {
         if (!isAdmin(player)) return
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData
         val detail = displayData?.let {
-            adminDetailOf(it, summaryOf(it, ownerNameOf(RegionUtil.playerServer(player), it.ownerId).orEmpty()))
+            val server = RegionUtil.playerServer(player)
+            adminDetailOf(it, summaryOf(it, ownerNameOf(server, it.ownerId).orEmpty())) { id -> ownerNameOf(server, id) }
         } ?: AdminDisplayDetail(displayId)
         VanillaPacketUtil.sendAdminDisplayDetail(player, detail)
     }
@@ -976,10 +978,26 @@ object VanillaDisplayActions {
             ServerMessage.DISPLAY_LINK_LIMIT.sendTo(player)
             return
         }
+        if (refuseLinkWithSpeakers(player, displayData, otherData)) return
 
         displayData.linkedTo = otherData.id
         otherData.linkedTo = displayData.id
         startSyncGroup(player, server, displayData, otherData)
+    }
+
+    /**
+     * Whether [a] and [b] can't be linked because one has speakers: linked displays each play their own sound,
+     * and more places for it would make a drift between the two worse. Tells [player] which display it is, with
+     * a button that removes its speakers.
+     */
+    fun refuseLinkWithSpeakers(player: ServerPlayer, a: VanillaDisplayData, b: VanillaDisplayData): Boolean {
+        val speakers = ServerSpeakers.current ?: return false
+        val blocking = listOf(a, b).filter { speakers.ofDisplay(it.id).isNotEmpty() }
+        for (display in blocking) {
+            ServerMessage.DISPLAY_LINK_SPEAKERS.sendTo(player, display.shortLabel)
+            speakers.removeCommand(display.id)?.let { MessageUtil.sendCommandButton(player, ServerMessage.DISPLAY_LINK_SPEAKERS_REMOVE, it) }
+        }
+        return blocking.isNotEmpty()
     }
 
     /**

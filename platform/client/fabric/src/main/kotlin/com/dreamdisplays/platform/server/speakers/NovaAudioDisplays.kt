@@ -13,6 +13,7 @@ import io.github.arteltroyard.novaaudio.api.BlockBox
 import io.github.arteltroyard.novaaudio.api.DisplayInfo
 import io.github.arteltroyard.novaaudio.api.DisplayProvider
 import io.github.arteltroyard.novaaudio.api.NovaAudio
+import io.github.arteltroyard.novaaudio.api.SpeakerSide
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerPlayer
 import org.slf4j.LoggerFactory
@@ -22,7 +23,7 @@ import java.util.*
  * Tells Nova Audio about the displays on this server. Only load this class when the mod `novaaudio`
  * is installed: its API isn't part of Nova Display.
  */
-internal object NovaAudioDisplays : DisplayProvider {
+internal object NovaAudioDisplays : DisplayProvider, ServerSpeakers {
     private val logger = LoggerFactory.getLogger(javaClass)
 
     /**
@@ -30,6 +31,7 @@ internal object NovaAudioDisplays : DisplayProvider {
      */
     fun connect() {
         NovaAudio.connectDisplays(this)
+        ServerSpeakers.current = this
         DisplayManager.onRemoved = { NovaAudio.displayRemoved(it) }
         logger.info("Connected to Nova Audio.")
     }
@@ -56,6 +58,17 @@ internal object NovaAudioDisplays : DisplayProvider {
 
     override fun isDisplayMaterial(blockId: String): Boolean =
         VanillaSurfaces.of(VanillaServerState.config.settings.baseMaterialId).accepts(blockId)
+
+    override fun ofDisplay(displayId: UUID): List<ServerSpeaker> =
+        if (!NovaAudio.isAvailable) [] else NovaAudio.speakers.ofDisplay(displayId).map {
+            ServerSpeaker(if (it.side == SpeakerSide.LEFT) 0 else 1, it.box.minX, it.box.minY, it.box.minZ, it.ownerId)
+        }
+
+    override fun removeCommand(displayId: UUID): String? {
+        // Nova Audio 1.0.0-beta.1 doesn't have it yet.
+        val audio = VanillaServerState.server?.commands?.dispatcher?.root?.getChild("audio")
+        return if (audio?.getChild("unlink") == null) null else "/audio unlink $displayId"
+    }
 
     private fun player(id: UUID): ServerPlayer? = VanillaServerState.server?.playerList?.getPlayer(id)
 

@@ -42,6 +42,8 @@
   "displayNotAdjacent": "&7N |&f Propojit lze jen displeje, které se dotýkají nebo je mezi nimi jeden blok, ve stejném světě!",
   "displayNotLinked": "&7N |&f Tento displej není s ničím propojen!",
   "displayLinkLimit": "&7N |&f Dosáhli jste svého limitu synchronizačních skupin!",
+  "displayLinkSpeakers": "&7N |&f Displej %s má reproduktory Nova Audio. Propojené displeje zatím reproduktory mít nemohou, proto je nejdřív odeberte a propojte znovu.",
+  "displayLinkSpeakersRemove": "&7N |&f &c&nKliknutím sem odeberete reproduktory tohoto displeje",
   "settedQueueAdd": "&7N |&f Přidáno do fronty! Videa ve frontě: %s",
   "settedQueueRemove": "&7N |&f Video bylo odebráno z fronty!",
   "settedQueueClear": "&7N |&f Fronta byla vymazána!",

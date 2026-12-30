@@ -42,6 +42,8 @@
   "displayNotAdjacent": "&7N |&f Displays können nur verbunden werden, wenn sie sich berühren oder ein Block zwischen ihnen liegt, in derselben Welt!",
   "displayNotLinked": "&7N |&f Dieses Display ist mit keinem anderen verbunden!",
   "displayLinkLimit": "&7N |&f Du hast dein Limit an Sync-Gruppen erreicht!",
+  "displayLinkSpeakers": "&7N |&f %s hat Nova-Audio-Lautsprecher. Verbundene Displays können vorerst keine Lautsprecher haben. Entferne sie zuerst und verbinde dann erneut.",
+  "displayLinkSpeakersRemove": "&7N |&f &c&nKlicke hier, um die Lautsprecher dieses Displays zu entfernen",
   "settedQueueAdd": "&7N |&f Zur Warteschlange hinzugefügt! Videos darin: %s",
   "settedQueueRemove": "&7N |&f Das Video wurde aus der Warteschlange entfernt!",
   "settedQueueClear": "&7N |&f Warteschlange geleert!",
