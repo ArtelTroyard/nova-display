@@ -69,6 +69,10 @@ internal class VideoFramePipe(
         activePrebuffer?.showOneFrameWhileParked()
     }
 
+    override fun showFirstFrameWhileParked() {
+        activePrebuffer?.showFirstFrameWhileParked()
+    }
+
     override fun trimForPark() {
         activePrebuffer?.trimForPark()
         surface.clear()

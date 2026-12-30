@@ -130,6 +130,10 @@ internal class NativeVideoFramePipe(
         activePrebuffer?.showOneFrameWhileParked()
     }
 
+    override fun showFirstFrameWhileParked() {
+        activePrebuffer?.showFirstFrameWhileParked()
+    }
+
     override fun cleanup() = surface.cleanup()
 
     /**

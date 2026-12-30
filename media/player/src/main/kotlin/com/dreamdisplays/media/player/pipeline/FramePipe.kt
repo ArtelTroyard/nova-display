@@ -64,6 +64,11 @@ internal interface FramePipe {
     fun showOneFrameWhileParked()
 
     /**
+     * The same for a session that is parked before it has shown any picture. Does nothing once it has.
+     */
+    fun showFirstFrameWhileParked()
+
+    /**
      * Releases GPU resources. Must be called from the render thread
      * on permanent shutdown.
      */

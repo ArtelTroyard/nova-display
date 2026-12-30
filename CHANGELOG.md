@@ -33,6 +33,8 @@ Not released yet. Everything from 1.0.2-beta.2 below, plus:
   with `/display delete`
 - Singleplayer: display updates, queues and schedules keep running in the second world you open without
   restarting the game, and a display you delete there stays deleted
+- A synced display that is already paused when you join shows the picture it is paused on. It used to show its
+  loading bar until someone pressed Play
 
 # Nova Display 1.0.2-beta.2
 

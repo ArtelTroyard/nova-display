@@ -79,6 +79,32 @@ class FramePrebufferParkedTest {
     }
 
     @Test
+    fun aDisplayPausedBeforeItsFirstPictureShowsThatOne() {
+        prebuffer.showFirstFrameWhileParked()
+        assertTrue(prebuffer.needsParkedFrame())
+        submit(1)
+        submit(2)
+        render()
+
+        assertEquals(listOf(1), onDisplay.toList())
+        assertFalse(started, "playback must not start while paused")
+    }
+
+    @Test
+    fun aDisplayPausedAfterItsFirstPictureKeepsIt() {
+        parked.set(false)
+        submit(1)
+        render()
+        parked.set(true)
+        prebuffer.showFirstFrameWhileParked()
+        assertFalse(prebuffer.needsParkedFrame())
+        submit(2)
+        render()
+
+        assertEquals(listOf(1), onDisplay.toList())
+    }
+
+    @Test
     fun displayCatchesUpWithThePreviewWhenPaused() {
         // Three frames were handed over and shown in the preview, but the clock stopped before they were due.
         clockNanos = 0L
