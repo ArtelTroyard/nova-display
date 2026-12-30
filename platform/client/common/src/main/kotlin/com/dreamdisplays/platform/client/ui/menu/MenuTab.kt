@@ -10,7 +10,8 @@ import com.dreamdisplays.platform.client.ui.ClientMessage
  *   the player's own controls).
  * - [QUEUE]: the Up next list (remove, Skip).
  * - [ACCESS]: Playback mode, Access, and the Sync Group.
- * - [ADVANCED]: Brightness, Powered, 3D audio and Audio range.
+ * - [AUDIO]: 3D audio, Audio range, the display's speakers and the planned audio features.
+ * - [ADVANCED]: Brightness and Powered.
  * - [MODERATION]: the owner's actions on this display (Report, Delete); shown as "Owner".
  * - [COMING_SOON]: planned features that aren't built yet.
  */

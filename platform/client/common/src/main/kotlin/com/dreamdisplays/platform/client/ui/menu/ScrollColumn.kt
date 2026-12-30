@@ -22,12 +22,15 @@ class ScrollColumn {
      * @param draw draws the block and places its widgets into the given rect.
      * @param hide hides the block's widgets (called whenever the block isn't drawn this frame).
      * @param visible `false` drops the block from the list entirely (filtered, or hidden by state).
+     * @param exists `false` while the block can't show at all, whatever the settings search says. Such a block
+     *   takes no room in [fitsWithoutScrolling].
      */
     class Item(
         val measure: (width: Int) -> Int,
         val draw: (g: GuiGraphicsCompat, rect: UiRect) -> Unit,
         val hide: () -> Unit = {},
         val visible: () -> Boolean = { true },
+        val exists: () -> Boolean = { true },
     )
 
     var items: List<Item> = emptyList()
@@ -54,12 +57,12 @@ class ScrollColumn {
     private var lastShown: List<Int> = emptyList()
 
     /**
-     * Whether every block fits into [area] at once, so there is nothing to scroll. Counts filtered
-     * blocks too: the answer must not change while someone types in the settings search.
+     * Whether every block fits into [area] at once, so there is nothing to scroll. Counts blocks
+     * hidden by the settings search too: the answer must not change while someone types in the settings search.
      */
     fun fitsWithoutScrolling(area: UiRect): Boolean {
         val contentW = area.w - ScrollBar.WIDTH - ScrollBar.GAP
-        return items.sumOf { it.measure(contentW) + GAP } - GAP <= area.h
+        return items.filter { it.exists() }.sumOf { it.measure(contentW) + GAP } - GAP <= area.h
     }
 
     /** Draws as many whole blocks as fit into [area], starting at the scroll position. */

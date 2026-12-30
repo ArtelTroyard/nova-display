@@ -60,10 +60,10 @@ import kotlin.math.roundToInt
 
 /**
  * The display configuration screen, split into tabs ([MenuTab]): Playback (video player, search,
- * Loop and Quality), Queue (Up next), Access & sync (Playback mode, Access, Sync Group), Advanced
- * (Brightness, Powered, 3D audio, Audio range), Owner (Report and Delete) and Coming soon (planned
- * features). Only Advanced and Coming soon have a sidebar, and only while they have to scroll; the
- * rest use the full width (#122).
+ * Loop and Quality), Queue (Up next), Access & sync (Playback mode, Access, Sync Group), Audio
+ * (3D audio, Audio range, speakers), Advanced (Brightness, Powered), Owner (Report and Delete) and
+ * Coming soon (planned features). Only Audio, Advanced and Coming soon have a sidebar, and only while
+ * they have to scroll; the rest use the full width (#122).
  */
 class DisplayMenu private constructor(
     val displayScreen: DisplayScreen,
@@ -113,6 +113,7 @@ class DisplayMenu private constructor(
     private lateinit var accessSettings: SettingsCards
     private lateinit var advancedSettings: SettingsCards
     private lateinit var comingSoon: SettingsCards
+    private lateinit var audioPlanned: PlannedSection
     private val playbackColumn = ScrollColumn()
     private val accessColumn = ScrollColumn()
     private val advancedColumn = ScrollColumn()
@@ -549,6 +550,7 @@ class DisplayMenu private constructor(
         advancedSettings = SettingsCards(cardSections(advancedRows, ADVANCED_SECTIONS), showHints = false)
         audioSettings = SettingsCards(cardSections(audioRows, AUDIO_SECTIONS), showHints = false)
         comingSoon = SettingsCards(cardSections(emptyList(), COMING_SOON_SECTIONS))
+        audioPlanned = PlannedSection(AUDIO_PLANNED.map { SettingsCards.Planned(it.labelKey, "${it.labelKey}.hint") })
         preview.headerRows = playbackRows
         previewWidgets = listOf(muteButton, volume, popoutButton, audioTrackButton, subtitleButton, pauseButton, progress) +
             playbackRows.flatMap { listOf(it.control, it.reset) }
@@ -618,7 +620,7 @@ class DisplayMenu private constructor(
         return when (t) {
             MenuTab.PLAYBACK -> settings.hasMatch(query)
             MenuTab.ACCESS -> accessSettings.hasMatch(query)
-            MenuTab.AUDIO -> audioSettings.hasMatch(query)
+            MenuTab.AUDIO -> audioSettings.hasMatch(query) || audioPlanned.hasMatch(query)
             MenuTab.ADVANCED -> advancedSettings.hasMatch(query)
             MenuTab.COMING_SOON -> comingSoon.hasMatch(query)
             MenuTab.QUEUE, MenuTab.MODERATION -> false
@@ -897,6 +899,7 @@ class DisplayMenu private constructor(
         settings.filter = query
         accessSettings.filter = query
         audioSettings.filter = query
+        audioPlanned.filter = query
         advancedSettings.filter = query
         comingSoon.filter = query
 
@@ -927,8 +930,9 @@ class DisplayMenu private constructor(
 
             MenuTab.AUDIO -> {
                 val inner = drawSettingsPanel(g, side, main, audioNav, audioColumn)
+                audioPlanned.startFrame()
                 audioColumn.render(g, inner)
-                if (audioSettings.nothingMatches()) drawSearchEmpty(g, inner)
+                if (audioSettings.nothingMatches() && !audioPlanned.hasMatch(query)) drawSearchEmpty(g, inner)
             }
 
             MenuTab.ADVANCED -> {
@@ -963,6 +967,9 @@ class DisplayMenu private constructor(
             MenuTab.ADVANCED -> advancedSettings
             else -> null
         }?.hoveredTooltip(mouseX, mouseY)?.let { showTooltip(g, it, mouseX, mouseY) }
+        if (tab == MenuTab.AUDIO) audioPlanned.hovered(mouseX, mouseY)?.let {
+            showTooltip(g, listOf(tooltipTitle(it.labelKey), tooltipBody(it.hintKey)), mouseX, mouseY)
+        }
         renderButtonTooltip(g, mouseX, mouseY)
         lockoutBadge.hoverHint(mouseX, mouseY)?.let { showTooltip(g, it, mouseX, mouseY) }
         if (tab == MenuTab.PLAYBACK) renderSuggestionTooltip(g, mouseX, mouseY)
@@ -1235,6 +1242,7 @@ class DisplayMenu private constructor(
         speakerSection.appendTo(audioItems, audioNavList) {
             WorldSpeakers.current != null && !displayScreen.errored && settingsSearch.value.isBlank()
         }
+        audioPlanned.appendTo(audioItems, audioNavList)
         audioColumn.items = audioItems
         audioNav = audioNavList
 
@@ -1683,6 +1691,14 @@ class DisplayMenu private constructor(
             ),
         )
 
+        /** Planned audio features, on the Coming soon tab and at the bottom of the Audio tab. */
+        private val AUDIO_PLANNED = listOf(
+            planned("nova_volume"),
+            planned("full_surround"),
+            planned("indoor_outdoor"),
+            planned("linked_speakers"),
+        )
+
         /**
          * Coming soon tab: every planned feature, grouped by the tab it will live on. Each one was
          * checked against how displays work (#128); Redstone was dropped, since displays are
@@ -1693,9 +1709,9 @@ class DisplayMenu private constructor(
                 ClientMessage.UI_SECTION_PLAYER.key, listOf(
                     planned("idle_screen", ownerOnly = true),
                     planned("auto_off", ownerOnly = true),
-                    planned("nova_volume"),
                 ),
             ),
+            SectionSpec(ClientMessage.UI_SECTION_AUDIO.key, AUDIO_PLANNED),
             SectionSpec(
                 ClientMessage.UI_SECTION_QUEUE.key, listOf(
                     planned("playlists"),

@@ -103,7 +103,7 @@ class SettingsCards(
 
     private fun headingItem(titleKey: String, visible: () -> Boolean) = ScrollColumn.Item(
         measure = { Minecraft.getInstance().font.lineHeight + 4 },
-        draw = { g, r -> drawHeading(g, r, titleKey) },
+        draw = { g, r -> drawHeading(g, r, translatableText(titleKey).string) },
         visible = visible,
     )
 
@@ -178,15 +178,6 @@ class SettingsCards(
         }
     }
 
-    private fun drawHeading(g: GuiGraphicsCompat, r: UiRect, titleKey: String) {
-        val font = Minecraft.getInstance().font
-        val title = translatableText(titleKey).string.uppercase()
-        g.drawText(font, title, r.x, r.y + 1, UiTheme.ACCENT, false)
-        val ruleX = r.x + font.width(title) + 6
-        val ruleY = r.y + 1 + font.lineHeight / 2
-        if (ruleX < r.right) g.fill(ruleX, ruleY, r.right, ruleY + 1, UiTheme.PANEL_BORDER_DIM)
-    }
-
     private fun drawCard(g: GuiGraphicsCompat, r: UiRect, card: Card) {
         val font = Minecraft.getInstance().font
         val lh = font.lineHeight
@@ -235,14 +226,7 @@ class SettingsCards(
             }
         }
         if (card.planned != null) {
-            val badge = ClientMessage.UI_BADGE_COMING_SOON.component().string.uppercase()
-            val badgeW = TOOLS_ICON_SIZE + 3 + font.width(badge) + 6
-            if (x + badgeW <= textRight) {
-                g.drawOutline(UiRect(x, textY - 2, badgeW, lh + 3), UiTheme.COMING_SOON)
-                PixelIcon.TOOLS.draw(g, x + 3, textY + (lh - 1 - TOOLS_ICON_SIZE) / 2, UiTheme.COMING_SOON)
-                g.drawText(font, badge, x + 3 + TOOLS_ICON_SIZE + 3, textY, UiTheme.COMING_SOON, false)
-                x += badgeW + 4
-            }
+            x += drawComingSoonBadge(g, x, textY, textRight)
         }
         if (card.ownerOnly) {
             val badge = ClientMessage.UI_BADGE_OWNER_ONLY.component().string.uppercase()
@@ -320,5 +304,34 @@ class SettingsCards(
 
         /** The color that marks a tooltip line as a warning. */
         internal val YELLOW: TextColor? = TextColor.fromLegacyFormat(ChatFormatting.YELLOW)
+
+        /** A section heading: [title] in capitals and a line up to the right edge of [r]. */
+        internal fun drawHeading(g: GuiGraphicsCompat, r: UiRect, title: String) {
+            val font = Minecraft.getInstance().font
+            val text = title.uppercase()
+            g.drawText(font, text, r.x, r.y + 1, UiTheme.ACCENT, false)
+            val ruleX = r.x + font.width(text) + 6
+            val ruleY = r.y + 1 + font.lineHeight / 2
+            if (ruleX < r.right) g.fill(ruleX, ruleY, r.right, ruleY + 1, UiTheme.PANEL_BORDER_DIM)
+        }
+
+        /** Width of the COMING SOON badge. */
+        internal fun comingSoonBadgeWidth(): Int = TOOLS_ICON_SIZE + 3 + 6 +
+            Minecraft.getInstance().font.width(ClientMessage.UI_BADGE_COMING_SOON.component().string.uppercase())
+
+        /**
+         * Draws the COMING SOON badge at [x] if it fits before [right], and returns the width it takes up, gap
+         * included.
+         */
+        internal fun drawComingSoonBadge(g: GuiGraphicsCompat, x: Int, textY: Int, right: Int): Int {
+            val font = Minecraft.getInstance().font
+            val width = comingSoonBadgeWidth()
+            if (x + width > right) return 0
+            g.drawOutline(UiRect(x, textY - 2, width, font.lineHeight + 3), UiTheme.COMING_SOON)
+            PixelIcon.TOOLS.draw(g, x + 3, textY + (font.lineHeight - 1 - TOOLS_ICON_SIZE) / 2, UiTheme.COMING_SOON)
+            val badge = ClientMessage.UI_BADGE_COMING_SOON.component().string.uppercase()
+            g.drawText(font, badge, x + 3 + TOOLS_ICON_SIZE + 3, textY, UiTheme.COMING_SOON, false)
+            return width + 4
+        }
     }
 }

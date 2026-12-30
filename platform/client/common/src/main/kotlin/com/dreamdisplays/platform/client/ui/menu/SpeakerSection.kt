@@ -27,7 +27,12 @@ class SpeakerSection(private val display: DisplayScreen, private val removeButto
      */
     fun appendTo(items: MutableList<ScrollColumn.Item>, nav: MutableList<SectionNav.Entry>, visible: () -> Boolean) {
         nav += SectionNav.Entry(ClientMessage.UI_ADMIN_DETAIL_SPEAKERS.key, items.size, visible)
-        items += ScrollColumn.Item(measure = { font.lineHeight + 4 }, draw = ::drawHeading, visible = visible)
+        items += ScrollColumn.Item(
+            measure = { font.lineHeight + 4 },
+            draw = { g, r -> SettingsCards.drawHeading(g, r, ClientMessage.UI_ADMIN_DETAIL_SPEAKERS.component().string) },
+            visible = visible,
+            exists = ::available,
+        )
         items += ScrollColumn.Item(
             measure = { font.lineHeight + 4 },
             draw = { g, r ->
@@ -37,6 +42,7 @@ class SpeakerSection(private val display: DisplayScreen, private val removeButto
                 )
             },
             visible = { visible() && !onServer() },
+            exists = { available() && !onServer() },
         )
         for (places in SpeakerPlace.entries.chunked(2)) {
             items += ScrollColumn.Item(
@@ -44,6 +50,7 @@ class SpeakerSection(private val display: DisplayScreen, private val removeButto
                 draw = { g, r -> drawPlaces(g, r, places) },
                 hide = { places.forEach { removeButtons.getValue(it).shown = false } },
                 visible = { visible() && onServer() },
+                exists = ::onServer,
             )
         }
     }
@@ -55,18 +62,13 @@ class SpeakerSection(private val display: DisplayScreen, private val removeButto
         speakerAt(place)?.let { WorldSpeakers.current?.remove(it.id) }
     }
 
+    /** Whether Nova Audio is installed here. Without it the section isn't there at all. */
+    private fun available(): Boolean = WorldSpeakers.current != null
+
     private fun onServer(): Boolean = WorldSpeakers.current?.isOnServer == true
 
     private fun speakerAt(place: SpeakerPlace): LinkedSpeaker? =
         WorldSpeakers.current?.ofDisplay(display.uuid)?.firstOrNull { it.place == place }
-
-    private fun drawHeading(g: GuiGraphicsCompat, r: UiRect) {
-        val title = ClientMessage.UI_ADMIN_DETAIL_SPEAKERS.component().string.uppercase()
-        g.drawText(font, title, r.x, r.y + 1, UiTheme.ACCENT, false)
-        val ruleX = r.x + font.width(title) + 6
-        val ruleY = r.y + 1 + font.lineHeight / 2
-        if (ruleX < r.right) g.fill(ruleX, ruleY, r.right, ruleY + 1, UiTheme.PANEL_BORDER_DIM)
-    }
 
     private fun drawPlaces(g: GuiGraphicsCompat, r: UiRect, places: List<SpeakerPlace>) {
         val cellW = (r.w - GAP) / 2
