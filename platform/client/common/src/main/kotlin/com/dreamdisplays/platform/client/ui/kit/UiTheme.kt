@@ -31,6 +31,9 @@ object UiTheme {
 
     /** The Nova Audio badge: green, so it stands out on the dark red and from the yellow badges. */
     const val NOVA_AUDIO = 0xFF6EF07A.toInt()
+
+    /** The STAFF LOCKOUT badge: aqua, a color no other badge uses. */
+    const val STAFF_LOCKOUT = 0xFF5CE6FF.toInt()
     const val ROW_BG = 0x40000000
     const val CARD_BG = 0x60510000
     const val CARD_BG_HOVER = 0xC0731818.toInt()

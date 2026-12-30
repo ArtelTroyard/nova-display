@@ -21,7 +21,7 @@ enum class PixelIcon(private val rows: List<String>) {
         ),
     ),
 
-    /** A padlock: a setting the viewer can't change here. */
+    /** A padlock: a setting the viewer can't change here, or the server-wide lockout. */
     LOCK(
         listOf(
             "..###..",

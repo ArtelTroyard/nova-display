@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.server.utils.net
 
+import com.dreamdisplays.core.server.managers.ChangeLockout
 import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
 import com.dreamdisplays.core.server.utils.net.PacketFailureLog
 import com.dreamdisplays.shared.capability.ServerFeature
@@ -61,12 +62,13 @@ object PaperV2Networking : PluginMessageListener {
         isReportingEnabled = PaperServer.config.settings.webhookUrl.isNotEmpty(),
         allowedFeatures = serverFeatureWires(),
         defaultVolume = PaperServer.config.settings.defaultVolume,
+        lockout = ChangeLockout.enabled,
         maxDisplays = maxDisplaysFor(player.hasPermission(PaperServer.config.permissions.createBypass)),
     )
 
     /**
      * Tells [player] what they may do here, unless they already know. Runs when they join and once a
-     * second after that, so the menu follows a change of staff rights without rejoining (#197).
+     * second after that, so the menu follows a change of staff rights (#197) or of the lockout without rejoining.
      */
     fun sendServerHelloIfChanged(player: Player) {
         if (!V2PlayerTracker.isV2(player.uniqueId)) return

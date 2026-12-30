@@ -67,6 +67,7 @@ class DisplayMenu private constructor(
 ) : UiScreenBase(ClientMessage.UI_TITLE.component()) {
 
     private val modLabel = ModTitleLabel()
+    private val lockoutBadge = StaffLockoutBadge()
     private val popout = DreamServices.registry.get(ServiceKeys.POPOUTS)
     private val dropdown = PopoutDropdown(
         onWindow = { popout.openWindow(DisplayId(displayScreen.uuid), WindowConfig(WindowBackends.detectDefault())) },
@@ -829,6 +830,10 @@ class DisplayMenu private constructor(
         drawWindow(g)
 
         modLabel.draw(g, UiTheme.SCREEN_PADDING, 6)
+        lockoutBadge.draw(
+            g, font, UiTheme.SCREEN_PADDING + modLabel.occupiedWidth + 8, 6, width - UiTheme.SCREEN_PADDING,
+            on = ClientState.current.lockout == true,
+        )
         resyncQualitySlider()
         resyncModeSlider()
         audio3d.syncToCurrent()
@@ -902,6 +907,7 @@ class DisplayMenu private constructor(
             else -> null
         }?.hoveredTooltip(mouseX, mouseY)?.let { showTooltip(g, it, mouseX, mouseY) }
         renderButtonTooltip(g, mouseX, mouseY)
+        lockoutBadge.hoverHint(mouseX, mouseY)?.let { showTooltip(g, it, mouseX, mouseY) }
         if (tab == MenuTab.PLAYBACK) renderSuggestionTooltip(g, mouseX, mouseY)
     }
 
@@ -930,6 +936,7 @@ class DisplayMenu private constructor(
         suggestions.redrawSortDropdownOnTop(g, mouseX, mouseY)
         //?}
         renderButtonTooltip(g, mouseX, mouseY)
+        lockoutBadge.hoverHint(mouseX, mouseY)?.let { showTooltip(g, it, mouseX, mouseY) }
         if (strip != null) renderSuggestionTooltip(g, mouseX, mouseY)
     }
 
@@ -956,50 +963,6 @@ class DisplayMenu private constructor(
             button.shown && button.isMouseOver(mouseX.toDouble(), mouseY.toDouble())
         } ?: return
         showTooltip(g, listOf(tooltipTitle(hovered.second.key)), mouseX, mouseY)
-    }
-
-    /**
-     * Hover hint in Nova colors (dark #170606 body, dim red border) instead of vanilla's purple
-     * tooltip, as in the renders. Drawn last, in the menu's own (virtual) coordinates, beside the
-     * cursor and kept on screen; long lines wrap (#42). On 1.21.11+ it starts a new stratum so it covers the widgets'
-     * text too; older versions draw it in front by pushing it forward in z, like vanilla tooltips.
-     */
-    private fun showTooltip(g: GuiGraphicsCompat, hint: List<Component>, mouseX: Int, mouseY: Int) {
-        if (hint.isEmpty()) return
-        val maxW = (width - 4 - TOOLTIP_PAD * 2).coerceIn(1, TOOLTIP_MAX_W)
-        val lines = hint.flatMap { line ->
-            if (font.width(line) <= maxW) listOf(line)
-            else UiText.wrap(font, line.string, maxW, Int.MAX_VALUE).map { literalText(it).withStyle(line.style) }
-        }
-        val lh = font.lineHeight + 1
-        val textW = lines.maxOf { font.width(it) }
-        val w = textW + TOOLTIP_PAD * 2
-        val h = lines.size * lh - 1 + TOOLTIP_PAD * 2
-        var x = mouseX + 12
-        if (x + w > width - 2) x = mouseX - 12 - w
-        x = x.coerceIn(2, (width - w - 2).coerceAtLeast(2))
-        val y = (mouseY - 12).coerceIn(2, (height - h - 2).coerceAtLeast(2))
-
-        //? if >=1.21.11 {
-        g.nextStratum()
-        //?}
-        //? if <1.21.11 {
-        /*g.pose().pushPose()
-        g.pose().translate(0.0, 0.0, 400.0)*/
-        //?}
-        g.fill(x, y, x + w, y + h, UiTheme.WINDOW_BG)
-        g.fill(x, y, x + w, y + 1, UiTheme.PANEL_BORDER_DIM)
-        g.fill(x, y + h - 1, x + w, y + h, UiTheme.PANEL_BORDER_DIM)
-        g.fill(x, y + 1, x + 1, y + h - 1, UiTheme.PANEL_BORDER_DIM)
-        g.fill(x + w - 1, y + 1, x + w, y + h - 1, UiTheme.PANEL_BORDER_DIM)
-        var ly = y + TOOLTIP_PAD
-        for (line in lines) {
-            g.drawText(font, line, x + TOOLTIP_PAD, ly, UiTheme.TEXT_PRIMARY, false)
-            ly += lh
-        }
-        //? if <1.21.11 {
-        /*g.pose().popPose()*/
-        //?}
     }
 
     /** Top of the tab strip: directly under the title row ([modLabel] and the hover hint). */
@@ -1575,8 +1538,6 @@ class DisplayMenu private constructor(
         private const val SIDEBAR_MIN_W = 90
         private const val SIDEBAR_MAX_W = 140
         private const val PREVIEW_MIN_H = 130
-        private const val TOOLTIP_PAD = 4
-        private const val TOOLTIP_MAX_W = 240
 
         /** The player's share of the Playback column when there's no room for full-size search cards. */
         private const val PREVIEW_MIN_SHARE = 45

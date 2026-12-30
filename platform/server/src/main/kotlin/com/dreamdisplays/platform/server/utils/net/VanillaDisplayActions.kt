@@ -700,6 +700,8 @@ object VanillaDisplayActions {
      * Sends [player]'s `/display admin` screen the current server-wide display listing.
      */
     fun sendAdminList(player: ServerPlayer) {
+        // First, so the screen the listing opens doesn't start with the lockout state from before.
+        sendServerHelloIfChanged(player)
         VanillaPacketUtil.sendAdminDisplayList(player, adminListDisplays(player))
     }
 
@@ -1079,7 +1081,7 @@ object VanillaDisplayActions {
 
     /**
      * Tells [player] what they may do here, unless they already know. Runs when they join and once a
-     * second after that, so the menu follows a change of staff rights without rejoining (#197).
+     * second after that, so the menu follows a change of staff rights (#197) or of the lockout without rejoining.
      */
     fun sendServerHelloIfChanged(player: ServerPlayer) {
         if (!V2PlayerTracker.isV2(player.uuid)) return
@@ -1089,6 +1091,7 @@ object VanillaDisplayActions {
             isReportingEnabled = VanillaServerState.config.settings.webhookUrl.isNotEmpty(),
             allowedFeatures = ServerFeature.playbackFeatureWires,
             defaultVolume = VanillaServerState.config.settings.defaultVolume,
+            lockout = ChangeLockout.enabled,
             maxDisplays = maxDisplaysFor(player),
         )
         if (V2PlayerTracker.recordServerHello(player.uuid, hello)) VanillaNetworking.adapter.sendV2([player], hello)
