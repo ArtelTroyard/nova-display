@@ -17,6 +17,7 @@ object ServerSession : ClientSystem("server-session", Stage.NETWORK) {
     override fun onWorldLeave() {
         ClientState.current.isPremium = false
         ClientState.current.isAdmin = false
+        ClientState.current.lockout = null
         ClientState.current.connectedServerId = null
         ProtocolRouter.reset()
         Packets.current.reset()

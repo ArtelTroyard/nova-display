@@ -22,6 +22,8 @@ import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_H
 import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_SPRITE
 import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_W
 import com.dreamdisplays.platform.client.ui.kit.drawPanelSprite
+import com.dreamdisplays.platform.client.runtime.ClientState
+import com.dreamdisplays.platform.client.ui.menu.StaffLockoutBadge
 import com.dreamdisplays.platform.client.ui.widgets.IconButton
 import com.dreamdisplays.platform.client.ui.widgets.TextButton
 import com.dreamdisplays.platform.client.ui.widgets.ToggleSwitch
@@ -171,9 +173,17 @@ class AdminScreen internal constructor(
 
     /** The server-wide lockout (#138); hidden when the server is older than it. */
     private val lockoutSwitch = addUi(ToggleSwitch(
-        value = { listing.lockout },
+        value = ::lockoutOn,
         onToggle = { send(AdminSetLockout(it)) },
     )).also { it.visibleWhen = { listing.hasLockout } }
+
+    private val lockoutBadge = StaffLockoutBadge()
+
+    /**
+     * Whether the lockout is on right now. The server tells every player, so this follows a change
+     * made elsewhere while the screen is open; a server older than that only says so in the listing.
+     */
+    private fun lockoutOn(): Boolean = ClientState.current.lockout ?: listing.lockout
 
     private var viewportTop: Int = 0
     private var viewportBottom: Int = 0
@@ -203,7 +213,7 @@ class AdminScreen internal constructor(
         )
         if (listing.hasLockout) {
             val titleRight = titleX + NOVA_MARK_W + 4 + f.width(ClientMessage.UI_ADMIN_TITLE.component())
-            drawLockout(g, f, titleRight + 12, panel.right - UiTheme.PANEL_PADDING_X, titleY)
+            drawLockout(g, f, titleRight, panel.right - UiTheme.PANEL_PADDING_X, titleY)
         }
 
         val innerX = panel.x + UiTheme.PANEL_PADDING_X
@@ -231,6 +241,7 @@ class AdminScreen internal constructor(
         if (rows.isEmpty()) {
             g.drawText(f, ClientMessage.UI_ADMIN_EMPTY.component().string, innerX, viewportTop, UiTheme.TEXT_SECONDARY, false)
             drawChildren(g, mouseX, mouseY, partialTick)
+            drawLockoutHint(g, mouseX, mouseY)
             return
         }
 
@@ -274,14 +285,26 @@ class AdminScreen internal constructor(
         if (maxOff > 0) drawScrollbar(g, innerX + innerW - 2, viewportTop, viewportBottom, maxOff)
 
         drawChildren(g, mouseX, mouseY, partialTick)
+        drawLockoutHint(g, mouseX, mouseY)
     }
 
-    /** The lockout switch and its label, right-aligned on the title line between [left] and [right]. */
+    private fun drawLockoutHint(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int) {
+        lockoutBadge.hoverHint(mouseX, mouseY)?.let { showTooltip(g, it, mouseX, mouseY) }
+    }
+
+    /**
+     * The rest of the title line, between the title's end ([left]) and [right]: the lockout badge
+     * while it is on, then the switch and its label, right-aligned. The badge shrinks to its
+     * padlock before the label has to be cut.
+     */
     private fun drawLockout(g: GuiGraphicsCompat, f: Font, left: Int, right: Int, y: Int) {
+        val on = lockoutOn()
         val slot = UiRect(right - LOCKOUT_SWITCH_W, y + (f.lineHeight - LOCKOUT_SWITCH_H) / 2, LOCKOUT_SWITCH_W, LOCKOUT_SWITCH_H)
         lockoutSwitch.place(slot)
-        val label = UiText.trim(f, ClientMessage.UI_ADMIN_LOCKOUT.component().string, slot.x - 6 - left)
-        val color = if (listing.lockout) UiTheme.TEXT_WARNING else UiTheme.TEXT_SECONDARY
+        val text = ClientMessage.UI_ADMIN_LOCKOUT.component().string
+        val badgeEnd = lockoutBadge.draw(g, f, left + 8, y, slot.x - 6 - f.width(text) - LOCKOUT_GAP, on)
+        val label = UiText.trim(f, text, slot.x - 6 - badgeEnd - LOCKOUT_GAP)
+        val color = if (on) UiTheme.TEXT_WARNING else UiTheme.TEXT_SECONDARY
         g.drawText(f, label, slot.x - 6 - f.width(label), y, color, false)
     }
 
@@ -377,6 +400,9 @@ class AdminScreen internal constructor(
 
         private const val LOCKOUT_SWITCH_W = 26
         private const val LOCKOUT_SWITCH_H = 18
+
+        /** Least room between the lockout badge (or the title) and the switch's label. */
+        private const val LOCKOUT_GAP = 8
 
         /** Room kept free for the scrollbar at the right of the rows. */
         private const val SCROLLBAR_SPACE = 6
