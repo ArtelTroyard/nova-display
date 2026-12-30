@@ -32,6 +32,11 @@ internal object NovaAudioDisplays : DisplayProvider, ServerSpeakers {
     private val tellsOwner = DisplayInfo::class.java.constructors.any { it.parameterCount == 5 && it.parameterTypes[4] == UUID::class.java }
 
     /**
+     * Whether the installed Nova Audio has `/audio unlink`. It came in the same version as the rear speakers.
+     */
+    private val hasUnlink = SpeakerSide.values().any { it.name == "REAR_LEFT" }
+
+    /**
      * Connects for as long as the game runs.
      */
     fun connect() {
@@ -71,11 +76,7 @@ internal object NovaAudioDisplays : DisplayProvider, ServerSpeakers {
             ServerSpeaker(placeOf(it.side), it.box.minX, it.box.minY, it.box.minZ, it.ownerId)
         }
 
-    override fun removeCommand(displayId: UUID): String? {
-        // Nova Audio 1.0.0-beta.1 doesn't have it yet.
-        val audio = VanillaServerState.server?.commands?.dispatcher?.root?.getChild("audio")
-        return if (audio?.getChild("unlink") == null) null else "/audio unlink $displayId"
-    }
+    override fun removeCommand(displayId: UUID): String? = if (hasUnlink) "/audio unlink $displayId" else null
 
     private fun placeOf(side: SpeakerSide): Int = when (side.name) {
         "LEFT" -> 0

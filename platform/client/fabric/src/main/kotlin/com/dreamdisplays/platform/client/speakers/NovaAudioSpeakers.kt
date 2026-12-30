@@ -10,6 +10,7 @@ import com.dreamdisplays.platform.client.acoustics.PlacedSpeaker
 import com.dreamdisplays.platform.client.acoustics.SpeakerBalance
 import com.dreamdisplays.platform.client.acoustics.SpeakerPlace
 import com.dreamdisplays.platform.client.acoustics.WorldSpeakers
+import com.mojang.brigadier.tree.CommandNode
 import io.github.arteltroyard.novaaudio.api.NovaAudioClient
 import io.github.arteltroyard.novaaudio.api.SoundPoint
 import io.github.arteltroyard.novaaudio.api.SpeakerLayout
@@ -57,7 +58,14 @@ internal object NovaAudioSpeakers : WorldSpeakers {
     }
 
     // The server only tells a player about the commands they may use.
-    private val command get() = Minecraft.getInstance().connection?.commands?.root?.getChild("audio")
+    private val command: CommandNode<*>?
+        get() =
+            //? if >=26.4 {
+            Minecraft.getInstance().connection?.let { connection ->
+                connection.commandSuggestions().parse("audio", connection.suggestionsProvider).parseResults().context.nodes.firstOrNull()?.node
+            }
+            //?} else
+            /*Minecraft.getInstance().connection?.commands?.root?.getChild("audio")*/
 
     override val isOnServer: Boolean get() = command != null
 
