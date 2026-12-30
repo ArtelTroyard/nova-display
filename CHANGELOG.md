@@ -31,6 +31,13 @@ stay as they are. In each player's own `config.yml`, `audio-level` (`standard`, 
   loading bar until someone pressed Play
 - A synced display that is a few seconds off is now lined up again, usually within a few minutes. After a
   correction it could stay up to 10 seconds behind or 3.5 seconds ahead for the rest of the video
+- Two linked displays that show the same video now share one video player, so their picture and sound can't
+  drift apart on your screen, and the video is downloaded and decoded once
+  ([#77](https://github.com/ArtelTroyard/nova-display/issues/77)). Both must be on, in Synced or Broadcast
+  mode, with the same quality limit and the same proportions. Other pairs keep one player each, as before
+- With 3D audio on, linked displays next to each other sound like one wide screen: the left channel comes from
+  the left display and the right channel from the right one. In other layouts, such as back to back, the sound
+  comes from the nearer display
 - When YouTube refuses a video and the display looks it up again, pressing Play (or the server starting it)
   during that lookup counts. It was ignored, and the display gave up after a minute on its loading bar
 - The scroll bars in the display menu, the Admin list and the Admin details now work with the mouse, like the

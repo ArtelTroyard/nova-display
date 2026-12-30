@@ -8,9 +8,10 @@ import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 internal object PictureLayer : ScreenLayer {
     override fun draw(screen: DisplayScreen, canvas: LayerCanvas) {
         if (!screen.showsPicture) return
-        val type = screen.renderType ?: return
-        val base = if (screen.isYuvTexture) screen.brightness.coerceIn(0f, 1f) * 255f else 255f
-        val c = (base * screen.appearProgress()).toInt().coerceIn(0, 255)
+        val source = screen.pictureSource
+        val type = source.renderType ?: return
+        val base = if (source.isYuvTexture) screen.brightness.coerceIn(0f, 1f) * 255f else 255f
+        val c = (base * source.appearProgress()).toInt().coerceIn(0, 255)
         canvas.emit(type, canvas.surface.quads, 0f, gray(c))
     }
 }
