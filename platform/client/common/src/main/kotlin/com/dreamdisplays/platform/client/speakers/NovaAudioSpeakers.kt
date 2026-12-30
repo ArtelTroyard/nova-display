@@ -25,7 +25,7 @@ import io.github.arteltroyard.novaaudio.api.SpeakerChannel as NovaChannel
  * Reads the speakers of Nova Audio in the player's game. Only load this class when the mod
  * `novaaudio` is installed: its API isn't part of Nova Display.
  */
-internal object NovaAudioSpeakers : WorldSpeakers {
+object NovaAudioSpeakers : WorldSpeakers {
     private val logger = LoggerFactory.getLogger(javaClass)
 
     /**
@@ -80,9 +80,10 @@ internal object NovaAudioSpeakers : WorldSpeakers {
     }
 
     override fun remove(speakerId: UUID) {
-        //? if >=1.21.11 {
+        //? if >=1.19.4 {
         Minecraft.getInstance().connection?.sendCommand("audio delete $speakerId")
-        //?}
+        //?} else
+        /*Minecraft.getInstance().player?.chat("/audio delete $speakerId")*/
     }
 
     private fun placed(level: SpeakerLevel): PlacedSpeaker {

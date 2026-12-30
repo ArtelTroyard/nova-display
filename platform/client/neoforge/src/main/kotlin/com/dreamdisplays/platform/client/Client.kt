@@ -37,11 +37,13 @@ import net.neoforged.neoforge.client.event.lifecycle.ClientStoppingEvent
 import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent
 import com.dreamdisplays.platform.client.render.backend.ModPresence
+import com.dreamdisplays.platform.client.speakers.NovaAudioSpeakers
 
 @Mod(value = DreamDisplaysInit.MOD_ID, dist = [Dist.CLIENT])
 class Client(modEventBus: IEventBus, container: ModContainer) : DreamDisplaysMod {
     init {
         ModPresence.install { ModList.get().isLoaded(it) }
+        if (ModPresence.isLoaded("novaaudio")) NovaAudioSpeakers.install()
         val clothVersion = ModList.get().getModContainerById("cloth_config").map { it.modInfo.version.toString() }.orElse(null)
         if (ClothCompat.usable(clothVersion)) {
             container.registerExtensionPoint(

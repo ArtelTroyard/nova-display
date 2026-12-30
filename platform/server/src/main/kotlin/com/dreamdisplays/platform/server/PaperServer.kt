@@ -14,6 +14,8 @@ import com.dreamdisplays.platform.server.proxy.ProxyBridge
 import com.dreamdisplays.platform.server.registrar.ChannelRegistrar
 import com.dreamdisplays.platform.server.registrar.CommandRegistrar
 import com.dreamdisplays.platform.server.registrar.ListenerRegistrar
+import com.dreamdisplays.platform.server.speakers.PaperNovaAudioDisplays
+import com.dreamdisplays.platform.server.speakers.connectNovaAudio
 import com.dreamdisplays.core.server.storage.StorageBackend
 import io.github.arnodoelinger.platformweaver.PaperOnly
 //? if >=1.20.5 {
@@ -96,6 +98,7 @@ class PaperServer : JavaPlugin() {
         runRepeatingTasks()
 
         PaperServerApi.start()
+        connectNovaAudio(server.pluginManager.getPlugin("NovaAudio") != null) { PaperNovaAudioDisplays.connect() }
     }
 
     private fun runRepeatingTasks() {

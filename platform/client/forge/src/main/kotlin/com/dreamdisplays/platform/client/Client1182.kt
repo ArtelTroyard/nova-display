@@ -38,6 +38,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent
 import net.minecraftforge.fml.ModList
 import net.minecraftforge.fml.ModLoadingContext
 import com.dreamdisplays.platform.client.render.backend.ModPresence
+import com.dreamdisplays.platform.client.speakers.NovaAudioSpeakers
 
 /**
  * `Forge` 1.18.2 client side.
@@ -53,6 +54,7 @@ object Client : DreamDisplaysMod {
 
     fun init() {
         ModPresence.install { ModList.get().isLoaded(it) }
+        if (ModPresence.isLoaded("novaaudio")) NovaAudioSpeakers.install()
         if (ModList.get().isLoaded("cloth_config")) {
             ModLoadingContext.get().registerExtensionPoint(ConfigGuiHandler.ConfigGuiFactory::class.java) {
                 ConfigGuiHandler.ConfigGuiFactory { _, parent -> ClothConfigScreen.create(parent) }

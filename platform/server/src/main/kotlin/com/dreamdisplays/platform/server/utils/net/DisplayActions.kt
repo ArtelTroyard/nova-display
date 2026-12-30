@@ -35,6 +35,7 @@ import com.dreamdisplays.platform.server.playback.PlaybackContexts
 import com.dreamdisplays.platform.server.playback.FullscreenBroadcastManager
 import com.dreamdisplays.platform.server.playback.TimelineManager
 import com.dreamdisplays.platform.server.playback.WatchPartyManager
+import com.dreamdisplays.platform.server.speakers.ServerSpeakers
 import com.dreamdisplays.platform.server.utils.MessageUtil
 import com.dreamdisplays.core.server.utils.ServerMessage
 import com.dreamdisplays.platform.server.utils.sendTo
@@ -476,12 +477,18 @@ object DisplayActions {
      */
     fun setAudioRange(player: Player, displayId: UUID, range: Int?) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
-        if (!player.hasPermission(PaperServer.config.permissions.lock)) return
-        if (!PlaybackPermissions.canChangeAudioRange(lockContext(displayData, player))) return
+        if (!mayChangeAudioRange(player, displayData)) return
         if (!DisplayManager.isPlayerInRange(player, displayData)) return
 
         applyAudioRange(player, displayData, range)
     }
+
+    /**
+     * Whether [player] may change how far the sound of [displayData] goes.
+     */
+    fun mayChangeAudioRange(player: Player, displayData: PaperDisplayData): Boolean =
+        player.hasPermission(PaperServer.config.permissions.lock) &&
+                PlaybackPermissions.canChangeAudioRange(lockContext(displayData, player))
 
     /**
      * Sets the audio range on [displayData], and on its linked sibling if [player] may change that
@@ -654,11 +661,16 @@ object DisplayActions {
     }
 
     /**
+     * [refusedByLockout] without telling the player.
+     */
+    fun isLockedOut(player: Player): Boolean = ChangeLockout.enabled && !isAdmin(player)
+
+    /**
      * Whether the server-wide lockout (#12) stops [player] from changing or controlling displays right
      * now. Tells them so. Staff are never stopped.
      */
     fun refusedByLockout(player: Player): Boolean {
-        if (!ChangeLockout.enabled || isAdmin(player)) return false
+        if (!isLockedOut(player)) return false
         ServerMessage.DISPLAY_CHANGES_LOCKED.sendTo(player)
         return true
     }
@@ -823,10 +835,26 @@ object DisplayActions {
             ServerMessage.DISPLAY_LINK_LIMIT.sendTo(player)
             return
         }
+        if (refuseLinkWithSpeakers(player, displayData, otherData)) return
 
         displayData.linkedTo = otherData.id
         otherData.linkedTo = displayData.id
         startSyncGroup(player, displayData, otherData)
+    }
+
+    /**
+     * Whether [a] and [b] can't be linked because one has speakers: linked displays each play their own sound,
+     * and more places for it would make a drift between the two worse. Tells [player] which display it is, with
+     * a button that removes its speakers.
+     */
+    fun refuseLinkWithSpeakers(player: Player, a: PaperDisplayData, b: PaperDisplayData): Boolean {
+        val speakers = ServerSpeakers.current ?: return false
+        val blocking = listOf(a, b).filter { speakers.ofDisplay(it.id).isNotEmpty() }
+        for (display in blocking) {
+            ServerMessage.DISPLAY_LINK_SPEAKERS.sendTo(player, display.shortLabel)
+            speakers.removeCommand(display.id)?.let { MessageUtil.sendCommandButton(player, ServerMessage.DISPLAY_LINK_SPEAKERS_REMOVE, it) }
+        }
+        return blocking.isNotEmpty()
     }
 
     /**
@@ -969,7 +997,7 @@ object DisplayActions {
 
     private fun lockContext(display: PaperDisplayData, player: Player) = context(display, player)
 
-    private fun isAdmin(player: Player) = player.hasPermission(PaperServer.config.permissions.deleteOthers)
+    fun isAdmin(player: Player) = player.hasPermission(PaperServer.config.permissions.deleteOthers)
 
     private fun canAccessMode(player: Player, mode: PlaybackMode): Boolean {
         val permission = when (mode) {

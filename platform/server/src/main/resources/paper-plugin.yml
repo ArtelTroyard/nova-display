@@ -22,6 +22,10 @@ dependencies:
   - name: WorldGuard
     required: false
     bootstrap: false
+  # Not in load-after: Nova Audio needs this plugin, so it always starts after it
+  - name: NovaAudio
+    required: false
+    bootstrap: false
 load-after:
   - name: LuckPerms
     bootstrap: false

@@ -375,6 +375,7 @@ object DisplayManager {
         displays.remove(displayData.id)
         proximityIndex.forgetDisplay(displayData.id)
         ServerApiHost.current?.removed(displayData)
+        onRemoved?.invoke(displayData.id)
     }
 
     /**
