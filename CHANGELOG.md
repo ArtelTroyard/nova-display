@@ -73,6 +73,9 @@ stay as they are. In each player's own `config.yml`, `audio-level` (`standard`, 
 
 ## Server
 
+- [Nova Audio](https://github.com/ArtelTroyard/nova-audio) speakers work on NeoForge, Forge and Paper too, and on
+  every Minecraft version Nova Display supports. Until now that was only Fabric 26.3. It needs Nova Audio 1.0.0-beta.2 on
+  the server and in the players' games. Without Nova Audio nothing changes. Folia isn't supported by Nova Audio yet
 - The server-wide lockout now treats every display as if its access were set to **Server Staff**, for its
   owner too. Before, it only stopped players from placing or changing displays, so they could still pause,
   play and skip videos. Each display's own access isn't changed and counts again when the lockout is turned
