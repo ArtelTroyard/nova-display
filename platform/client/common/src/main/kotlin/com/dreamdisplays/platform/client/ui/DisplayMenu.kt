@@ -41,6 +41,7 @@ import com.dreamdisplays.platform.client.ui.kit.UiWidget
 import com.dreamdisplays.platform.client.ui.kit.drawPanel
 import com.dreamdisplays.platform.client.ui.kit.drawPanelSprite
 import com.dreamdisplays.platform.client.ui.kit.fillVGradient
+import com.dreamdisplays.platform.client.ui.kit.requestScrollCursor
 import com.dreamdisplays.util.GeneralUtil
 import com.dreamdisplays.platform.client.ui.menu.*
 import com.dreamdisplays.platform.client.ui.widgets.*
@@ -911,6 +912,7 @@ class DisplayMenu private constructor(
         }
 
         drawChildren(g, mouseX, mouseY, partialTick)
+        columnFor(tab)?.let { g.requestScrollCursor(it.scrollBar, mouseX, mouseY) }
         if (tab == MenuTab.PLAYBACK) {
             //? if <1.21.11 {
             suggestions.redrawSortDropdownOnTop(g, mouseX, mouseY)
@@ -1344,9 +1346,18 @@ class DisplayMenu private constructor(
         if (scrollY == 0.0) return false
         // The suggestion cards scroll on their own; everywhere else the wheel moves the column.
         if (suggestionsRect?.contains(mx, my) == true) return false
-        val steps = if (scrollY < 0) 1 else -1
-        return columnFor(tab)?.scroll(mx, my, steps) ?: false
+        return columnFor(tab)?.scroll(mx, my, -scrollY) ?: false
     }
+
+    /** Presses the open tab's scroll bar. Not while the error panel shows instead of the tab. */
+    private fun pressScrollBar(mouseX: Double, mouseY: Double): Boolean =
+        !displayScreen.errored && columnFor(tab)?.press(mouseX, mouseY) == true
+
+    private fun dragScrollBar(mouseY: Double): Boolean = columnFor(tab)?.drag(mouseY) == true
+
+    /** Lets go of every tab's bar, in case the tab changed while one was held. */
+    private fun releaseScrollBars(): Boolean =
+        listOf(playbackColumn, accessColumn, advancedColumn, comingSoonColumn).count { it.release() } > 0
 
     /** A click on a sidebar setting scrolls the column to it. */
     private fun handleNavClick(mx: Int, my: Int): Boolean {
@@ -1387,14 +1398,17 @@ class DisplayMenu private constructor(
         ) return true
         val onSubtitleButton = subtitleButton.isMouseOver(mx.toDouble(), my.toDouble())
         if (subtitleDropdown.visible && MouseButtons.isLeft(event.button()) && !onSubtitleButton && subtitleDropdown.handleClick(mx, my)) return true
+        if (MouseButtons.isLeft(event.button()) && pressScrollBar(event.x(), event.y())) return true
         return handleNavClick(mx, my) || modLabel.handleClick(mx, my)
     }
 
     override fun onMouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean =
-        audioTrackDropdown.handleDrag(event.y().toInt()) || subtitleDropdown.handleDrag(event.y().toInt())
+        audioTrackDropdown.handleDrag(event.y().toInt()) || subtitleDropdown.handleDrag(event.y().toInt()) ||
+            dragScrollBar(event.y())
 
     override fun onMouseReleased(event: MouseButtonEvent): Boolean =
-        audioTrackDropdown.handleRelease() || subtitleDropdown.handleRelease() || progress.commitDragIfActive()
+        audioTrackDropdown.handleRelease() || subtitleDropdown.handleRelease() || releaseScrollBars() ||
+            progress.commitDragIfActive()
     //?} else
     /*override fun onMouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         val mx = mouseX.toInt()
@@ -1409,14 +1423,17 @@ class DisplayMenu private constructor(
         if (audioTrackDropdown.visible && button == 0 && !onAudioTrackButton && audioTrackDropdown.handleClick(mx, my)) return true
         val onSubtitleButton = subtitleButton.isMouseOver(mouseX, mouseY)
         if (subtitleDropdown.visible && button == 0 && !onSubtitleButton && subtitleDropdown.handleClick(mx, my)) return true
+        if (button == 0 && pressScrollBar(mouseX, mouseY)) return true
         return handleNavClick(mx, my) || modLabel.handleClick(mx, my)
     }
 
     override fun onMouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean =
-        audioTrackDropdown.handleDrag(mouseY.toInt()) || subtitleDropdown.handleDrag(mouseY.toInt())
+        audioTrackDropdown.handleDrag(mouseY.toInt()) || subtitleDropdown.handleDrag(mouseY.toInt()) ||
+            dragScrollBar(mouseY)
 
     override fun onMouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean =
-        audioTrackDropdown.handleRelease() || subtitleDropdown.handleRelease() || progress.commitDragIfActive()*/
+        audioTrackDropdown.handleRelease() || subtitleDropdown.handleRelease() || releaseScrollBars() ||
+            progress.commitDragIfActive()*/
 
     override fun isPauseScreen(): Boolean = false
 

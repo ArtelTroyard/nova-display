@@ -73,6 +73,18 @@ Only the players' mod changes. There are no database, config or permission chang
 - The server refuses these actions itself, so older clients can't get around the lockout. They show the
   controls as locked too, and their Access setting says Server Staff until the lockout ends
 - `/display play` and `/display pause` follow the lockout too
+Not released yet. Everything from 1.0.2-beta.2 below, plus:
+
+Only the players' mod changes here. There are no database, config or permission changes.
+
+## Client
+
+- The scroll bars in the display menu, the Admin list and the Admin details now work with the mouse, like the
+  one in the creative inventory. Drag the bar, or click anywhere on it to jump there. Until now they only
+  showed the position, and nothing happened when you grabbed them. The bars are also a little wider, and keep
+  following while you drag even if the mouse drifts off to the side
+- The mouse wheel in the display menu follows Minecraft's own wheel sensitivity, and a touchpad no longer
+  races through the settings
 
 # Nova Display 1.0.2-beta.2
 

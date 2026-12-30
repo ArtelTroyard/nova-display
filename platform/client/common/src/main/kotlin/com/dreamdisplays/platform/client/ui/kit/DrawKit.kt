@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.client.ui.kit
 
+import com.dreamdisplays.core.ui.ScrollBar
 import com.dreamdisplays.core.ui.UiRect
 
 //? if <1.20.2 {
@@ -23,6 +24,7 @@ import com.dreamdisplays.platform.client.ui.compat.GuiGraphics
 */
 import net.minecraft.client.gui.components.AbstractWidget
 //? if >=1.21.11 {
+import com.mojang.blaze3d.platform.cursor.CursorTypes
 //? if >=26.4 {
 import com.dreamdisplays.platform.client.compat.render.RenderPipelines
 //?}
@@ -49,6 +51,25 @@ fun GuiGraphicsCompat.drawOutline(r: UiRect, color: Int) {
     fill(r.x, r.bottom - 1, r.right, r.bottom, color)
     fill(r.x, r.y, r.x + 1, r.bottom, color)
     fill(r.right - 1, r.y, r.right, r.bottom, color)
+}
+
+/**
+ * Draws [bar] where its last layout put it, or nothing while there is nothing to scroll.
+ */
+fun GuiGraphicsCompat.drawScrollBar(bar: ScrollBar) {
+    if (!bar.isShown) return
+    val t = bar.track
+    fill(t.x, t.y, t.right, t.bottom, UiTheme.SCROLLBAR_TRACK)
+    fill(t.x, bar.thumbY, t.right, bar.thumbY + bar.thumbLength, UiTheme.SCROLLBAR_THUMB)
+}
+
+/**
+ * Shows the up-down cursor while [bar] is held or can be grabbed at the mouse (1.21.11 and newer).
+ */
+fun GuiGraphicsCompat.requestScrollCursor(bar: ScrollBar, mouseX: Int, mouseY: Int) {
+    //? if >=1.21.11 {
+    if (bar.isDragging || bar.isOver(mouseX.toDouble(), mouseY.toDouble())) requestCursor(CursorTypes.RESIZE_NS)
+    //?}
 }
 
 /**

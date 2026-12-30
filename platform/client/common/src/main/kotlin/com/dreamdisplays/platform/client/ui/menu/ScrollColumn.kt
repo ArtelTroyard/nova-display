@@ -1,9 +1,11 @@
 // Nova Display: written by Artel Troyard (ArtelTroyard). Builds on Dream Displays by arnodoelinger; LGPL-3.0.
 package com.dreamdisplays.platform.client.ui.menu
 
+import com.dreamdisplays.core.ui.ScrollBar
 import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
-import com.dreamdisplays.platform.client.ui.kit.UiTheme
+import com.dreamdisplays.platform.client.ui.kit.drawScrollBar
+import kotlin.math.roundToInt
 
 /**
  * A vertical list of blocks (section headings, setting cards, the video preview...) that scrolls
@@ -33,6 +35,18 @@ class ScrollColumn {
 
     private var first = 0
 
+    /** The bar at the right edge; the menu forwards the mouse to it through [press], [drag] and [release]. */
+    val scrollBar = ScrollBar()
+
+    /** Position in the visible blocks of the furthest start the last frame allowed; 0 when all of them fit. */
+    private var maxStart = 0
+
+    /** Where the bar was dragged to. The thumb stays there while the list itself snaps to whole blocks. */
+    private var draggedTo = 0.0
+
+    /** Part of a wheel notch not scrolled yet: touchpads and fine wheels report less than 1 at a time. */
+    private var wheelRest = 0.0
+
     /** Index (in [items]) of the topmost block drawn last frame, or -1 when nothing was drawn. */
     var firstDrawn: Int = -1
         private set
@@ -51,14 +65,14 @@ class ScrollColumn {
      * blocks too: the answer must not change while someone types in the settings search.
      */
     fun fitsWithoutScrolling(area: UiRect): Boolean {
-        val contentW = area.w - SCROLLBAR_W - SCROLLBAR_GAP
+        val contentW = area.w - ScrollBar.WIDTH - ScrollBar.GAP
         return items.sumOf { it.measure(contentW) + GAP } - GAP <= area.h
     }
 
     /** Draws as many whole blocks as fit into [area], starting at the scroll position. */
     fun render(g: GuiGraphicsCompat, area: UiRect) {
         lastArea = area
-        val contentW = area.w - SCROLLBAR_W - SCROLLBAR_GAP
+        val contentW = area.w - ScrollBar.WIDTH - ScrollBar.GAP
         // Read every block's visibility before any block hides its widgets: a hidden control would
         // otherwise make its own card look filtered away.
         val shown = items.indices.filter { items[it].visible() }
@@ -67,13 +81,14 @@ class ScrollColumn {
         if (shown.isEmpty()) {
             firstDrawn = -1
             hasMoreBelow = false
+            scrollBar.hide()
             return
         }
 
         // Never scroll so far that the area ends up half empty: find the last start position from
         // which the remaining blocks still fill the area.
         val heights = shown.associateWith { items[it].measure(contentW) }
-        var maxStart = shown.size - 1
+        maxStart = shown.size - 1
         var fill = 0
         for (pos in shown.indices.reversed()) {
             fill += heights.getValue(shown[pos]) + GAP
@@ -106,15 +121,48 @@ class ScrollColumn {
         }
         firstDrawn = if (lastDrawnPos >= startPos) shown[startPos] else -1
         hasMoreBelow = lastDrawnPos < shown.size - 1
-        drawScrollbar(g, area, startPos, lastDrawnPos, shown.size)
+
+        val barPosition = when {
+            maxStart == 0 -> 0.0
+            (draggedTo * maxStart).roundToInt() == startPos -> draggedTo
+            else -> startPos.toDouble() / maxStart
+        }
+        draggedTo = barPosition
+        scrollBar.layout(
+            UiRect(area.right - ScrollBar.WIDTH, area.y, ScrollBar.WIDTH, area.h),
+            area.h, if (maxStart == 0) 0 else heights.values.sumOf { it + GAP } - GAP, barPosition,
+        )
+        g.drawScrollBar(scrollBar)
     }
 
-    /** Scrolls by [steps] blocks (positive = down). Returns false if the mouse isn't over the column. */
-    fun scroll(mouseX: Int, mouseY: Int, steps: Int): Boolean {
+    /** Left mouse button down. Returns false when it missed the scroll bar. */
+    fun press(mouseX: Double, mouseY: Double): Boolean = scrollBar.press(mouseX, mouseY).also { if (it) followBar() }
+
+    /** Mouse moved with the button held. Returns false when the scroll bar isn't held. */
+    fun drag(mouseY: Double): Boolean = scrollBar.drag(mouseY).also { if (it) followBar() }
+
+    /** Mouse button up. Returns true if the scroll bar was held. */
+    fun release(): Boolean = scrollBar.release()
+
+    private fun followBar() {
+        draggedTo = scrollBar.position
+        first = lastShown[(draggedTo * maxStart).roundToInt()]
+    }
+
+    /**
+     * Scrolls by [notches] of the mouse wheel, one block each (positive = down). Returns false if the
+     * mouse isn't over the column.
+     */
+    fun scroll(mouseX: Int, mouseY: Int, notches: Double): Boolean {
         val area = lastArea ?: return false
         if (!area.contains(mouseX, mouseY)) return false
         val shown = lastShown
         if (shown.isEmpty()) return true
+        if (wheelRest * notches < 0) wheelRest = 0.0
+        wheelRest += notches
+        val steps = wheelRest.toInt()
+        wheelRest -= steps
+        if (steps == 0) return true
         val pos = shown.indexOfFirst { it >= first }.let { if (it < 0) 0 else it }
         val target = (pos + steps).coerceIn(0, shown.size - 1)
         // Scrolling down stops once the last block is on screen (render clamps the same way).
@@ -133,19 +181,8 @@ class ScrollColumn {
         first = 0
     }
 
-    private fun drawScrollbar(g: GuiGraphicsCompat, area: UiRect, startPos: Int, endPos: Int, count: Int) {
-        if (startPos == 0 && endPos >= count - 1) return
-        val x = area.right - SCROLLBAR_W
-        g.fill(x, area.y, area.right, area.bottom, UiTheme.SCROLLBAR_TRACK)
-        val top = area.y + area.h * startPos / count
-        val bottom = area.y + area.h * (endPos + 1) / count
-        g.fill(x, top, area.right, bottom.coerceAtLeast(top + 6), UiTheme.SCROLLBAR_THUMB)
-    }
-
     companion object {
         /** Vertical gap between blocks. */
         const val GAP = 6
-        private const val SCROLLBAR_W = 3
-        private const val SCROLLBAR_GAP = 5
     }
 }

@@ -10,6 +10,7 @@ import com.dreamdisplays.core.protocol.common.packets.AdminSetLockout
 import com.dreamdisplays.core.protocol.common.packets.AdminSetLoop
 import com.dreamdisplays.core.protocol.common.packets.AdminSetPowered
 import com.dreamdisplays.core.protocol.common.packets.DreamPacket
+import com.dreamdisplays.core.ui.ScrollBar
 import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.compat.minecraft.client.Screens
@@ -24,6 +25,8 @@ import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_W
 import com.dreamdisplays.platform.client.ui.kit.drawPanelSprite
 import com.dreamdisplays.platform.client.runtime.ClientState
 import com.dreamdisplays.platform.client.ui.menu.StaffLockoutBadge
+import com.dreamdisplays.platform.client.ui.kit.drawScrollBar
+import com.dreamdisplays.platform.client.ui.kit.requestScrollCursor
 import com.dreamdisplays.platform.client.ui.widgets.IconButton
 import com.dreamdisplays.platform.client.ui.widgets.TextButton
 import com.dreamdisplays.platform.client.ui.widgets.ToggleSwitch
@@ -37,6 +40,7 @@ import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 /**
  * The server-wide Admin screen, opened by `/display admin` (operators only -- gated server-side on
@@ -187,6 +191,8 @@ class AdminScreen internal constructor(
 
     private var viewportTop: Int = 0
     private var viewportBottom: Int = 0
+    private var maxScroll: Int = 0
+    private val scrollBar = ScrollBar()
 
     override fun minContentSize(): Pair<Int, Int> = MIN_CONTENT_W to MIN_CONTENT_H
 
@@ -248,9 +254,10 @@ class AdminScreen internal constructor(
         val viewportH = viewportBottom - viewportTop
         val contentH = rows.size * (ROW_H + UiTheme.ROW_GAP) - UiTheme.ROW_GAP
         val maxOff = max(0, contentH - viewportH)
+        maxScroll = maxOff
         scrollOffset = scrollOffset.coerceIn(0, maxOff)
         // The rows end before the scrollbar, so the Delete buttons no longer cover it.
-        val rowW = if (maxOff > 0) innerW - SCROLLBAR_SPACE else innerW
+        val rowW = if (maxOff > 0) innerW - ScrollBar.WIDTH - ScrollBar.GAP else innerW
 
         // Column captions: the rows' first line on the left, and one over each control (#123).
         g.drawText(
@@ -282,10 +289,15 @@ class AdminScreen internal constructor(
         }
         g.disableScissor()
 
-        if (maxOff > 0) drawScrollbar(g, innerX + innerW - 2, viewportTop, viewportBottom, maxOff)
+        scrollBar.layout(
+            UiRect(innerX + innerW - ScrollBar.WIDTH, viewportTop, ScrollBar.WIDTH, viewportH),
+            viewportH, contentH, if (maxOff > 0) scrollOffset.toDouble() / maxOff else 0.0,
+        )
+        g.drawScrollBar(scrollBar)
 
         drawChildren(g, mouseX, mouseY, partialTick)
         drawLockoutHint(g, mouseX, mouseY)
+        g.requestScrollCursor(scrollBar, mouseX, mouseY)
     }
 
     private fun drawLockoutHint(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int) {
@@ -351,13 +363,10 @@ class AdminScreen internal constructor(
         g.drawText(f, text, x + (w - f.width(text)) / 2, y, UiTheme.TEXT_SECONDARY, false)
     }
 
-    private fun drawScrollbar(g: GuiGraphicsCompat, barX: Int, top: Int, bottom: Int, maxOff: Int) {
-        val viewportH = bottom - top
-        g.fill(barX, top, barX + 2, bottom, UiTheme.SCROLLBAR_TRACK)
-        val content = maxOff + viewportH
-        val barH = max(20, (viewportH.toFloat() / content * viewportH).toInt())
-        val barY = top + (scrollOffset.toFloat() / maxOff * (viewportH - barH)).toInt()
-        g.fill(barX, barY, barX + 2, barY + barH, UiTheme.SCROLLBAR_THUMB)
+    /** Scrolls to where the bar was just moved. Returns [moved], so a missed bar passes the mouse on. */
+    private fun followBar(moved: Boolean): Boolean {
+        if (moved) scrollOffset = (scrollBar.position * maxScroll).roundToInt()
+        return moved
     }
 
     /** Opens the details of the display whose row text is under ([mx], [my]). */
@@ -371,10 +380,21 @@ class AdminScreen internal constructor(
 
     //? if >=1.21.11 {
     override fun onMouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean =
-        MouseButtons.isLeft(event.button()) && openDetailsAt(event.x(), event.y())
+        MouseButtons.isLeft(event.button()) &&
+            (followBar(scrollBar.press(event.x(), event.y())) || openDetailsAt(event.x(), event.y()))
+
+    override fun onMouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean =
+        followBar(scrollBar.drag(event.y()))
+
+    override fun onMouseReleased(event: MouseButtonEvent): Boolean = scrollBar.release()
     //?} else
     /*override fun onMouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean =
-        button == 0 && openDetailsAt(mouseX, mouseY)*/
+        button == 0 && (followBar(scrollBar.press(mouseX, mouseY)) || openDetailsAt(mouseX, mouseY))
+
+    override fun onMouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean =
+        followBar(scrollBar.drag(mouseY))
+
+    override fun onMouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean = scrollBar.release()*/
 
     override fun onMouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
         if (mouseY < viewportTop || mouseY > viewportBottom) return false
@@ -403,9 +423,6 @@ class AdminScreen internal constructor(
 
         /** Least room between the lockout badge (or the title) and the switch's label. */
         private const val LOCKOUT_GAP = 8
-
-        /** Room kept free for the scrollbar at the right of the rows. */
-        private const val SCROLLBAR_SPACE = 6
         private const val MIN_CONTENT_W = 420
         private const val MIN_CONTENT_H = 260
 
