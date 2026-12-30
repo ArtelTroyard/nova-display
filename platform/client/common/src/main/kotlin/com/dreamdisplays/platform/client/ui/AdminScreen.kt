@@ -61,7 +61,8 @@ import kotlin.math.roundToInt
  */
 class AdminScreen internal constructor(
     private val listing: AdminDisplayList,
-    private var scrollOffset: Int = 0,
+    /** Row at the top of the list; the list scrolls by whole rows, like the display menu's tabs. */
+    private var firstRow: Int = 0,
 ) : UiScreenBase(ClientMessage.UI_ADMIN_TITLE.component()) {
 
     private class Row(
@@ -166,7 +167,7 @@ class AdminScreen internal constructor(
     }
 
     /** Back to the same listing. A new screen, because this one's widgets are only added once. */
-    private fun reopen() = Screens.setScreen(Minecraft.getInstance(), AdminScreen(listing, scrollOffset))
+    private fun reopen() = Screens.setScreen(Minecraft.getInstance(), AdminScreen(listing, firstRow))
 
     private val enableAllButton = addUi(
         TextButton(ClientMessage.UI_ADMIN_ENABLE_ALL.component()) { send(AdminSetAllPowered(true)) }
@@ -191,7 +192,8 @@ class AdminScreen internal constructor(
 
     private var viewportTop: Int = 0
     private var viewportBottom: Int = 0
-    private var maxScroll: Int = 0
+    /** Furthest [firstRow]; the list then ends exactly at its last row. 0 when every row fits. */
+    private var maxFirstRow: Int = 0
     private val scrollBar = ScrollBar()
 
     override fun minContentSize(): Pair<Int, Int> = MIN_CONTENT_W to MIN_CONTENT_H
@@ -254,8 +256,11 @@ class AdminScreen internal constructor(
         val viewportH = viewportBottom - viewportTop
         val contentH = rows.size * (ROW_H + UiTheme.ROW_GAP) - UiTheme.ROW_GAP
         val maxOff = max(0, contentH - viewportH)
-        maxScroll = maxOff
-        scrollOffset = scrollOffset.coerceIn(0, maxOff)
+        val step = ROW_H + UiTheme.ROW_GAP
+        // Rounded, so the last step, which ends at the last row, is never just a few pixels.
+        maxFirstRow = if (maxOff > 0) max(1, (maxOff.toDouble() / step).roundToInt()) else 0
+        firstRow = firstRow.coerceIn(0, maxFirstRow)
+        val scrollOffset = if (firstRow == maxFirstRow) maxOff else firstRow * step
         // The rows end before the scrollbar, so the Delete buttons no longer cover it.
         val rowW = if (maxOff > 0) innerW - ScrollBar.WIDTH - ScrollBar.GAP else innerW
 
@@ -291,7 +296,7 @@ class AdminScreen internal constructor(
 
         scrollBar.layout(
             UiRect(innerX + innerW - ScrollBar.WIDTH, viewportTop, ScrollBar.WIDTH, viewportH),
-            viewportH, contentH, if (maxOff > 0) scrollOffset.toDouble() / maxOff else 0.0,
+            viewportH, contentH, scrollBar.positionAt(firstRow, maxFirstRow),
         )
         g.drawScrollBar(scrollBar)
 
@@ -365,7 +370,7 @@ class AdminScreen internal constructor(
 
     /** Scrolls to where the bar was just moved. Returns [moved], so a missed bar passes the mouse on. */
     private fun followBar(moved: Boolean): Boolean {
-        if (moved) scrollOffset = (scrollBar.position * maxScroll).roundToInt()
+        if (moved) firstRow = scrollBar.stepAt(maxFirstRow)
         return moved
     }
 
@@ -374,7 +379,7 @@ class AdminScreen internal constructor(
         val row = rows.firstOrNull { it.textArea?.contains(mx.toInt(), my.toInt()) == true } ?: return false
         val mc = Minecraft.getInstance()
         mc.soundManager.play(buttonClickUiSound(1f))
-        Screens.setScreen(mc, AdminDetailScreen(listing, scrollOffset, row.summary))
+        Screens.setScreen(mc, AdminDetailScreen(listing, firstRow, row.summary))
         return true
     }
 
@@ -398,7 +403,9 @@ class AdminScreen internal constructor(
 
     override fun onMouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
         if (mouseY < viewportTop || mouseY > viewportBottom) return false
-        scrollOffset -= (scrollY * (ROW_H + UiTheme.ROW_GAP)).toInt()
+        if (scrollY == 0.0) return true
+        // drawScreen keeps the row inside the list.
+        firstRow += if (scrollY < 0) 1 else -1
         return true
     }
 
@@ -444,7 +451,7 @@ class AdminScreen internal constructor(
             when (val current = Screens.currentScreen(mc)) {
                 // The reply to a switch flipped just before a row was clicked: keep the details open.
                 is AdminDetailScreen -> current.listing = packet
-                is AdminScreen -> Screens.setScreen(mc, AdminScreen(packet, current.scrollOffset))
+                is AdminScreen -> Screens.setScreen(mc, AdminScreen(packet, current.firstRow))
                 else -> Screens.setScreen(mc, AdminScreen(packet))
             }
         }

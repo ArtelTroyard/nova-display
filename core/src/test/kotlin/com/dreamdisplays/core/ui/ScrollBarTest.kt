@@ -63,6 +63,18 @@ class ScrollBarTest {
     }
 
     @Test
+    fun `with steps the thumb moves evenly while the content snaps`() {
+        val bar = bar()
+        bar.press(202.0, 55.0)
+        bar.drag(75.0) // a quarter of the way, between steps 0 and 1 of 3
+        assertEquals(1, bar.stepAt(3))
+        assertEquals(0.25, bar.positionAt(1, 3), 1e-9)
+        // The wheel moved on to step 2: the thumb goes to that step.
+        assertEquals(2.0 / 3, bar.positionAt(2, 3), 1e-9)
+        assertEquals(0.0, bar.positionAt(0, 0))
+    }
+
+    @Test
     fun `releasing ends the drag`() {
         val bar = bar()
         assertFalse(bar.drag(100.0))

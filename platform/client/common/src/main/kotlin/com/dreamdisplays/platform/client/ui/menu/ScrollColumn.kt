@@ -5,7 +5,6 @@ import com.dreamdisplays.core.ui.ScrollBar
 import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.platform.client.ui.kit.drawScrollBar
-import kotlin.math.roundToInt
 
 /**
  * A vertical list of blocks (section headings, setting cards, the video preview...) that scrolls
@@ -40,12 +39,6 @@ class ScrollColumn {
 
     /** Position in the visible blocks of the furthest start the last frame allowed; 0 when all of them fit. */
     private var maxStart = 0
-
-    /** Where the bar was dragged to. The thumb stays there while the list itself snaps to whole blocks. */
-    private var draggedTo = 0.0
-
-    /** Part of a wheel notch not scrolled yet: touchpads and fine wheels report less than 1 at a time. */
-    private var wheelRest = 0.0
 
     /** Index (in [items]) of the topmost block drawn last frame, or -1 when nothing was drawn. */
     var firstDrawn: Int = -1
@@ -122,15 +115,10 @@ class ScrollColumn {
         firstDrawn = if (lastDrawnPos >= startPos) shown[startPos] else -1
         hasMoreBelow = lastDrawnPos < shown.size - 1
 
-        val barPosition = when {
-            maxStart == 0 -> 0.0
-            (draggedTo * maxStart).roundToInt() == startPos -> draggedTo
-            else -> startPos.toDouble() / maxStart
-        }
-        draggedTo = barPosition
         scrollBar.layout(
             UiRect(area.right - ScrollBar.WIDTH, area.y, ScrollBar.WIDTH, area.h),
-            area.h, if (maxStart == 0) 0 else heights.values.sumOf { it + GAP } - GAP, barPosition,
+            area.h, if (maxStart == 0) 0 else heights.values.sumOf { it + GAP } - GAP,
+            scrollBar.positionAt(startPos, maxStart),
         )
         g.drawScrollBar(scrollBar)
     }
@@ -145,24 +133,15 @@ class ScrollColumn {
     fun release(): Boolean = scrollBar.release()
 
     private fun followBar() {
-        draggedTo = scrollBar.position
-        first = lastShown[(draggedTo * maxStart).roundToInt()]
+        first = lastShown[scrollBar.stepAt(maxStart)]
     }
 
-    /**
-     * Scrolls by [notches] of the mouse wheel, one block each (positive = down). Returns false if the
-     * mouse isn't over the column.
-     */
-    fun scroll(mouseX: Int, mouseY: Int, notches: Double): Boolean {
+    /** Scrolls by [steps] blocks (positive = down). Returns false if the mouse isn't over the column. */
+    fun scroll(mouseX: Int, mouseY: Int, steps: Int): Boolean {
         val area = lastArea ?: return false
         if (!area.contains(mouseX, mouseY)) return false
         val shown = lastShown
         if (shown.isEmpty()) return true
-        if (wheelRest * notches < 0) wheelRest = 0.0
-        wheelRest += notches
-        val steps = wheelRest.toInt()
-        wheelRest -= steps
-        if (steps == 0) return true
         val pos = shown.indexOfFirst { it >= first }.let { if (it < 0) 0 else it }
         val target = (pos + steps).coerceIn(0, shown.size - 1)
         // Scrolling down stops once the last block is on screen (render clamps the same way).

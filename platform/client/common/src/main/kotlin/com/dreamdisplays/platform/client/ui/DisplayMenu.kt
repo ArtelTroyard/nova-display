@@ -1346,7 +1346,8 @@ class DisplayMenu private constructor(
         if (scrollY == 0.0) return false
         // The suggestion cards scroll on their own; everywhere else the wheel moves the column.
         if (suggestionsRect?.contains(mx, my) == true) return false
-        return columnFor(tab)?.scroll(mx, my, -scrollY) ?: false
+        val steps = if (scrollY < 0) 1 else -1
+        return columnFor(tab)?.scroll(mx, my, steps) ?: false
     }
 
     /** Presses the open tab's scroll bar. Not while the error panel shows instead of the tab. */

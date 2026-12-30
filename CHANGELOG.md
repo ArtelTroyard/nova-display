@@ -83,8 +83,8 @@ Only the players' mod changes here. There are no database, config or permission 
   one in the creative inventory. Drag the bar, or click anywhere on it to jump there. Until now they only
   showed the position, and nothing happened when you grabbed them. The bars are also a little wider, and keep
   following while you drag even if the mouse drifts off to the side
-- The mouse wheel in the display menu follows Minecraft's own wheel sensitivity, and a touchpad no longer
-  races through the settings
+- The Admin list scrolls by whole rows, so it no longer stops halfway through one. At the end of the list,
+  the last row is always fully in view
 
 # Nova Display 1.0.2-beta.2
 

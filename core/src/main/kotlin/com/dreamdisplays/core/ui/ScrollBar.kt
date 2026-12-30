@@ -87,6 +87,19 @@ class ScrollBar {
     /** Mouse button up. Returns `true` if the bar was held. */
     fun release(): Boolean = isDragging.also { isDragging = false }
 
+    /** The step nearest to [position], for content that scrolls in [steps] steps instead of by pixels. */
+    fun stepAt(steps: Int): Int = (position * steps).roundToInt()
+
+    /**
+     * Position to lay the bar out at while the content is on [step] of [steps]. A bar dragged to somewhere
+     * between two steps stays there, so the thumb moves evenly while the content snaps.
+     */
+    fun positionAt(step: Int, steps: Int): Double = when {
+        steps <= 0 -> 0.0
+        stepAt(steps) == step -> position
+        else -> step.toDouble() / steps
+    }
+
     companion object {
         /** Width of the drawn bar. */
         const val WIDTH = 5
