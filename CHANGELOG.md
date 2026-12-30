@@ -3,8 +3,10 @@
 The next test build for 1.0.2, still in development. It has everything from 1.0.2-beta.2 below.
 
 Update the server and every client, then restart the server (`/reload` isn't enough). There are no
-database, config or permission changes to make. The messages about the lockout changed: the language files in the
-server's `lang` folder get the new texts on the restart, and texts you edited yourself stay as they are.
+database, `config.toml` or permission changes to make. The messages about the lockout changed and two chat lines
+are new: the language files in the server's `lang` folder get them on the restart, and texts you edited yourself
+stay as they are. In each player's own `config.yml`, `audio-level` (`standard`, `enhanced` or `advanced`) replaces
+`audio-enhanced`, so everyone starts with **Standard** once.
 
 ## Client
 
@@ -37,6 +39,21 @@ server's `lang` folder get the new texts on the restart, and texts you edited yo
   following while you drag even if the mouse drifts off to the side
 - The Admin list scrolls by whole rows, so it no longer stops halfway through one. At the end of the list,
   the last row is always fully in view
+- With [Nova Audio](https://github.com/ArtelTroyard/nova-audio) installed, **3D audio** starts on **Standard**,
+  where only the display plays. **Enhanced** adds its left and right speakers, and the setting says so when a
+  display has them
+- New level **Advanced**: Enhanced plus a rear left and a rear right speaker, with the display in the center. The
+  rear speakers play the room sound of a video, such as echo, crowds and wide effects. Voices stay in front, and a
+  mono video leaves the rear speakers silent. Rear speakers need Nova Audio 1.0.0-beta.2
+- The menu has a new **Audio** page with 3D audio, the Audio range and the display's speakers. It shows where each
+  speaker is, how to add a missing one and a button to remove it. The **Advanced** page is shorter for it
+- The Audio page and the **Coming soon** page list the planned audio features: Nova volume, Full Surround, indoor
+  and outdoor sound, and speakers on linked displays
+- With 3D audio **Off**, a display is as loud next to one of its speakers as it is next to the screen, and plays
+  the same sound. Displays without speakers sound the same as before
+- The 3D audio hint says when a display has no speakers, and what to do about speakers on linked displays
+- The Admin details have an **Audio** card with the Audio range. On a server with Nova Audio it also lists the
+  display's speakers, where they are and who made them. Both sides need this version
 - NeoForge: a very quick sneak + right-click on a display opens its menu too, as on Fabric and Forge
 - The log has a line once a minute for each playing synced display, with how far it is from the server. It helps
   when you report displays that drift apart, and holds the display's id but no names or coordinates
@@ -56,6 +73,9 @@ server's `lang` folder get the new texts on the restart, and texts you edited yo
   changes. Older clients ignore this
 - The `premium` permission no longer unlocks a higher quality, and it did nothing else. You can leave it in
   `config.toml`. A `quality_cap` above 1080 for fullscreen videos has no effect on players with this version
+- Displays with Nova Audio speakers can't be linked for now. The chat message says which display has them, with
+  a button that removes them (the button needs Nova Audio 1.0.0-beta.2). Pairs that are linked already stay
+  linked, and their speakers stay silent
 - Singleplayer: displays no longer follow you into the next world you open without restarting the game, and are
   no longer saved into it. Dedicated servers never had this problem. A world that already holds such displays
   drops the ones without blocks when you open it first after starting the game, as before. Remove any others
