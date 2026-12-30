@@ -2,6 +2,7 @@
 
 package com.dreamdisplays.core.protocol.common
 
+import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.core.protocol.PacketCodec
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetailRequest
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
@@ -161,5 +162,43 @@ class CrossVersionCompatTest {
         )
         assertEquals(true, fromOldServer.isAdmin)
         assertNull(fromOldServer.lockout)
+    }
+
+    /**
+     * [DisplayInfo] as 1.0.2-beta.2 declares its access fields. During the lockout it must read Server
+     * Staff there, so that an older menu locks its controls too.
+     */
+    @Serializable
+    data class LegacyAccessInfo(
+        @ProtoNumber(8) val url: String = "",
+        @ProtoNumber(12) val isLocked: Boolean = true,
+        @ProtoNumber(20) val access: Int = 2,
+        @ProtoNumber(32) val menuControls: Boolean = false,
+    )
+
+    @Test
+    fun olderClientReadsTheAccessThatCountsNow() {
+        val legacy = proto.decodeFromByteArray(
+            LegacyAccessInfo.serializer(),
+            proto.encodeToByteArray(
+                DisplayInfo.serializer(),
+                DisplayInfo(
+                    url = "https://youtu.be/x", isLocked = true, access = DisplayAccess.STAFF.wire, menuControls = true,
+                    savedAccess = DisplayAccess.EVERYONE.wire,
+                ),
+            ),
+        )
+        assertEquals(DisplayAccess.STAFF.wire, legacy.access)
+        assertEquals(true, legacy.isLocked)
+        assertEquals(true, legacy.menuControls)
+    }
+
+    @Test
+    fun olderServerSendsNoSavedAccess() {
+        val fromOldServer = proto.decodeFromByteArray(
+            DisplayInfo.serializer(),
+            proto.encodeToByteArray(LegacyAccessInfo.serializer(), LegacyAccessInfo(access = DisplayAccess.STAFF.wire)),
+        )
+        assertEquals(-1, fromOldServer.savedAccess)
     }
 }

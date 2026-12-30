@@ -154,6 +154,8 @@ message DisplayInfo {
   optional string linkedName = 31;
   // WARNING: a default value decoded when value is missing
   optional bool menuControls = 32;
+  // WARNING: a default value decoded when value is missing
+  optional int32 savedAccess = 33;
 }
 
 // serial name 'com.dreamdisplays.core.protocol.common.packets.DisplayDelete'

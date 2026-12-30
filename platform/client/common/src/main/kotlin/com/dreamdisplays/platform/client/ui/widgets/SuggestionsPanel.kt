@@ -78,6 +78,9 @@ class SuggestionsPanel(
      */
     var available: () -> Boolean = { true }
 
+    /** What the panel says while it isn't [available]. */
+    var unavailableNotice: () -> String = { ClientMessage.SUGGESTIONS_UNAVAILABLE.component().string }
+
     private var scrollOffset: Int = 0
     private var scrollOffsetF: Float = 0f
     private var targetScroll: Int = 0
@@ -257,7 +260,7 @@ class SuggestionsPanel(
         g.drawText(f, message, x + 10, y + 10, UiTheme.TEXT_PRIMARY, false)
 
         if (!available()) {
-            val notice = ClientMessage.SUGGESTIONS_UNAVAILABLE.component().string
+            val notice = UiText.trim(f, unavailableNotice(), width - 20)
             g.drawText(f, notice, x + 10, stripTop() + 6, UiTheme.TEXT_SECONDARY, false)
             return
         }

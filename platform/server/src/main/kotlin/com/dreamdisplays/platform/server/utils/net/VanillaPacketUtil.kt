@@ -1,5 +1,6 @@
 package com.dreamdisplays.platform.server.utils.net
 
+import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.core.server.managers.ChangeLockout
 import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetail
@@ -30,6 +31,7 @@ object VanillaPacketUtil {
      * Encodes and broadcasts a [DisplayInfo] packet describing a single display to [players].
      */
     fun sendDisplayInfo(players: List<ServerPlayer>, display: VanillaDisplayData, forced: Boolean = false) {
+        val access = ChangeLockout.accessNow(display.access)
         val isVertical = display.facing == Direction.UP || display.facing == Direction.DOWN
         val recipients = v2Players(players).filter { canReceive(it.uuid, isVertical, display.conforming) }
         VanillaNetworking.adapter.sendV2(
@@ -39,13 +41,14 @@ object VanillaPacketUtil {
                 x = display.minX, y = display.minY, z = display.minZ,
                 width = display.width, height = display.height, url = display.url,
                 facing = directionToFacingUtil(display.facing).toPacket().toInt(),
-                isSync = display.isSync, lang = display.lang, isLocked = display.isLocked,
+                isSync = display.isSync, lang = display.lang, isLocked = access != DisplayAccess.EVERYONE,
                 mode = display.mode.wire, qualityCap = display.qualityCap,
                 rotation = display.rotation.quarterTurns,
                 virtual = display.virtual, forced = forced,
                 scheduledStartEpochMillis = display.scheduledStart?.toEpochMilliseconds() ?: 0,
                 scheduledAction = display.scheduledAction?.wire ?: -1,
-                access = display.access.wire,
+                access = access.wire,
+                savedAccess = if (ChangeLockout.enabled) display.access.wire else -1,
                 depth = display.depth, conforming = display.conforming,
                 customData = display.customData.toMap(),
                 loop = display.loop,

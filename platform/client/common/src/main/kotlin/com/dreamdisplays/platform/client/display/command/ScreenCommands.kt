@@ -49,8 +49,12 @@ class ScreenCommands : DisplayExecutor {
     }
 
     override fun setAccess(id: DisplayId, access: DisplayAccess): DisplayInfo? = update(SET_ACCESS, id) { screen ->
-        screen.access = access
-        screen.isLocked = access != DisplayAccess.EVERYONE
+        if (screen.savedAccess != null) {
+            screen.savedAccess = access // The lockout stays in charge until it is turned off
+        } else {
+            screen.access = access
+            screen.isLocked = access != DisplayAccess.EVERYONE
+        }
         // TODO: remove this in 2.0.0
         // locked is filled in as well so a pre-1.10 server still gets the closest thing it understands
         DreamDisplaysInit.sendPacket(SetLocked(id.uuid, access != DisplayAccess.EVERYONE, access.wire))

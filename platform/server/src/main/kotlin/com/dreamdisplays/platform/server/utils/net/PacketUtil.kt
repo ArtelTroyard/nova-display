@@ -75,7 +75,6 @@ object PacketUtil {
         lang: String,
         facing: BlockFace,
         isSync: Boolean,
-        isLocked: Boolean = true,
         access: DisplayAccess = DisplayAccess.DEFAULT,
         loop: Boolean = true,
         audioRange: Int = -1,
@@ -96,6 +95,7 @@ object PacketUtil {
         linkedTo: UUID? = null,
         linkedName: String = "",
     ) {
+        val accessNow = ChangeLockout.accessNow(access)
         val isVertical = facing == BlockFace.UP || facing == BlockFace.DOWN
         val recipients = v2Players(players).filter { canReceive(it.uniqueId, isVertical, conforming) }
         val info = DisplayInfo(
@@ -103,12 +103,13 @@ object PacketUtil {
             x = position.blockX, y = position.blockY, z = position.blockZ,
             width = width, height = height, url = url,
             facing = facing.toPacketByte(),
-            isSync = isSync, lang = lang, isLocked = isLocked,
+            isSync = isSync, lang = lang, isLocked = accessNow != DisplayAccess.EVERYONE,
             mode = mode.wire, qualityCap = qualityCap,
             rotation = rotation.quarterTurns,
             virtual = virtual, forced = forced,
             scheduledStartEpochMillis = scheduledStartEpochMillis, scheduledAction = scheduledAction,
-            access = access.wire, inRegion = inRegion,
+            access = accessNow.wire, inRegion = inRegion,
+            savedAccess = if (ChangeLockout.enabled) access.wire else -1,
             depth = depth.coerceAtLeast(1), conforming = conforming,
             customData = customData,
             loop = loop,
@@ -119,7 +120,7 @@ object PacketUtil {
             linkedName = linkedName,
             menuControls = true,
         )
-        if (access == DisplayAccess.REGION && isRegionMember != null) {
+        if (accessNow == DisplayAccess.REGION && isRegionMember != null) {
             recipients.forEach { player ->
                 PaperV2Networking.send([player], info.copy(viewerInRegion = isRegionMember(player)))
             }

@@ -71,7 +71,7 @@ object VanillaAdminCommand {
             lockoutState().sendTo(player)
         } else {
             ctx.source.sendSystemMessage(
-                literalText("The display change lockout is ${if (ChangeLockout.enabled) "on" else "off"}.")
+                literalText("The display lockout is ${if (ChangeLockout.enabled) "on" else "off"}.")
             )
         }
         return 1

@@ -46,6 +46,11 @@ abstract class UiWidget(message: Component) : AbstractWidget(0, 0, 0, 0, message
     }
 
     /**
+     * Whether ([mx], [my]) is on this widget, also while it is disabled (vanilla's `isMouseOver` says no then).
+     */
+    fun covers(mx: Int, my: Int): Boolean = visible && mx >= x && mx < x + width && my >= y && my < y + height
+
+    /**
      * Pulls [enabledWhen]/[visibleWhen] into the vanilla `active`/`visible` flags.
      */
     fun syncState() {

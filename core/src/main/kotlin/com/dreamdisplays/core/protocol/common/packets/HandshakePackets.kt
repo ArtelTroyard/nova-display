@@ -57,7 +57,7 @@ data class ServerHello(
     @ProtoNumber(7) val allowedFeatures: List<String> = [],
     @EncodeDefault
     @ProtoNumber(8) val defaultVolume: Float = -1f,
-    // Whether the server-wide change lockout (#12) is on; null from a server older than this field.
+    // Whether the server-wide lockout (#12) is on; null from a server older than this field.
     // Only informs the menu: the server refuses changes on its own.
     @ProtoNumber(9) val lockout: Boolean? = null,
 ) : DreamPacket
