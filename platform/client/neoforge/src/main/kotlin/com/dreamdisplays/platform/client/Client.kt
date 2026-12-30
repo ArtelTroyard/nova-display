@@ -2,6 +2,7 @@ package com.dreamdisplays.platform.client
 
 import com.dreamdisplays.platform.client.runtime.DreamServices
 import com.dreamdisplays.platform.client.display.registry.LiveDisplays
+import com.dreamdisplays.platform.client.input.MenuKey
 import com.dreamdisplays.platform.client.platform.NeoForgePlatformIntegrationProvider
 import com.dreamdisplays.core.runtime.CoreServices
 import com.dreamdisplays.platform.client.render.screen.ScreenRenderer
@@ -10,6 +11,7 @@ import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
+import net.minecraft.world.InteractionResult
 import net.neoforged.api.distmarker.Dist
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.bus.api.SubscribeEvent
@@ -33,6 +35,7 @@ import net.neoforged.neoforge.client.event.lifecycle.ClientStoppingEvent
 //?} else
 /*import net.neoforged.neoforge.client.event.RenderHighlightEvent*/
 import net.neoforged.neoforge.common.NeoForge
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent
 import com.dreamdisplays.platform.client.render.backend.ModPresence
 
 @Mod(value = DreamDisplaysInit.MOD_ID, dist = [Dist.CLIENT])
@@ -141,6 +144,19 @@ class Client(modEventBus: IEventBus, container: ModContainer) : DreamDisplaysMod
         }
     }
     */
+
+    /**
+     * On block use. The mouse check in [DreamDisplaysInit.onEndTick] only looks once per tick, so a quick click
+     * can start and end between two looks.
+     */
+    @SubscribeEvent
+    fun onUseBlock(event: PlayerInteractEvent.RightClickBlock) {
+        if (!event.level.isClientSide) return
+        if (MenuKey.tryOpenFromWorld()) {
+            event.cancellationResult = InteractionResult.FAIL
+            event.isCanceled = true
+        }
+    }
 
     /**
      * On tick events.
