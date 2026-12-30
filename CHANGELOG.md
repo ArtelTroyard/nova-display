@@ -3,7 +3,7 @@
 The next test build for 1.0.2, still in development. It has everything from 1.0.2-beta.2 below.
 
 Update the server and every client, then restart the server (`/reload` isn't enough). There are no
-database, config or permission changes. The messages about the lockout changed: the language files in the
+database, config or permission changes to make. The messages about the lockout changed: the language files in the
 server's `lang` folder get the new texts on the restart, and texts you edited yourself stay as they are.
 
 ## Client
@@ -17,54 +17,33 @@ server's `lang` folder get the new texts on the restart, and texts you edited yo
   own view still work
 - The Access setting keeps showing the display's own level during the lockout, so staff can still change it
 - The Lockout switch on the Admin screen follows a change made by someone else while the screen is open
-
-## Server
-
-- The server tells every player whether the lockout is on: when they join, and within about a second when it
-  changes. Older clients ignore this. The lockout itself works as before
-Not released yet. Everything from 1.0.2-beta.2 below, plus:
-
-## Client
-
-- A display loads its video once when you join or walk back into range. It used to load twice within about a
-  second and drop the first one, which wasted a download and a decoder start
-  ([#203](https://github.com/ArtelTroyard/nova-display/issues/203))
-
-## Server
-
-- Singleplayer: displays no longer follow you into the next world you open without restarting the game, and are
-  no longer saved into it. Dedicated servers never had this problem. A world that already holds such displays
-  drops the ones without blocks when you open it first after starting the game, as before. Remove any others
-  with `/display delete`
-- Singleplayer: display updates, queues and schedules keep running in the second world you open without
-  restarting the game, and a display you delete there stays deleted
-- A synced display that is already paused when you join shows the picture it is paused on. It used to show its
-  loading bar until someone pressed Play
-- When YouTube refuses a video and the display looks it up again, pressing Play (or the server starting it)
-  during that lookup counts. It was ignored, and the display gave up after a minute on its loading bar
-- The log says how long looking a video up again took, and what the player was doing when a display gives up
-- NeoForge: a very quick sneak + right-click on a display opens its menu too, as on Fabric and Forge
-Not released yet. Everything from 1.0.2-beta.2 below, plus:
-
-Only the players' mod changes. There are no database, config or permission changes to make.
-
-## Client
-
 - Displays play at 1080p at most, for every player. Operators and players with the premium permission could
   pick up to 2160p, which could drop frames or pause on a large display. A saved 1440p or 2160p choice now
   plays at 1080p, and the higher choices are gone from the display menu and the Mod Menu settings
 - Tall videos such as YouTube Shorts can play at 1080p. They were limited by their height, so 1080p usually
   gave the 480p version. The Quality slider now shows the same numbers as the video's own quality menu
+- A display loads its video once when you join or walk back into range. It used to load twice within about a
+  second and drop the first one, which wasted a download and a decoder start
+  ([#203](https://github.com/ArtelTroyard/nova-display/issues/203))
+- A synced display that is already paused when you join shows the picture it is paused on. It used to show its
+  loading bar until someone pressed Play
 - A synced display that is a few seconds off is now lined up again, usually within a few minutes. After a
   correction it could stay up to 10 seconds behind or 3.5 seconds ahead for the rest of the video
+- When YouTube refuses a video and the display looks it up again, pressing Play (or the server starting it)
+  during that lookup counts. It was ignored, and the display gave up after a minute on its loading bar
+- The scroll bars in the display menu, the Admin list and the Admin details now work with the mouse, like the
+  one in the creative inventory. Drag the bar, or click anywhere on it to jump there. Until now they only
+  showed the position, and nothing happened when you grabbed them. The bars are also a little wider, and keep
+  following while you drag even if the mouse drifts off to the side
+- The Admin list scrolls by whole rows, so it no longer stops halfway through one. At the end of the list,
+  the last row is always fully in view
+- NeoForge: a very quick sneak + right-click on a display opens its menu too, as on Fabric and Forge
 - The log has a line once a minute for each playing synced display, with how far it is from the server. It helps
   when you report displays that drift apart, and holds the display's id but no names or coordinates
+- The log says how long looking a video up again took, and what the player was doing when a display gives up
 
 ## Server
 
-- The `premium` permission no longer unlocks a higher quality, and it did nothing else. You can leave it in
-  `config.toml`. A `quality_cap` above 1080 for fullscreen videos has no effect on players with this version
-  changes. Older clients ignore this
 - The server-wide lockout now treats every display as if its access were set to **Server Staff**, for its
   owner too. Before, it only stopped players from placing or changing displays, so they could still pause,
   play and skip videos. Each display's own access isn't changed and counts again when the lockout is turned
@@ -73,18 +52,16 @@ Only the players' mod changes. There are no database, config or permission chang
 - The server refuses these actions itself, so older clients can't get around the lockout. They show the
   controls as locked too, and their Access setting says Server Staff until the lockout ends
 - `/display play` and `/display pause` follow the lockout too
-Not released yet. Everything from 1.0.2-beta.2 below, plus:
-
-Only the players' mod changes here. There are no database, config or permission changes.
-
-## Client
-
-- The scroll bars in the display menu, the Admin list and the Admin details now work with the mouse, like the
-  one in the creative inventory. Drag the bar, or click anywhere on it to jump there. Until now they only
-  showed the position, and nothing happened when you grabbed them. The bars are also a little wider, and keep
-  following while you drag even if the mouse drifts off to the side
-- The Admin list scrolls by whole rows, so it no longer stops halfway through one. At the end of the list,
-  the last row is always fully in view
+- The server tells every player whether the lockout is on: when they join, and within about a second when it
+  changes. Older clients ignore this
+- The `premium` permission no longer unlocks a higher quality, and it did nothing else. You can leave it in
+  `config.toml`. A `quality_cap` above 1080 for fullscreen videos has no effect on players with this version
+- Singleplayer: displays no longer follow you into the next world you open without restarting the game, and are
+  no longer saved into it. Dedicated servers never had this problem. A world that already holds such displays
+  drops the ones without blocks when you open it first after starting the game, as before. Remove any others
+  with `/display delete`
+- Singleplayer: display updates, queues and schedules keep running in the second world you open without
+  restarting the game, and a display you delete there stays deleted
 
 # Nova Display 1.0.2-beta.2
 
