@@ -603,19 +603,12 @@ class DisplayMenu private constructor(
         val ds = displayScreen
         return [
             SettingsSection.Row(ClientMessage.BUTTON_QUALITY.key, quality, qualityReset) {
-                val tip = mutableListOf(
+                [
                     tooltipTitle(ClientMessage.BUTTON_QUALITY_TOOLTIP_1.key),
                     tooltipBody(ClientMessage.BUTTON_QUALITY_TOOLTIP_2.key),
                     literalText(""),
                     tooltipValue(ClientMessage.BUTTON_QUALITY_TOOLTIP_4.key, qualityFromFraction(quality.value)),
-                )
-                if ((ds.quality.targetHeight ?: 0) > 1080) {
-                    tip.add(
-                        ClientMessage.BUTTON_QUALITY_TOOLTIP_5.component()
-                            .withStyle { it.withColor(ChatFormatting.YELLOW) },
-                    )
-                }
-                tip
+                ]
             },
             SettingsSection.Row(ClientMessage.BUTTON_BRIGHTNESS.key, brightness, brightnessReset) {
                 [

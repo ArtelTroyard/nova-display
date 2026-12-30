@@ -39,6 +39,20 @@ Not released yet. Everything from 1.0.2-beta.2 below, plus:
   during that lookup counts. It was ignored, and the display gave up after a minute on its loading bar
 - The log says how long looking a video up again took, and what the player was doing when a display gives up
 - NeoForge: a very quick sneak + right-click on a display opens its menu too, as on Fabric and Forge
+Not released yet. Everything from 1.0.2-beta.2 below, plus:
+
+Only the players' mod changes. There are no database, config or permission changes to make.
+
+## Client
+
+- Displays play at 1080p at most, for every player. Operators and players with the premium permission could
+  pick up to 2160p, which could drop frames or pause on a large display. A saved 1440p or 2160p choice now
+  plays at 1080p, and the higher choices are gone from the display menu and the Mod Menu settings
+
+## Server
+
+- The `premium` permission no longer unlocks a higher quality, and it did nothing else. You can leave it in
+  `config.toml`. A `quality_cap` above 1080 for fullscreen videos has no effect on players with this version
 
 # Nova Display 1.0.2-beta.2
 

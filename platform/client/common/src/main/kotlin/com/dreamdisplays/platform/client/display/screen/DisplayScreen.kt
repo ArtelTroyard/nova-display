@@ -247,10 +247,10 @@ class DisplayScreen(
     val canControlPlayback: Boolean get() = PlaybackPermissions.canPlayPause(ctx())
     val canSeekHere: Boolean get() = PlaybackPermissions.canSeek(ctx())
 
-    var quality: VideoQuality = VideoQuality.parse(savedSettings.quality)
+    var quality: VideoQuality = VideoQuality.parse(savedSettings.quality).limited()
         set(value) {
-            field = value
-            mediaPlayer?.setQuality(effectiveQuality(value), userInitiated = qualityWriteIsViewerAction)
+            field = value.limited()
+            mediaPlayer?.setQuality(effectiveQuality(field), userInitiated = qualityWriteIsViewerAction)
             persistSettings()
         }
 
@@ -1194,7 +1194,7 @@ class DisplayScreen(
 
     private fun effectiveQuality(requested: VideoQuality = quality): VideoQuality {
         val base = if (qualityCap > 0) VideoQuality.Fixed(qualityCap) else requested
-        return distanceQuality.apply(base)
+        return distanceQuality.apply(base).limited()
     }
 
     private fun parseQualityOrDefault(): Int = effectiveQuality().targetHeight ?: DEFAULT_QUALITY

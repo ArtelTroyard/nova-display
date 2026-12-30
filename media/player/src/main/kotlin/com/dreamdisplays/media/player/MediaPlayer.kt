@@ -552,10 +552,9 @@ class MediaPlayer(
      * @return the list of available video quality levels (in pixels) for the current stream.
      */
     fun getAvailableQualities(): List<Int> {
-        val cap = if (env.config.isPremium) 2160 else 1080
         return streams?.availableVideo.orEmpty().asSequence()
             .mapNotNull { it.height }
-            .filter { it <= cap }
+            .filter { it <= VideoQuality.MAX_HEIGHT }
             .distinct().sorted().toList()
     }
 

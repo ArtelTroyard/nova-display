@@ -54,7 +54,6 @@ enum class ClientMessage(val key: String) {
     BUTTON_QUALITY_TOOLTIP_1("dreamdisplays.button.quality.tooltip.1"),
     BUTTON_QUALITY_TOOLTIP_2("dreamdisplays.button.quality.tooltip.2"),
     BUTTON_QUALITY_TOOLTIP_4("dreamdisplays.button.quality.tooltip.4"),
-    BUTTON_QUALITY_TOOLTIP_5("dreamdisplays.button.quality.tooltip.5"),
     BUTTON_QUEUE_REMOVE("dreamdisplays.button.queue_remove"),
     BUTTON_QUEUE_SKIP("dreamdisplays.button.queue_skip"),
     BUTTON_QUEUE_CLEAR("dreamdisplays.button.queue_clear"),

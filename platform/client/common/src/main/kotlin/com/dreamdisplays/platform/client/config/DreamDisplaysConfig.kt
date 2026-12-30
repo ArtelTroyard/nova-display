@@ -105,7 +105,7 @@ class DreamDisplaysConfig(private val baseDir: File) {
         audioEnhanced = data["audio-enhanced"]?.toBooleanStrictOrNull() ?: audioEnhanced
         audioNormalization = data["audio-normalization"]?.toBooleanStrictOrNull() ?: audioNormalization
         newDisplayVolume = data["new-display-volume"]?.toDoubleOrNull()?.coerceIn(0.0, 1.0) ?: newDisplayVolume
-        newDisplayQuality = data["new-display-quality"]?.let { VideoQuality.parse(it).serialize() } ?: newDisplayQuality
+        newDisplayQuality = data["new-display-quality"]?.let { VideoQuality.parse(it).limited().serialize() } ?: newDisplayQuality
         displayDistanceChunks = data["display-distance-chunks"]?.toIntOrNull()?.coerceIn(0, MAX_DISTANCE_CHUNKS)
             ?: displayDistanceChunks
         maxActiveDisplays = data["max-active-displays"]?.toIntOrNull()?.coerceIn(0, MAX_ACTIVE_DISPLAYS)

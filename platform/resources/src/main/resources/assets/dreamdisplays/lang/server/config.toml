@@ -77,7 +77,8 @@ default_mode = "STANDARD"
 # Whether forced (un-closeable, only minimizable) broadcasts are allowed
 allow_forced = true
 
-# Quality cap in pixels of height; clamped down further to the source's own max
+# Quality cap in pixels of height; clamped down further to the source's own max.
+# Nova Display plays at 1080 at most, so a higher number changes nothing
 quality_cap = 1080
 
 [reports]
@@ -120,7 +121,7 @@ schedule_others = "novadisplay.schedule.others"               # Default: operato
 delete_others = "novadisplay.delete.others"                   # Default: operator
 list = "novadisplay.list"                                     # Default: operator
 stats = "novadisplay.stats"                                   # Default: operator
-premium = "novadisplay.premium"                               # Default: operator
+premium = "novadisplay.premium"                               # Default: operator. Unused since 1.0.2-beta.3: everyone plays at up to 1080p
 reload = "novadisplay.reload"                                 # Default: operator
 updates = "novadisplay.updates"                               # Default: operator
 toggle_others = "novadisplay.toggle.others"                   # Default: operator
