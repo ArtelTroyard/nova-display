@@ -15,7 +15,7 @@ interface ClientState {
     var isReportingEnabled: Boolean
 
     /**
-     * Whether the server-wide change lockout is on; `null` when the server doesn't say (older than
+     * Whether the server-wide lockout is on; `null` when the server doesn't say (older than
      * 1.0.2-beta.3, or not connected).
      */
     var lockout: Boolean?

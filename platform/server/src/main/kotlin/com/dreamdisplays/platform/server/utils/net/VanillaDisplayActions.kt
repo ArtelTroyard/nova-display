@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.server.utils.net
 
 import com.dreamdisplays.core.protocol.common.packets.DreamPacket
+import com.dreamdisplays.core.protocol.common.packets.PlaybackCommand
 import com.dreamdisplays.core.server.managers.ChangeLockout
 import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
 import com.dreamdisplays.platform.server.managers.OwnerNames
@@ -787,8 +788,8 @@ object VanillaDisplayActions {
     }
 
     /**
-     * Whether the server-wide lockout (#12) stops [player] from changing displays right now. Tells
-     * them so. Staff are never stopped.
+     * Whether the server-wide lockout (#12) stops [player] from changing or controlling displays right
+     * now. Tells them so. Staff are never stopped.
      */
     fun refusedByLockout(player: ServerPlayer): Boolean {
         if (!isLockedOut(player)) return false
@@ -803,7 +804,7 @@ object VanillaDisplayActions {
 
     /**
      * [refusedByLockout] for a menu action. The display is sent again when it is refused, because
-     * the menu already shows the player's change.
+     * the menu already shows the player's change; after play, pause or seek its real position is too.
      */
     fun refusedByLockout(player: ServerPlayer, packet: DreamPacket): Boolean {
         val displayId = ChangeLockout.changedDisplay(packet) ?: return false
@@ -811,6 +812,7 @@ object VanillaDisplayActions {
         (DisplayManager.getDisplayData(displayId) as? VanillaDisplayData)
             ?.takeIf { DisplayManager.isPlayerInRange(player, it) }
             ?.let { VanillaPacketUtil.sendDisplayInfo([player], it) }
+        if (packet is PlaybackCommand) requestSync(player, displayId)
         return true
     }
 

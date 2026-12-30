@@ -247,7 +247,7 @@ object DisplayManager {
         PacketUtil.sendDisplayInfo(
             players,
             display.id, display.ownerId, display.box.min, display.width, display.height,
-            display.url, display.lang, display.facing, display.isSync, display.isLocked,
+            display.url, display.lang, display.facing, display.isSync,
             display.access, display.loop, display.audioRange ?: -1, display.mode, display.qualityCap, display.rotation,
             virtual = display.virtual, forced = forced,
             scheduledStartEpochMillis = display.scheduledStart?.toEpochMilliseconds() ?: 0,

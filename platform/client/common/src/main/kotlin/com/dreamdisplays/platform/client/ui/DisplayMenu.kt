@@ -100,6 +100,9 @@ class DisplayMenu private constructor(
     private lateinit var audio3d: ModeSlider<Audio3dMode>
     private lateinit var sync: ModeSlider<PlaybackMode>
     private lateinit var access: ModeSlider<DisplayAccess>
+
+    /** The controls the server-wide lockout takes away from everyone but staff. */
+    private var lockoutControls: List<UiWidget> = emptyList()
     private lateinit var progress: SeekBar
     private lateinit var suggestions: SuggestionsPanel
     private lateinit var preview: PreviewSection
@@ -249,12 +252,12 @@ class DisplayMenu private constructor(
         access = addUi(
             ModeSlider(
                 modes = accessModesFor(ds),
-                initial = ds.access ?: DisplayAccess.DEFAULT,
-                current = { ds.access ?: DisplayAccess.DEFAULT },
+                initial = ds.ownAccess ?: DisplayAccess.DEFAULT,
+                current = { ds.ownAccess ?: DisplayAccess.DEFAULT },
                 enabledFor = { ds.canToggleLockHere },
                 label = { translatableText(accessLevelLabel(it)) },
             ) { level ->
-                if (level != ds.access) displays.setAccess(displayId, level)
+                if (level != ds.ownAccess) displays.setAccess(displayId, level)
             })
         access.enabledWhen = { ds.canToggleLockHere }
         access.visibleWhen = { ds.access != null && !ds.errored }
@@ -295,7 +298,7 @@ class DisplayMenu private constructor(
         val accessReset = addUi(IconButton.resetGlyph {
             if (ds.canToggleLockHere) displays.setAccess(displayId, ds.defaultAccess)
         })
-        accessReset.enabledWhen = { ds.canToggleLockHere && ds.access != ds.defaultAccess }
+        accessReset.enabledWhen = { ds.canToggleLockHere && ds.ownAccess != ds.defaultAccess }
         accessReset.visibleWhen = { ds.access != null && !ds.errored }
 
         val loopButton = addUi(
@@ -413,7 +416,7 @@ class DisplayMenu private constructor(
                     Screens.setScreen(Minecraft.getInstance(), null)
                 }
             })
-        deleteButton.enabledWhen = { ds.owner || ds.isAdmin }
+        deleteButton.enabledWhen = { (ds.owner && !ds.lockedOut) || ds.isAdmin }
         // Placed by the Moderation tab, or by the error panel when the display has failed.
         deleteButton.visibleWhen = { ds.errored || tab == MenuTab.MODERATION }
 
@@ -437,6 +440,9 @@ class DisplayMenu private constructor(
         // Locked / Broadcast / Watch party displays only let the owner / admin change the video, so
         // the panel shows an "unavailable" notice to everyone else instead of pickable suggestions.
         suggestions.available = { ds.canSetVideoHere }
+        suggestions.unavailableNotice = {
+            (if (ds.lockedOut) ClientMessage.UI_LOCKOUT_NOTICE else ClientMessage.SUGGESTIONS_UNAVAILABLE).component().string
+        }
 
         preview =
             PreviewSection(
@@ -497,6 +503,11 @@ class DisplayMenu private constructor(
         ownerUnlinkButton.enabledWhen = { ds.canLinkHere }
         ownerUnlinkButton.visibleWhen = { queueControls() && ds.linkedTo != null }
         ownerUnlinkButton.onlyOnTab(MenuTab.MODERATION)
+        lockoutControls = queueRemoveButtons + listOf(
+            queueSkip, queueClear, errorSkip, errorClear, unlinkButton, ownerUnlinkButton, deleteButton,
+            pauseButton, progress, brightness, loopButton, loopReset, poweredSwitch, poweredReset,
+            audioRange, audioRangeReset, sync, syncReset, access, accessReset,
+        )
         queueSection = QueueSection(ds, queueRemoveButtons, queueSkip, queueClear, unlinkButton)
         buttonTooltips = queueRemoveButtons.map { it to ClientMessage.BUTTON_QUEUE_REMOVE } +
             listOf(
@@ -601,7 +612,7 @@ class DisplayMenu private constructor(
         audioRangeReset: IconButton,
     ): List<SettingsSection.Row> {
         val ds = displayScreen
-        return [
+        val rows: List<SettingsSection.Row> = [
             SettingsSection.Row(ClientMessage.BUTTON_QUALITY.key, quality, qualityReset) {
                 val tip = mutableListOf(
                     tooltipTitle(ClientMessage.BUTTON_QUALITY_TOOLTIP_1.key),
@@ -753,7 +764,19 @@ class DisplayMenu private constructor(
                 }
             },
         ]
+        return rows.map { row ->
+            SettingsSection.Row(row.labelKey, row.control, row.reset, row.extraGapBefore) {
+                if (stoppedByLockout(row.control)) row.tooltip() + literalText("") + lockoutNotice() else row.tooltip()
+            }
+        }
     }
+
+    /** Whether [widget] is disabled because of the server-wide lockout. */
+    private fun stoppedByLockout(widget: UiWidget): Boolean =
+        displayScreen.lockedOut && widget in lockoutControls && !widget.enabledWhen()
+
+    private fun lockoutNotice(): Component =
+        ClientMessage.UI_LOCKOUT_NOTICE.component().withStyle { it.withColor(UiTheme.STAFF_LOCKOUT and 0xFFFFFF) }
 
     private fun scheduleCountdownText(): String? {
         val at = displayScreen.scheduledStartEpochMillis.takeIf { it > 0 } ?: return null
@@ -956,9 +979,17 @@ class DisplayMenu private constructor(
         suggestions.hoverHint(mouseX, mouseY)?.let { showTooltip(g, listOf(literalText(it)), mouseX, mouseY) }
     }
 
-    /** Names the hovered icon-only button; not while a list opened from one of them covers that spot. */
+    /**
+     * Names the hovered icon-only button, or says that the lockout stops the hovered control; not
+     * while a list opened from one of them covers that spot.
+     */
     private fun renderButtonTooltip(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int) {
         if (dropdown.visible || audioTrackDropdown.visible || subtitleDropdown.visible) return
+        lockoutControls.firstOrNull { it.covers(mouseX, mouseY) && stoppedByLockout(it) }?.let { widget ->
+            val name = buttonTooltips.firstOrNull { it.first === widget }?.let { tooltipTitle(it.second.key) }
+            showTooltip(g, listOfNotNull(name, lockoutNotice()), mouseX, mouseY)
+            return
+        }
         val hovered = buttonTooltips.firstOrNull { (button, _) ->
             button.shown && button.isMouseOver(mouseX.toDouble(), mouseY.toDouble())
         } ?: return
@@ -1614,7 +1645,7 @@ class DisplayMenu private constructor(
         private val SYNC_MODES = [PlaybackMode.LOCAL, PlaybackMode.SYNCED, PlaybackMode.BROADCAST]
 
         private fun accessModesFor(ds: DisplayScreen): List<DisplayAccess> =
-            if (ds.supportsRegionAccess || ds.access == DisplayAccess.REGION) {
+            if (ds.supportsRegionAccess || ds.ownAccess == DisplayAccess.REGION) {
                 [DisplayAccess.EVERYONE, DisplayAccess.STAFF, DisplayAccess.REGION, DisplayAccess.LOCKED]
             } else {
                 [DisplayAccess.EVERYONE, DisplayAccess.STAFF, DisplayAccess.LOCKED]

@@ -3,7 +3,8 @@
 The next test build for 1.0.2, still in development. It has everything from 1.0.2-beta.2 below.
 
 Update the server and every client, then restart the server (`/reload` isn't enough). There are no
-database, config or permission changes.
+database, config or permission changes. The messages about the lockout changed: the language files in the
+server's `lang` folder get the new texts on the restart, and texts you edited yourself stay as they are.
 
 ## Client
 
@@ -11,12 +12,24 @@ database, config or permission changes.
   on every tab of the display menu and on the Admin screen. Hover over it to see what it means. In a small
   window, the Admin screen only shows the padlock. The server must run this version too, except for the
   Admin screen, where 1.0.2-beta.2 is enough
+- While the lockout is on, players who aren't staff see their display controls locked. Hovering over a locked
+  control says that the lockout is the reason. Volume, quality and the other settings that only change your
+  own view still work
+- The Access setting keeps showing the display's own level during the lockout, so staff can still change it
 - The Lockout switch on the Admin screen follows a change made by someone else while the screen is open
 
 ## Server
 
 - The server tells every player whether the lockout is on: when they join, and within about a second when it
-  changes. Older clients ignore this. The lockout itself works as before
+  changes. Older clients ignore this
+- The server-wide lockout now treats every display as if its access were set to **Server Staff**, for its
+  owner too. Before, it only stopped players from placing or changing displays, so they could still pause,
+  play and skip videos. Each display's own access isn't changed and counts again when the lockout is turned
+  off. Videos keep playing, and the host of a running watch party keeps its controls, as with Server Staff
+  access
+- The server refuses these actions itself, so older clients can't get around the lockout. They show the
+  controls as locked too, and their Access setting says Server Staff until the lockout ends
+- `/display play` and `/display pause` follow the lockout too
 
 # Nova Display 1.0.2-beta.2
 

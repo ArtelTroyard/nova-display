@@ -192,7 +192,17 @@ class DisplayScreen(
     var virtual: Boolean = false
     var customData: Map<String, ByteArray> = emptyMap()
     var isLocked: Boolean? = null
+    /** The access level that counts right now; the server says Server Staff during its lockout. */
     var access: DisplayAccess? = null
+
+    /** The display's own access level while the server-wide lockout overrides it in [access], else `null`. */
+    var savedAccess: DisplayAccess? = null
+
+    /** The display's own access level, which the menu shows and sets, also during the lockout. */
+    val ownAccess: DisplayAccess? get() = savedAccess ?: access
+
+    /** Whether the server-wide lockout keeps this viewer from controlling the display. */
+    val lockedOut: Boolean get() = savedAccess != null && !isAdmin
     var loop: Boolean = true
 
     /**
@@ -447,6 +457,7 @@ class DisplayScreen(
         qualityCap = packet.qualityCap
         isLocked = packet.isLocked
         access = DisplayAccess.fromWire(packet.access)
+        savedAccess = packet.savedAccess.takeIf { it >= 0 }?.let(DisplayAccess::fromWire)
         loop = packet.loop
         powered = packet.powered
         audioRange = packet.audioRange.takeIf { it > 0 }

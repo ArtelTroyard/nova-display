@@ -150,6 +150,7 @@ enum class ClientMessage(val key: String) {
     UI_BADGE_STAFF_LOCKOUT("dreamdisplays.ui.badge.staff_lockout"),
     UI_BADGE_STAFF_LOCKOUT_HINT_1("dreamdisplays.ui.badge.staff_lockout.hint.1"),
     UI_BADGE_STAFF_LOCKOUT_HINT_2("dreamdisplays.ui.badge.staff_lockout.hint.2"),
+    UI_LOCKOUT_NOTICE("dreamdisplays.ui.lockout_notice"),
     UI_FOOTER_CREDIT("dreamdisplays.ui.footer.credit"),
     UI_NAV_PREVIEW("dreamdisplays.ui.nav.preview"),
     UI_SECTION_AUDIO("dreamdisplays.ui.section.audio"),
