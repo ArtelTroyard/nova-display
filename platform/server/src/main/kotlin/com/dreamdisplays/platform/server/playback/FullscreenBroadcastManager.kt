@@ -291,6 +291,8 @@ object FullscreenBroadcastManager {
      * call once worlds / displays are loaded.
      */
     fun restore() {
+        // Sessions of the last singleplayer world hold on to its displays.
+        sessions.clear()
         val records = ServerStores.fullscreen.load()
         if (records.isEmpty()) return
         var restored = 0

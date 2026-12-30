@@ -17,6 +17,22 @@ database, config or permission changes.
 
 - The server tells every player whether the lockout is on: when they join, and within about a second when it
   changes. Older clients ignore this. The lockout itself works as before
+Not released yet. Everything from 1.0.2-beta.2 below, plus:
+
+## Client
+
+- A display loads its video once when you join or walk back into range. It used to load twice within about a
+  second and drop the first one, which wasted a download and a decoder start
+  ([#203](https://github.com/ArtelTroyard/nova-display/issues/203))
+
+## Server
+
+- Singleplayer: displays no longer follow you into the next world you open without restarting the game, and are
+  no longer saved into it. Dedicated servers never had this problem. A world that already holds such displays
+  drops the ones without blocks when you open it first after starting the game, as before. Remove any others
+  with `/display delete`
+- Singleplayer: display updates, queues and schedules keep running in the second world you open without
+  restarting the game, and a display you delete there stays deleted
 
 # Nova Display 1.0.2-beta.2
 

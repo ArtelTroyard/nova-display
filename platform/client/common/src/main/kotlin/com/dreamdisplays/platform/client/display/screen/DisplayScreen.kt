@@ -187,6 +187,9 @@ class DisplayScreen(
 
     var videoUrl: String? = null; private set
     var lang: String? = null; private set
+
+    /** The language the server announced; [lang] can be the viewer's own audio track instead. */
+    val announcedLang: String get() = lastPacketLang ?: lang ?: ""
     val canSetVideoHere: Boolean get() = PlaybackPermissions.canSetVideo(ctx())
     val texture: DynamicTexture? get() = textureResource.current?.rgba()
     var virtual: Boolean = false
@@ -370,6 +373,17 @@ class DisplayScreen(
     fun loadVideo(videoUrl: String, lang: String) {
         if (!clientUrlOverride) Stores.settings.setUrlOverride(uuid, null, null)
         media.load(videoUrl, lang)
+    }
+
+    /**
+     * Loads the video a new or restored display was announced with, and remembers that announcement, so the
+     * server repeating it a second later doesn't load the same video again (#203). It starts unpaused: a display
+     * without saved settings counts as paused and would stay on its loading bar.
+     */
+    fun loadAnnouncedVideo(videoUrl: String, lang: String) {
+        lastPacketLang = lang
+        paused = false
+        loadVideo(videoUrl, Stores.settings.getSettings(uuid).audioTrackLang ?: lang)
     }
 
     /**
