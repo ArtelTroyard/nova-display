@@ -151,6 +151,12 @@ object DisplayManager {
     }
 
     /**
+     * Forgets every display without touching storage or telling anyone: they still exist in the world they
+     * belong to. In singleplayer this object outlives the world, so the next one has to start empty.
+     */
+    fun clear() = displays.clear()
+
+    /**
      * Removes the display referenced by [id], if it exists.
      */
     @PaperOnly
