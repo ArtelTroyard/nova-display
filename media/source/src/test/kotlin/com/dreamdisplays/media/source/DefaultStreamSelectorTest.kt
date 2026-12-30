@@ -15,9 +15,10 @@ class DefaultStreamSelectorTest {
         height: Int? = null,
         fps: Double? = null,
         bitrate: Int? = null,
+        width: Int? = height?.let { it * 16 / 9 },
     ) = MediaStream(
         url = url, type = type, codec = "avc1.4D401F",
-        width = height?.let { it * 16 / 9 }, height = height, fps = fps, bitrate = bitrate,
+        width = width, height = height, fps = fps, bitrate = bitrate,
         audioTrackName = null, audioTrackLang = null,
     )
 
@@ -44,6 +45,17 @@ class DefaultStreamSelectorTest {
 
         assertEquals(v720.url, set.videoStream?.url)
         assertEquals(audioOnly.url, set.audioStream?.url)
+    }
+
+    @Test
+    fun tallVideoGoesByItsShorterSide() {
+        val tall = [360, 480, 720, 1080, 2160].map { stream("tall-$it", MediaStreamType.VIDEO_AUDIO, it * 16 / 9, 30.0, width = it) }
+
+        fun picked(target: Int) = selector.select(tall, StreamPreferences(target, false, null, null, false)).videoStream?.url
+
+        // By height, 1080 only allowed the 480 x 853 one.
+        assertEquals("tall-1080", picked(1080))
+        assertEquals("tall-720", picked(720))
     }
 
     @Test

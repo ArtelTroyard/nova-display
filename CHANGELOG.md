@@ -48,6 +48,12 @@ Only the players' mod changes. There are no database, config or permission chang
 - Displays play at 1080p at most, for every player. Operators and players with the premium permission could
   pick up to 2160p, which could drop frames or pause on a large display. A saved 1440p or 2160p choice now
   plays at 1080p, and the higher choices are gone from the display menu and the Mod Menu settings
+- Tall videos such as YouTube Shorts can play at 1080p. They were limited by their height, so 1080p usually
+  gave the 480p version. The Quality slider now shows the same numbers as the video's own quality menu
+- A synced display that is a few seconds off is now lined up again, usually within a few minutes. After a
+  correction it could stay up to 10 seconds behind or 3.5 seconds ahead for the rest of the video
+- The log has a line once a minute for each playing synced display, with how far it is from the server. It helps
+  when you report displays that drift apart, and holds the display's id but no names or coordinates
 
 ## Server
 

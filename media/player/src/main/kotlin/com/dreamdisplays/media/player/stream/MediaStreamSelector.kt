@@ -17,9 +17,15 @@ object MediaStreamSelector {
     private val isAppleSilicon: Boolean = OsInfo.isMac && OsInfo.isArm64
 
     /**
-     * Returns the pixel height of [stream], or [Int.MAX_VALUE] if unknown.
+     * The quality of [stream] as its label says it (1080 for "1080p"), or `null` if unknown. That is its
+     * shorter side: a tall 1080 x 1920 video is 1080p too, not 1920p.
      */
-    fun parseQuality(stream: MediaStream): Int = stream.height ?: Int.MAX_VALUE
+    fun qualityOf(stream: MediaStream): Int? = stream.height?.let { minOf(it, stream.width ?: it) }
+
+    /**
+     * Returns the quality of [stream], or [Int.MAX_VALUE] if unknown.
+     */
+    fun parseQuality(stream: MediaStream): Int = qualityOf(stream) ?: Int.MAX_VALUE
 
     /**
      * Maps a quality value (e.g. 720) to a standard video dimension (e.g. 1280 x 720). Used to
@@ -60,7 +66,7 @@ object MediaStreamSelector {
     }
 
     /**
-     * Pick the best video stream at or below [target] quality (height in pixels), falling back to
+     * Pick the best video stream at or below [target] quality, falling back to
      * the closest stream above it only when nothing at-or-below is available — a quality setting is
      * a ceiling, not just a target to get near, so this never silently serves more than asked for.
      */
@@ -86,7 +92,7 @@ object MediaStreamSelector {
      */
     fun describeVideoChoice(stream: MediaStream?, target: Int, preferFps60: Boolean = false): String {
         if (stream == null) return "none target=${target}p"
-        return "selected=${stream.height ?: "?"}p" +
+        return "selected=${qualityOf(stream) ?: "?"}p" +
                 " fps=${stream.fps ?: "?"}" +
                 " codec=${stream.codec ?: "?"}" +
                 " bitrate=${stream.bitrate ?: "?"}" +
@@ -102,7 +108,7 @@ object MediaStreamSelector {
     }
 
     private fun platformCodecPenalty(stream: MediaStream): Int {
-        val height = stream.height ?: Int.MAX_VALUE
+        val height = parseQuality(stream)
         return when {
             isMac -> when (codec(stream)) {
                 SupportedCodec.H264 -> 0

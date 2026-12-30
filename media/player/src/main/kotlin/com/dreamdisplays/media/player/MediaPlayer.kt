@@ -553,7 +553,7 @@ class MediaPlayer(
      */
     fun getAvailableQualities(): List<Int> {
         return streams?.availableVideo.orEmpty().asSequence()
-            .mapNotNull { it.height }
+            .mapNotNull(MediaStreamSelector::qualityOf)
             .filter { it <= VideoQuality.MAX_HEIGHT }
             .distinct().sorted().toList()
     }

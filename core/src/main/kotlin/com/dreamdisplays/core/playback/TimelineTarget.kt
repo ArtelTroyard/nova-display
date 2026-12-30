@@ -4,6 +4,11 @@ package com.dreamdisplays.core.playback
  * The media player a [TimelineFollower] drives.
  */
 interface TimelineTarget {
+    /**
+     * Names this display in the log.
+     */
+    val label: String get() = "Display"
+
     val mediaGeneration: Long
     val isWaitingForInitialTimeline: Boolean
     val videoStarted: Boolean

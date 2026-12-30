@@ -82,6 +82,49 @@ class TimelineFollowerTest {
         assertEquals(1, player.seeks.size)
     }
 
+    /**
+     * A display that falls 2 s behind at the start and whose corrections each cost [costs] ms to restart,
+     * in order (the last one repeats). Returns how far behind it is after [seconds] s, and its seek count.
+     */
+    private fun runRestarts(seconds: Int, costs: List<Long>): Pair<Long, Int> {
+        var now = 0L
+        var behindMs = 2_000L
+        val player = FakePlayer()
+        val follower = TimelineFollower(player, tuning) { now }
+        for (t in 5..seconds step 5) {
+            now = t * 1_000_000_000L
+            val serverMs = 1_000_000L + t * 1_000L
+            player.positionMs = serverMs - behindMs
+            val before = player.seeks.size
+            follower.apply(serverMs, serverTimeMs = 0L, paused = false, loop = false)
+            if (player.seeks.size > before) {
+                behindMs = serverMs - (player.seeks.last() - costs[before.coerceAtMost(costs.lastIndex)])
+            }
+        }
+        return behindMs to player.seeks.size
+    }
+
+    @Test
+    fun correctionThatLandsTooEarlyOrLateIsLinedUpLater() {
+        // A quick restart used to leave the display 2.5 s ahead for the whole video, and a slow one could
+        // leave it up to 10 s behind.
+        for (cost in listOf(0L, 500L, 2_500L, 5_000L, 12_000L)) {
+            val (behindMs, seeks) = runRestarts(300, listOf(cost))
+            assertTrue(behindMs in -1_500L..1_500L, "a restart that costs $cost ms ends $behindMs ms behind")
+            assertTrue(seeks <= 3, "a restart that costs $cost ms needed $seeks corrections")
+        }
+    }
+
+    @Test
+    fun displayWithUnpredictableRestartsIsRarelyRestarted() {
+        // Restarts that are instant and very slow in turn never land well. The wait between tries grows to
+        // 8 minutes with at most two corrections each, plus the shorter waits before that: about 21 an hour.
+        for (slow in listOf(6_000L, 9_000L, 12_000L)) {
+            val (_, seeks) = runRestarts(3_600, List(1_000) { if (it % 2 == 0) 0L else slow })
+            assertTrue(seeks <= 21, "corrected $seeks times in an hour with $slow ms restarts")
+        }
+    }
+
     @Test
     fun inSyncDisplayNeverSeeks() {
         val player = run(60) { serverMs -> serverMs + 200L }
