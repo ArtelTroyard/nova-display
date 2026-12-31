@@ -61,7 +61,12 @@ stay as they are. In each player's own `config.yml`, `audio-level` (`standard`, 
   and outdoor sound, and speakers on linked displays
 - With 3D audio **Off**, a display is as loud next to one of its speakers as it is next to the screen, and plays
   the same sound. Displays without speakers sound the same as before
-- The 3D audio hint says when a display has no speakers, and what to do about speakers on linked displays
+- **Enhanced** and **Advanced** can only be chosen on a display that has the speakers for them. On a single display
+  without those speakers they are grayed out, and the 3D audio hint says what is missing. The Audio page shows how
+  to add them
+- Linked displays can't have speakers for now, so they no longer show Nova Audio's badge, levels, tips and
+  speaker list. If a pair was linked while it had speakers, `/audio unlink this` still removes them
+- Your saved 3D audio level stays the same when you look at a display that can't use it
 - With 3D audio on, a display no longer muffles itself when you stand to its side. From about 30 degrees it
   started to count its own blocks as a wall, and from 60 degrees high sounds were over 20 dB too quiet. A display
   set into a wall isn't muffled by the wall around it either

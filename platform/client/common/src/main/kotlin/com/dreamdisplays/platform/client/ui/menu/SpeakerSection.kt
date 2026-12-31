@@ -18,6 +18,7 @@ import net.minecraft.client.Minecraft
 /**
  * The Speakers section of the Audio tab: every place around the display, with where its speaker is and a
  * button to remove it, or how to set one up. Two places share a line, so the tab fits without scrolling.
+ * A linked display can't have speakers, so there the section isn't shown.
  */
 class SpeakerSection(private val display: DisplayScreen, private val removeButtons: Map<SpeakerPlace, IconButton>) {
     private val font get() = Minecraft.getInstance().font
@@ -25,7 +26,8 @@ class SpeakerSection(private val display: DisplayScreen, private val removeButto
     /**
      * Adds the heading and one line for the front and one for the rear places.
      */
-    fun appendTo(items: MutableList<ScrollColumn.Item>, nav: MutableList<SectionNav.Entry>, visible: () -> Boolean) {
+    fun appendTo(items: MutableList<ScrollColumn.Item>, nav: MutableList<SectionNav.Entry>, wanted: () -> Boolean) {
+        val visible = { wanted() && available() }
         nav += SectionNav.Entry(ClientMessage.UI_ADMIN_DETAIL_SPEAKERS.key, items.size, visible)
         items += ScrollColumn.Item(
             measure = { font.lineHeight + 4 },
@@ -50,7 +52,7 @@ class SpeakerSection(private val display: DisplayScreen, private val removeButto
                 draw = { g, r -> drawPlaces(g, r, places) },
                 hide = { places.forEach { removeButtons.getValue(it).shown = false } },
                 visible = { visible() && onServer() },
-                exists = ::onServer,
+                exists = { available() && onServer() },
             )
         }
     }
@@ -62,8 +64,8 @@ class SpeakerSection(private val display: DisplayScreen, private val removeButto
         speakerAt(place)?.let { WorldSpeakers.current?.remove(it.id) }
     }
 
-    /** Whether Nova Audio is installed here. Without it the section isn't there at all. */
-    private fun available(): Boolean = WorldSpeakers.current != null
+    /** Whether Nova Audio is installed here and this display can have speakers. */
+    private fun available(): Boolean = WorldSpeakers.current != null && display.canHaveSpeakers
 
     private fun onServer(): Boolean = WorldSpeakers.current?.isOnServer == true
 
@@ -101,12 +103,12 @@ class SpeakerSection(private val display: DisplayScreen, private val removeButto
 
     /**
      * "Not set up" with the command that sets it up, or only one of them when there is no room for both. The
-     * command is left out for players who can't use it and on linked displays, which can't have speakers.
+     * command is left out for players who can't use it.
      */
     private fun emptyText(place: SpeakerPlace, room: Int): String {
         val empty = ClientMessage.UI_SPEAKERS_EMPTY.component().string
         val command = WorldSpeakers.current?.createCommand(place)
-            ?.takeIf { display.linkedTo == null && display.canChangeAudioRangeHere } ?: return empty
+            ?.takeIf { display.canChangeAudioRangeHere } ?: return empty
         return listOf("$empty: $command", command, empty).firstOrNull { font.width(it) <= room } ?: empty
     }
 

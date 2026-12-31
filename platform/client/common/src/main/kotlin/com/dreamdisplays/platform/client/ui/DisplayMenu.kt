@@ -223,12 +223,12 @@ class DisplayMenu private constructor(
 
         audio3d = addUi(
             ModeSlider(
-                modes = audio3dModes(),
-                initial = audio3dMode(),
-                current = ::audio3dMode,
-                enabledFor = { true },
+                modes = audio3dModes(ds),
+                initial = audio3dMode(ds),
+                current = { audio3dMode(ds) },
+                enabledFor = { audio3dWorks(it, ds) },
                 label = { translatableText(audio3dModeLabel(it)) },
-                onApply = ::applyAudio3dMode,
+                onApply = { applyAudio3dMode(it, ds) },
             ))
         audio3d.visibleWhen = notErrored
 
@@ -292,9 +292,9 @@ class DisplayMenu private constructor(
         audioRangeReset.visibleWhen = notErrored
 
         val audio3dReset = addUi(IconButton.resetGlyph {
-            applyAudio3dMode(Audio3dMode.STANDARD)
+            applyAudio3dMode(Audio3dMode.STANDARD, ds)
         })
-        audio3dReset.enabledWhen = { audio3dMode() != Audio3dMode.STANDARD }
+        audio3dReset.enabledWhen = { audio3dMode(ds) != Audio3dMode.STANDARD }
         audio3dReset.visibleWhen = notErrored
 
         val syncReset = addUi(IconButton.resetGlyph {
@@ -701,7 +701,7 @@ class DisplayMenu private constructor(
                     add(literalText(""))
                     add(tooltipModeBullet(ClientMessage.MODE_AUDIO_OFF.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_3.key))
                     add(tooltipModeBullet(audio3dModeLabel(Audio3dMode.STANDARD), ClientMessage.BUTTON_AUDIO3D_TOOLTIP_4.key))
-                    if (speakers != null) {
+                    if (speakers != null && ds.canHaveSpeakers) {
                         add(tooltipModeBullet(ClientMessage.MODE_AUDIO_ENHANCED.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_6.key))
                         add(tooltipModeBullet(ClientMessage.MODE_AUDIO_ADVANCED.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_10.key))
                     }
@@ -714,11 +714,10 @@ class DisplayMenu private constructor(
                     )
                     val placed = speakers?.ofDisplay(ds.uuid).orEmpty()
                     val note = when {
-                        speakers == null -> null
-                        audio3d.mode < Audio3dMode.ENHANCED -> ClientMessage.BUTTON_AUDIO3D_TOOLTIP_8.takeIf { placed.isNotEmpty() }
-                        ds.linkedTo != null -> ClientMessage.BUTTON_AUDIO3D_TOOLTIP_9
-                        placed.isEmpty() -> ClientMessage.BUTTON_AUDIO3D_TOOLTIP_7
-                        audio3d.mode == Audio3dMode.ADVANCED && placed.none { it.place.isRear } -> ClientMessage.BUTTON_AUDIO3D_TOOLTIP_11
+                        speakers == null || !ds.canHaveSpeakers -> null
+                        placed.isEmpty() -> ClientMessage.BUTTON_AUDIO3D_TOOLTIP_7.takeIf { audio3d.mode != Audio3dMode.OFF }
+                        audio3d.mode < Audio3dMode.ENHANCED -> ClientMessage.BUTTON_AUDIO3D_TOOLTIP_8
+                        placed.none { it.place.isRear } -> ClientMessage.BUTTON_AUDIO3D_TOOLTIP_11
                         else -> null
                     }
                     if (note != null) {
@@ -886,6 +885,7 @@ class DisplayMenu private constructor(
         )
         resyncQualitySlider()
         resyncModeSlider()
+        audio3d.modes = audio3dModes(ds)
         audio3d.syncToCurrent()
 
         if (ds.errored) {
@@ -1175,7 +1175,12 @@ class DisplayMenu private constructor(
                             SettingsCards.Planned(c.labelKey, "${c.labelKey}.hint"),
                         )
                     } else {
-                        byKey[c.labelKey]?.let { SettingsCards.Card(it, c.subtitleKey, c.ownerOnly, novaAudio = c.novaAudio) }
+                        byKey[c.labelKey]?.let {
+                            SettingsCards.Card(
+                                it, c.subtitleKey, c.ownerOnly,
+                                novaAudio = { c.novaAudio && WorldSpeakers.current != null && displayScreen.canHaveSpeakers },
+                            )
+                        }
                     }
                 },
             )
@@ -1247,7 +1252,7 @@ class DisplayMenu private constructor(
         val audioNavList = mutableListOf<SectionNav.Entry>()
         audioSettings.appendTo(audioItems, audioNavList)
         speakerSection.appendTo(audioItems, audioNavList) {
-            WorldSpeakers.current != null && !displayScreen.errored && settingsSearch.value.isBlank()
+            !displayScreen.errored && settingsSearch.value.isBlank()
         }
         audioPlanned.appendTo(audioItems, audioNavList)
         audioColumn.items = audioItems
@@ -1595,29 +1600,38 @@ class DisplayMenu private constructor(
             PlaybackMode.BROADCAST -> ClientMessage.MODE_BROADCAST.key
         }
 
-        private fun audio3dModes(): List<Audio3dMode> =
-            if (WorldSpeakers.current == null) [Audio3dMode.OFF, Audio3dMode.STANDARD] else Audio3dMode.entries
+        /** The modes [ds] shows: the speaker levels only with Nova Audio, and not on a display that can't have speakers. */
+        private fun audio3dModes(ds: DisplayScreen): List<Audio3dMode> =
+            if (WorldSpeakers.current == null || !ds.canHaveSpeakers) [Audio3dMode.OFF, Audio3dMode.STANDARD] else Audio3dMode.entries
 
-        /** The menu's view of the saved setting: any level other than off, such as an earlier ULTRA, counts as on. */
-        private fun audio3dMode(): Audio3dMode {
-            val config = ClientState.current.config
-            return when {
-                config.audioAcoustics == AcousticQuality.OFF -> Audio3dMode.OFF
-                WorldSpeakers.current == null -> Audio3dMode.STANDARD
-                else -> when (config.audioLevel) {
-                    SpeakerLevel.STANDARD -> Audio3dMode.STANDARD
-                    SpeakerLevel.ENHANCED -> Audio3dMode.ENHANCED
-                    SpeakerLevel.ADVANCED -> Audio3dMode.ADVANCED
-                }
-            }
+        /** Whether [mode] can be chosen on [ds]: a speaker level needs the speakers it adds. */
+        private fun audio3dWorks(mode: Audio3dMode, ds: DisplayScreen): Boolean {
+            if (mode < Audio3dMode.ENHANCED) return true
+            if (!ds.canHaveSpeakers) return false
+            return WorldSpeakers.current?.ofDisplay(ds.uuid).orEmpty().any { it.place.isRear == (mode == Audio3dMode.ADVANCED) }
         }
 
-        private fun applyAudio3dMode(mode: Audio3dMode) {
+        /** What the saved speaker level amounts to on [ds]: the highest mode up to it that works there. */
+        private fun audio3dLevel(ds: DisplayScreen): Audio3dMode {
+            val saved = when (ClientState.current.config.audioLevel) {
+                SpeakerLevel.STANDARD -> Audio3dMode.STANDARD
+                SpeakerLevel.ENHANCED -> Audio3dMode.ENHANCED
+                SpeakerLevel.ADVANCED -> Audio3dMode.ADVANCED
+            }
+            return Audio3dMode.entries.last { it <= saved && audio3dWorks(it, ds) }
+        }
+
+        /** The menu's view of the saved setting: any level other than off, such as an earlier ULTRA, counts as on. */
+        private fun audio3dMode(ds: DisplayScreen): Audio3dMode =
+            if (ClientState.current.config.audioAcoustics == AcousticQuality.OFF) Audio3dMode.OFF else audio3dLevel(ds)
+
+        private fun applyAudio3dMode(mode: Audio3dMode, ds: DisplayScreen) {
             val config = ClientState.current.config
             val quality = if (mode == Audio3dMode.OFF) AcousticQuality.OFF else AcousticQuality.ADVANCED
             config.audioAcoustics = quality
-            // Without speakers there is only one level to choose, so the saved one stays for later.
-            if (WorldSpeakers.current != null) when (mode) {
+            // The setting counts for every display. Where the saved level already comes down to [mode], it stays as
+            // it is for the displays that do have the speakers.
+            if (mode != audio3dLevel(ds)) when (mode) {
                 Audio3dMode.OFF -> {}
                 Audio3dMode.STANDARD -> config.audioLevel = SpeakerLevel.STANDARD
                 Audio3dMode.ENHANCED -> config.audioLevel = SpeakerLevel.ENHANCED

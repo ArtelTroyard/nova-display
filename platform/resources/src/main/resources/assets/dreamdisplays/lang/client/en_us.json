@@ -57,7 +57,6 @@
   "dreamdisplays.button.audio3d.tooltip.6": "standard, plus sound from this display's left and right speakers. Needs the Nova Audio mod",
   "dreamdisplays.button.audio3d.tooltip.7": "This display has no speakers yet, so it sounds like Standard",
   "dreamdisplays.button.audio3d.tooltip.8": "This display has speakers. Choose Enhanced to hear them",
-  "dreamdisplays.button.audio3d.tooltip.9": "Linked displays can't have speakers for now, so any they still have are silent. Unlink this display, or remove its speakers with /audio unlink this",
   "dreamdisplays.button.audio3d.tooltip.10": "enhanced, plus room sound such as echo and crowds from the rear left and rear right speakers",
   "dreamdisplays.button.audio3d.tooltip.11": "Add two rear speakers to hear Advanced. Until then it sounds like Enhanced",
   "dreamdisplays.button.volume": "Volume",

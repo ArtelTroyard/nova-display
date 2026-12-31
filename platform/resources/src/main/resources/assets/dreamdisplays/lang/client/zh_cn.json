@@ -57,7 +57,6 @@
   "dreamdisplays.button.audio3d.tooltip.6": "标准效果，外加此显示屏左右音箱的声音。需要 Nova Audio 模组",
   "dreamdisplays.button.audio3d.tooltip.7": "此显示屏还没有音箱，因此听起来与标准相同",
   "dreamdisplays.button.audio3d.tooltip.8": "此显示屏有音箱。选择“增强”即可听到音箱的声音",
-  "dreamdisplays.button.audio3d.tooltip.9": "已连接的显示屏暂时不能有音箱，因此剩余的音箱会静音。请取消连接此显示屏，或用 /audio unlink this 移除其音箱",
   "dreamdisplays.button.audio3d.tooltip.10": "增强效果，外加左后和右后音箱播放的空间声音，例如回声和人群声",
   "dreamdisplays.button.audio3d.tooltip.11": "添加两个后置音箱即可听到“高级”效果。在此之前，听起来与“增强”相同",
   "dreamdisplays.button.volume": "音量",
