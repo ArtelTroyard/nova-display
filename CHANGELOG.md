@@ -59,6 +59,13 @@ stay as they are. In each player's own `config.yml`, `audio-level` (`standard`, 
 - With 3D audio **Off**, a display is as loud next to one of its speakers as it is next to the screen, and plays
   the same sound. Displays without speakers sound the same as before
 - The 3D audio hint says when a display has no speakers, and what to do about speakers on linked displays
+- With 3D audio on, a display no longer muffles itself when you stand to its side. From about 30 degrees it
+  started to count its own blocks as a wall, and from 60 degrees high sounds were over 20 dB too quiet. A display
+  set into a wall isn't muffled by the wall around it either
+- The same goes for [Nova Audio](https://github.com/ArtelTroyard/nova-audio) speakers that are set into a wall
+- With 3D audio on, the echo follows the place the display is in: none outdoors, longer in a large stone hall,
+  quieter in a wooden room. It was the same everywhere. Walls and doorways between you and a display still
+  muffle it as before
 - The Admin details have an **Audio** card with the Audio range. On a server with Nova Audio it also lists the
   display's speakers, where they are and who made them. Both sides need this version
 - NeoForge: a very quick sneak + right-click on a display opens its menu too, as on Fabric and Forge
@@ -73,6 +80,9 @@ stay as they are. In each player's own `config.yml`, `audio-level` (`standard`, 
 
 ## Server
 
+- [Nova Audio](https://github.com/ArtelTroyard/nova-audio) speakers work on NeoForge, Forge and Paper too, and on
+  every Minecraft version Nova Display supports. Until now that was only Fabric 26.3. It needs Nova Audio 1.0.0-beta.2 on
+  the server and in the players' games. Without Nova Audio nothing changes. Folia isn't supported by Nova Audio yet
 - The server-wide lockout now treats every display as if its access were set to **Server Staff**, for its
   owner too. Before, it only stopped players from placing or changing displays, so they could still pause,
   play and skip videos. Each display's own access isn't changed and counts again when the lockout is turned

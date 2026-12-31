@@ -1496,7 +1496,7 @@ class DisplayScreen(
     private fun resolveProbe(plane: SourcePlane): ProbeSource {
         val listener = CameraListener.currentPose(Minecraft.getInstance())
         val local = MovedDisplays.localProbe(this, listener)
-        return ProbeSource(local?.plane ?: plane, local?.listener ?: listener)
+        return ProbeSource(local?.plane ?: plane, local?.listener ?: listener, box.depth.toDouble())
     }
 
     private fun captureReplayCache() {

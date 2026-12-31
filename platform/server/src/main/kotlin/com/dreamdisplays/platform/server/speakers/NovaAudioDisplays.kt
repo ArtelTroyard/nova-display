@@ -1,6 +1,7 @@
 // Nova Display: written by Artel Troyard (ArtelTroyard). Builds on Dream Displays by arnodoelinger; LGPL-3.0.
 package com.dreamdisplays.platform.server.speakers
 
+import com.dreamdisplays.platform.server.ModLoaderOnly
 import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.platform.server.VanillaSurfaces
 import com.dreamdisplays.platform.server.baseMaterialId
@@ -23,7 +24,8 @@ import java.util.*
  * Tells Nova Audio about the displays on this server. Only load this class when the mod `novaaudio`
  * is installed: its API isn't part of Nova Display.
  */
-internal object NovaAudioDisplays : DisplayProvider, ServerSpeakers {
+@ModLoaderOnly
+object NovaAudioDisplays : DisplayProvider, ServerSpeakers {
     private val logger = LoggerFactory.getLogger(javaClass)
 
     /**
@@ -71,19 +73,9 @@ internal object NovaAudioDisplays : DisplayProvider, ServerSpeakers {
     override fun isDisplayMaterial(blockId: String): Boolean =
         VanillaSurfaces.of(VanillaServerState.config.settings.baseMaterialId).accepts(blockId)
 
-    override fun ofDisplay(displayId: UUID): List<ServerSpeaker> =
-        if (!NovaAudio.isAvailable) [] else NovaAudio.speakers.ofDisplay(displayId).map {
-            ServerSpeaker(placeOf(it.side), it.box.minX, it.box.minY, it.box.minZ, it.ownerId)
-        }
+    override fun ofDisplay(displayId: UUID): List<ServerSpeaker> = speakersOf(displayId)
 
     override fun removeCommand(displayId: UUID): String? = if (hasUnlink) "/audio unlink $displayId" else null
-
-    private fun placeOf(side: SpeakerSide): Int = when (side.name) {
-        "LEFT" -> 0
-        "RIGHT" -> 1
-        "REAR_LEFT" -> 2
-        else -> 3
-    }
 
     private fun player(id: UUID): ServerPlayer? = VanillaServerState.server?.playerList?.getPlayer(id)
 

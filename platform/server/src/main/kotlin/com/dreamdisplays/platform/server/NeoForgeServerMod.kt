@@ -7,6 +7,8 @@ import com.dreamdisplays.platform.server.listeners.NeoForgeProtectionListener
 import com.dreamdisplays.platform.server.listeners.NeoForgeSelectionListener
 import com.dreamdisplays.platform.server.managers.StorageManager
 import com.dreamdisplays.platform.server.registrar.NeoForgeCommandRegistrar
+import com.dreamdisplays.platform.server.speakers.NovaAudioDisplays
+import com.dreamdisplays.platform.server.speakers.connectNovaAudio
 import com.dreamdisplays.platform.server.utils.net.NeoForgeNetworkingAdapter
 import com.dreamdisplays.platform.server.utils.net.NeoForgeProxyNetworking
 import com.dreamdisplays.platform.server.utils.net.NeoForgeV2Networking
@@ -17,6 +19,7 @@ import net.minecraft.server.MinecraftServer
 import net.minecraft.world.level.storage.LevelResource
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.bus.api.SubscribeEvent
+import net.neoforged.fml.ModList
 import net.neoforged.fml.common.Mod
 import net.neoforged.fml.loading.FMLPaths
 import net.neoforged.neoforge.common.NeoForge
@@ -46,6 +49,7 @@ class NeoForgeServer(modEventBus: IEventBus) {
         NeoForge.EVENT_BUS.register(NeoForgeProtectionListener)
         NeoForge.EVENT_BUS.register(NeoForgeSelectionListener)
         NeoForge.EVENT_BUS.addListener(NeoForgeCommandRegistrar::register)
+        connectNovaAudio(ModList.get().isLoaded("novaaudio")) { NovaAudioDisplays.connect() }
 
         logger.info("Server-side initialization complete.")
     }

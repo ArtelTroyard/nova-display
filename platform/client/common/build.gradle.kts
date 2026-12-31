@@ -54,6 +54,8 @@ dependencies {
     compileOnly("maven.modrinth:sodium:${scVersion("sodium.compile.version")}")
     compileOnly("maven.modrinth:iris:${scVersion("iris.compile.version")}")
     compileOnly(libs.kotlinStdlib)
+    // Nova Audio's API, built from ArtelTroyard/nova-audio with ./gradlew :api:jar. Not shipped in our jars.
+    compileOnly(files(rootProject.file("libs/novaaudio-api-1.0.0-beta.1.jar")))
     compileOnly(
         "maven.modrinth:cloth-config:" + (scVersions.getOrNull("cloth.config.forge").takeIf { usesLegacyForge }
             ?: "${scVersion("cloth.config.version")}+${if (usesLegacyForge) "forge" else "neoforge"}")

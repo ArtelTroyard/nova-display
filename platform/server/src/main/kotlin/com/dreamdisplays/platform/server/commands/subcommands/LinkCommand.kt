@@ -73,6 +73,7 @@ class LinkCommand : SubCommand {
             ServerMessage.DISPLAY_LINK_LIMIT.sendTo(player)
             return
         }
+        if (DisplayActions.refuseLinkWithSpeakers(player, data, other)) return
 
         data.linkedTo = other.id
         other.linkedTo = data.id

@@ -4,20 +4,18 @@ package com.dreamdisplays.core.audio
 
 import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.media.audio.AcousticEnvironment
-import com.dreamdisplays.api.media.audio.ListenerPose
-import com.dreamdisplays.api.media.audio.SourcePlane
 
 /**
  * Traces the world around a display.
  */
 interface AcousticProbePort {
     /**
-     * Reverb character of the space around [plane].
+     * Reverb character of the space that the screen of [source] faces.
      */
-    fun probeReverb(plane: SourcePlane): AcousticEnvironment
+    fun probeReverb(source: ProbeSource): AcousticEnvironment
 
     /**
-     * Occlusion from 0 (open) to 1 (blocked) between [plane] and [listener].
+     * Occlusion from 0 (open) to 1 (blocked) between the screen of [source] and its listener.
      */
-    fun probeOcclusion(plane: SourcePlane, listener: ListenerPose): Float
+    fun probeOcclusion(source: ProbeSource): Float
 }

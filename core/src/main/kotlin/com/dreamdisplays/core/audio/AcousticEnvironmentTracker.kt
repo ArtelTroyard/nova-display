@@ -49,13 +49,13 @@ class AcousticEnvironmentTracker(
             envCountdown--
             return cachedEnvironment
         }
-        val (plane, listener) = source()
+        val traced = source()
         val reverb = cachedReverb?.takeIf { reverbCountdown > 0 }
-            ?: probe.probeReverb(plane).also {
+            ?: probe.probeReverb(traced).also {
                 cachedReverb = it
                 reverbCountdown = tuning.reverbIntervalTicks
             }
-        cachedEnvironment = reverb.copy(occlusion = probe.probeOcclusion(plane, listener))
+        cachedEnvironment = reverb.copy(occlusion = probe.probeOcclusion(traced))
         envCountdown = when {
             distance < tuning.nearDistance -> tuning.envIntervalTicks
             distance < tuning.midDistance -> tuning.envIntervalTicks * 2

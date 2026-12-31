@@ -196,6 +196,8 @@ dependencies {
     paperweight.devBundle("io.papermc.paper", scVersion("paper.api.version"))
     compileOnly(libs.jspecify)
     compileOnly(libs.luckpermsApi)
+    // Nova Audio's API, built from ArtelTroyard/nova-audio with ./gradlew :api:jar. Not shipped in our jars.
+    compileOnly(files(rootProject.file("libs/novaaudio-api-1.0.0-beta.1.jar")))
     compileOnly(libs.worldguardApi) {
         exclude(group = "com.google.guava", module = "guava")
         exclude(group = "com.google.code.gson", module = "gson")

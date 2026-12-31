@@ -10,6 +10,7 @@ import com.dreamdisplays.platform.server.VanillaServerState
 import com.dreamdisplays.util.toJsonString
 import io.github.arnodoelinger.platformweaver.PaperOnly
 import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.event.HoverEvent
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
@@ -105,6 +106,16 @@ object MessageUtil {
         if (sender == null || component == null) return
         sender.sendMessage(component)
     }
+
+    /**
+     * Sends the localized [message] to [player] as text that runs [command] when it is clicked.
+     */
+    @PaperOnly
+    @NullMarked
+    fun sendCommandButton(player: Player, message: ServerMessage, command: String) = player.sendMessage(
+        legacySerializer.deserialize(messageFor(player, message.key))
+            .clickEvent(ClickEvent.runCommand(command)).hoverEvent(HoverEvent.showText(Component.text(command))),
+    )
 
     /**
      * Returns the localized string for [key] in [sender]'s language, or [key] when missing.

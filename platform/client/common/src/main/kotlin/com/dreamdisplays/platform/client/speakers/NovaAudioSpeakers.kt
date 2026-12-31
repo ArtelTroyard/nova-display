@@ -5,6 +5,8 @@ package com.dreamdisplays.platform.client.speakers
 
 import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.media.audio.SpeakerChannel
+import com.dreamdisplays.core.audio.SoundBox
+import com.dreamdisplays.core.audio.SoundVector
 import com.dreamdisplays.platform.client.acoustics.LinkedSpeaker
 import com.dreamdisplays.platform.client.acoustics.PlacedSpeaker
 import com.dreamdisplays.platform.client.acoustics.SpeakerBalance
@@ -25,7 +27,7 @@ import io.github.arteltroyard.novaaudio.api.SpeakerChannel as NovaChannel
  * Reads the speakers of Nova Audio in the player's game. Only load this class when the mod
  * `novaaudio` is installed: its API isn't part of Nova Display.
  */
-internal object NovaAudioSpeakers : WorldSpeakers {
+object NovaAudioSpeakers : WorldSpeakers {
     private val logger = LoggerFactory.getLogger(javaClass)
 
     /**
@@ -80,9 +82,10 @@ internal object NovaAudioSpeakers : WorldSpeakers {
     }
 
     override fun remove(speakerId: UUID) {
-        //? if >=1.21.11 {
+        //? if >=1.19.4 {
         Minecraft.getInstance().connection?.sendCommand("audio delete $speakerId")
-        //?}
+        //?} else
+        /*Minecraft.getInstance().player?.chat("/audio delete $speakerId")*/
     }
 
     private fun placed(level: SpeakerLevel): PlacedSpeaker {
@@ -90,7 +93,10 @@ internal object NovaAudioSpeakers : WorldSpeakers {
         val box = point.box
         return PlacedSpeaker(
             point.speakerId, channelOf(point.channel), level.gain.toFloat(), point.x, point.y, point.z,
-            box.minX..box.maxX, box.minY..box.maxY, box.minZ..box.maxZ,
+            SoundBox(
+                SoundVector(box.minX.toDouble(), box.minY.toDouble(), box.minZ.toDouble()),
+                SoundVector(box.maxX + 1.0, box.maxY + 1.0, box.maxZ + 1.0),
+            ),
         )
     }
 

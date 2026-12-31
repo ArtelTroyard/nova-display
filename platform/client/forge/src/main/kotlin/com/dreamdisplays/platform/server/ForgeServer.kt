@@ -8,6 +8,8 @@ import com.dreamdisplays.platform.server.listeners.ForgeProtectionListener
 import com.dreamdisplays.platform.server.listeners.ForgeSelectionListener
 import com.dreamdisplays.platform.server.managers.StorageManager
 import com.dreamdisplays.platform.server.registrar.ForgeCommandRegistrar
+import com.dreamdisplays.platform.server.speakers.NovaAudioDisplays
+import com.dreamdisplays.platform.server.speakers.connectNovaAudio
 import com.dreamdisplays.platform.server.utils.net.ForgeChannels
 import com.dreamdisplays.platform.server.utils.net.ForgeNetworkingAdapter
 import com.dreamdisplays.platform.server.utils.net.VanillaNetworking
@@ -19,6 +21,7 @@ import net.minecraftforge.event.server.ServerStartedEvent
 import net.minecraftforge.event.server.ServerStoppingEvent
 import net.minecraftforge.eventbus.api.EventPriority
 import net.minecraftforge.eventbus.api.SubscribeEvent
+import net.minecraftforge.fml.ModList
 import net.minecraftforge.fml.common.Mod
 import net.minecraftforge.fml.loading.FMLEnvironment
 import net.minecraftforge.fml.loading.FMLPaths
@@ -46,6 +49,7 @@ class ForgeServer {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, RegisterCommandsEvent::class.java) {
             ForgeCommandRegistrar.register(it)
         }
+        connectNovaAudio(ModList.get().isLoaded("novaaudio")) { NovaAudioDisplays.connect() }
         logger.info("Server-side initialization complete.")
 
         if (FMLEnvironment.dist.isClient) Client.init()
