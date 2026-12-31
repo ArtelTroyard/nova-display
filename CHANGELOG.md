@@ -1,12 +1,31 @@
 # Nova Display 1.0.2-beta.3
 
-The next test build for 1.0.2, still in development. It has everything from 1.0.2-beta.2 below.
+A test build for 1.0.2, with everything from
+[1.0.2-beta.2](https://github.com/ArtelTroyard/nova-display/releases/tag/1.0.2-beta.2). Expect rough edges, back up your
+world and server folders first, and report anything that breaks on the
+[issue tracker](https://github.com/ArtelTroyard/nova-display/issues). For normal play, use 1.0.1.
 
 Update the server and every client, then restart the server (`/reload` isn't enough). There are no
 database, `config.toml` or permission changes to make. The messages about the lockout changed and two chat lines
 are new: the language files in the server's `lang` folder get them on the restart, and texts you edited yourself
 stay as they are. In each player's own `config.yml`, `audio-level` (`standard`, `enhanced` or `advanced`) replaces
 `audio-enhanced`, so everyone starts with **Standard** once.
+
+## Mac players
+
+**Untested and possibly unstable on Macs.** The Mac video decoder passed its automatic tests, so it should
+work, but as far as we know nobody has played this beta on a real Mac yet. If you try it, please
+[tell us how it goes](https://github.com/ArtelTroyard/nova-display/issues/new?template=bug_report.md).
+
+## Other mods and shader packs
+
+We test Nova Display in a clean setup. Other mods can interfere with it in ways we can't control. If you
+run into a problem, please send a [bug report](https://github.com/ArtelTroyard/nova-display/issues/new?template=bug_report.md)
+with your mod list and we'll look into a fix.
+
+There are also too many shader packs, versions and settings for us to test them all. If you see flashing,
+turn the shader pack off right away, or run `/display off` to hide all displays for yourself. Rapid flashing
+can be unsafe for people with photosensitive epilepsy.
 
 ## Client
 
