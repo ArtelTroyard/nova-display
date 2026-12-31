@@ -14,6 +14,7 @@ import com.dreamdisplays.media.player.process.FFmpegBinary
 import com.dreamdisplays.media.player.process.GoogleVideoRangeProxy
 import com.dreamdisplays.media.player.process.HlsAudioFeeder
 import com.dreamdisplays.media.player.process.HwAccelBackend
+import com.dreamdisplays.media.player.process.LiveReadAhead
 import com.dreamdisplays.media.player.process.MediaProcess
 import com.dreamdisplays.media.player.stream.ActiveStreams
 import com.dreamdisplays.media.player.stream.MediaStreamSelector
@@ -119,7 +120,9 @@ internal class PlaybackSessionManager(
             presentPreview: Boolean = true, tolerateLateness: Boolean = true,
         ) {
             // SSRF guard for the in-process libav path, which bypasses MediaProcess.baseCommand
-            val safeUrl = MediaHostGuard.resolveSafeUrl(streamSet.currentVideo.url)
+            val directUrl = MediaHostGuard.resolveSafeUrl(streamSet.currentVideo.url)
+            // A live stream is loaded ahead, or the picture freezes while the host takes its time over each segment
+            val safeUrl = if (liveSession) LiveReadAhead.open(directUrl)?.url ?: directUrl else directUrl
             // One sanitized rate for both FFmpeg's -r and the pipe's timestamp arithmetic, so the
             // two can never disagree (see MediaProcess.outputFps).
             val fps = MediaProcess.outputFps(streamSet.currentVideo.fps)
@@ -215,8 +218,9 @@ internal class PlaybackSessionManager(
             val proc = MediaProcess.buildAudioPiped(ffmpeg, AudioSink.SAMPLE_RATE)
             // A session that ended at an ad splice is continued from that very segment, not from the live edge
             val resumeSeq = audioFeeder?.splicedAtSeq ?: -1L
-            audioFeeder = HlsAudioFeeder(safeUrl, proc.outputStream, stopFlag, terminated, debugLabel, resumeSeq)
-                .also { it.start() }
+            audioFeeder = HlsAudioFeeder(
+                safeUrl, proc.outputStream, stopFlag, terminated, debugLabel, resumeSeq, LiveReadAhead.open(safeUrl),
+            ).also { it.start() }
             return proc
         }
         audioFeeder = null

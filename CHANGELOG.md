@@ -40,6 +40,9 @@ stay as they are. In each player's own `config.yml`, `audio-level` (`standard`, 
   comes from the nearer display
 - When YouTube refuses a video and the display looks it up again, pressing Play (or the server starting it)
   during that lookup counts. It was ignored, and the display gave up after a minute on its loading bar
+- Live streams, including 24/7 station channels, are downloaded a few seconds ahead. When the host took about a
+  second to start sending each part, the picture froze for more than half a second every few seconds and then
+  skipped to catch up
 - The scroll bars in the display menu, the Admin list and the Admin details now work with the mouse, like the
   one in the creative inventory. Drag the bar, or click anywhere on it to jump there. Until now they only
   showed the position, and nothing happened when you grabbed them. The bars are also a little wider, and keep
