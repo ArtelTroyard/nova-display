@@ -85,6 +85,13 @@ class MediaPlayer(
     @Volatile
     private var primedStartPositionNanos = -1L
 
+    /** When the running repeat lookup was asked for, or 0 when none is; only for the log. */
+    @Volatile
+    private var lookupAgainSinceNanos = 0L
+
+    /** What the player is doing, for log lines. */
+    val stateName: String get() = state.javaClass.simpleName
+
     private val events = PlayerEvents(
         onError = { e -> onControl { lifecycle = PlayerState.Error }; host.mediaError = e },
         onSeek = { host.afterSeek() },
@@ -248,8 +255,10 @@ class MediaPlayer(
      * Resumes playback from the current seek position. No-op if already playing.
      */
     fun play() = safeExecute {
-        if (!isReady || terminated.get()) return@safeExecute
+        // Also counts while the video is still being looked up: startStreams() reads it once that is done. Dropping
+        // it left a display whose video YouTube refused on its loading bar until the load timeout.
         pauseRequested = false
+        if (!isReady || terminated.get()) return@safeExecute
         if (isPausedWarm()) {
             sessionManager.resume()
             lifecycle = PlayerState.Playing
@@ -543,10 +552,9 @@ class MediaPlayer(
      * @return the list of available video quality levels (in pixels) for the current stream.
      */
     fun getAvailableQualities(): List<Int> {
-        val cap = if (env.config.isPremium) 2160 else 1080
         return streams?.availableVideo.orEmpty().asSequence()
-            .mapNotNull { it.height }
-            .filter { it <= cap }
+            .mapNotNull(MediaStreamSelector::qualityOf)
+            .filter { it <= VideoQuality.MAX_HEIGHT }
             .distinct().sorted().toList()
     }
 
@@ -710,6 +718,7 @@ class MediaPlayer(
                 quality = MediaStreamSelector.parseQuality(prepared.streamSet.currentVideo),
             )
             media = resolved
+            logLookupAgain("found ${resolved.quality}p")
             host.videoContentAspect = prepared.streamSet.currentVideo.contentAspect()
             subtitles.reset(prepared.availableSubtitles)
 
@@ -731,6 +740,7 @@ class MediaPlayer(
         }.onSuccess {
             drainInitCallbacks(run = true)
         }.onFailure { e ->
+            logLookupAgain("failed")
             logger.error("$debugLabel Initialization failed: ${e.message}.")
             onControl { lifecycle = PlayerState.Error }
             host.mediaError = e as? DreamMediaException
@@ -740,6 +750,14 @@ class MediaPlayer(
                 )
             drainInitCallbacks(run = false)
         }
+    }
+
+    /** Says how a repeat lookup ended and how long it took, the wait before it included. */
+    private fun logLookupAgain(outcome: String) {
+        val since = lookupAgainSinceNanos
+        if (since == 0L) return
+        lookupAgainSinceNanos = 0L
+        logger.info("$debugLabel Looked the video up again: $outcome after ${(System.nanoTime() - since) / 1_000_000L} ms.")
     }
 
     private fun startStreams(streamSet: ActiveStreams, offsetNanos: Long) {
@@ -929,6 +947,7 @@ class MediaPlayer(
         }
         // Pick up where the picture stopped instead of at the position this player first started from.
         if (!liveStream && clock.isRunning) primedStartPositionNanos = clock.currentTime()
+        lookupAgainSinceNanos = System.nanoTime()
         lifecycle = PlayerState.Restarting
         RETRY_SCHEDULER.schedule({ dispatchInitialize() }, delayMs, TimeUnit.MILLISECONDS)
     }
@@ -1059,6 +1078,7 @@ class MediaPlayer(
             if (forceReResolve) env.cacheInvalidator.invalidateCutShort(url) else env.cacheInvalidator.invalidate(url)
             forgetResolvedStreamUrls()
             primedStartPositionNanos = if (liveStream) 0L else clock.currentTime()
+            lookupAgainSinceNanos = System.nanoTime()
             lifecycle = PlayerState.Restarting
             if (delayMs == 0L) dispatchInitialize()
             else RETRY_SCHEDULER.schedule({ dispatchInitialize() }, delayMs, TimeUnit.MILLISECONDS)

@@ -167,6 +167,72 @@ class AudioRenderChainTest {
         assertTrue(apart < 0.002, "Still $apart apart from a display that never had speakers.")
     }
 
+    @Test
+    fun `rear speakers play the room sound and leave voices in front`() {
+        val sides = settledEars(withRear().copy(userVolume = 0f))
+        // 440 Hz only on the left, 1000 Hz only on the right: both are room sound.
+        assertTrue(sides.left440 > 0.02 && sides.right1000 > 0.02, "The rear speakers are silent: $sides")
+        val voice = settledRms(withRear().copy(userVolume = 0f)) { i -> sine(440, i) to sine(440, i) }
+        assertTrue(voice < 0.001, "A voice in the middle leaks into the rear speakers: $voice")
+        val wide = settledRms(withRear().copy(userVolume = 0f)) { i -> sine(440, i) to -sine(440, i) }
+        assertTrue(wide > 0.05, "Sound that is all around stays out of the rear speakers: $wide")
+    }
+
+    @Test
+    fun `a sound on the left only comes from the left rear speaker`() {
+        val source: (Int) -> Pair<Double, Double> = { i -> sine(440, i) to 0.0 }
+        val fromLeft = settledRms(defaultState().copy(userVolume = 0f, speakers = listOf(rearLeft)), source)
+        val fromRight = settledRms(defaultState().copy(userVolume = 0f, speakers = listOf(rearRight)), source)
+        assertTrue(fromLeft > 0.05 && fromRight < fromLeft * 0.05, "left $fromLeft, right $fromRight")
+    }
+
+    @Test
+    fun `different sounds on both sides at once keep their own sides behind`() {
+        // 440 Hz only on the left while 1000 Hz plays only on the right.
+        val behind = settledEars(defaultState().copy(userVolume = 0f, speakers = listOf(rearLeft)))
+        assertTrue(behind.right1000 < behind.left440 * 0.4, "The right side's sound is on the left too: $behind")
+    }
+
+    @Test
+    fun `a speaker behind the listener sounds duller, but only with the cue on`() {
+        fun treble(z: Double, cue: Boolean) = settledRms(
+            defaultState().copy(userVolume = 0f, speakers = listOf(left.copy(x = -3.0, z = z, behindCue = cue))),
+        ) { i -> sine(9000, i) to 0.0 }
+        assertTrue(treble(5.0, cue = true) < treble(-5.0, cue = true) * 0.6)
+        assertEquals(treble(5.0, cue = false), treble(-5.0, cue = false), 1e-3)
+    }
+
+    @Test
+    fun `front speakers sound the same whether or not there are rear ones`() {
+        val front = settledEars(withSpeakers(left, right))
+        val silentRear = settledEars(withSpeakers(left, right, rearLeft.copy(gain = 0f), rearRight.copy(gain = 0f)))
+        assertEquals(front.left440, silentRear.left440, 1e-4)
+        assertEquals(front.right1000, silentRear.right1000, 1e-4)
+    }
+
+    private val rearLeft = SpeakerSource(UUID(0, 3), -4.0, 0.0, 5.0, SpeakerChannel.REAR_LEFT, 1f, behindCue = true)
+    private val rearRight = SpeakerSource(UUID(0, 4), 4.0, 0.0, 5.0, SpeakerChannel.REAR_RIGHT, 1f, behindCue = true)
+
+    private fun withRear() = defaultState().copy(speakers = listOf(rearLeft, rearRight))
+
+    private fun sine(hz: Int, i: Int) = 0.3 * kotlin.math.sin(2 * Math.PI * hz * i / 44100.0)
+
+    /** How loud [source], the left and right sample at an index, ends up after everything has settled. */
+    private fun settledRms(state: SourceAcousticState, source: (Int) -> Pair<Double, Double>): Double {
+        val chain = newChain()
+        chain.updateState(state)
+        lateinit var last: ByteArray
+        repeat(60) { block ->
+            last = ByteArray(FRAMES * 4)
+            for (i in 0 until FRAMES) {
+                val (l, r) = source(block * FRAMES + i)
+                frame((l * Short.MAX_VALUE).toInt().toShort(), (r * Short.MAX_VALUE).toInt().toShort()).copyInto(last, i * 4)
+            }
+            chain.process(last, last.size, 1.0)
+        }
+        return rms(last)
+    }
+
     private val left = SpeakerSource(UUID(0, 1), -6.0, 0.0, -5.0, SpeakerChannel.LEFT, 1f)
     private val right = SpeakerSource(UUID(0, 2), 6.0, 0.0, -5.0, SpeakerChannel.RIGHT, 1f)
 

@@ -71,6 +71,26 @@ class ModeSlider<T : Any>(
         return (widest + CHIP_PAD * 2) * modes.size + 4
     }
 
+    /** Width at which every chip is just as wide as its own label needs. */
+    fun compactWidth(font: Font): Int = modes.sumOf { font.width(label(it)) + CHIP_PAD * 2 } + 4
+
+    /** The left edge of each chip and the end of the last one: equal chips if the labels fit, else sized to them. */
+    private fun edges(font: Font): IntArray {
+        val room = width - 4
+        val needs = modes.map { font.width(label(it)) + CHIP_PAD * 2 }
+        val equal = room / modes.size
+        val out = IntArray(modes.size + 1)
+        out[0] = x + 2
+        if (needs.all { it + 8 <= equal } || needs.sum() > room) {
+            for (i in 1 until modes.size) out[i] = out[0] + equal * i
+        } else {
+            val spare = (room - needs.sum()) / modes.size
+            for (i in 1 until modes.size) out[i] = out[i - 1] + needs[i - 1] + spare
+        }
+        out[modes.size] = x + width - 2
+        return out
+    }
+
     override fun draw(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) {
         if (width <= 0 || height <= 0 || modes.isEmpty()) return
         val font = Minecraft.getInstance().font
@@ -81,13 +101,12 @@ class ModeSlider<T : Any>(
         g.fill(x, y + 1, x + 1, y + height - 1, border)
         g.fill(x + width - 1, y + 1, x + width, y + height - 1, border)
 
-        val chipW = (width - 4) / modes.size
+        val edges = edges(font)
         val textY = y + (height - font.lineHeight) / 2 + 1
         val hovered = if (isHovered && active) modeAt(mouseX.toDouble()) else null
         modes.forEachIndexed { i, m ->
-            val cx = x + 2 + i * chipW
-            // The last chip takes the rounding remainder so the row ends flush with the field.
-            val cw = if (i == modes.size - 1) x + width - 2 - cx else chipW
+            val cx = edges[i]
+            val cw = edges[i + 1] - cx
             val selected = m == mode
             val usable = active && enabledFor(m)
             when {
@@ -163,9 +182,8 @@ class ModeSlider<T : Any>(
     /** The chip under [mouseX]; clicks and drags past either end clamp to the first / last chip. */
     private fun modeAt(mouseX: Double): T? {
         if (modes.isEmpty()) return null
-        val chipW = ((width - 4) / modes.size).coerceAtLeast(1)
-        val idx = ((mouseX - (x + 2)) / chipW).toInt().coerceIn(0, modes.size - 1)
-        return modes[idx]
+        val edges = edges(Minecraft.getInstance().font)
+        return modes[(1 until modes.size).count { mouseX >= edges[it] }]
     }
 
     companion object {

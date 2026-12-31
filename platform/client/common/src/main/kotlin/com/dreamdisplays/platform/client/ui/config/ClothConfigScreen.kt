@@ -16,7 +16,7 @@ import kotlin.math.roundToInt
  * `Cloth Config` is installed.
  */
 object ClothConfigScreen {
-    private val QUALITIES = arrayOf("auto", "360", "480", "720", "1080", "1440", "2160")
+    private val QUALITIES = arrayOf("auto", "360", "480", "720", "1080")
 
     /**
      * Builds the settings screen, returning to [parent] when it closes.

@@ -78,6 +78,55 @@ class FramePrebufferParkedTest {
         assertEquals(emptyList(), onPreview.toList())
     }
 
+    /** The numbers a menu preview starts from when it is opened now. */
+    private fun shown(): List<Int> = buildList { surface.readShown { add(it.get(0).toInt()) } }
+
+    @Test
+    fun aPreviewOpenedLaterStartsFromThePictureOnTheDisplay() {
+        assertEquals(emptyList(), shown(), "nothing was shown yet")
+
+        // No preview is open while these two reach the display, a few milliseconds apart.
+        for (number in 5..6) {
+            surface.present(surface.allocateFrameBuffer(1).put(0, number.toByte()))
+            surface.updateFrame(Texture, 1, 1, 1, 1)
+        }
+        assertEquals(listOf(6), shown())
+        // Handed over but not on the display yet, and the shown frame's buffer isn't given out for reuse.
+        surface.present(surface.takeOrAllocate(1).put(0, 7))
+        assertEquals(listOf(6), shown())
+
+        surface.updateFrame(Texture, 1, 1, 1, 1)
+        assertEquals(listOf(7), shown())
+        surface.clear()
+        assertEquals(emptyList(), shown())
+    }
+
+    @Test
+    fun aDisplayPausedBeforeItsFirstPictureShowsThatOne() {
+        prebuffer.showFirstFrameWhileParked()
+        assertTrue(prebuffer.needsParkedFrame())
+        submit(1)
+        submit(2)
+        render()
+
+        assertEquals(listOf(1), onDisplay.toList())
+        assertFalse(started, "playback must not start while paused")
+    }
+
+    @Test
+    fun aDisplayPausedAfterItsFirstPictureKeepsIt() {
+        parked.set(false)
+        submit(1)
+        render()
+        parked.set(true)
+        prebuffer.showFirstFrameWhileParked()
+        assertFalse(prebuffer.needsParkedFrame())
+        submit(2)
+        render()
+
+        assertEquals(listOf(1), onDisplay.toList())
+    }
+
     @Test
     fun displayCatchesUpWithThePreviewWhenPaused() {
         // Three frames were handed over and shown in the preview, but the clock stopped before they were due.

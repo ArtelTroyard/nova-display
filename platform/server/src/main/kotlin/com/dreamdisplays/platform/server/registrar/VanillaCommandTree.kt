@@ -183,9 +183,9 @@ object VanillaCommandTree {
     private fun LiteralArgumentBuilder<CommandSourceStack>.pauseBranch(name: String, tooltip: String, paused: Boolean) {
         literal(name, tip(tooltip)) {
             requires { permitted(it, { p -> p.video }, VanillaPermissions.Fallback.EVERYONE) }
-            executes { ctx -> VanillaPauseCommand.execute(ctx, "this", paused) }
+            executes { ctx -> if (locked(ctx)) 0 else VanillaPauseCommand.execute(ctx, "this", paused) }
             target {
-                executes { ctx -> VanillaPauseCommand.execute(ctx, target(ctx), paused) }
+                executes { ctx -> if (locked(ctx)) 0 else VanillaPauseCommand.execute(ctx, target(ctx), paused) }
             }
         }
     }

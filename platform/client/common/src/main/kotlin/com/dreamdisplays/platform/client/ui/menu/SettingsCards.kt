@@ -103,7 +103,7 @@ class SettingsCards(
 
     private fun headingItem(titleKey: String, visible: () -> Boolean) = ScrollColumn.Item(
         measure = { Minecraft.getInstance().font.lineHeight + 4 },
-        draw = { g, r -> drawHeading(g, r, titleKey) },
+        draw = { g, r -> drawHeading(g, r, translatableText(titleKey).string) },
         visible = visible,
     )
 
@@ -117,11 +117,14 @@ class SettingsCards(
         visible = visible,
     )
 
-    private class CardLayout(val warnings: List<Component>, val hints: List<Component>, val boxed: Boolean) {
+    private class CardLayout(
+        val warnings: List<Component>, val hints: List<Component>, val boxed: Boolean, val stacked: Boolean,
+    ) {
         val height: Int
             get() {
                 val lh = Minecraft.getInstance().font.lineHeight
                 var h = UiTheme.ROW_H + PAD
+                if (stacked) h += UiTheme.ROW_H + 2
                 if (warnings.isNotEmpty()) h += warnings.size * (lh + 1) + 2
                 // Plain (unboxed) hint lines skip the box padding.
                 if (hints.isNotEmpty()) h += hints.size * (lh + 1) + if (boxed) BOX_PAD * 2 + 2 else 0
@@ -144,8 +147,13 @@ class SettingsCards(
             // A planned card's description is plain text (no box), so it always shows.
             if (showHints || card.planned != null) hints.flatMap { wrap(font, it, width - PAD * 2 - BOX_PAD * 2) } else emptyList(),
             boxed = card.planned == null,
+            stacked = isStacked(card, width),
         )
     }
+
+    /** Whether the choices don't fit beside the name, so they get a line of their own. */
+    private fun isStacked(card: Card, width: Int): Boolean =
+        (card.row?.control as? ModeSlider<*>)?.let { it.compactWidth(Minecraft.getInstance().font) > (width - PAD * 2) / 2 } == true
 
     /**
      * The tooltip of the setting whose name is under ([mx], [my]) this frame, or null. Only used
@@ -170,15 +178,6 @@ class SettingsCards(
         }
     }
 
-    private fun drawHeading(g: GuiGraphicsCompat, r: UiRect, titleKey: String) {
-        val font = Minecraft.getInstance().font
-        val title = translatableText(titleKey).string.uppercase()
-        g.drawText(font, title, r.x, r.y + 1, UiTheme.ACCENT, false)
-        val ruleX = r.x + font.width(title) + 6
-        val ruleY = r.y + 1 + font.lineHeight / 2
-        if (ruleX < r.right) g.fill(ruleX, ruleY, r.right, ruleY + 1, UiTheme.PANEL_BORDER_DIM)
-    }
-
     private fun drawCard(g: GuiGraphicsCompat, r: UiRect, card: Card) {
         val font = Minecraft.getInstance().font
         val lh = font.lineHeight
@@ -195,8 +194,15 @@ class SettingsCards(
             val control = row.control
             // Segmented mode pickers size to their labels; everything else gets the standard width.
             val controlW = if (control is ModeSlider<*>) min(control.preferredWidth(font), maxW) else min(UiTheme.CONTROL_W, maxW)
-            row.control.place(UiRect(rightEdge - controlW, headerY, controlW, UiTheme.ROW_H))
-            rightEdge - controlW - 8
+            if (isStacked(card, r.w)) {
+                val lineW = r.w - PAD * 2
+                val lineControlW = min((control as ModeSlider<*>).preferredWidth(font), lineW)
+                control.place(UiRect(r.x + PAD, headerY + UiTheme.ROW_H + 2, lineControlW, UiTheme.ROW_H))
+                rightEdge - 8
+            } else {
+                row.control.place(UiRect(rightEdge - controlW, headerY, controlW, UiTheme.ROW_H))
+                rightEdge - controlW - 8
+            }
         } else {
             r.right - PAD
         }
@@ -220,14 +226,7 @@ class SettingsCards(
             }
         }
         if (card.planned != null) {
-            val badge = ClientMessage.UI_BADGE_COMING_SOON.component().string.uppercase()
-            val badgeW = TOOLS_ICON_SIZE + 3 + font.width(badge) + 6
-            if (x + badgeW <= textRight) {
-                g.drawOutline(UiRect(x, textY - 2, badgeW, lh + 3), UiTheme.COMING_SOON)
-                PixelIcon.TOOLS.draw(g, x + 3, textY + (lh - 1 - TOOLS_ICON_SIZE) / 2, UiTheme.COMING_SOON)
-                g.drawText(font, badge, x + 3 + TOOLS_ICON_SIZE + 3, textY, UiTheme.COMING_SOON, false)
-                x += badgeW + 4
-            }
+            x += drawComingSoonBadge(g, x, textY, textRight)
         }
         if (card.ownerOnly) {
             val badge = ClientMessage.UI_BADGE_OWNER_ONLY.component().string.uppercase()
@@ -241,6 +240,7 @@ class SettingsCards(
         // Warnings, then the explanation box.
         val layout = layout(card, r.w)
         var y = headerY + UiTheme.ROW_H + PAD / 2
+        if (layout.stacked) y += UiTheme.ROW_H + 2
         for (line in layout.warnings) {
             g.drawText(font, line, r.x + PAD, y, UiTheme.TEXT_WARNING, false)
             y += lh + 1
@@ -304,5 +304,34 @@ class SettingsCards(
 
         /** The color that marks a tooltip line as a warning. */
         internal val YELLOW: TextColor? = TextColor.fromLegacyFormat(ChatFormatting.YELLOW)
+
+        /** A section heading: [title] in capitals and a line up to the right edge of [r]. */
+        internal fun drawHeading(g: GuiGraphicsCompat, r: UiRect, title: String) {
+            val font = Minecraft.getInstance().font
+            val text = title.uppercase()
+            g.drawText(font, text, r.x, r.y + 1, UiTheme.ACCENT, false)
+            val ruleX = r.x + font.width(text) + 6
+            val ruleY = r.y + 1 + font.lineHeight / 2
+            if (ruleX < r.right) g.fill(ruleX, ruleY, r.right, ruleY + 1, UiTheme.PANEL_BORDER_DIM)
+        }
+
+        /** Width of the COMING SOON badge. */
+        internal fun comingSoonBadgeWidth(): Int = TOOLS_ICON_SIZE + 3 + 6 +
+            Minecraft.getInstance().font.width(ClientMessage.UI_BADGE_COMING_SOON.component().string.uppercase())
+
+        /**
+         * Draws the COMING SOON badge at [x] if it fits before [right], and returns the width it takes up, gap
+         * included.
+         */
+        internal fun drawComingSoonBadge(g: GuiGraphicsCompat, x: Int, textY: Int, right: Int): Int {
+            val font = Minecraft.getInstance().font
+            val width = comingSoonBadgeWidth()
+            if (x + width > right) return 0
+            g.drawOutline(UiRect(x, textY - 2, width, font.lineHeight + 3), UiTheme.COMING_SOON)
+            PixelIcon.TOOLS.draw(g, x + 3, textY + (font.lineHeight - 1 - TOOLS_ICON_SIZE) / 2, UiTheme.COMING_SOON)
+            val badge = ClientMessage.UI_BADGE_COMING_SOON.component().string.uppercase()
+            g.drawText(font, badge, x + 3 + TOOLS_ICON_SIZE + 3, textY, UiTheme.COMING_SOON, false)
+            return width + 4
+        }
     }
 }

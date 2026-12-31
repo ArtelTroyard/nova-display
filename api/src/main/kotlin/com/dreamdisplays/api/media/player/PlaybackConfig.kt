@@ -17,7 +17,7 @@ interface PlaybackConfig {
     val useHwAccel: Boolean
 
     /**
-     * Whether the current user may use premium quality tiers (e.g. >1080p).
+     * Whether the server gave this user the premium permission. It no longer unlocks a higher quality.
      */
     val isPremium: Boolean
 

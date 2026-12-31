@@ -24,7 +24,7 @@ data class SpeakerSource(
     val z: Double,
 
     /**
-     * Which part of the stereo sound it plays.
+     * Which part of the sound it plays.
      */
     val channel: SpeakerChannel,
 
@@ -37,10 +37,16 @@ data class SpeakerSource(
      * Blockage between the listener and the speaker: 0 = open, 1 = fully walled off.
      */
     val occlusion: Float = 0f,
+
+    /**
+     * Whether the sound gets duller as the speaker moves behind the listener. Headphones can't tell front
+     * from back by the timing between the ears alone.
+     */
+    val behindCue: Boolean = false,
 )
 
 /**
- * The part of a display's stereo sound a speaker plays.
+ * The part of a display's sound a speaker plays.
  *
  * @since 1.0.2
  */
@@ -53,4 +59,19 @@ enum class SpeakerChannel {
      * Left and right mixed together.
      */
     BOTH,
+
+    /**
+     * The room sound: what differs between left and right, for behind the listener on the left.
+     */
+    REAR_LEFT,
+
+    /**
+     * The room sound for behind the listener on the right.
+     */
+    REAR_RIGHT;
+
+    /**
+     * Whether this is one of the two rear channels.
+     */
+    val isRear: Boolean get() = this == REAR_LEFT || this == REAR_RIGHT
 }

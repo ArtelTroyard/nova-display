@@ -205,6 +205,22 @@ object MessageUtil {
         sendMessage(player, message.key, *args)
 
     /**
+     * Sends the localized [message] to [player] as text that runs [command] when it is clicked.
+     */
+    fun sendCommandButton(player: ServerPlayer, message: ServerMessage, command: String) {
+        val button = parseAmpersandLegacy(messageFor(player, message))
+        val hint = literalText(command)
+        player.sendSystemMessage(literalText("").append(button).withStyle {
+            //? if >=1.21.11 {
+            it.withClickEvent(net.minecraft.network.chat.ClickEvent.RunCommand(command))
+                .withHoverEvent(net.minecraft.network.chat.HoverEvent.ShowText(hint))
+            //?} else
+            /*it.withClickEvent(net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, command))
+                .withHoverEvent(net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, hint))*/
+        })
+    }
+
+    /**
      * Interpolates `%s` placeholders in a raw config [message] with [args], preserving its form:
      * plain strings are formatted directly, JSON component maps have `%s` substituted inside their
      * text fields so the resulting component still renders (rather than being dumped via `toString`).

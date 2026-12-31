@@ -156,6 +156,7 @@ object VanillaLinkCommand {
             ServerMessage.DISPLAY_LINK_LIMIT.sendTo(player)
             return 0
         }
+        if (VanillaDisplayActions.refuseLinkWithSpeakers(player, data, other)) return 0
 
         data.linkedTo = other.id
         other.linkedTo = data.id

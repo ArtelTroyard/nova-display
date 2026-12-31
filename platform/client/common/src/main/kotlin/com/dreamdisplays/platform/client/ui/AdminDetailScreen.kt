@@ -7,9 +7,11 @@ import com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetail
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayDetailRequest
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
 import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
+import com.dreamdisplays.core.ui.ScrollBar
 import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.compat.minecraft.client.Screens
+import com.dreamdisplays.platform.client.compat.minecraft.input.MouseButtons
 import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_H
 import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_SPRITE
 import com.dreamdisplays.platform.client.ui.kit.NOVA_MARK_W
@@ -17,14 +19,20 @@ import com.dreamdisplays.platform.client.ui.kit.UiScreenBase
 import com.dreamdisplays.platform.client.ui.kit.UiText
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
 import com.dreamdisplays.platform.client.ui.kit.drawPanelSprite
+import com.dreamdisplays.platform.client.ui.kit.drawScrollBar
+import com.dreamdisplays.platform.client.ui.kit.requestScrollCursor
 import com.dreamdisplays.platform.client.ui.widgets.TextButton
 //? if <1.21.11 {
 import com.dreamdisplays.platform.client.ui.enableScissorPoseAware
 //?}
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
+//? if >=1.21.11 {
+import net.minecraft.client.input.MouseButtonEvent
+//?}
 import net.minecraft.network.chat.CommonComponents
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 /**
  * One display's details, opened by clicking its row on [AdminScreen] (#102): what it is and where,
@@ -43,6 +51,8 @@ class AdminDetailScreen internal constructor(
     private var receivedAtMs: Long = 0
     private var requestedAtMs: Long = 0
     private var scrollOffset: Int = 0
+    private var maxScroll: Int = 0
+    private val scrollBar = ScrollBar()
 
     private val backButton = addUi(TextButton(CommonComponents.GUI_BACK) { onClose() })
 
@@ -101,7 +111,7 @@ class AdminDetailScreen internal constructor(
 
         // Side by side when there's room, else one below the other. Everything scrolls together.
         val wide = inner.w >= TWO_COLUMNS_W
-        val bodyW = inner.w - SCROLLBAR_SPACE
+        val bodyW = inner.w - ScrollBar.WIDTH - ScrollBar.GAP
         val colW = if (wide) (bodyW - UiTheme.PANEL_GAP) / 2 else bodyW
         val rightX = if (wide) inner.x + colW + UiTheme.PANEL_GAP else inner.x
 
@@ -119,6 +129,9 @@ class AdminDetailScreen internal constructor(
         }
         val cardsTop = leftY
         leftY = drawCard(g, f, inner.x, leftY, colW, ClientMessage.UI_SECTION_THIS_DISPLAY, displayLines(current))
+        detail?.takeIf { it.found }?.let {
+            leftY = drawCard(g, f, inner.x, leftY, colW, ClientMessage.UI_SECTION_AUDIO, audioLines(it))
+        }
         var rightY = if (wide) cardsTop else leftY
         rightY = drawCard(g, f, rightX, rightY, colW, ClientMessage.UI_SECTION_VIDEO, videoLines(current))
         detail?.takeIf { it.found }?.let {
@@ -128,16 +141,16 @@ class AdminDetailScreen internal constructor(
 
         val viewportH = bottom - top
         val contentH = max(leftY, rightY) - UiTheme.PANEL_GAP + scrollOffset - top
-        val maxOff = max(0, contentH - viewportH)
-        scrollOffset = scrollOffset.coerceIn(0, maxOff)
-        if (maxOff > 0) {
-            g.fill(inner.right - 2, top, inner.right, bottom, UiTheme.SCROLLBAR_TRACK)
-            val barH = max(20, viewportH * viewportH / contentH)
-            val barY = top + (viewportH - barH) * scrollOffset / maxOff
-            g.fill(inner.right - 2, barY, inner.right, barY + barH, UiTheme.SCROLLBAR_THUMB)
-        }
+        maxScroll = max(0, contentH - viewportH)
+        scrollOffset = scrollOffset.coerceIn(0, maxScroll)
+        scrollBar.layout(
+            UiRect(inner.right - ScrollBar.WIDTH, top, ScrollBar.WIDTH, viewportH),
+            viewportH, contentH, if (maxScroll > 0) scrollOffset.toDouble() / maxScroll else 0.0,
+        )
+        g.drawScrollBar(scrollBar)
 
         drawChildren(g, mouseX, mouseY, partialTick)
+        g.requestScrollCursor(scrollBar, mouseX, mouseY)
     }
 
     private fun displayLines(s: AdminDisplaySummary): List<Line> {
@@ -150,7 +163,6 @@ class AdminDetailScreen internal constructor(
             Line(text(ClientMessage.BUTTON_POWERED), onOff(s.powered)),
             Line(text(ClientMessage.BUTTON_LOOP), onOff(s.loop)),
             d?.let { Line(text(ClientMessage.BUTTON_ACCESS), accessName(it.access)) },
-            d?.let { Line(text(ClientMessage.BUTTON_AUDIO_RANGE), audioRangeText(it.audioRange)) },
             Line(
                 text(ClientMessage.UI_SECTION_SYNC_GROUP),
                 when {
@@ -160,6 +172,28 @@ class AdminDetailScreen internal constructor(
                 },
             ),
         )
+    }
+
+    /** The Audio range, and each speaker with who made it when the server has Nova Audio. */
+    private fun audioLines(d: AdminDisplayDetail): List<Line> = buildList {
+        add(Line(text(ClientMessage.BUTTON_AUDIO_RANGE), audioRangeText(d.audioRange)))
+        if (!d.hasSpeakers) return@buildList
+        if (d.speakers.isEmpty()) {
+            add(Line(text(ClientMessage.UI_ADMIN_DETAIL_SPEAKERS), text(ClientMessage.UI_ADMIN_DETAIL_SPEAKERS_NONE)))
+            return@buildList
+        }
+        for (speaker in d.speakers.sortedBy { it.place }) {
+            val label = when (speaker.place) {
+                0 -> ClientMessage.UI_ADMIN_DETAIL_SPEAKER_LEFT
+                1 -> ClientMessage.UI_ADMIN_DETAIL_SPEAKER_RIGHT
+                2 -> ClientMessage.UI_ADMIN_DETAIL_SPEAKER_REAR_LEFT
+                3 -> ClientMessage.UI_ADMIN_DETAIL_SPEAKER_REAR_RIGHT
+                else -> ClientMessage.UI_ADMIN_DETAIL_SPEAKERS
+            }
+            val maker = speaker.ownerName.ifBlank { text(ClientMessage.UI_ADMIN_OWNER_UNKNOWN) }
+            add(Line(text(label), ClientMessage.UI_ADMIN_DETAIL_SPEAKER_BY.component("${speaker.x}, ${speaker.y}, ${speaker.z}", maker).string))
+        }
+        if (d.summary.linked) add(Line("", text(ClientMessage.UI_ADMIN_DETAIL_SPEAKERS_LINKED), UiTheme.TEXT_WARNING))
     }
 
     private fun videoLines(s: AdminDisplaySummary): List<Line> = listOfNotNull(
@@ -212,6 +246,29 @@ class AdminDetailScreen internal constructor(
         return y + h + UiTheme.PANEL_GAP
     }
 
+    /** Scrolls to where the bar was just moved. Returns [moved], so a missed bar passes the mouse on. */
+    private fun followBar(moved: Boolean): Boolean {
+        if (moved) scrollOffset = (scrollBar.position * maxScroll).roundToInt()
+        return moved
+    }
+
+    //? if >=1.21.11 {
+    override fun onMouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean =
+        MouseButtons.isLeft(event.button()) && followBar(scrollBar.press(event.x(), event.y()))
+
+    override fun onMouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean =
+        followBar(scrollBar.drag(event.y()))
+
+    override fun onMouseReleased(event: MouseButtonEvent): Boolean = scrollBar.release()
+    //?} else
+    /*override fun onMouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean =
+        button == 0 && followBar(scrollBar.press(mouseX, mouseY))
+
+    override fun onMouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean =
+        followBar(scrollBar.drag(mouseY))
+
+    override fun onMouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean = scrollBar.release()*/
+
     override fun onMouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
         // drawScreen keeps the offset inside the content.
         scrollOffset = (scrollOffset - (scrollY * SCROLL_STEP).toInt()).coerceAtLeast(0)
@@ -222,7 +279,6 @@ class AdminDetailScreen internal constructor(
         private const val REFRESH_MS = 5_000L
         private const val NANOS_PER_MS = 1_000_000L
         private const val TWO_COLUMNS_W = 460
-        private const val SCROLLBAR_SPACE = 6
         private const val CARD_PAD = 6
         private const val LABEL_GAP = 8
         private const val LINE_GAP = 2

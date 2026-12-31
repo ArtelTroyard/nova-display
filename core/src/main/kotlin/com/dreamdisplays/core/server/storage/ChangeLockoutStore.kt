@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 import org.slf4j.LoggerFactory
 
 /**
- * JSON persistence for the server-wide change lockout, so it survives a restart.
+ * JSON persistence for the server-wide lockout, so it survives a restart.
  */
 class ChangeLockoutStore(
     private val files: JsonFileStore,

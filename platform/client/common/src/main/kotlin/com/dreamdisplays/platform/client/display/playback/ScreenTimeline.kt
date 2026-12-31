@@ -7,6 +7,7 @@ import com.dreamdisplays.core.playback.TimelineTarget
  * [TimelineTarget] over a [DisplayScreen].
  */
 internal class ScreenTimeline(private val screen: DisplayScreen) : TimelineTarget {
+    override val label: String get() = screen.linkedTo?.let { "${screen.uuid} (linked to $it)" } ?: screen.uuid.toString()
     override val mediaGeneration: Long get() = screen.mediaGeneration
     override val isWaitingForInitialTimeline: Boolean get() = screen.isWaitingForInitialTimeline
     override val videoStarted: Boolean get() = screen.videoStarted

@@ -3,7 +3,10 @@
 The next test build for 1.0.2, still in development. It has everything from 1.0.2-beta.2 below.
 
 Update the server and every client, then restart the server (`/reload` isn't enough). There are no
-database, config or permission changes.
+database, `config.toml` or permission changes to make. The messages about the lockout changed and two chat lines
+are new: the language files in the server's `lang` folder get them on the restart, and texts you edited yourself
+stay as they are. In each player's own `config.yml`, `audio-level` (`standard`, `enhanced` or `advanced`) replaces
+`audio-enhanced`, so everyone starts with **Standard** once.
 
 ## Client
 
@@ -11,15 +14,80 @@ database, config or permission changes.
   on every tab of the display menu and on the Admin screen. Hover over it to see what it means. In a small
   window, the Admin screen only shows the padlock. The server must run this version too, except for the
   Admin screen, where 1.0.2-beta.2 is enough
+- While the lockout is on, players who aren't staff see their display controls locked. Hovering over a locked
+  control says that the lockout is the reason. Volume, quality and the other settings that only change your
+  own view still work
+- The Access setting keeps showing the display's own level during the lockout, so staff can still change it
 - The Lockout switch on the Admin screen follows a change made by someone else while the screen is open
+- Displays play at 1080p at most, for every player. Operators and players with the premium permission could
+  pick up to 2160p, which could drop frames or pause on a large display. A saved 1440p or 2160p choice now
+  plays at 1080p, and the higher choices are gone from the display menu and the Mod Menu settings
+- Tall videos such as YouTube Shorts can play at 1080p. They were limited by their height, so 1080p usually
+  gave the 480p version. The Quality slider now shows the same numbers as the video's own quality menu
 - A display loads its video once when you join or walk back into range. It used to load twice within about a
   second and drop the first one, which wasted a download and a decoder start
   ([#203](https://github.com/ArtelTroyard/nova-display/issues/203))
+- A synced display that is already paused when you join shows the picture it is paused on. It used to show its
+  loading bar until someone pressed Play
+- A synced display that is a few seconds off is now lined up again, usually within a few minutes. After a
+  correction it could stay up to 10 seconds behind or 3.5 seconds ahead for the rest of the video
+- Two linked displays that show the same video now share one video player, so their picture and sound can't
+  drift apart on your screen, and the video is downloaded and decoded once
+  ([#77](https://github.com/ArtelTroyard/nova-display/issues/77)). Both must be on, in Synced or Broadcast
+  mode, with the same quality limit and the same proportions. Other pairs keep one player each, as before
+- With 3D audio on, linked displays next to each other sound like one wide screen: the left channel comes from
+  the left display and the right channel from the right one. In other layouts, such as back to back, the sound
+  comes from the nearer display
+- When YouTube refuses a video and the display looks it up again, pressing Play (or the server starting it)
+  during that lookup counts. It was ignored, and the display gave up after a minute on its loading bar
+- The scroll bars in the display menu, the Admin list and the Admin details now work with the mouse, like the
+  one in the creative inventory. Drag the bar, or click anywhere on it to jump there. Until now they only
+  showed the position, and nothing happened when you grabbed them. The bars are also a little wider, and keep
+  following while you drag even if the mouse drifts off to the side
+- The Admin list scrolls by whole rows, so it no longer stops halfway through one. At the end of the list,
+  the last row is always fully in view
+- With [Nova Audio](https://github.com/ArtelTroyard/nova-audio) installed, **3D audio** starts on **Standard**,
+  where only the display plays. **Enhanced** adds its left and right speakers, and the setting says so when a
+  display has them
+- New level **Advanced**: Enhanced plus a rear left and a rear right speaker, with the display in the center. The
+  rear speakers play the room sound of a video, such as echo, crowds and wide effects. Voices stay in front, and a
+  mono video leaves the rear speakers silent. Rear speakers need Nova Audio 1.0.0-beta.2
+- The menu has a new **Audio** page with 3D audio, the Audio range and the display's speakers. It shows where each
+  speaker is, how to add a missing one and a button to remove it. The **Advanced** page is shorter for it
+- The Audio page and the **Coming soon** page list the planned audio features: Nova volume, Full Surround, indoor
+  and outdoor sound, and speakers on linked displays
+- With 3D audio **Off**, a display is as loud next to one of its speakers as it is next to the screen, and plays
+  the same sound. Displays without speakers sound the same as before
+- The 3D audio hint says when a display has no speakers, and what to do about speakers on linked displays
+- The Admin details have an **Audio** card with the Audio range. On a server with Nova Audio it also lists the
+  display's speakers, where they are and who made them. Both sides need this version
+- NeoForge: a very quick sneak + right-click on a display opens its menu too, as on Fabric and Forge
+- The menu now shows the same picture as a paused display. It could show an older one, for example when a
+  synced display had moved to the server's picture while the menu was closed
+- A queued video keeps its title in the Queue tab. After half an hour it could fall back to its link
+- The list on the left of the Coming soon tab grows to fit its longest name where the window has room for it
+- Clearer punctuation in five hover texts (Loop, Powered, Audio range and Access)
+- The log has a line once a minute for each playing synced display, with how far it is from the server. It helps
+  when you report displays that drift apart, and holds the display's id but no names or coordinates
+- The log says how long looking a video up again took, and what the player was doing when a display gives up
 
 ## Server
 
+- The server-wide lockout now treats every display as if its access were set to **Server Staff**, for its
+  owner too. Before, it only stopped players from placing or changing displays, so they could still pause,
+  play and skip videos. Each display's own access isn't changed and counts again when the lockout is turned
+  off. Videos keep playing, and the host of a running watch party keeps its controls, as with Server Staff
+  access
+- The server refuses these actions itself, so older clients can't get around the lockout. They show the
+  controls as locked too, and their Access setting says Server Staff until the lockout ends
+- `/display play` and `/display pause` follow the lockout too
 - The server tells every player whether the lockout is on: when they join, and within about a second when it
-  changes. Older clients ignore this. The lockout itself works as before
+  changes. Older clients ignore this
+- The `premium` permission no longer unlocks a higher quality, and it did nothing else. You can leave it in
+  `config.toml`. A `quality_cap` above 1080 for fullscreen videos has no effect on players with this version
+- Displays with Nova Audio speakers can't be linked for now. The chat message says which display has them, with
+  a button that removes them (the button needs Nova Audio 1.0.0-beta.2). Pairs that are linked already stay
+  linked, and their speakers stay silent
 - Singleplayer: displays no longer follow you into the next world you open without restarting the game, and are
   no longer saved into it. Dedicated servers never had this problem. A world that already holds such displays
   drops the ones without blocks when you open it first after starting the game, as before. Remove any others

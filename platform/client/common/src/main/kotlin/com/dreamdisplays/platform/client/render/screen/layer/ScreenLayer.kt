@@ -49,10 +49,11 @@ internal class LayerCanvas(private val batch: QuadBatch, private val placement: 
 }
 
 /**
- * `true` while [this] screen shows its video rather than the placeholder.
+ * `true` while [this] screen shows its video (or a linked display's, see [DisplayScreen.pictureSource])
+ * rather than the placeholder.
  */
 internal val DisplayScreen.showsPicture: Boolean
-    get() = isVideoStarted && hasTexture && renderType != null
+    get() = pictureSource.let { it.isVideoStarted && it.hasTexture && it.renderType != null }
 
 /**
  * An opaque gray `0xRRGGBB` of brightness [v] (0..255).

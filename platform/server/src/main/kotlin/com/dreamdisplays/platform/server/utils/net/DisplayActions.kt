@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.server.utils.net
 
 import com.dreamdisplays.core.protocol.common.packets.DreamPacket
+import com.dreamdisplays.core.protocol.common.packets.PlaybackCommand
 import com.dreamdisplays.core.server.managers.ChangeLockout
 import com.dreamdisplays.platform.server.managers.OwnerNames
 import com.dreamdisplays.core.server.utils.net.CustomMediaGate
@@ -559,7 +560,7 @@ object DisplayActions {
     fun sendAdminDetail(player: Player, displayId: UUID) {
         if (!isAdmin(player)) return
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData
-        val detail = displayData?.let { adminDetailOf(it, summaryOf(it, ownerNameOf(it.ownerId).orEmpty())) }
+        val detail = displayData?.let { adminDetailOf(it, summaryOf(it, ownerNameOf(it.ownerId).orEmpty()), ::ownerNameOf) }
             ?: AdminDisplayDetail(displayId)
         PacketUtil.sendAdminDisplayDetail(player, detail)
     }
@@ -653,8 +654,8 @@ object DisplayActions {
     }
 
     /**
-     * Whether the server-wide lockout (#12) stops [player] from changing displays right now. Tells
-     * them so. Staff are never stopped.
+     * Whether the server-wide lockout (#12) stops [player] from changing or controlling displays right
+     * now. Tells them so. Staff are never stopped.
      */
     fun refusedByLockout(player: Player): Boolean {
         if (!ChangeLockout.enabled || isAdmin(player)) return false
@@ -664,7 +665,7 @@ object DisplayActions {
 
     /**
      * [refusedByLockout] for a menu action. The display is sent again when it is refused, because
-     * the menu already shows the player's change.
+     * the menu already shows the player's change; after play, pause or seek its real position is too.
      */
     fun refusedByLockout(player: Player, packet: DreamPacket): Boolean {
         val displayId = ChangeLockout.changedDisplay(packet) ?: return false
@@ -672,6 +673,7 @@ object DisplayActions {
         (DisplayManager.getDisplayData(displayId) as? PaperDisplayData)
             ?.takeIf { DisplayManager.isPlayerInRange(player, it) }
             ?.let { DisplayManager.sendUpdate(it, [player]) }
+        if (packet is PlaybackCommand) requestSync(player, displayId)
         return true
     }
 
@@ -994,7 +996,6 @@ object DisplayActions {
                 display.lang,
                 display.facing,
                 display.isSync,
-                display.isLocked,
                 display.access,
                 display.loop,
                 display.audioRange ?: -1,

@@ -10,7 +10,8 @@ import com.dreamdisplays.platform.client.ui.ClientMessage
  *   the player's own controls).
  * - [QUEUE]: the Up next list (remove, Skip).
  * - [ACCESS]: Playback mode, Access, and the Sync Group.
- * - [ADVANCED]: Brightness, Powered, 3D audio and Audio range.
+ * - [AUDIO]: 3D audio, Audio range, the display's speakers and the planned audio features.
+ * - [ADVANCED]: Brightness and Powered.
  * - [MODERATION]: the owner's actions on this display (Report, Delete); shown as "Owner".
  * - [COMING_SOON]: planned features that aren't built yet.
  */
@@ -18,6 +19,7 @@ enum class MenuTab(val label: ClientMessage) {
     PLAYBACK(ClientMessage.UI_TAB_PLAYBACK),
     QUEUE(ClientMessage.UI_TAB_QUEUE),
     ACCESS(ClientMessage.UI_TAB_ACCESS),
+    AUDIO(ClientMessage.UI_SECTION_AUDIO),
     ADVANCED(ClientMessage.UI_TAB_ADVANCED),
     MODERATION(ClientMessage.UI_TAB_MODERATION),
     COMING_SOON(ClientMessage.UI_TAB_COMING_SOON),

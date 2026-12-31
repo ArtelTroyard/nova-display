@@ -36,6 +36,7 @@ data class DisplayInfo(
     @ProtoNumber(17) val forced: Boolean = false,
     @ProtoNumber(18) val scheduledStartEpochMillis: Long = 0,
     @ProtoNumber(19) val scheduledAction: Int = -1,
+    /** The access level that counts right now: Server Staff on every display during the lockout. */
     @ProtoNumber(20) val access: Int = 2,
     @ProtoNumber(21) val inRegion: Boolean = false,
     @ProtoNumber(22) val viewerInRegion: Boolean = false,
@@ -62,6 +63,11 @@ data class DisplayInfo(
      * a newer client on an older server never sends packets that server can't handle.
      */
     @ProtoNumber(32) val menuControls: Boolean = false,
+    /**
+     * The display's own access level while the server-wide lockout overrides it in [access]; `-1`
+     * when it doesn't, or from a server older than this field.
+     */
+    @ProtoNumber(33) val savedAccess: Int = -1,
 ) : DreamPacket {
     companion object {
         /** Most queue entries one [DisplayInfo] carries; the menu shows a count for the rest. */

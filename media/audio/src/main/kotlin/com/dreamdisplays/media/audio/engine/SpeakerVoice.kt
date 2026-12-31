@@ -10,6 +10,7 @@ import com.dreamdisplays.media.audio.spatial.EmitterLayout
 import com.dreamdisplays.media.audio.spatial.ParametricBinaural
 import com.dreamdisplays.media.audio.spatial.StereoPanner
 import java.util.*
+import kotlin.math.pow
 
 /**
  * Renders one speaker of a display: takes its [channel] from the display's own sound, so it can never
@@ -54,6 +55,8 @@ internal class SpeakerVoice(
      */
     val isDone: Boolean get() = source == null && gain.value < SILENT
 
+    val isRear: Boolean get() = channel.isRear
+
     fun plays(source: SpeakerSource): Boolean = source.id == id && source.channel == channel
 
     /**
@@ -72,7 +75,10 @@ internal class SpeakerVoice(
             val distance = rel.length()
             val side = EmitterLayout.lateralAngle(rel, forward, right).toFloat()
             val occlusion = if (advanced) src.occlusion.coerceIn(0f, 1f) else 0f
-            val dullness = if (advanced) AudioRenderChain.cutoffFor(occlusion, distance.toFloat()) else AudioRenderChain.MAX_CUTOFF_HZ
+            val dullness = minOf(
+                if (advanced) AudioRenderChain.cutoffFor(occlusion, distance.toFloat()) else AudioRenderChain.MAX_CUTOFF_HZ,
+                if (src.behindCue) behindCutoff(rel, distance, forward) else AudioRenderChain.MAX_CUTOFF_HZ,
+            )
             if (!started) {
                 // Fade in from the right place instead of sweeping there from the middle.
                 started = true
@@ -82,6 +88,7 @@ internal class SpeakerVoice(
             azimuth.next(side, dt)
             cutoff.next(dullness, dt)
             val behindWalls = 1f - occlusion * (1f - AudioRenderChain.OCCLUSION_MIN_GAIN)
+            filtered = advanced || src.behindCue
             if (!muted) {
                 target = src.gain.coerceAtLeast(0f) * behindWalls *
                         EmitterLayout.distanceGain(distance, REFERENCE_DISTANCE).toFloat()
@@ -90,20 +97,22 @@ internal class SpeakerVoice(
         gainFrom = gain.value
         gainStep = (gain.next(target, dt) - gainFrom) / frames
         this.binaural = binaural
-        filtered = advanced
         angle = azimuth.value.toDouble()
         if (binaural) binauralStage.updateParams(angle)
-        if (advanced) filter.configure(Biquad.Type.LOW_PASS, sampleRate, cutoff.value, 0.707f)
+        if (filtered) filter.configure(Biquad.Type.LOW_PASS, sampleRate, cutoff.value, 0.707f)
     }
 
     /**
-     * Renders sample [index] of the block into [lastL], [lastR] and [lastDry].
+     * Renders sample [index] of the block into [lastL], [lastR] and [lastDry]. [rearL] and [rearR] are the
+     * sound for rear speakers.
      */
-    fun render(rawL: Float, rawR: Float, makeup: Float, index: Int) {
+    fun render(rawL: Float, rawR: Float, rearL: Float, rearR: Float, makeup: Float, index: Int) {
         val raw = when (channel) {
             SpeakerChannel.LEFT -> rawL
             SpeakerChannel.RIGHT -> rawR
             SpeakerChannel.BOTH -> (rawL + rawR) * 0.5f
+            SpeakerChannel.REAR_LEFT -> rearL
+            SpeakerChannel.REAR_RIGHT -> rearR
         }
         val dry = (if (filtered) filter.process(raw) else raw) * makeup * (gainFrom + gainStep * (index + 1))
         lastDry = dry
@@ -118,7 +127,21 @@ internal class SpeakerVoice(
         }
     }
 
+    /**
+     * Low-pass cutoff for the direction [rel]: open in front and at the sides, then lower towards the back,
+     * the way ears shade sound from behind.
+     */
+    private fun behindCutoff(rel: Vec3, distance: Double, forward: Vec3): Float {
+        val behind = if (distance > 1e-6) (-(rel dot forward) / distance).coerceIn(0.0, 1.0).toFloat() else 0f
+        return AudioRenderChain.MAX_CUTOFF_HZ * (BEHIND_CUTOFF_HZ / AudioRenderChain.MAX_CUTOFF_HZ).pow(behind)
+    }
+
     private companion object {
+        /**
+         * Cutoff straight behind the listener.
+         */
+        const val BEHIND_CUTOFF_HZ = 5000f
+
         /**
          * Full loudness up to this many blocks away, like the smallest screens.
          */

@@ -42,6 +42,10 @@ internal class FrameSurface(
     private val readyDrops = AtomicLong()
     private val reusableFrameBuffers = ConcurrentLinkedQueue<ByteBuffer>()
     private val reusableCount = AtomicInteger()
+
+    // The frame on the GPU texture right now, kept so the menu preview and the pop-out can start from the same picture.
+    private val shownLock = Any()
+    private var shown: ByteBuffer? = null
     private var uploadTotalNs = 0L
     private var uploadMinNs = Long.MAX_VALUE
     private var uploadMaxNs = 0L
@@ -100,8 +104,9 @@ internal class FrameSurface(
         }
         buf.rewind()
         val start = System.nanoTime()
+        var uploaded = false
         try {
-            val uploaded = uploader.uploadInterleaved(target, buf, pixelFormat)
+            uploaded = uploader.uploadInterleaved(target, buf, pixelFormat)
             if (uploaded) {
                 textureReady.set(true)
                 if (MediaPlayer.DEBUG) {
@@ -111,7 +116,7 @@ internal class FrameSurface(
             }
             return uploaded
         } finally {
-            recycleFrameBuffer(buf)
+            if (uploaded) keepShown(buf) else recycleFrameBuffer(buf)
         }
     }
 
@@ -131,8 +136,9 @@ internal class FrameSurface(
         }
         buf.rewind()
         val start = System.nanoTime()
+        var uploaded = false
         try {
-            val uploaded = uploader.uploadPlanar(y, u, v, buf)
+            uploaded = uploader.uploadPlanar(y, u, v, buf)
             if (uploaded) {
                 textureReady.set(true)
                 if (MediaPlayer.DEBUG) {
@@ -142,8 +148,23 @@ internal class FrameSurface(
             }
             return uploaded
         } finally {
-            recycleFrameBuffer(buf)
+            if (uploaded) keepShown(buf) else recycleFrameBuffer(buf)
         }
+    }
+
+    /**
+     * Passes the frame that is on screen right now to [reader], or does nothing before the first one.
+     * The buffer is only valid during the call.
+     *
+     * Safe to call from any thread.
+     */
+    fun readShown(reader: (ByteBuffer) -> Unit): Unit = synchronized(shownLock) {
+        shown?.let { it.clear(); reader(it) }
+    }
+
+    private fun keepShown(buf: ByteBuffer?) {
+        val previous = synchronized(shownLock) { shown.also { shown = buf } }
+        previous?.let(::recycleFrameBuffer)
     }
 
     /**
@@ -152,6 +173,7 @@ internal class FrameSurface(
     fun clear() {
         textureReady.set(false)
         dropQueued()
+        keepShown(null)
         while (reusableFrameBuffers.poll() != null) reusableCount.decrementAndGet()
         readyDrops.set(0)
     }

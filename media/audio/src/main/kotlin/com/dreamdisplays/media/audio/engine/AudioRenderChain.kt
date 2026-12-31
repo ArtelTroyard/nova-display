@@ -49,6 +49,12 @@ internal class AudioRenderChain(
     private var speakers: List<SpeakerVoice> = []
 
     /**
+     * The sound for rear speakers, or `null` while there are none.
+     */
+    @Volatile
+    private var ambience: RearAmbience? = null
+
+    /**
      * Publishes the latest geometry / mix state; called from the game thread.
      */
     fun updateState(newState: SourceAcousticState) {
@@ -61,6 +67,7 @@ internal class AudioRenderChain(
         val normalize = engine.currentNormalization()
         if (tier == AcousticQuality.OFF || st == null || st.bypassSpatial || !st.acousticsEnabled) {
             speakers = []
+            ambience = null
             if (normalize) applyNormalizedGain(buf, len, legacyGain) else applyLegacyGain(buf, len, legacyGain)
             return
         }
@@ -118,6 +125,8 @@ internal class AudioRenderChain(
         val screenGainStep = (screenGain.next(st.screenGain, dtBlock) - screenGainFrom) / frames
         val screenMonoFrom = screenMono.value
         val screenMonoStep = (screenMono.next(st.screenMono, dtBlock) - screenMonoFrom) / frames
+        val rear = if (voices.any { it.isRear }) ambience ?: RearAmbience(sampleRate) else null
+        ambience = rear
         val limit = advanced || normalize || voices.isNotEmpty()
 
         val env = st.environment
@@ -156,9 +165,12 @@ internal class AudioRenderChain(
             var speakerL = 0f
             var speakerR = 0f
             var speakerDry = 0f
+            rear?.process(rawL, rawR)
+            val rearL = rear?.lastL ?: 0f
+            val rearR = rear?.lastR ?: 0f
             for (v in voices.indices) {
                 val voice = voices[v]
-                voice.render(rawL, rawR, makeup, i)
+                voice.render(rawL, rawR, rearL, rearR, makeup, i)
                 speakerL += voice.lastL
                 speakerR += voice.lastR
                 speakerDry += voice.lastDry
@@ -224,6 +236,7 @@ internal class AudioRenderChain(
         screenGain.snap(1f)
         screenMono.snap(0f)
         speakers = []
+        ambience = null
     }
 
     /**
@@ -342,8 +355,8 @@ internal class AudioRenderChain(
             return min(occCutoff, airCutoff)
         }
 
-        // One left and one right speaker, plus room for the ones that fade out while they are swapped.
-        const val MAX_SPEAKER_VOICES = 4
+        // Two front and two rear speakers, plus room for the ones that fade out while they are swapped.
+        const val MAX_SPEAKER_VOICES = 8
         const val TARGET_LUFS = -16f
         const val MAX_LOUDNESS_BOOST_DB = 12f
         const val MAX_LOUDNESS_CUT_DB = 12f

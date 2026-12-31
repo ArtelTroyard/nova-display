@@ -14,7 +14,23 @@ class TimelineFollower(
 ) {
     private var lastSeekNanos = 0L
     private var learnedLeadMs = tuning.seekLeadMs
+    private var leadIsMeasured = false
     private var missStreak = 0
+
+    /** How far ahead of the server the last correction aimed, to work out what the restart really cost. */
+    private var usedLeadMs = 0L
+
+    /**
+     * How often a display was held closer to the server again (see [isCalm]) without a good landing since.
+     * Each time doubles the wait for the next one, so a stream that never lands well isn't restarted
+     * every minute.
+     */
+    private var realignTries = 0
+
+    /** The last correction, or the first packet of a video: playback has run undisturbed since then. */
+    private var calmSinceNanos: Long? = null
+    private var lastReportNanos: Long? = null
+    private var correctionsSinceReport = 0
 
     /**
      * Corrections in a row, in either direction, with no in-sync packet between them. [missStreak]
@@ -47,7 +63,11 @@ class TimelineFollower(
     fun reset() {
         lastSeekNanos = 0L
         missStreak = 0
+        realignTries = 0
+        calmSinceNanos = null
         repeatStreak = 0
+        lastReportNanos = null
+        correctionsSinceReport = 0
         awaitingLanding = false
         lastServerTimeMs = Long.MIN_VALUE
         pending = null
@@ -119,6 +139,10 @@ class TimelineFollower(
             val shortLoop = packet.loop && durationMs in 1..tuning.shortLoopMs &&
                 !packet.paused && !initialTimeline && !isJump(target, durationMs)
             anchor = packet
+            if (calmSinceNanos == null) calmSinceNanos = nanoTime()
+            if (!packet.paused && !initialTimeline) {
+                report(localMs, target, driftMs, if (shortLoop) durationMs / SHORT_LOOP_DRIFT_DIVISOR else catchUpToleranceMs())
+            }
 
             val sinceSeekMs = if (lastSeekNanos == 0L) Long.MAX_VALUE
             else (nanoTime() - lastSeekNanos) / 1_000_000L
@@ -138,8 +162,6 @@ class TimelineFollower(
                 if (!shortLoop) learnFromLanding(driftMs)
             }
 
-            val catchUpToleranceMs = (tuning.catchUpToleranceMs shl backoffSteps().coerceAtMost(tuning.maxBackoffShift))
-                .coerceAtMost(tuning.maxBackoffToleranceMs)
             // Paused displays keep the picture they stopped on, so even a small difference between two linked
             // ones stays visible until playback resumes (#180). The very end is left alone: seeking there
             // would turn a finished video into one paused on its last moment.
@@ -147,10 +169,13 @@ class TimelineFollower(
             val needsSeek = when {
                 shortLoop -> kotlin.math.abs(driftMs) > durationMs / SHORT_LOOP_DRIFT_DIVISOR
                 packet.paused && !atEnd -> kotlin.math.abs(driftMs) > tuning.pausedToleranceMs
-                else -> driftMs > catchUpToleranceMs || -driftMs > tuning.aheadToleranceMs
+                else -> driftMs > catchUpToleranceMs() || -driftMs > aheadToleranceMs()
             }
             if (!needsSeek) {
-                if (!packet.paused) repeatStreak = 0
+                if (!packet.paused) {
+                    repeatStreak = 0
+                    narrowTolerance()
+                }
                 player.markInitialTimelineReady()
                 pending = null
                 return@waitForMFInit
@@ -158,8 +183,15 @@ class TimelineFollower(
             // When catching up forward, overshoot by the restart cost so the post-stall position lands
             // on the live point. Clamp shy of the end so we never seek past EOS (which would loop to 0).
             val catchUp = driftMs > 0 && !packet.paused
-            val seekMs = if (catchUp) {
-                val lead = target + if (shortLoop) tuning.seekLeadMs.coerceAtMost(durationMs / 4) else learnedLeadMs
+            // A display that is ahead has no reason to overshoot, unless a landing showed what a restart costs.
+            usedLeadMs = when {
+                packet.paused -> 0L
+                shortLoop -> if (catchUp) tuning.seekLeadMs.coerceAtMost(durationMs / 4) else 0L
+                catchUp || leadIsMeasured -> learnedLeadMs
+                else -> 0L
+            }
+            val seekMs = if (usedLeadMs > 0L) {
+                val lead = target + usedLeadMs
                 wrap(
                     if (!packet.loop && durationMs > 0) lead.coerceAtMost(durationMs - tuning.endMarginMs) else lead,
                     packet.loop,
@@ -171,9 +203,9 @@ class TimelineFollower(
                 repeatStreak = (repeatStreak + 1).coerceAtMost(MAX_REPEAT_STREAK)
                 if (repeatStreak >= WARN_REPEAT_STREAK) {
                     logger.warn(
-                        "Timeline correction {} in a row: {} ms {} the server (local {} ms, target {} ms); " +
+                        "{} Timeline correction {} in a row: {} ms {} the server (local {} ms, target {} ms); " +
                             "next correction waits at least {} s.",
-                        repeatStreak, kotlin.math.abs(driftMs), if (driftMs > 0) "behind" else "ahead of",
+                        player.label, repeatStreak, kotlin.math.abs(driftMs), if (driftMs > 0) "behind" else "ahead of",
                         localMs, target, tuning.seekCooldownMs * (1 + backoffSteps()) / 1_000L,
                     )
                 }
@@ -183,8 +215,11 @@ class TimelineFollower(
             // follows it used to turn the display black for a moment (#100).
             if (initialTimeline && !packet.paused) player.clearRenderedFrameForTimeline()
             player.seekVideoTo(seekMs * 1_000_000L)
+            if (!packet.paused && !shortLoop && -driftMs in tuning.catchUpToleranceMs..tuning.aheadToleranceMs) realignTries++
             lastSeekNanos = nanoTime()
-            awaitingLanding = catchUp
+            calmSinceNanos = lastSeekNanos
+            correctionsSinceReport++
+            awaitingLanding = !packet.paused
             player.markInitialTimelineReady()
             pending = null
         }
@@ -219,17 +254,70 @@ class TimelineFollower(
 
     private fun backoffSteps(): Int = maxOf(missStreak, repeatStreak - 1, 0)
 
+    private fun catchUpToleranceMs(): Long =
+        (tuning.catchUpToleranceMs shl backoffSteps().coerceAtMost(tuning.maxBackoffShift))
+            .coerceAtMost(tuning.maxBackoffToleranceMs)
+
+    /**
+     * A correction may land up to [TimelineTuning.aheadToleranceMs] ahead without being repeated at once.
+     * Left like that, the display stayed ahead for the whole video, seconds apart from a linked one that
+     * needed no correction. So once playback has been calm for a while, both directions get the same limit.
+     */
+    private fun aheadToleranceMs(): Long = if (isCalm()) tuning.catchUpToleranceMs else tuning.aheadToleranceMs
+
+    /**
+     * Takes back one step of the extra tolerance a late landing gave, once playback has been calm for a
+     * while. It used to stay until the next good landing, but a display inside the wider tolerance never
+     * seeks again, so it stayed seconds behind the server and its linked display for the whole video.
+     */
+    private fun narrowTolerance() {
+        if (missStreak == 0 || !isCalm()) return
+        missStreak = missStreak.coerceAtMost(tuning.maxBackoffShift) - 1
+        realignTries++
+        calmSinceNanos = nanoTime()
+    }
+
+    /** `true` once playback has run undisturbed long enough to line the display up more closely. */
+    private fun isCalm(): Boolean {
+        val since = calmSinceNanos ?: return false
+        val waitMs = CALM_BEFORE_REALIGN_MS shl realignTries.coerceAtMost(MAX_REALIGN_SHIFT)
+        return (nanoTime() - since) / 1_000_000L >= waitMs
+    }
+
+    /** Logs how far this display is from the server, once a minute while it plays. */
+    private fun report(localMs: Long, targetMs: Long, driftMs: Long, allowedMs: Long) {
+        val now = nanoTime()
+        val last = lastReportNanos
+        if (last != null && (now - last) / 1_000_000L < REPORT_INTERVAL_MS) return
+        lastReportNanos = now
+        val corrections = correctionsSinceReport
+        correctionsSinceReport = 0
+        if (last == null) return // The first position of a video is still being lined up
+        logger.info(
+            "{} Sync: {} ms {} the server (local {} ms, server {} ms), {} correction(s) since the last report, " +
+                "allowed {} ms behind.",
+            player.label, kotlin.math.abs(driftMs), if (driftMs >= 0) "behind" else "ahead of",
+            localMs, targetMs, corrections, allowedMs,
+        )
+    }
+
+    /**
+     * Learns how far ahead the next correction has to aim: what this one's restart cost, plus a margin.
+     * After a quick restart it only goes halfway, because one quick restart doesn't mean the next is too.
+     */
     private fun learnFromLanding(landingDriftMs: Long) {
-        when {
-            landingDriftMs > tuning.catchUpToleranceMs -> {
-                learnedLeadMs = (learnedLeadMs + landingDriftMs + tuning.leadMarginMs).coerceAtMost(tuning.maxLeadMs)
-                missStreak++
-            }
-            landingDriftMs < -tuning.leadMarginMs -> {
-                learnedLeadMs = (learnedLeadMs + landingDriftMs / 2).coerceAtLeast(tuning.seekLeadMs)
-                missStreak = 0
-            }
-            else -> missStreak = 0
+        val landedLate = landingDriftMs > tuning.catchUpToleranceMs
+        if (landedLate || landingDriftMs < -tuning.leadMarginMs) {
+            val measuredMs = usedLeadMs + landingDriftMs + tuning.leadMarginMs
+            learnedLeadMs = (if (landedLate) measuredMs else (usedLeadMs + measuredMs) / 2).coerceIn(0L, tuning.maxLeadMs)
+            leadIsMeasured = true
+        }
+        if (landedLate) {
+            missStreak++
+        } else if (landingDriftMs >= -tuning.catchUpToleranceMs) {
+            // Only a landing close to the server shows that corrections work again; one far ahead doesn't.
+            missStreak = 0
+            realignTries = 0
         }
     }
 
@@ -252,6 +340,15 @@ class TimelineFollower(
 
         /** Caps the backoff at 8 extra cooldowns (about a minute at the client's 7 s cooldown). */
         const val MAX_REPEAT_STREAK = 9
+
+        /** Undisturbed playback before a display is held closer to the server again. */
+        const val CALM_BEFORE_REALIGN_MS = 60_000L
+
+        /** Caps the wait between two such tries at 8 times [CALM_BEFORE_REALIGN_MS]. */
+        const val MAX_REALIGN_SHIFT = 3
+
+        /** Time between two sync reports in the log. */
+        const val REPORT_INTERVAL_MS = 60_000L
 
         /** How far off the last packet's prediction a target must be to count as a seek, not network jitter. */
         const val TIMELINE_JUMP_MS = 1_000L

@@ -939,7 +939,7 @@ internal class PlaybackSessionManager(
         // Nothing may switch tracks while dormant, so holding idle FFmpeg processes would be pure cost.
         audioWarmPool.invalidateAll()
         audio.pauseForPark()
-        if (!retainBuffered) active?.pipe?.trimForPark()
+        if (retainBuffered) active?.pipe?.showFirstFrameWhileParked() else active?.pipe?.trimForPark()
         val frozen = pacingClockNanos().takeIf { it >= 0L } ?: clock.currentTime()
         clock.moveTo(frozen)
         phase.set(Phase.Parked(frozen, System.nanoTime()))

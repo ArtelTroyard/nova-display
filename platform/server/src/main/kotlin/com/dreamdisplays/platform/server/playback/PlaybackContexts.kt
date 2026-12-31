@@ -1,6 +1,7 @@
 package com.dreamdisplays.platform.server.playback
 
 import com.dreamdisplays.api.playback.model.DisplayAccess
+import com.dreamdisplays.core.server.managers.ChangeLockout
 import com.dreamdisplays.shared.playback.PlaybackContext
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.shared.playback.PlaybackPermissions
@@ -28,18 +29,19 @@ object PlaybackContexts {
     ): PlaybackContext {
         val mode = effectiveMode(display)
         val forcedLock = mode == PlaybackMode.WATCH_PARTY || mode == PlaybackMode.BROADCAST
+        val access = ChangeLockout.accessNow(display.access)
         val locked = when {
             forcedLock -> true
-            display.access == DisplayAccess.EVERYONE -> false
-            display.access == DisplayAccess.REGION -> !territoryMember()
-            display.access == DisplayAccess.STAFF -> !isAdmin
+            access == DisplayAccess.EVERYONE -> false
+            access == DisplayAccess.REGION -> !territoryMember()
+            access == DisplayAccess.STAFF -> !isAdmin
             else -> true
         }
         // Staff access deliberately excludes the owner: every permission check downstream reads
         // isOwner, so suppressing it here -- rather than adding a separate flag -- is what makes
         // the exclusion total (play/pause, mode changes, loop/audio-range toggles, all of it),
         // without PlaybackPermissions needing to know access levels exist at all.
-        val effectiveOwner = display.ownerId == senderId && display.access != DisplayAccess.STAFF
+        val effectiveOwner = display.ownerId == senderId && access != DisplayAccess.STAFF
         return PlaybackContext(
             mode = mode,
             isOwner = effectiveOwner,

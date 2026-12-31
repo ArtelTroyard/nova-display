@@ -4,7 +4,9 @@ import com.dreamdisplays.platform.client.display.mode.isPoppedOut
 import com.dreamdisplays.platform.client.ui.kit.shown
 import com.dreamdisplays.core.popout.WindowConfig
 import com.dreamdisplays.platform.client.runtime.ServiceKeys
+import com.dreamdisplays.platform.client.acoustics.SpeakerPlace
 import com.dreamdisplays.platform.client.acoustics.WorldSpeakers
+import com.dreamdisplays.platform.client.config.SpeakerLevel
 import com.dreamdisplays.platform.client.compat.minecraft.window.WindowBackends
 
 import com.dreamdisplays.platform.client.ui.kit.UiTheme
@@ -41,6 +43,7 @@ import com.dreamdisplays.platform.client.ui.kit.UiWidget
 import com.dreamdisplays.platform.client.ui.kit.drawPanel
 import com.dreamdisplays.platform.client.ui.kit.drawPanelSprite
 import com.dreamdisplays.platform.client.ui.kit.fillVGradient
+import com.dreamdisplays.platform.client.ui.kit.requestScrollCursor
 import com.dreamdisplays.util.GeneralUtil
 import com.dreamdisplays.platform.client.ui.menu.*
 import com.dreamdisplays.platform.client.ui.widgets.*
@@ -57,10 +60,10 @@ import kotlin.math.roundToInt
 
 /**
  * The display configuration screen, split into tabs ([MenuTab]): Playback (video player, search,
- * Loop and Quality), Queue (Up next), Access & sync (Playback mode, Access, Sync Group), Advanced
- * (Brightness, Powered, 3D audio, Audio range), Owner (Report and Delete) and Coming soon (planned
- * features). Only Advanced and Coming soon have a sidebar, and only while they have to scroll; the
- * rest use the full width (#122).
+ * Loop and Quality), Queue (Up next), Access & sync (Playback mode, Access, Sync Group), Audio
+ * (3D audio, Audio range, speakers), Advanced (Brightness, Powered), Owner (Report and Delete) and
+ * Coming soon (planned features). Only Audio, Advanced and Coming soon have a sidebar, and only while
+ * they have to scroll; the rest use the full width (#122).
  */
 class DisplayMenu private constructor(
     val displayScreen: DisplayScreen,
@@ -100,6 +103,9 @@ class DisplayMenu private constructor(
     private lateinit var audio3d: ModeSlider<Audio3dMode>
     private lateinit var sync: ModeSlider<PlaybackMode>
     private lateinit var access: ModeSlider<DisplayAccess>
+
+    /** The controls the server-wide lockout takes away from everyone but staff. */
+    private var lockoutControls: List<UiWidget> = emptyList()
     private lateinit var progress: SeekBar
     private lateinit var suggestions: SuggestionsPanel
     private lateinit var preview: PreviewSection
@@ -107,9 +113,14 @@ class DisplayMenu private constructor(
     private lateinit var accessSettings: SettingsCards
     private lateinit var advancedSettings: SettingsCards
     private lateinit var comingSoon: SettingsCards
+    private lateinit var audioPlanned: PlannedSection
     private val playbackColumn = ScrollColumn()
     private val accessColumn = ScrollColumn()
     private val advancedColumn = ScrollColumn()
+    private val audioColumn = ScrollColumn()
+    private lateinit var audioSettings: SettingsCards
+    private var audioNav: List<SectionNav.Entry> = emptyList()
+    private lateinit var speakerSection: SpeakerSection
     private val comingSoonColumn = ScrollColumn()
     private val sectionNav = SectionNav()
     private var advancedNav: List<SectionNav.Entry> = emptyList()
@@ -249,12 +260,12 @@ class DisplayMenu private constructor(
         access = addUi(
             ModeSlider(
                 modes = accessModesFor(ds),
-                initial = ds.access ?: DisplayAccess.DEFAULT,
-                current = { ds.access ?: DisplayAccess.DEFAULT },
+                initial = ds.ownAccess ?: DisplayAccess.DEFAULT,
+                current = { ds.ownAccess ?: DisplayAccess.DEFAULT },
                 enabledFor = { ds.canToggleLockHere },
                 label = { translatableText(accessLevelLabel(it)) },
             ) { level ->
-                if (level != ds.access) displays.setAccess(displayId, level)
+                if (level != ds.ownAccess) displays.setAccess(displayId, level)
             })
         access.enabledWhen = { ds.canToggleLockHere }
         access.visibleWhen = { ds.access != null && !ds.errored }
@@ -281,9 +292,9 @@ class DisplayMenu private constructor(
         audioRangeReset.visibleWhen = notErrored
 
         val audio3dReset = addUi(IconButton.resetGlyph {
-            applyAudio3dMode(audio3dDefault())
+            applyAudio3dMode(Audio3dMode.STANDARD)
         })
-        audio3dReset.enabledWhen = { audio3dMode() != audio3dDefault() }
+        audio3dReset.enabledWhen = { audio3dMode() != Audio3dMode.STANDARD }
         audio3dReset.visibleWhen = notErrored
 
         val syncReset = addUi(IconButton.resetGlyph {
@@ -295,7 +306,7 @@ class DisplayMenu private constructor(
         val accessReset = addUi(IconButton.resetGlyph {
             if (ds.canToggleLockHere) displays.setAccess(displayId, ds.defaultAccess)
         })
-        accessReset.enabledWhen = { ds.canToggleLockHere && ds.access != ds.defaultAccess }
+        accessReset.enabledWhen = { ds.canToggleLockHere && ds.ownAccess != ds.defaultAccess }
         accessReset.visibleWhen = { ds.access != null && !ds.errored }
 
         val loopButton = addUi(
@@ -413,7 +424,7 @@ class DisplayMenu private constructor(
                     Screens.setScreen(Minecraft.getInstance(), null)
                 }
             })
-        deleteButton.enabledWhen = { ds.owner || ds.isAdmin }
+        deleteButton.enabledWhen = { (ds.owner && !ds.lockedOut) || ds.isAdmin }
         // Placed by the Moderation tab, or by the error panel when the display has failed.
         deleteButton.visibleWhen = { ds.errored || tab == MenuTab.MODERATION }
 
@@ -437,6 +448,9 @@ class DisplayMenu private constructor(
         // Locked / Broadcast / Watch party displays only let the owner / admin change the video, so
         // the panel shows an "unavailable" notice to everyone else instead of pickable suggestions.
         suggestions.available = { ds.canSetVideoHere }
+        suggestions.unavailableNotice = {
+            (if (ds.lockedOut) ClientMessage.UI_LOCKOUT_NOTICE else ClientMessage.SUGGESTIONS_UNAVAILABLE).component().string
+        }
 
         preview =
             PreviewSection(
@@ -449,7 +463,8 @@ class DisplayMenu private constructor(
         )
         val accessRows = allRows.filter { it.labelKey in ACCESS_TAB_ROWS }
         val advancedRows = allRows.filter { it.labelKey in ADVANCED_TAB_ROWS }
-        val playbackRows = allRows.filter { it.labelKey !in ACCESS_TAB_ROWS && it.labelKey !in ADVANCED_TAB_ROWS }
+        val audioRows = allRows.filter { it.labelKey in AUDIO_TAB_ROWS }
+        val playbackRows = allRows - (accessRows + advancedRows + audioRows).toSet()
 
         // Queue and Sync Group controls. Only shown when the server sends queue / link data and
         // accepts the matching packets (DisplayScreen.menuControls); the server re-checks every
@@ -497,8 +512,24 @@ class DisplayMenu private constructor(
         ownerUnlinkButton.enabledWhen = { ds.canLinkHere }
         ownerUnlinkButton.visibleWhen = { queueControls() && ds.linkedTo != null }
         ownerUnlinkButton.onlyOnTab(MenuTab.MODERATION)
+        val speakerButtons = SpeakerPlace.entries.associateWith { place ->
+            addUi(IconButton(icon = { IconButton.modIcon("cross") }, sprites = IconButton.RED_SPRITES) { speakerSection.remove(place) })
+        }
+        for (button in speakerButtons.values) {
+            button.visibleWhen = notErrored
+            button.enabledWhen = { ds.canChangeAudioRangeHere }
+            button.onlyOnTab(MenuTab.AUDIO)
+        }
+        speakerSection = SpeakerSection(ds, speakerButtons)
+
+        lockoutControls = queueRemoveButtons + speakerButtons.values + listOf(
+            queueSkip, queueClear, errorSkip, errorClear, unlinkButton, ownerUnlinkButton, deleteButton,
+            pauseButton, progress, brightness, loopButton, loopReset, poweredSwitch, poweredReset,
+            audioRange, audioRangeReset, sync, syncReset, access, accessReset,
+        )
         queueSection = QueueSection(ds, queueRemoveButtons, queueSkip, queueClear, unlinkButton)
         buttonTooltips = queueRemoveButtons.map { it to ClientMessage.BUTTON_QUEUE_REMOVE } +
+            speakerButtons.values.map { it to ClientMessage.UI_SPEAKERS_REMOVE } +
             listOf(
                 queueSkip to ClientMessage.BUTTON_QUEUE_SKIP,
                 queueClear to ClientMessage.BUTTON_QUEUE_CLEAR,
@@ -510,14 +541,16 @@ class DisplayMenu private constructor(
                 audioTrackButton to ClientMessage.BUTTON_AUDIO_TRACK,
                 popoutButton to ClientMessage.BUTTON_POPOUT,
                 pauseButton to ClientMessage.BUTTON_PLAY_PAUSE,
-            ) + (playbackRows + accessRows + advancedRows).map { it.reset to ClientMessage.BUTTON_RESET }
+            ) + (playbackRows + accessRows + audioRows + advancedRows).map { it.reset to ClientMessage.BUTTON_RESET }
         (queueRemoveButtons + queueSkip + queueClear).forEach { it.onlyOnTab(MenuTab.QUEUE) }
         unlinkButton.onlyOnTab(MenuTab.ACCESS)
         settings = SettingsCards(cardSections(playbackRows, PLAYBACK_SECTIONS), showHints = false)
         // Hints show on hover on every tab, as in the renders, so no tab turns into a long scroll.
         accessSettings = SettingsCards(cardSections(accessRows, ACCESS_SECTIONS), showHints = false)
         advancedSettings = SettingsCards(cardSections(advancedRows, ADVANCED_SECTIONS), showHints = false)
+        audioSettings = SettingsCards(cardSections(audioRows, AUDIO_SECTIONS), showHints = false)
         comingSoon = SettingsCards(cardSections(emptyList(), COMING_SOON_SECTIONS))
+        audioPlanned = PlannedSection(AUDIO_PLANNED.map { SettingsCards.Planned(it.labelKey, "${it.labelKey}.hint") })
         preview.headerRows = playbackRows
         previewWidgets = listOf(muteButton, volume, popoutButton, audioTrackButton, subtitleButton, pauseButton, progress) +
             playbackRows.flatMap { listOf(it.control, it.reset) }
@@ -550,6 +583,7 @@ class DisplayMenu private constructor(
         ) + playbackRows.flatMap { listOf(it.control, it.reset) }
         playbackTabWidgets.forEach { it.onlyOnTab(MenuTab.PLAYBACK) }
         accessRows.forEach { it.control.onlyOnTab(MenuTab.ACCESS); it.reset.onlyOnTab(MenuTab.ACCESS) }
+        audioRows.forEach { it.control.onlyOnTab(MenuTab.AUDIO); it.reset.onlyOnTab(MenuTab.AUDIO) }
         advancedRows.forEach { it.control.onlyOnTab(MenuTab.ADVANCED); it.reset.onlyOnTab(MenuTab.ADVANCED) }
 
         tabButtons.clear()
@@ -586,6 +620,7 @@ class DisplayMenu private constructor(
         return when (t) {
             MenuTab.PLAYBACK -> settings.hasMatch(query)
             MenuTab.ACCESS -> accessSettings.hasMatch(query)
+            MenuTab.AUDIO -> audioSettings.hasMatch(query) || audioPlanned.hasMatch(query)
             MenuTab.ADVANCED -> advancedSettings.hasMatch(query)
             MenuTab.COMING_SOON -> comingSoon.hasMatch(query)
             MenuTab.QUEUE, MenuTab.MODERATION -> false
@@ -601,21 +636,14 @@ class DisplayMenu private constructor(
         audioRangeReset: IconButton,
     ): List<SettingsSection.Row> {
         val ds = displayScreen
-        return [
+        val rows: List<SettingsSection.Row> = [
             SettingsSection.Row(ClientMessage.BUTTON_QUALITY.key, quality, qualityReset) {
-                val tip = mutableListOf(
+                [
                     tooltipTitle(ClientMessage.BUTTON_QUALITY_TOOLTIP_1.key),
                     tooltipBody(ClientMessage.BUTTON_QUALITY_TOOLTIP_2.key),
                     literalText(""),
                     tooltipValue(ClientMessage.BUTTON_QUALITY_TOOLTIP_4.key, qualityFromFraction(quality.value)),
-                )
-                if ((ds.quality.targetHeight ?: 0) > 1080) {
-                    tip.add(
-                        ClientMessage.BUTTON_QUALITY_TOOLTIP_5.component()
-                            .withStyle { it.withColor(ChatFormatting.YELLOW) },
-                    )
-                }
-                tip
+                ]
             },
             SettingsSection.Row(ClientMessage.BUTTON_BRIGHTNESS.key, brightness, brightnessReset) {
                 [
@@ -675,6 +703,7 @@ class DisplayMenu private constructor(
                     add(tooltipModeBullet(audio3dModeLabel(Audio3dMode.STANDARD), ClientMessage.BUTTON_AUDIO3D_TOOLTIP_4.key))
                     if (speakers != null) {
                         add(tooltipModeBullet(ClientMessage.MODE_AUDIO_ENHANCED.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_6.key))
+                        add(tooltipModeBullet(ClientMessage.MODE_AUDIO_ADVANCED.key, ClientMessage.BUTTON_AUDIO3D_TOOLTIP_10.key))
                     }
                     add(literalText(""))
                     add(
@@ -683,10 +712,19 @@ class DisplayMenu private constructor(
                             translatableText(audio3dModeLabel(audio3d.mode)),
                         ),
                     )
-                    if (speakers != null && audio3d.mode == Audio3dMode.ENHANCED && !speakers.hasSpeakers(ds.uuid)) {
+                    val placed = speakers?.ofDisplay(ds.uuid).orEmpty()
+                    val note = when {
+                        speakers == null -> null
+                        audio3d.mode < Audio3dMode.ENHANCED -> ClientMessage.BUTTON_AUDIO3D_TOOLTIP_8.takeIf { placed.isNotEmpty() }
+                        ds.linkedTo != null -> ClientMessage.BUTTON_AUDIO3D_TOOLTIP_9
+                        placed.isEmpty() -> ClientMessage.BUTTON_AUDIO3D_TOOLTIP_7
+                        audio3d.mode == Audio3dMode.ADVANCED && placed.none { it.place.isRear } -> ClientMessage.BUTTON_AUDIO3D_TOOLTIP_11
+                        else -> null
+                    }
+                    if (note != null) {
                         add(literalText(""))
                         add(
-                            ClientMessage.BUTTON_AUDIO3D_TOOLTIP_7.component()
+                            note.component()
                                 .withStyle { it.withColor(ChatFormatting.YELLOW) },
                         )
                     }
@@ -753,7 +791,19 @@ class DisplayMenu private constructor(
                 }
             },
         ]
+        return rows.map { row ->
+            SettingsSection.Row(row.labelKey, row.control, row.reset, row.extraGapBefore) {
+                if (stoppedByLockout(row.control)) row.tooltip() + literalText("") + lockoutNotice() else row.tooltip()
+            }
+        }
     }
+
+    /** Whether [widget] is disabled because of the server-wide lockout. */
+    private fun stoppedByLockout(widget: UiWidget): Boolean =
+        displayScreen.lockedOut && widget in lockoutControls && !widget.enabledWhen()
+
+    private fun lockoutNotice(): Component =
+        ClientMessage.UI_LOCKOUT_NOTICE.component().withStyle { it.withColor(UiTheme.STAFF_LOCKOUT and 0xFFFFFF) }
 
     private fun scheduleCountdownText(): String? {
         val at = displayScreen.scheduledStartEpochMillis.takeIf { it > 0 } ?: return null
@@ -848,6 +898,8 @@ class DisplayMenu private constructor(
         val query = settingsSearch.value
         settings.filter = query
         accessSettings.filter = query
+        audioSettings.filter = query
+        audioPlanned.filter = query
         advancedSettings.filter = query
         comingSoon.filter = query
 
@@ -876,6 +928,13 @@ class DisplayMenu private constructor(
                 if (accessSettings.nothingMatches()) drawSearchEmpty(g, inner)
             }
 
+            MenuTab.AUDIO -> {
+                val inner = drawSettingsPanel(g, side, main, audioNav, audioColumn)
+                audioPlanned.startFrame()
+                audioColumn.render(g, inner)
+                if (audioSettings.nothingMatches() && !audioPlanned.hasMatch(query)) drawSearchEmpty(g, inner)
+            }
+
             MenuTab.ADVANCED -> {
                 val inner = drawSettingsPanel(g, side, main, advancedNav, advancedColumn)
                 advancedColumn.render(g, inner)
@@ -895,6 +954,7 @@ class DisplayMenu private constructor(
         }
 
         drawChildren(g, mouseX, mouseY, partialTick)
+        columnFor(tab)?.let { g.requestScrollCursor(it.scrollBar, mouseX, mouseY) }
         if (tab == MenuTab.PLAYBACK) {
             //? if <1.21.11 {
             suggestions.redrawSortDropdownOnTop(g, mouseX, mouseY)
@@ -903,9 +963,13 @@ class DisplayMenu private constructor(
         when (tab) {
             MenuTab.PLAYBACK -> settings
             MenuTab.ACCESS -> accessSettings
+            MenuTab.AUDIO -> audioSettings
             MenuTab.ADVANCED -> advancedSettings
             else -> null
         }?.hoveredTooltip(mouseX, mouseY)?.let { showTooltip(g, it, mouseX, mouseY) }
+        if (tab == MenuTab.AUDIO) audioPlanned.hovered(mouseX, mouseY)?.let {
+            showTooltip(g, listOf(tooltipTitle(it.labelKey), tooltipBody(it.hintKey)), mouseX, mouseY)
+        }
         renderButtonTooltip(g, mouseX, mouseY)
         lockoutBadge.hoverHint(mouseX, mouseY)?.let { showTooltip(g, it, mouseX, mouseY) }
         if (tab == MenuTab.PLAYBACK) renderSuggestionTooltip(g, mouseX, mouseY)
@@ -956,9 +1020,17 @@ class DisplayMenu private constructor(
         suggestions.hoverHint(mouseX, mouseY)?.let { showTooltip(g, listOf(literalText(it)), mouseX, mouseY) }
     }
 
-    /** Names the hovered icon-only button; not while a list opened from one of them covers that spot. */
+    /**
+     * Names the hovered icon-only button, or says that the lockout stops the hovered control; not
+     * while a list opened from one of them covers that spot.
+     */
     private fun renderButtonTooltip(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int) {
         if (dropdown.visible || audioTrackDropdown.visible || subtitleDropdown.visible) return
+        lockoutControls.firstOrNull { it.covers(mouseX, mouseY) && stoppedByLockout(it) }?.let { widget ->
+            val name = buttonTooltips.firstOrNull { it.first === widget }?.let { tooltipTitle(it.second.key) }
+            showTooltip(g, listOfNotNull(name, lockoutNotice()), mouseX, mouseY)
+            return
+        }
         val hovered = buttonTooltips.firstOrNull { (button, _) ->
             button.shown && button.isMouseOver(mouseX.toDouble(), mouseY.toDouble())
         } ?: return
@@ -998,7 +1070,14 @@ class DisplayMenu private constructor(
         val bottom = height - footerHeight() - 6
         val h = (bottom - top).coerceAtLeast(0)
         if (!hasSidebar) return UiRect(pad, top, 0, h) to UiRect(pad, top, (width - pad * 2).coerceAtLeast(0), h)
-        val sideW = (width / 6).coerceIn(SIDEBAR_MIN_W, SIDEBAR_MAX_W)
+        val nav = when (tab) {
+            MenuTab.COMING_SOON -> comingSoonNav
+            MenuTab.AUDIO -> audioNav
+            else -> advancedNav
+        }
+        // At most 3/10 of the window, so a small one keeps room for the settings.
+        val maxW = (width * 3 / 10).coerceIn(SIDEBAR_MIN_W, SIDEBAR_MAX_W)
+        val sideW = maxOf(width / 6, sectionNav.widthFor(nav) + PANEL_FRAME * 2).coerceIn(SIDEBAR_MIN_W, maxW)
         val side = UiRect(pad, top, sideW, h).inset(PANEL_FRAME)
         val mainX = side.right + UiTheme.PANEL_GAP
         val mainH = (h - UiTheme.PANEL_PADDING_Y * 2).coerceAtLeast(0)
@@ -1164,6 +1243,16 @@ class DisplayMenu private constructor(
         )
         accessColumn.items = accessItems
 
+        val audioItems = mutableListOf<ScrollColumn.Item>()
+        val audioNavList = mutableListOf<SectionNav.Entry>()
+        audioSettings.appendTo(audioItems, audioNavList)
+        speakerSection.appendTo(audioItems, audioNavList) {
+            WorldSpeakers.current != null && !displayScreen.errored && settingsSearch.value.isBlank()
+        }
+        audioPlanned.appendTo(audioItems, audioNavList)
+        audioColumn.items = audioItems
+        audioNav = audioNavList
+
         val advancedItems = mutableListOf<ScrollColumn.Item>()
         val advancedNavList = mutableListOf<SectionNav.Entry>()
         advancedSettings.appendTo(advancedItems, advancedNavList)
@@ -1324,6 +1413,16 @@ class DisplayMenu private constructor(
         return columnFor(tab)?.scroll(mx, my, steps) ?: false
     }
 
+    /** Presses the open tab's scroll bar. Not while the error panel shows instead of the tab. */
+    private fun pressScrollBar(mouseX: Double, mouseY: Double): Boolean =
+        !displayScreen.errored && columnFor(tab)?.press(mouseX, mouseY) == true
+
+    private fun dragScrollBar(mouseY: Double): Boolean = columnFor(tab)?.drag(mouseY) == true
+
+    /** Lets go of every tab's bar, in case the tab changed while one was held. */
+    private fun releaseScrollBars(): Boolean =
+        listOf(playbackColumn, audioColumn, accessColumn, advancedColumn, comingSoonColumn).count { it.release() } > 0
+
     /** A click on a sidebar setting scrolls the column to it. */
     private fun handleNavClick(mx: Int, my: Int): Boolean {
         if (tab !in SIDEBAR_TABS) return false
@@ -1336,6 +1435,7 @@ class DisplayMenu private constructor(
     private fun columnFor(t: MenuTab): ScrollColumn? = when (t) {
         MenuTab.PLAYBACK -> playbackColumn
         MenuTab.ACCESS -> accessColumn
+        MenuTab.AUDIO -> audioColumn
         MenuTab.ADVANCED -> advancedColumn
         MenuTab.COMING_SOON -> comingSoonColumn
         MenuTab.QUEUE, MenuTab.MODERATION -> null
@@ -1363,14 +1463,17 @@ class DisplayMenu private constructor(
         ) return true
         val onSubtitleButton = subtitleButton.isMouseOver(mx.toDouble(), my.toDouble())
         if (subtitleDropdown.visible && MouseButtons.isLeft(event.button()) && !onSubtitleButton && subtitleDropdown.handleClick(mx, my)) return true
+        if (MouseButtons.isLeft(event.button()) && pressScrollBar(event.x(), event.y())) return true
         return handleNavClick(mx, my) || modLabel.handleClick(mx, my)
     }
 
     override fun onMouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean =
-        audioTrackDropdown.handleDrag(event.y().toInt()) || subtitleDropdown.handleDrag(event.y().toInt())
+        audioTrackDropdown.handleDrag(event.y().toInt()) || subtitleDropdown.handleDrag(event.y().toInt()) ||
+            dragScrollBar(event.y())
 
     override fun onMouseReleased(event: MouseButtonEvent): Boolean =
-        audioTrackDropdown.handleRelease() || subtitleDropdown.handleRelease() || progress.commitDragIfActive()
+        audioTrackDropdown.handleRelease() || subtitleDropdown.handleRelease() || releaseScrollBars() ||
+            progress.commitDragIfActive()
     //?} else
     /*override fun onMouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         val mx = mouseX.toInt()
@@ -1385,14 +1488,17 @@ class DisplayMenu private constructor(
         if (audioTrackDropdown.visible && button == 0 && !onAudioTrackButton && audioTrackDropdown.handleClick(mx, my)) return true
         val onSubtitleButton = subtitleButton.isMouseOver(mouseX, mouseY)
         if (subtitleDropdown.visible && button == 0 && !onSubtitleButton && subtitleDropdown.handleClick(mx, my)) return true
+        if (button == 0 && pressScrollBar(mouseX, mouseY)) return true
         return handleNavClick(mx, my) || modLabel.handleClick(mx, my)
     }
 
     override fun onMouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean =
-        audioTrackDropdown.handleDrag(mouseY.toInt()) || subtitleDropdown.handleDrag(mouseY.toInt())
+        audioTrackDropdown.handleDrag(mouseY.toInt()) || subtitleDropdown.handleDrag(mouseY.toInt()) ||
+            dragScrollBar(mouseY)
 
     override fun onMouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean =
-        audioTrackDropdown.handleRelease() || subtitleDropdown.handleRelease() || progress.commitDragIfActive()*/
+        audioTrackDropdown.handleRelease() || subtitleDropdown.handleRelease() || releaseScrollBars() ||
+            progress.commitDragIfActive()*/
 
     override fun isPauseScreen(): Boolean = false
 
@@ -1492,15 +1598,17 @@ class DisplayMenu private constructor(
         private fun audio3dModes(): List<Audio3dMode> =
             if (WorldSpeakers.current == null) [Audio3dMode.OFF, Audio3dMode.STANDARD] else Audio3dMode.entries
 
-        private fun audio3dDefault(): Audio3dMode = audio3dModes().last()
-
         /** The menu's view of the saved setting: any level other than off, such as an earlier ULTRA, counts as on. */
         private fun audio3dMode(): Audio3dMode {
             val config = ClientState.current.config
             return when {
                 config.audioAcoustics == AcousticQuality.OFF -> Audio3dMode.OFF
-                config.audioEnhanced && WorldSpeakers.current != null -> Audio3dMode.ENHANCED
-                else -> Audio3dMode.STANDARD
+                WorldSpeakers.current == null -> Audio3dMode.STANDARD
+                else -> when (config.audioLevel) {
+                    SpeakerLevel.STANDARD -> Audio3dMode.STANDARD
+                    SpeakerLevel.ENHANCED -> Audio3dMode.ENHANCED
+                    SpeakerLevel.ADVANCED -> Audio3dMode.ADVANCED
+                }
             }
         }
 
@@ -1508,8 +1616,13 @@ class DisplayMenu private constructor(
             val config = ClientState.current.config
             val quality = if (mode == Audio3dMode.OFF) AcousticQuality.OFF else AcousticQuality.ADVANCED
             config.audioAcoustics = quality
-            // Without speakers there is no choice between the two, so the saved one stays for later.
-            if (mode != Audio3dMode.OFF && WorldSpeakers.current != null) config.audioEnhanced = mode == Audio3dMode.ENHANCED
+            // Without speakers there is only one level to choose, so the saved one stays for later.
+            if (WorldSpeakers.current != null) when (mode) {
+                Audio3dMode.OFF -> {}
+                Audio3dMode.STANDARD -> config.audioLevel = SpeakerLevel.STANDARD
+                Audio3dMode.ENHANCED -> config.audioLevel = SpeakerLevel.ENHANCED
+                Audio3dMode.ADVANCED -> config.audioLevel = SpeakerLevel.ADVANCED
+            }
             config.save()
             DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.setGlobalQuality(quality)
         }
@@ -1519,24 +1632,25 @@ class DisplayMenu private constructor(
             Audio3dMode.STANDARD ->
                 if (WorldSpeakers.current == null) ClientMessage.MODE_AUDIO_ON.key else ClientMessage.MODE_AUDIO_STANDARD.key
             Audio3dMode.ENHANCED -> ClientMessage.MODE_AUDIO_ENHANCED.key
+            Audio3dMode.ADVANCED -> ClientMessage.MODE_AUDIO_ADVANCED.key
         }
 
         /** Rows shown on the Access & sync tab. */
         private val ACCESS_TAB_ROWS = setOf(ClientMessage.BUTTON_SYNCHRONIZATION.key, ClientMessage.BUTTON_ACCESS.key)
 
-        /** Rows shown on the Advanced tab; every row on neither list is on the Playback tab. */
-        private val ADVANCED_TAB_ROWS = setOf(
-            ClientMessage.BUTTON_BRIGHTNESS.key, ClientMessage.BUTTON_POWERED.key,
-            ClientMessage.BUTTON_AUDIO3D.key, ClientMessage.BUTTON_AUDIO_RANGE.key,
-        )
+        /** Rows shown on the Audio tab. */
+        private val AUDIO_TAB_ROWS = setOf(ClientMessage.BUTTON_AUDIO3D.key, ClientMessage.BUTTON_AUDIO_RANGE.key)
+
+        /** Rows shown on the Advanced tab; every row on none of these lists is on the Playback tab. */
+        private val ADVANCED_TAB_ROWS = setOf(ClientMessage.BUTTON_BRIGHTNESS.key, ClientMessage.BUTTON_POWERED.key)
 
         /** Tabs that show the section sidebar when they have to scroll; the others never need it. */
-        private val SIDEBAR_TABS = setOf(MenuTab.ADVANCED, MenuTab.COMING_SOON)
+        private val SIDEBAR_TABS = setOf(MenuTab.AUDIO, MenuTab.ADVANCED, MenuTab.COMING_SOON)
 
         /** Width of the panel sprite's border, which the sidebar stays inside of. */
         private const val PANEL_FRAME = 2
         private const val SIDEBAR_MIN_W = 90
-        private const val SIDEBAR_MAX_W = 140
+        private const val SIDEBAR_MAX_W = 190
         private const val PREVIEW_MIN_H = 130
 
         /** The player's share of the Playback column when there's no room for full-size search cards. */
@@ -1564,7 +1678,7 @@ class DisplayMenu private constructor(
             ),
         )
 
-        /** Advanced tab sections: Video (Brightness, Powered) and Audio (3D audio, Audio range). */
+        /** Advanced tab section: Video (Brightness, Powered). */
         private val ADVANCED_SECTIONS = listOf(
             SectionSpec(
                 ClientMessage.UI_SECTION_VIDEO.key, listOf(
@@ -1572,12 +1686,24 @@ class DisplayMenu private constructor(
                     CardSpec(ClientMessage.BUTTON_POWERED.key, ClientMessage.UI_SUBTITLE_POWERED.key, ownerOnly = true),
                 ),
             ),
+        )
+
+        /** Audio tab section: 3D audio and Audio range. The speakers below it are a [SpeakerSection]. */
+        private val AUDIO_SECTIONS = listOf(
             SectionSpec(
                 ClientMessage.UI_SECTION_AUDIO.key, listOf(
                     CardSpec(ClientMessage.BUTTON_AUDIO3D.key, ClientMessage.UI_SUBTITLE_AUDIO3D.key, novaAudio = true),
                     CardSpec(ClientMessage.BUTTON_AUDIO_RANGE.key, ownerOnly = true),
                 ),
             ),
+        )
+
+        /** Planned audio features, on the Coming soon tab and at the bottom of the Audio tab. */
+        private val AUDIO_PLANNED = listOf(
+            planned("nova_volume"),
+            planned("full_surround"),
+            planned("indoor_outdoor"),
+            planned("linked_speakers"),
         )
 
         /**
@@ -1590,9 +1716,9 @@ class DisplayMenu private constructor(
                 ClientMessage.UI_SECTION_PLAYER.key, listOf(
                     planned("idle_screen", ownerOnly = true),
                     planned("auto_off", ownerOnly = true),
-                    planned("nova_volume"),
                 ),
             ),
+            SectionSpec(ClientMessage.UI_SECTION_AUDIO.key, AUDIO_PLANNED),
             SectionSpec(
                 ClientMessage.UI_SECTION_QUEUE.key, listOf(
                     planned("playlists"),
@@ -1614,7 +1740,7 @@ class DisplayMenu private constructor(
         private val SYNC_MODES = [PlaybackMode.LOCAL, PlaybackMode.SYNCED, PlaybackMode.BROADCAST]
 
         private fun accessModesFor(ds: DisplayScreen): List<DisplayAccess> =
-            if (ds.supportsRegionAccess || ds.access == DisplayAccess.REGION) {
+            if (ds.supportsRegionAccess || ds.ownAccess == DisplayAccess.REGION) {
                 [DisplayAccess.EVERYONE, DisplayAccess.STAFF, DisplayAccess.REGION, DisplayAccess.LOCKED]
             } else {
                 [DisplayAccess.EVERYONE, DisplayAccess.STAFF, DisplayAccess.LOCKED]
@@ -1656,7 +1782,8 @@ private fun planned(id: String, ownerOnly: Boolean = false) =
 private class SectionSpec(val titleKey: String, val cards: List<CardSpec>)
 
 /**
- * The menu's levels of 3D audio. ENHANCED adds speakers in the world, so it needs an add-on that has
- * them. ULTRA behaves exactly like ADVANCED so far, so the menu doesn't offer it (#163, #169).
+ * The menu's levels of 3D audio. ENHANCED adds the front speakers in the world and ADVANCED the rear ones, so
+ * both need an add-on that has them. The engine's ULTRA behaves exactly like its ADVANCED so far, so the menu
+ * doesn't offer it (#163, #169).
  */
-private enum class Audio3dMode { OFF, STANDARD, ENHANCED }
+private enum class Audio3dMode { OFF, STANDARD, ENHANCED, ADVANCED }

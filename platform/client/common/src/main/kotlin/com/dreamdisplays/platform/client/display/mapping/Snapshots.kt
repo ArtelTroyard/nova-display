@@ -72,4 +72,5 @@ internal fun DisplayScreen.toFullDisplayData(): DisplayData = DisplayData(
     qualityCap = qualityCap,
     dimensionKey = dimensionKey,
     powered = powered,
+    linkedTo = linkedTo,
 )

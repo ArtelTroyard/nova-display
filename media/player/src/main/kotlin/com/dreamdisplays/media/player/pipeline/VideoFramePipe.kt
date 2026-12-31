@@ -35,13 +35,12 @@ internal class VideoFramePipe(
 
     @Volatile
     private var rawPopoutFrameSink: ((ByteBuffer, Int, Int, FramePixelFormat) -> Unit)? = null
-    private val lastFrame = LastFrameCache()
 
     override var popoutFrameSink: ((ByteBuffer, Int, Int, FramePixelFormat) -> Unit)?
         get() = rawPopoutFrameSink
         set(value) {
             rawPopoutFrameSink = value
-            if (value != null) lastFrame.replay(value)
+            if (value != null) replayShown(value)
         }
 
     @Volatile
@@ -67,6 +66,10 @@ internal class VideoFramePipe(
 
     override fun showOneFrameWhileParked() {
         activePrebuffer?.showOneFrameWhileParked()
+    }
+
+    override fun showFirstFrameWhileParked() {
+        activePrebuffer?.showFirstFrameWhileParked()
     }
 
     override fun trimForPark() {
@@ -231,9 +234,16 @@ internal class VideoFramePipe(
         }
     }
 
+    /** Starts a newly attached [sink] with the picture on the display, so a paused one shows the same (#181). */
+    private fun replayShown(sink: (ByteBuffer, Int, Int, FramePixelFormat) -> Unit) = surface.readShown { buf ->
+        val w = expectedW
+        val h = expectedH
+        val size = w * h * 3
+        if (size > 0 && buf.capacity() >= size) sink(buf.limit(size), w, h, FramePixelFormat.RGB24)
+    }
+
     private fun feedSink(buf: ByteBuffer, w: Int, h: Int) {
         val sink = popoutFrameSink ?: return
-        lastFrame.store(buf, w, h, w * h * 3, FramePixelFormat.RGB24)
         sink(buf, w, h, FramePixelFormat.RGB24)
         buf.rewind()
     }

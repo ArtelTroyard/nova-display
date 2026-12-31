@@ -12,6 +12,11 @@ sealed interface VideoQuality {
     val targetHeight: Int? get() = (this as? Fixed)?.height
 
     /**
+     * This quality, lowered to [MAX_HEIGHT] if it asks for more.
+     */
+    fun limited(): VideoQuality = if (this is Fixed && height > MAX_HEIGHT) Fixed(MAX_HEIGHT) else this
+
+    /**
      * Quality is chosen automatically from the available streams.
      */
     data object Auto : VideoQuality
@@ -34,6 +39,11 @@ sealed interface VideoQuality {
          * Label used for [Auto] in config, persistence, and the public API.
          */
         const val AUTO_LABEL = "auto"
+
+        /**
+         * The highest quality any display plays at, for every player.
+         */
+        const val MAX_HEIGHT = 1080
 
         /**
          * Client default when nothing is persisted.

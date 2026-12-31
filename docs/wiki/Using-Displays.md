@@ -29,7 +29,7 @@ that match. Every setting has a **↺** button that resets it.
 
 | Setting | What it does |
 |---|---|
-| Quality | The resolution to play at, from what the video actually offers |
+| Quality | The resolution to play at, from what the video actually offers, up to 1080p |
 | **Loop** | Replay from the start when the video ends. Off by default; locked while a live stream plays |
 
 - **Player:** play / pause, the seek bar, volume and popout sit under the video.

@@ -154,6 +154,8 @@ message DisplayInfo {
   optional string linkedName = 31;
   // WARNING: a default value decoded when value is missing
   optional bool menuControls = 32;
+  // WARNING: a default value decoded when value is missing
+  optional int32 savedAccess = 33;
 }
 
 // serial name 'com.dreamdisplays.core.protocol.common.packets.DisplayDelete'
@@ -496,6 +498,10 @@ message AdminDisplayDetail {
   optional bool paused = 11;
   // WARNING: a default value decoded when value is missing
   repeated string queue = 12;
+  // WARNING: a default value decoded when value is missing
+  optional bool hasSpeakers = 13;
+  // WARNING: a default value decoded when value is missing
+  repeated AdminSpeaker speakers = 14;
 }
 
 // serial name 'com.dreamdisplays.core.protocol.common.packets.AdminSetLockout'
@@ -549,4 +555,18 @@ message AdminDisplaySummary {
   optional string name = 14;
   // WARNING: a default value decoded when value is missing
   optional string linkedName = 15;
+}
+
+// serial name 'com.dreamdisplays.core.protocol.common.packets.AdminSpeaker'
+message AdminSpeaker {
+  // WARNING: a default value decoded when value is missing
+  optional int32 place = 1;
+  // WARNING: a default value decoded when value is missing
+  optional int32 x = 2;
+  // WARNING: a default value decoded when value is missing
+  optional int32 y = 3;
+  // WARNING: a default value decoded when value is missing
+  optional int32 z = 4;
+  // WARNING: a default value decoded when value is missing
+  optional string ownerName = 5;
 }

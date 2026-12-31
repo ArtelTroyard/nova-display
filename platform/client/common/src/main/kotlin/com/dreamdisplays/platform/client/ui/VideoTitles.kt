@@ -17,7 +17,7 @@ import com.dreamdisplays.media.source.youtube.cache.VideoTitleCache
  * Client thread only.
  */
 object VideoTitles {
-    private class Entry(val source: MediaSource, var askedAtMs: Long = 0)
+    private class Entry(val source: MediaSource, var askedAtMs: Long = 0, var title: String? = null)
 
     /** The most recently used links, parsed once: the menus ask for every row on every frame. */
     private val entries = object : LinkedHashMap<String, Entry>(64, 0.75f, true) {
@@ -31,7 +31,9 @@ object VideoTitles {
     fun of(url: String): String? {
         if (url.isBlank()) return null
         val entry = entries.getOrPut(url) { Entry(MediaSource.from(url)) }
-        titleOf(entry.source)?.takeIf { it.isNotBlank() }?.let { return it }
+        // Kept here once known: the caches drop a title after half an hour, and the row would fall back to its link.
+        titleOf(entry.source)?.takeIf { it.isNotBlank() }?.let { entry.title = it }
+        entry.title?.let { return it }
 
         // A private or removed video never gets a title, so don't ask for it again on every frame.
         val now = System.currentTimeMillis()

@@ -61,7 +61,8 @@ internal object GoogleVideoRangeProxy {
         return if (id != null && itag != null) "id=$id&itag=$itag" else url
     }
 
-    private fun notifyRefusing(url: String) {
+    /** Tells every player that the host refuses the rest of [url]. */
+    internal fun notifyRefusing(url: String) {
         val key = streamKey(url)
         refusalListeners.forEach { listener -> runCatching { listener(key) } }
     }

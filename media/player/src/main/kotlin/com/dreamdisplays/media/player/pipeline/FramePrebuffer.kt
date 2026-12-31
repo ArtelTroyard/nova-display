@@ -133,6 +133,14 @@ internal class FramePrebuffer(
     }
 
     /**
+     * For a session that is paused before its first picture came out, such as a synced display that is already
+     * paused when a player joins: shows that one picture instead of leaving the loading bar up.
+     */
+    fun showFirstFrameWhileParked() {
+        if (!previewPresented && !firstFramePresented.get()) showOneFrameWhileParked()
+    }
+
+    /**
      * `true` while a parked reader still has to decode the frame asked for by [showOneFrameWhileParked].
      */
     fun needsParkedFrame(): Boolean = parkedFrameWanted && queue.isEmpty()

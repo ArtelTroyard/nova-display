@@ -49,8 +49,12 @@ class ScreenCommands : DisplayExecutor {
     }
 
     override fun setAccess(id: DisplayId, access: DisplayAccess): DisplayInfo? = update(SET_ACCESS, id) { screen ->
-        screen.access = access
-        screen.isLocked = access != DisplayAccess.EVERYONE
+        if (screen.savedAccess != null) {
+            screen.savedAccess = access // The lockout stays in charge until it is turned off
+        } else {
+            screen.access = access
+            screen.isLocked = access != DisplayAccess.EVERYONE
+        }
         // TODO: remove this in 2.0.0
         // locked is filled in as well so a pre-1.10 server still gets the closest thing it understands
         DreamDisplaysInit.sendPacket(SetLocked(id.uuid, access != DisplayAccess.EVERYONE, access.wire))
@@ -130,12 +134,12 @@ class ScreenCommands : DisplayExecutor {
     override fun setAudioTrack(displayId: DisplayId, trackUrl: String): DisplayInfo? = update(SET_AUDIO_TRACK, displayId) { screen ->
         screen.audioTrack = trackUrl
         val lang = screen.audioTrackList.firstOrNull { it.url == trackUrl }?.audioIdentity
-        Stores.settings.setAudioTrackLang(displayId.uuid, lang)
+        onSharedPlayer(screen) { Stores.settings.setAudioTrackLang(it.uuid, lang) }
     }
 
-    override fun setSubtitleTrack(displayId: DisplayId, lang: String?): DisplayInfo? = update(SET_SUBTITLE_TRACK, displayId) {
-        it.subtitleTrack = lang
-        Stores.settings.setSubtitleTrackLang(displayId.uuid, lang)
+    override fun setSubtitleTrack(displayId: DisplayId, lang: String?): DisplayInfo? = update(SET_SUBTITLE_TRACK, displayId) { screen ->
+        screen.subtitleTrack = lang
+        onSharedPlayer(screen) { Stores.settings.setSubtitleTrackLang(it.uuid, lang) }
     }
 
     override fun setBrightness(displayId: DisplayId, brightness: Float): DisplayInfo? =
@@ -146,7 +150,7 @@ class ScreenCommands : DisplayExecutor {
 
     override fun restart(displayId: DisplayId): DisplayInfo? = update(RESTART, displayId) { screen ->
         val url = screen.videoUrl
-        if (screen.canSeekHere && url != null) screen.loadVideo(url, screen.lang ?: "")
+        if (screen.canSeekHere && url != null) (screen.sharedFrom ?: screen).loadVideo(url, screen.lang ?: "")
     }
 
     override fun setMode(displayId: DisplayId, mode: PlaybackMode): DisplayInfo? =
@@ -183,6 +187,12 @@ class ScreenCommands : DisplayExecutor {
     private inline fun onSyncGroup(screen: DisplayScreen, block: (DisplayScreen) -> Unit) {
         block(screen)
         screen.linkedTo?.let { LiveDisplays.current.screens[it] }?.let(block)
+    }
+
+    /** A track picked on a shared player (#77) plays on both displays, so both remember it. */
+    private inline fun onSharedPlayer(screen: DisplayScreen, block: (DisplayScreen) -> Unit) {
+        block(screen)
+        (screen.sharedFrom ?: screen.sharedTo)?.let(block)
     }
 
     private fun screen(id: DisplayId): DisplayScreen? = LiveDisplays.current.screens[id.uuid]

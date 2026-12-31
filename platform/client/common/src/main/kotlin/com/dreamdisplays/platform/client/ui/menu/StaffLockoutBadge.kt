@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component
 
 /**
  * The aqua STAFF LOCKOUT badge with a padlock, drawn after a screen's title while the server-wide
- * change lockout is on. It only informs: the server refuses the changes.
+ * lockout is on. It only informs: the server refuses everyone but staff.
  */
 class StaffLockoutBadge {
     private var area: UiRect? = null

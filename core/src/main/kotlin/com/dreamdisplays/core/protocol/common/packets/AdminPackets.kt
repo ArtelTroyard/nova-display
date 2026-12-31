@@ -50,7 +50,7 @@ data class AdminDisplayList(
     @ProtoNumber(2) val hasDetails: Boolean = false,
     // Whether the server answers [AdminSetLockout]; false from a server older than it.
     @ProtoNumber(3) val hasLockout: Boolean = false,
-    // Whether the server-wide change lockout is on.
+    // Whether the server-wide lockout is on.
     @ProtoNumber(4) val lockout: Boolean = false,
 ) : DreamPacket {
     companion object {
@@ -100,7 +100,25 @@ data class AdminDisplayDetail(
     @ProtoNumber(11) val paused: Boolean = false,
     // The waiting videos' links, next one first.
     @ProtoNumber(12) val queue: List<String> = [],
+    // Whether the server has an add-on with speakers; false from a server older than this field.
+    @ProtoNumber(13) val hasSpeakers: Boolean = false,
+    @ProtoNumber(14) val speakers: List<AdminSpeaker> = [],
 ) : DreamPacket
+
+/**
+ * A speaker of the display in an [AdminDisplayDetail].
+ */
+@Serializable
+data class AdminSpeaker(
+    // 0 front left, 1 front right, 2 rear left, 3 rear right. Other numbers are free for more speakers later.
+    @ProtoNumber(1) val place: Int = 0,
+    // Its lowest block, in the display's world.
+    @ProtoNumber(2) val x: Int = 0,
+    @ProtoNumber(3) val y: Int = 0,
+    @ProtoNumber(4) val z: Int = 0,
+    // Who made it; blank when the server doesn't know the name.
+    @ProtoNumber(5) val ownerName: String = "",
+)
 
 /**
  * Admin action: forces a specific display's `powered` state, bypassing the usual
@@ -141,8 +159,8 @@ data class AdminSetAllPowered(
 ) : DreamPacket
 
 /**
- * Admin action: turns the server-wide change lockout (#12) on or off. While it is on, only staff
- * may place, change or delete displays; playback keeps running.
+ * Admin action: turns the server-wide lockout (#12) on or off. While it is on, every
+ * display behaves as if its access were Server Staff; playback keeps running.
  */
 @Serializable
 data class AdminSetLockout(
