@@ -21,6 +21,8 @@ internal class HlsAudioFeeder(
     private val terminated: AtomicBoolean,
     private val debugLabel: String,
     private val resumeSeq: Long = -1L,
+    /** Where the playlist and its segments come from when they are loaded ahead; `null` reads them directly. */
+    private val ahead: LiveReadAhead.Stream? = null,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
@@ -64,7 +66,7 @@ internal class HlsAudioFeeder(
         try {
             while (alive()) {
                 val playlist = try {
-                    parse(DreamHttpClient.readText(playlistUrl, PLAYLIST_OPTIONS))
+                    parse(ahead?.playlist() ?: DreamHttpClient.readText(playlistUrl, PLAYLIST_OPTIONS))
                 } catch (e: IOException) {
                     if (!alive()) return
                     if (++playlistFailures > MAX_PLAYLIST_FAILURES) {
@@ -102,8 +104,8 @@ internal class HlsAudioFeeder(
                     }
                     val newInit = segment.initUrl != pipedInitUrl
                     val bytes = try {
-                        if (newInit) initBytes = segment.initUrl?.let { DreamHttpClient.readBytes(it, SEGMENT_OPTIONS) }
-                        DreamHttpClient.readBytes(segment.url, SEGMENT_OPTIONS)
+                        if (newInit) initBytes = segment.initUrl?.let(::readSegment)
+                        readSegment(segment.url)
                     } catch (e: IOException) {
                         if (!alive()) return
                         if (++segmentFailures > MAX_SEGMENT_FAILURES) {
@@ -153,6 +155,8 @@ internal class HlsAudioFeeder(
         }
     }
 
+    private fun readSegment(url: String): ByteArray = ahead?.read(url) ?: DreamHttpClient.readBytes(url, SEGMENT_OPTIONS)
+
     private fun parse(body: String): MediaPlaylist {
         var mediaSequence = 0L
         var targetDurationMs = 2_000L
@@ -160,7 +164,7 @@ internal class HlsAudioFeeder(
         var initUrl: String? = null
         var discontinuity = false
         val segments = ArrayList<Segment>()
-        val base = URI(playlistUrl)
+        val base = URI(ahead?.url ?: playlistUrl)
         for (raw in body.lineSequence()) {
             val line = raw.trim()
             when {

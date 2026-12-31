@@ -402,7 +402,7 @@ internal class RangeProxyServer(
             return if (to >= from) from to to else null
         }
 
-        private fun readLine(input: InputStream): String? {
+        internal fun readLine(input: InputStream): String? {
             val line = StringBuilder()
             while (true) {
                 val b = input.read()
