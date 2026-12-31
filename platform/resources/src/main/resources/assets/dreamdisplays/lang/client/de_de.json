@@ -57,7 +57,6 @@
   "dreamdisplays.button.audio3d.tooltip.6": "Standard, dazu Klang aus dem linken und rechten Lautsprecher dieses Displays. Benötigt die Mod Nova Audio",
   "dreamdisplays.button.audio3d.tooltip.7": "Dieses Display hat noch keine Lautsprecher und klingt daher wie Standard",
   "dreamdisplays.button.audio3d.tooltip.8": "Dieses Display hat Lautsprecher. Wähle Erweitert, um sie zu hören",
-  "dreamdisplays.button.audio3d.tooltip.9": "Verbundene Displays können vorerst keine Lautsprecher haben, übrige bleiben daher stumm. Trenne dieses Display oder entferne seine Lautsprecher mit /audio unlink this",
   "dreamdisplays.button.audio3d.tooltip.10": "erweitert, dazu Raumklang wie Hall und Publikum aus den Lautsprechern hinten links und hinten rechts",
   "dreamdisplays.button.audio3d.tooltip.11": "Füge zwei hintere Lautsprecher hinzu, um Fortgeschritten zu hören. Bis dahin klingt es wie Erweitert",
   "dreamdisplays.button.volume": "Lautstärke",

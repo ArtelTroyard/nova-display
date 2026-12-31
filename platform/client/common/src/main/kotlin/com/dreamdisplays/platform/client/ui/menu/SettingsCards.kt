@@ -2,7 +2,6 @@
 package com.dreamdisplays.platform.client.ui.menu
 
 import com.dreamdisplays.core.ui.UiRect
-import com.dreamdisplays.platform.client.acoustics.WorldSpeakers
 import com.dreamdisplays.platform.client.compat.minecraft.text.literalText
 import com.dreamdisplays.platform.client.compat.minecraft.text.translatableText
 import com.dreamdisplays.platform.client.ui.ClientMessage
@@ -50,8 +49,8 @@ class SettingsCards(
         val subtitleKey: String? = null,
         val ownerOnly: Boolean = false,
         val planned: Planned? = null,
-        /** Shows the NOVA AUDIO badge while that add-on is installed. */
-        val novaAudio: Boolean = false,
+        /** Whether to show the NOVA AUDIO badge right now. */
+        val novaAudio: () -> Boolean = { false },
     ) {
         init {
             require((row == null) != (planned == null)) { "A card is either a setting row or a planned feature" }
@@ -216,7 +215,7 @@ class SettingsCards(
         row?.labelHover = UiRect(r.x, headerY, textRight - r.x, UiTheme.ROW_H)
         x += font.width(label) + 6
         val subtitle = card.subtitleKey?.let { translatableText(it).string }
-        if (card.novaAudio && WorldSpeakers.current != null) {
+        if (card.novaAudio()) {
             x += drawNovaAudioBadge(g, font, x, textY, textRight, subtitle?.let { font.width(it) } ?: 0)
         }
         subtitle?.let { sub ->

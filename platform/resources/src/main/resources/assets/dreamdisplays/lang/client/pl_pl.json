@@ -57,7 +57,6 @@
   "dreamdisplays.button.audio3d.tooltip.6": "standard oraz dźwięk z lewego i prawego głośnika tego wyświetlacza. Wymaga moda Nova Audio",
   "dreamdisplays.button.audio3d.tooltip.7": "Ten wyświetlacz nie ma jeszcze głośników, więc brzmi jak Standard",
   "dreamdisplays.button.audio3d.tooltip.8": "Ten wyświetlacz ma głośniki. Wybierz Ulepszony, aby je słyszeć",
-  "dreamdisplays.button.audio3d.tooltip.9": "Połączone wyświetlacze nie mogą na razie mieć głośników, więc pozostałe milczą. Rozłącz ten wyświetlacz albo usuń jego głośniki poleceniem /audio unlink this",
   "dreamdisplays.button.audio3d.tooltip.10": "ulepszony oraz dźwięki otoczenia, takie jak echo i publiczność, z tylnego lewego i tylnego prawego głośnika",
   "dreamdisplays.button.audio3d.tooltip.11": "Dodaj dwa tylne głośniki, aby usłyszeć tryb Zaawansowany. Do tego czasu brzmi on jak Ulepszony",
   "dreamdisplays.button.volume": "Głośność",

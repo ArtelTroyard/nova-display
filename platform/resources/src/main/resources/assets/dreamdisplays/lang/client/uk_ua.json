@@ -57,7 +57,6 @@
   "dreamdisplays.button.audio3d.tooltip.6": "звичайний режим і звук із лівої та правої колонок цього дисплея. Потрібен мод Nova Audio",
   "dreamdisplays.button.audio3d.tooltip.7": "Цей дисплей ще не має колонок, тому звучить як у звичайному режимі",
   "dreamdisplays.button.audio3d.tooltip.8": "Цей дисплей має колонки. Щоб чути їх, виберіть «Покращений»",
-  "dreamdisplays.button.audio3d.tooltip.9": "На зв'язаних дисплеях колонки поки не дозволені, тому ті, що лишилися, мовчать. Відв'яжіть цей дисплей або приберіть його колонки командою /audio unlink this",
   "dreamdisplays.button.audio3d.tooltip.10": "покращений режим і звуки оточення, як-от луна й натовп, із задніх лівої та правої колонок",
   "dreamdisplays.button.audio3d.tooltip.11": "Додайте дві задні колонки, щоб почути режим «Розширений». Доти він звучить як «Покращений»",
   "dreamdisplays.button.volume": "Гучність",

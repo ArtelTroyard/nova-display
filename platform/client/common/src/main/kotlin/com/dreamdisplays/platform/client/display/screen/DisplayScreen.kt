@@ -847,13 +847,17 @@ class DisplayScreen(
     }
 
     /**
-     * The add-on with this display's speakers, or `null` when none may play: a popped-out display has no place
-     * in the world, and linked displays stay without speakers: speakers belong to one display, and the sound of
-     * a shared player to two.
+     * Whether this display can have speakers. Linked displays stay without them: speakers belong to one
+     * display, and the sound of a shared player to two.
      */
-    private fun worldSpeakers(): WorldSpeakers? = WorldSpeakers.current.takeIf {
-        !displayMode.isPoppedOut && linkedTo == null && sharedFrom == null && sharedTo == null
-    }
+    internal val canHaveSpeakers: Boolean get() = linkedTo == null && sharedFrom == null && sharedTo == null
+
+    /**
+     * The add-on with this display's speakers, or `null` when none may play: a popped-out display has no place
+     * in the world, and some can't have speakers at all ([canHaveSpeakers]).
+     */
+    private fun worldSpeakers(): WorldSpeakers? =
+        WorldSpeakers.current.takeIf { !displayMode.isPoppedOut && canHaveSpeakers }
 
     /**
      * How the screen and its speakers share the sound right now.

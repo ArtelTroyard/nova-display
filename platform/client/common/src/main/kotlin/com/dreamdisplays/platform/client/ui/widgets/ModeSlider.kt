@@ -22,11 +22,12 @@ import net.minecraft.network.chat.Component
 
 /**
  * Discrete-mode selector drawn as segmented chips (a dark field with one equal-width chip per mode, the selected
- * one filled red), generic over any small fixed [modes] list (playback mode, access, 3D audio, etc). Drawn with
+ * one filled red), generic over any small [modes] list (playback mode, access, 3D audio, etc). Drawn with
  * plain fills and text only, so it needs no texture and looks the same on every Minecraft version.
  */
 class ModeSlider<T : Any>(
-    private val modes: List<T>,
+    /** The chips, in order. A screen may replace them while it is open. */
+    var modes: List<T>,
     initial: T,
     private val current: () -> T,
     private val enabledFor: (T) -> Boolean,

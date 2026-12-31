@@ -57,7 +57,6 @@
   "dreamdisplays.button.audio3d.tooltip.6": "standard a navíc zvuk z levého a pravého reproduktoru tohoto displeje. Vyžaduje mod Nova Audio",
   "dreamdisplays.button.audio3d.tooltip.7": "Tento displej zatím nemá reproduktory, takže zní jako Standard",
   "dreamdisplays.button.audio3d.tooltip.8": "Tento displej má reproduktory. Uslyšíte je v režimu Vylepšený",
-  "dreamdisplays.button.audio3d.tooltip.9": "Propojené displeje zatím nemohou mít reproduktory, takže ty zbylé mlčí. Odpojte tento displej, nebo reproduktory odeberte příkazem /audio unlink this",
   "dreamdisplays.button.audio3d.tooltip.10": "vylepšený a navíc prostorové zvuky, například ozvěna a publikum, ze zadního levého a zadního pravého reproduktoru",
   "dreamdisplays.button.audio3d.tooltip.11": "Pro režim Pokročilý přidejte dva zadní reproduktory. Do té doby zní jako Vylepšený",
   "dreamdisplays.button.volume": "Hlasitost",

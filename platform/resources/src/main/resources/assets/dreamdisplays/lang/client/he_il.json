@@ -57,7 +57,6 @@
   "dreamdisplays.button.audio3d.tooltip.6": "רגיל, ובנוסף שמע מהרמקול השמאלי ומהרמקול הימני של התצוגה הזו. דורש את המוד Nova Audio",
   "dreamdisplays.button.audio3d.tooltip.7": "לתצוגה הזו עדיין אין רמקולים, ולכן היא נשמעת כמו במצב רגיל",
   "dreamdisplays.button.audio3d.tooltip.8": "לתצוגה הזו יש רמקולים. בחר במשופר כדי לשמוע אותם",
-  "dreamdisplays.button.audio3d.tooltip.9": "בינתיים לתצוגות מקושרות לא יכולים להיות רמקולים, לכן אלה שנשארו מושתקים. בטל את הקישור של התצוגה הזו, או הסר את הרמקולים שלה עם /audio unlink this",
   "dreamdisplays.button.audio3d.tooltip.10": "משופר, ובנוסף צלילי חלל, כמו הד וקהל, מהרמקולים האחוריים השמאלי והימני",
   "dreamdisplays.button.audio3d.tooltip.11": "הוסף שני רמקולים אחוריים כדי לשמוע את מצב מתקדם. עד אז הוא נשמע כמו משופר",
   "dreamdisplays.button.volume": "עוצמה",

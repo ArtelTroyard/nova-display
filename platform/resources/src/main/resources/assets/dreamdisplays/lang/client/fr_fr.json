@@ -57,7 +57,6 @@
   "dreamdisplays.button.audio3d.tooltip.6": "standard, plus le son des enceintes gauche et droite de cet écran. Nécessite le mod Nova Audio",
   "dreamdisplays.button.audio3d.tooltip.7": "Cet écran n'a pas encore d'enceintes : il sonne donc comme Standard",
   "dreamdisplays.button.audio3d.tooltip.8": "Cet écran a des enceintes. Choisissez Amélioré pour les entendre",
-  "dreamdisplays.button.audio3d.tooltip.9": "Pour l'instant, les écrans reliés ne peuvent pas avoir d'enceintes : celles qui restent sont muettes. Dissociez cet écran ou retirez ses enceintes avec /audio unlink this",
   "dreamdisplays.button.audio3d.tooltip.10": "amélioré, plus le son d'ambiance, comme l'écho et la foule, dans les enceintes arrière gauche et arrière droite",
   "dreamdisplays.button.audio3d.tooltip.11": "Ajoutez deux enceintes arrière pour entendre Avancé. En attendant, le son est celui d'Amélioré",
   "dreamdisplays.button.volume": "Volume",

@@ -57,7 +57,6 @@
   "dreamdisplays.button.audio3d.tooltip.6": "standard, più il suono degli altoparlanti sinistro e destro di questo display. Richiede la mod Nova Audio",
   "dreamdisplays.button.audio3d.tooltip.7": "Questo display non ha ancora altoparlanti, quindi suona come Standard",
   "dreamdisplays.button.audio3d.tooltip.8": "Questo display ha altoparlanti. Scegli Migliorato per sentirli",
-  "dreamdisplays.button.audio3d.tooltip.9": "Per ora i display collegati non possono avere altoparlanti, quindi quelli rimasti sono muti. Scollega questo display o rimuovi i suoi altoparlanti con /audio unlink this",
   "dreamdisplays.button.audio3d.tooltip.10": "migliorato, più il suono d'ambiente, come eco e pubblico, dagli altoparlanti posteriori sinistro e destro",
   "dreamdisplays.button.audio3d.tooltip.11": "Aggiungi due altoparlanti posteriori per sentire Avanzato. Fino ad allora suona come Migliorato",
   "dreamdisplays.button.volume": "Volume",

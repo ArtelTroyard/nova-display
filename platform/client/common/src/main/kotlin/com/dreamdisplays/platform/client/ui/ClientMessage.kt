@@ -30,7 +30,6 @@ enum class ClientMessage(val key: String) {
     BUTTON_AUDIO3D_TOOLTIP_6("dreamdisplays.button.audio3d.tooltip.6"),
     BUTTON_AUDIO3D_TOOLTIP_7("dreamdisplays.button.audio3d.tooltip.7"),
     BUTTON_AUDIO3D_TOOLTIP_8("dreamdisplays.button.audio3d.tooltip.8"),
-    BUTTON_AUDIO3D_TOOLTIP_9("dreamdisplays.button.audio3d.tooltip.9"),
     BUTTON_AUDIO3D_TOOLTIP_10("dreamdisplays.button.audio3d.tooltip.10"),
     BUTTON_AUDIO3D_TOOLTIP_11("dreamdisplays.button.audio3d.tooltip.11"),
     BUTTON_BRIGHTNESS("dreamdisplays.button.brightness"),

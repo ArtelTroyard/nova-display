@@ -57,7 +57,6 @@
   "dreamdisplays.button.audio3d.tooltip.6": "estándar, más sonido de los altavoces izquierdo y derecho de esta pantalla. Requiere el mod Nova Audio",
   "dreamdisplays.button.audio3d.tooltip.7": "Esta pantalla aún no tiene altavoces, así que suena como Estándar",
   "dreamdisplays.button.audio3d.tooltip.8": "Esta pantalla tiene altavoces. Elige Mejorado para oírlos",
-  "dreamdisplays.button.audio3d.tooltip.9": "Por ahora, las pantallas enlazadas no pueden tener altavoces, así que los que queden no suenan. Desenlaza esta pantalla o quita sus altavoces con /audio unlink this",
   "dreamdisplays.button.audio3d.tooltip.10": "mejorado, más el sonido ambiente, como el eco y el público, en los altavoces traseros izquierdo y derecho",
   "dreamdisplays.button.audio3d.tooltip.11": "Añade dos altavoces traseros para oír Avanzado. Hasta entonces suena como Mejorado",
   "dreamdisplays.button.volume": "Volumen",
