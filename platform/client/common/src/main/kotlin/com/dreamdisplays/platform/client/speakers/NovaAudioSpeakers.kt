@@ -5,6 +5,8 @@ package com.dreamdisplays.platform.client.speakers
 
 import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.media.audio.SpeakerChannel
+import com.dreamdisplays.core.audio.SoundBox
+import com.dreamdisplays.core.audio.SoundVector
 import com.dreamdisplays.platform.client.acoustics.LinkedSpeaker
 import com.dreamdisplays.platform.client.acoustics.PlacedSpeaker
 import com.dreamdisplays.platform.client.acoustics.SpeakerBalance
@@ -91,7 +93,10 @@ object NovaAudioSpeakers : WorldSpeakers {
         val box = point.box
         return PlacedSpeaker(
             point.speakerId, channelOf(point.channel), level.gain.toFloat(), point.x, point.y, point.z,
-            box.minX..box.maxX, box.minY..box.maxY, box.minZ..box.maxZ,
+            SoundBox(
+                SoundVector(box.minX.toDouble(), box.minY.toDouble(), box.minZ.toDouble()),
+                SoundVector(box.maxX + 1.0, box.maxY + 1.0, box.maxZ + 1.0),
+            ),
         )
     }
 

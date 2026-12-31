@@ -5,6 +5,7 @@ package com.dreamdisplays.platform.client.acoustics
 
 import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.media.audio.SpeakerChannel
+import com.dreamdisplays.core.audio.SoundBox
 import java.util.*
 import kotlin.math.sqrt
 
@@ -100,9 +101,7 @@ class PlacedSpeaker(
     val x: Double,
     val y: Double,
     val z: Double,
-    private val blocksX: IntRange,
-    private val blocksY: IntRange,
-    private val blocksZ: IntRange,
+    val blocks: SoundBox,
 ) {
     fun distanceTo(x: Double, y: Double, z: Double): Double {
         val dx = this.x - x
@@ -110,7 +109,4 @@ class PlacedSpeaker(
         val dz = this.z - z
         return sqrt(dx * dx + dy * dy + dz * dz)
     }
-
-    fun contains(blockX: Int, blockY: Int, blockZ: Int): Boolean =
-        blockX in blocksX && blockY in blocksY && blockZ in blocksZ
 }
