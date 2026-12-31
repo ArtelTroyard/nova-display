@@ -13,46 +13,12 @@ import com.dreamdisplays.core.protocol.common.packets.DisplayDelete
 import com.dreamdisplays.core.protocol.common.ZERO_UUID
 import com.dreamdisplays.core.protocol.common.packets.DisplayInfo
 import com.dreamdisplays.core.protocol.common.packets.SetDisplaysEnabled
-import com.dreamdisplays.platform.server.managers.PlayerManager
 import io.github.arnodoelinger.platformweaver.PaperOnly
 import org.bukkit.block.BlockFace
 import org.bukkit.entity.Player
 import org.bukkit.util.Vector
 import org.jspecify.annotations.NullMarked
 import java.util.*
-
-private const val VERTICAL_SINCE = "1.8.0"
-private const val CONFORMING_SINCE = "1.10.0-preview.3"
-
-/**
- * @return `true` if the client identified by [uuid] runs a mod version that understands vertical
- * display facings (>= 1.8.0).
- *
- * Older clients would crash decoding facing bytes, so vertical displays are simply never sent to them.
- */
-internal fun supportsVertical(uuid: UUID): Boolean {
-    val v = PlayerManager.getVersion(uuid) ?: return false
-    return v.isGreaterThanOrEqualTo(VERTICAL_SINCE)
-}
-
-/**
- * @return `true` if the client identified by [uuid] can wrap a screen over slabs and stairs (>= 1.10.0 Preview 3).
- *
- * Older clients would draw a flat quad hanging in front of the steps, so wrapped displays are never sent to them.
- */
-internal fun supportsConforming(uuid: UUID): Boolean {
-    val v = PlayerManager.getVersion(uuid) ?: return false
-    if (v.major != 1 || v.minor != 10 || v.patch != 0) return v.isGreaterThan(CONFORMING_SINCE)
-    val tag = v.preRelease.firstOrNull() ?: return true
-    if (tag == "dev") return true
-    return v.isGreaterThanOrEqualTo(CONFORMING_SINCE)
-}
-
-/**
- * Whether the client identified by [uuid] understands a display with these traits.
- */
-internal fun canReceive(uuid: UUID, vertical: Boolean, conforming: Boolean): Boolean =
-    (!vertical || supportsVertical(uuid)) && (!conforming || supportsConforming(uuid))
 
 /**
  * Protocol-v2 send facade for the Paper flavor. Only players that completed the v2 hello (see
@@ -96,8 +62,7 @@ object PacketUtil {
         linkedName: String = "",
     ) {
         val accessNow = ChangeLockout.accessNow(access)
-        val isVertical = facing == BlockFace.UP || facing == BlockFace.DOWN
-        val recipients = v2Players(players).filter { canReceive(it.uniqueId, isVertical, conforming) }
+        val recipients = v2Players(players)
         val info = DisplayInfo(
             id = id, ownerId = ownerId,
             x = position.blockX, y = position.blockY, z = position.blockZ,

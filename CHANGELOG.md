@@ -104,6 +104,9 @@ stay as they are. In each player's own `config.yml`, `audio-level` (`standard`, 
   with `/display delete`
 - Singleplayer: display updates, queues and schedules keep running in the second world you open without
   restarting the game, and a display you delete there stays deleted
+- Displays built from slabs and stairs now show for players. The server accepted them but never sent them to
+  anyone. Only the server needs this version, and displays you already made show after the update. Black
+  concrete has slabs and stairs since Minecraft 26.3
 
 # Nova Display 1.0.2-beta.2
 
