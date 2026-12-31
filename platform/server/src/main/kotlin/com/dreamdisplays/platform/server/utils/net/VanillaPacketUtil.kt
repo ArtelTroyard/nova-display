@@ -32,8 +32,7 @@ object VanillaPacketUtil {
      */
     fun sendDisplayInfo(players: List<ServerPlayer>, display: VanillaDisplayData, forced: Boolean = false) {
         val access = ChangeLockout.accessNow(display.access)
-        val isVertical = display.facing == Direction.UP || display.facing == Direction.DOWN
-        val recipients = v2Players(players).filter { canReceive(it.uuid, isVertical, display.conforming) }
+        val recipients = v2Players(players)
         VanillaNetworking.adapter.sendV2(
             recipients,
             DisplayInfo(
