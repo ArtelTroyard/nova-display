@@ -1,6 +1,6 @@
 package com.dreamdisplays.core.server.utils
 
-import org.semver4j.Semver
+import com.dreamdisplays.util.ModVersion
 
 /**
  * Utility for parsing and sanitizing version strings.
@@ -11,12 +11,12 @@ object VersionUtil {
     private const val MAX_VERSION_LENGTH = 64
 
     /**
-     * @return the parsed [Semver], or `null` if [raw] is empty, oversized,
+     * @return the parsed [ModVersion], or `null` if [raw] is empty, oversized,
      * or not coercible to a version.
      */
-    fun parseOrNull(raw: String): Semver? {
+    fun parseOrNull(raw: String): ModVersion? {
         if (raw.isEmpty() || raw.length > MAX_VERSION_LENGTH) return null
         val sanitized = raw.trim().replace(DISALLOWED_CHARS, "").takeIf { it.isNotEmpty() } ?: return null
-        return Semver.coerce(sanitized)
+        return ModVersion.parseOrNull(sanitized)
     }
 }

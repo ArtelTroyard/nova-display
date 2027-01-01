@@ -3,7 +3,6 @@ package com.dreamdisplays.util
 import com.dreamdisplays.util.json.DreamJson
 import com.dreamdisplays.util.net.DreamHttpClient
 import kotlinx.coroutines.launch
-import org.semver4j.Semver
 import org.slf4j.LoggerFactory
 
 /**
@@ -30,8 +29,8 @@ object UpdateCheck {
         version.contains("-dev", ignoreCase = true) || version.contains("-preview", ignoreCase = true)
 
     internal fun compareVersions(a: String, b: String): Int {
-        val av = Semver.coerce(a) ?: return a.compareTo(b)
-        val bv = Semver.coerce(b) ?: return a.compareTo(b)
+        val av = ModVersion.parseOrNull(a) ?: return a.compareTo(b)
+        val bv = ModVersion.parseOrNull(b) ?: return a.compareTo(b)
         return av.compareTo(bv)
     }
 

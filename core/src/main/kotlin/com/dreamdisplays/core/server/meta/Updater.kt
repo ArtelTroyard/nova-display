@@ -1,12 +1,12 @@
 package com.dreamdisplays.core.server.meta
 
+import com.dreamdisplays.util.ModVersion
 import com.dreamdisplays.util.asJsonArrayOrNull
 import com.dreamdisplays.util.asJsonObjectOrNull
 import com.dreamdisplays.util.json.DreamJson
 import com.dreamdisplays.util.net.DreamHttpClient
 import com.dreamdisplays.util.optBoolean
 import com.dreamdisplays.util.optString
-import org.semver4j.Semver
 import org.slf4j.LoggerFactory
 import java.net.ConnectException
 import java.net.SocketTimeoutException
@@ -92,8 +92,8 @@ object Updater {
             ?.filter { it.tagName.isNotBlank() }
             ?: []
 
-    internal fun parseVersion(tag: String, includeBetas: Boolean): Semver? =
-        Semver.coerce(tag)?.takeIf { includeBetas || it.isStable() }
+    internal fun parseVersion(tag: String, includeBetas: Boolean): ModVersion? =
+        ModVersion.parseOrNull(tag)?.takeIf { includeBetas || it.isStable }
 
     data class Release(
         val tagName: String = "",

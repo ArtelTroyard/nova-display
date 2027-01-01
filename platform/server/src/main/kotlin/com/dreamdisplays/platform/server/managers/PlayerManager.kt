@@ -2,11 +2,11 @@ package com.dreamdisplays.platform.server.managers
 
 import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
 import com.dreamdisplays.platform.server.ModLoaderOnly
+import com.dreamdisplays.util.ModVersion
 import io.github.arnodoelinger.platformweaver.PaperOnly
 import net.minecraft.server.level.ServerPlayer
 import org.bukkit.entity.Player
 import org.jspecify.annotations.NullMarked
-import org.semver4j.Semver
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 @NullMarked
 object PlayerManager {
-    private val versions: MutableMap<UUID, Semver?> = ConcurrentHashMap()
+    private val versions: MutableMap<UUID, ModVersion?> = ConcurrentHashMap()
     private val displaysDisabled: MutableSet<UUID> = ConcurrentHashMap.newKeySet()
     private val notifiedFlags: MutableMap<UUID, Int> = ConcurrentHashMap()
     private const val MOD_UPDATE_NOTIFIED = 1
@@ -37,7 +37,7 @@ object PlayerManager {
     /**
      * Records the mod [version] reported by [uuid] for compatibility checks.
      */
-    fun setVersion(uuid: UUID, version: Semver?) {
+    fun setVersion(uuid: UUID, version: ModVersion?) {
         versions[uuid] = version
     }
 
@@ -46,13 +46,13 @@ object PlayerManager {
      */
     @PaperOnly
     @JvmStatic
-    fun setVersion(player: Player, version: Semver?) = setVersion(player.uniqueId, version)
+    fun setVersion(player: Player, version: ModVersion?) = setVersion(player.uniqueId, version)
 
     /**
      * Records the mod [version] reported by [player] for compatibility checks.
      */
     @ModLoaderOnly
-    fun setVersion(player: ServerPlayer, version: Semver?) = setVersion(player.uuid, version)
+    fun setVersion(player: ServerPlayer, version: ModVersion?) = setVersion(player.uuid, version)
 
     /**
      * Drops transient per-player state on disconnect. The update / mod-required notification flags
@@ -96,25 +96,25 @@ object PlayerManager {
      * Returns a defensive copy of the per-player version map.
      */
     @JvmStatic
-    fun getVersions(): Map<UUID, Semver?> = HashMap(versions)
+    fun getVersions(): Map<UUID, ModVersion?> = HashMap(versions)
 
     /**
      * Returns the mod version reported by [uuid], or null if none was reported.
      */
-    fun getVersion(uuid: UUID): Semver? = versions[uuid]
+    fun getVersion(uuid: UUID): ModVersion? = versions[uuid]
 
     /**
      * Returns the mod version reported by [player], or null if none was reported.
      */
     @PaperOnly
     @JvmStatic
-    fun getVersion(player: Player): Semver? = getVersion(player.uniqueId)
+    fun getVersion(player: Player): ModVersion? = getVersion(player.uniqueId)
 
     /**
      * Returns the mod version reported by [player], or null if none was reported.
      */
     @ModLoaderOnly
-    fun getVersion(player: ServerPlayer): Semver? = getVersion(player.uuid)
+    fun getVersion(player: ServerPlayer): ModVersion? = getVersion(player.uuid)
 
     /**
      * Returns true if [uuid] has already been informed about a mod update.

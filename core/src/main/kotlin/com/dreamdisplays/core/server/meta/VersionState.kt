@@ -1,13 +1,13 @@
 package com.dreamdisplays.core.server.meta
 
-import org.semver4j.Semver
+import com.dreamdisplays.util.ModVersion
 
 /**
  * Checks for updates of plugin / mod from GitHub releases.
  */
 object VersionState {
     @Volatile
-    var modLatestVersion: Semver? = null
+    var modLatestVersion: ModVersion? = null
 
     @Volatile
     var pluginLatestVersion: String? = null
