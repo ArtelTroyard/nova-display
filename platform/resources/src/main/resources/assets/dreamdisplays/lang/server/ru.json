@@ -116,6 +116,7 @@
     ]
   },
   "newPluginVersion": "&7N |&c Доступна новая версия плагина Nova Display (%s)! Пожалуйста, обновите плагин на сервере!",
+  "configFileOutdated": "&7N |&e Не удалось обновить файл config.toml Nova Display. Проверьте, нет ли в нём ошибок и может ли сервер записывать в него, затем выполните /display reload. Подробности в консоли",
   "configReloaded": "&7N | &fNova Display перезагружен!",
   "configReloadFailed": "&7N |&f Не удалось перезагрузить Nova Display. Пожалуйста, проверьте консоль на наличие ошибок",
   "configReloadSummary": "&7N |&f Перезагружено: конфиг, языковые сообщения, права команд",

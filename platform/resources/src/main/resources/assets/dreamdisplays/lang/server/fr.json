@@ -116,6 +116,7 @@
     ]
   },
   "newPluginVersion": "&7N |&c Une nouvelle version du plugin Nova Display (%s) est disponible ! Veuillez mettre à jour le plugin du serveur !",
+  "configFileOutdated": "&7N |&e Le fichier config.toml de Nova Display n'a pas pu être mis à jour. Vérifiez qu'il ne contient pas d'erreurs et que le serveur peut y écrire, puis exécutez /display reload. Les détails sont dans la console",
   "configReloaded": "&7N | &fNova Display a été rechargé !",
   "configReloadFailed": "&7N |&f Échec du rechargement de Nova Display. Veuillez vérifier la console pour les erreurs",
   "configReloadSummary": "&7N |&f Rechargé : configuration, messages de langue, permissions de commandes",
