@@ -3,6 +3,7 @@ package com.dreamdisplays.media.player.process
 import com.dreamdisplays.media.player.util.daemon
 import com.dreamdisplays.util.LegacyIdMigration
 import com.dreamdisplays.media.runtime.download.SourceLoader
+import com.dreamdisplays.media.runtime.download.SupportFiles
 import com.dreamdisplays.util.OsInfo
 import org.slf4j.LoggerFactory
 import java.io.File
@@ -81,7 +82,10 @@ object FFmpegBinary {
                 SourceLoader.makeExecutable(binary.toPath())
                 deleteStaleBuilds(p.key, cacheDir.name)
                 binary.absolutePath
-            }.onFailure { e -> logger.warn("Download from $url failed.", e) }.getOrNull()
+            }.onFailure { e ->
+                logger.warn("Download from $url failed.", e)
+                SupportFiles.reportFailed("FFmpeg")
+            }.onSuccess { SupportFiles.reportCurrent("FFmpeg") }.getOrNull()
             if (downloaded != null) return downloaded
         }
         olderBuild(File(CACHE_ROOT), p.key, p.binaryName)?.let { older ->

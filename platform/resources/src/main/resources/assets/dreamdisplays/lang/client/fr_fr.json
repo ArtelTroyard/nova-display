@@ -223,6 +223,7 @@
   "dreamdisplays.access.staff": "Staff du serveur",
   "dreamdisplays.access.region": "Membres de la région",
   "dreamdisplays.access.locked": "Verrouillé",
+  "dreamdisplays.message.outdated_files": "Ces fichiers de Nova Display sont manquants ou obsolètes et n'ont pas pu être mis à jour : %s. Les vidéos risquent de ne pas être lues correctement. Vérifiez votre connexion internet, fermez tout autre Minecraft en cours d'exécution, puis redémarrez le jeu",
   "dreamdisplays.message.outdated_server": "La version de Nova Display de ce serveur est trop ancienne, les écrans ne peuvent donc pas être utilisés ici. Demandez aux administrateurs de la mettre à jour",
   "dreamdisplays.config.title": "Paramètres de Nova Display",
   "dreamdisplays.config.category.general": "Général",

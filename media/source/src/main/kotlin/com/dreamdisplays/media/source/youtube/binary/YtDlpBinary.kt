@@ -1,6 +1,7 @@
 package com.dreamdisplays.media.source.youtube.binary
 
 import com.dreamdisplays.media.runtime.download.SourceLoader
+import com.dreamdisplays.media.runtime.download.SupportFiles
 import com.dreamdisplays.media.runtime.system.Processes
 import com.dreamdisplays.util.DreamCoroutines
 import com.dreamdisplays.util.OsInfo
@@ -12,12 +13,14 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.FileTime
+import java.time.DateTimeException
+import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 
 /**
  * Provisioning of the `yt-dlp` executable: locating a system install, falling back to the bundled
- * copy, downloading from GitHub as a last resort, and weekly background self-updates of the bundled
- * binary.
+ * copy, downloading from GitHub as a last resort, and daily background updates of the bundled binary.
+ * A system install that is too old for today's sites is passed over for our own copy.
  */
 object YtDlpBinary {
     private val logger = LoggerFactory.getLogger(javaClass)
@@ -45,6 +48,15 @@ object YtDlpBinary {
         else arrayOf("python3", "/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3", "python")
 
     private const val BINARY_REFRESH_MS: Long = 1L * 24L * 60L * 60L * 1_000L
+
+    /** How long updates of our own copy may keep failing before the player hears about it. */
+    private const val FAILED_REFRESH_WARNING_MS: Long = 30L * BINARY_REFRESH_MS
+
+    /** yt-dlp itself calls a version outdated after this many days. */
+    private const val MAX_RELEASE_AGE_DAYS = 90L
+
+    private const val SUPPORT_FILE_NAME = "yt-dlp"
+    private val RELEASE_DATE = Regex("""^(\d{4})\.(\d{2})\.(\d{2})\b""", RegexOption.MULTILINE)
 
     @Volatile
     private var resolved: String? = null
@@ -74,16 +86,71 @@ object YtDlpBinary {
 
             for (c in candidates) {
                 if (canExecute(c)) {
-                    resolved = c
-                    if (c == bundled.toString()) maybeSelfUpdate(bundled)
-                    return c
+                    val path = if (c in CANDIDATE_PATHS && c != override()) currentInsteadOf(c, bundled) else c
+                    resolved = path
+                    if (path == bundled.toString()) maybeSelfUpdate(bundled)
+                    return path
                 }
             }
 
-            val downloaded = download(bundled)
+            val downloaded = try {
+                download(bundled)
+            } catch (e: IOException) {
+                SupportFiles.reportFailed(SUPPORT_FILE_NAME)
+                throw e
+            }
             resolved = downloaded
             return downloaded
         }
+    }
+
+    /**
+     * Returns the [system] install unless it is outdated. Nobody but its owner can update that one, so our own copy
+     * takes its place, or [system] stays in use if that can't be downloaded.
+     */
+    private fun currentInsteadOf(system: String, bundled: Path): String {
+        val version = versionOf(system) ?: return system
+        if (!isOutdated(version, LocalDate.now())) return system
+        if (canExecute(bundled.toString())) {
+            logger.info("The installed yt-dlp ({}) is outdated; using Nova Display's own copy.", version)
+            return bundled.toString()
+        }
+        logger.info("The installed yt-dlp ({}) is outdated; downloading Nova Display's own copy.", version)
+        return try {
+            download(bundled)
+        } catch (e: IOException) {
+            SupportFiles.reportFailed(SUPPORT_FILE_NAME)
+            logger.warn("yt-dlp download failed, so the outdated one stays in use: ${e.message}.")
+            system
+        }
+    }
+
+    /** Whether the yt-dlp that printed [version] is too old on [today]. A version without a date counts as current. */
+    internal fun isOutdated(version: String, today: LocalDate): Boolean {
+        val (year, month, day) = RELEASE_DATE.find(version)?.destructured ?: return false
+        val released = try {
+            LocalDate.of(year.toInt(), month.toInt(), day.toInt())
+        } catch (_: DateTimeException) {
+            return false
+        }
+        return released.plusDays(MAX_RELEASE_AGE_DAYS).isBefore(today)
+    }
+
+    private fun versionOf(exe: String): String? = runCatching {
+        val p = ProcessBuilder(exe, "--version").redirectErrorStream(true).start()
+        runCatching { p.outputStream.close() }
+        val sink = StringBuilder()
+        val reader = Processes.collector(p.inputStream, sink, "YtDlp-version-probe").also { it.start() }
+        if (!p.waitFor(30, TimeUnit.SECONDS)) {
+            Processes.destroyTree(p)
+            return null
+        }
+        reader.join(2_000)
+        sink.toString().trim().takeIf { p.exitValue() == 0 }
+    }.getOrNull()
+
+    private fun reportFailedRefresh(ageMs: Long) {
+        if (ageMs >= FAILED_REFRESH_WARNING_MS) SupportFiles.reportFailed(SUPPORT_FILE_NAME)
     }
 
     /**
@@ -176,6 +243,7 @@ object YtDlpBinary {
                 logger.debug("yt-dlp.pyz refresh finished.")
             }.onFailure { e ->
                 logger.warn("yt-dlp.pyz refresh failed: ${e.message}.")
+                reportFailedRefresh(age)
             }
         }
     }
@@ -195,12 +263,14 @@ object YtDlpBinary {
                 Processes.drainAsync(p.inputStream)
                 if (!p.waitFor(120, TimeUnit.SECONDS)) {
                     Processes.destroyTree(p)
-                    return@launch
+                    throw IOException("it took longer than 2 minutes")
                 }
+                if (p.exitValue() != 0) throw IOException("yt-dlp -U ended with code ${p.exitValue()}")
                 runCatching { Files.setLastModifiedTime(bundled, FileTime.fromMillis(System.currentTimeMillis())) }
                 logger.debug("yt-dlp self-update finished.")
             }.onFailure { e ->
                 logger.warn("yt-dlp self-update failed: ${e.message}")
+                reportFailedRefresh(age)
             }
         }
     }
