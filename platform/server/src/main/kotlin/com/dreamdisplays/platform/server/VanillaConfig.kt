@@ -6,6 +6,7 @@ import com.dreamdisplays.core.server.config.StorageSection
 import com.dreamdisplays.core.server.config.PermissionsSection
 import com.dreamdisplays.core.server.config.ProxySection
 import com.dreamdisplays.core.server.config.parseServerConfig
+import com.dreamdisplays.core.server.config.updateServerConfig
 import com.dreamdisplays.core.server.config.LanguageStore
 import com.dreamdisplays.core.server.meta.ReleaseLinks
 
@@ -44,6 +45,11 @@ class VanillaConfig(private val configDir: File) {
     /** Whether a language file is out of date and couldn't be updated. */
     val hasOutdatedLangFiles get() = langStore.hasOutdatedFiles
 
+    /** Whether config.toml lacks settings of this version and couldn't be updated. */
+    @Volatile
+    var hasOutdatedConfig = false
+        private set
+
     init {
         createDefaultConfig()
         langStore.extractLangFiles()
@@ -66,6 +72,10 @@ class VanillaConfig(private val configDir: File) {
     }
 
     private fun load() {
+        val template = VanillaConfig::class.java.classLoader
+            .getResourceAsStream("assets/dreamdisplays/lang/server/config.toml")
+            ?.use { it.readBytes().decodeToString() }
+        hasOutdatedConfig = !updateServerConfig(configFile, template) { logger.warn(it) }
         val t: TomlTable? = runCatching { Toml.parse(configFile.toPath()) }
             .onFailure { logger.error("Failed to parse config.toml.", it) }
             .getOrNull()

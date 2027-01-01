@@ -959,11 +959,12 @@ object DisplayActions {
         ) {
             checkPluginUpdate(player)
         }
-        if (PaperServer.config.hasOutdatedLangFiles &&
+        if ((PaperServer.config.hasOutdatedLangFiles || PaperServer.config.hasOutdatedConfig) &&
             player.hasPermission(PaperServer.config.permissions.reload) &&
-            PlayerManager.markLangOutdatedNotified(player.uniqueId)
+            PlayerManager.markFilesOutdatedNotified(player.uniqueId)
         ) {
-            ServerMessage.LANGUAGE_FILES_OUTDATED.sendTo(player)
+            if (PaperServer.config.hasOutdatedLangFiles) ServerMessage.LANGUAGE_FILES_OUTDATED.sendTo(player)
+            if (PaperServer.config.hasOutdatedConfig) ServerMessage.CONFIG_FILE_OUTDATED.sendTo(player)
         }
     }
 

@@ -6,6 +6,7 @@ import com.dreamdisplays.core.server.config.StorageSection
 import com.dreamdisplays.core.server.config.PermissionsSection
 import com.dreamdisplays.core.server.config.ProxySection
 import com.dreamdisplays.core.server.config.parseServerConfig
+import com.dreamdisplays.core.server.config.updateServerConfig
 import com.dreamdisplays.core.server.config.LanguageStore
 import com.dreamdisplays.core.server.meta.ReleaseLinks
 
@@ -73,6 +74,11 @@ class Config(private val plugin: PaperServer) {
      */
     val hasOutdatedLangFiles get() = langStore.hasOutdatedFiles
 
+    /** Whether config.toml lacks settings of this version and couldn't be updated. */
+    @Volatile
+    var hasOutdatedConfig = false
+        private set
+
     /**
      * Initializes the plugin's configuration.
      */
@@ -93,6 +99,8 @@ class Config(private val plugin: PaperServer) {
     }
 
     private fun load() {
+        val template = plugin.getResource("config.toml")?.use { it.readBytes().decodeToString() }
+        hasOutdatedConfig = !updateServerConfig(configFile, template) { plugin.logger.warning(it) }
         val t: TomlTable? = runCatching { Toml.parse(configFile.toPath()) }
             .onFailure { logger.error("Failed to parse config.toml.", it) }
             .getOrNull()
