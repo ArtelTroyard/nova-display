@@ -6,9 +6,7 @@ import com.dreamdisplays.api.Experimental
 import com.dreamdisplays.api.media.audio.AcousticQuality
 import com.dreamdisplays.api.media.model.VideoQuality
 import com.dreamdisplays.media.source.youtube.cookie.CookieSource
-import org.slf4j.LoggerFactory
 import java.io.File
-import java.io.IOException
 import kotlin.math.roundToInt
 
 /**
@@ -69,51 +67,32 @@ class DreamDisplaysConfig(private val baseDir: File) {
      */
     fun save() {
         baseDir.mkdirs()
-        file.writeText(settings().joinToString("") { (key, value) -> "$key: $value\n" })
-    }
-
-    /** Every setting with its current value, as written to the file. */
-    private fun settings(): List<Pair<String, String>> = [
-        "mute-on-alt-tab" to muteOnAltTab.toString(),
-        "default-render-distance" to defaultDistance.toString(),
-        "default-default-display-volume" to defaultDisplayVolume.toString(),
-        "displays-enabled" to displaysEnabled.toString(),
-        "ytdlp-cookies-from-browser" to ytdlpCookieSource.configToken.yamlQuoted(),
-        "ytdlp-proxy" to ytdlpProxy.yamlQuoted(),
-        "ytdlp-js-runtime" to ytdlpJsRuntime.yamlQuoted(),
-        "use-hw-accel" to useHwAccel.toString(),
-        "unshaded-displays" to unshadedDisplays.toString(),
-        "audio-acoustics" to audioAcoustics.name.lowercase(),
-        "audio-level" to audioLevel.name.lowercase(),
-        "audio-output-profile" to (if (audioBinauralOutput) "headphones" else "speakers"),
-        "audio-normalization" to audioNormalization.toString(),
-        "new-display-volume" to newDisplayVolume.toString(),
-        "new-display-quality" to newDisplayQuality,
-        "display-distance-chunks" to displayDistanceChunks.toString(),
-        "max-active-displays" to maxActiveDisplays.toString(),
-    ]
-
-    /**
-     * Adds the settings a newer version brought to the end of the file, so they can be found there. Everything already
-     * in it stays. Without them the defaults apply, so a file that can't be written is only worth a line in the log.
-     */
-    private fun addMissingSettings(text: String, known: Set<String>) {
-        val missing = settings().filter { (key, _) -> key !in known }
-        if (missing.isEmpty()) return
-        val start = if (text.isEmpty() || text.endsWith("\n")) "" else "\n"
-        try {
-            file.appendText(missing.joinToString("", prefix = start) { (key, value) -> "$key: $value\n" })
-        } catch (e: IOException) {
-            logger.warn("Could not add the new settings to {}: {}.", file, e.message)
-        }
+        file.writeText(buildString {
+            appendLine("mute-on-alt-tab: $muteOnAltTab")
+            appendLine("default-render-distance: $defaultDistance")
+            appendLine("default-default-display-volume: $defaultDisplayVolume")
+            appendLine("displays-enabled: $displaysEnabled")
+            appendLine("ytdlp-cookies-from-browser: ${ytdlpCookieSource.configToken.yamlQuoted()}")
+            appendLine("ytdlp-proxy: ${ytdlpProxy.yamlQuoted()}")
+            appendLine("ytdlp-js-runtime: ${ytdlpJsRuntime.yamlQuoted()}")
+            appendLine("use-hw-accel: $useHwAccel")
+            appendLine("unshaded-displays: $unshadedDisplays")
+            appendLine("audio-acoustics: ${audioAcoustics.name.lowercase()}")
+            appendLine("audio-level: ${audioLevel.name.lowercase()}")
+            appendLine("audio-output-profile: ${if (audioBinauralOutput) "headphones" else "speakers"}")
+            appendLine("audio-normalization: $audioNormalization")
+            appendLine("new-display-volume: $newDisplayVolume")
+            appendLine("new-display-quality: $newDisplayQuality")
+            appendLine("display-distance-chunks: $displayDistanceChunks")
+            appendLine("max-active-displays: $maxActiveDisplays")
+        })
     }
 
     private fun load() {
         if (!file.exists()) {
             save(); return
         }
-        val text = file.readText()
-        val data = text.lines()
+        val data = file.readLines()
             .map { it.trim() }
             .filter { it.isNotEmpty() && !it.startsWith('#') }
             .mapNotNull { line ->
@@ -154,11 +133,9 @@ class DreamDisplaysConfig(private val baseDir: File) {
             "headphones", "auto" -> true
             else -> audioBinauralOutput
         }
-        addMissingSettings(text, data.keys)
     }
 
     companion object {
-        private val logger = LoggerFactory.getLogger(DreamDisplaysConfig::class.java)
         const val DEFAULT_NEW_DISPLAY_QUALITY = "1080"
         const val DEFAULT_NEW_DISPLAY_VOLUME = 0.25
         const val MAX_DISTANCE_CHUNKS = 32

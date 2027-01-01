@@ -86,12 +86,11 @@ object VanillaDisplayActions {
         PlayerManager.setVersion(player.uuid, parsedVersion)
 
         val config = VanillaServerState.config
-        if ((config.hasOutdatedLangFiles || config.hasOutdatedConfig) &&
+        if (config.hasOutdatedLangFiles &&
             VanillaPermissions.has(player, config.permissions.reload, VanillaPermissions.Fallback.OP) &&
-            PlayerManager.markFilesOutdatedNotified(player.uuid)
+            PlayerManager.markLangOutdatedNotified(player.uuid)
         ) {
-            if (config.hasOutdatedLangFiles) ServerMessage.LANGUAGE_FILES_OUTDATED.sendTo(player)
-            if (config.hasOutdatedConfig) ServerMessage.CONFIG_FILE_OUTDATED.sendTo(player)
+            ServerMessage.LANGUAGE_FILES_OUTDATED.sendTo(player)
         }
 
         val modLatest = VersionState.modLatestVersion

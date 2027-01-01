@@ -116,7 +116,6 @@
     ]
   },
   "newPluginVersion": "&7N |&c Nova Display 插件新版本 (%s) 可用！请更新服务器插件！",
-  "configFileOutdated": "&7N |&e 无法更新 Nova Display 的 config.toml。请检查其中是否有错误，并确认服务器可以写入该文件，然后运行 /display reload。详细信息请查看控制台",
   "configReloaded": "&7N | &fNova Display 已重载！",
   "configReloadFailed": "&7N |&f Nova Display 重载失败，请查看控制台了解错误",
   "configReloadSummary": "&7N |&f 已重载：配置文件、语言消息、命令权限",

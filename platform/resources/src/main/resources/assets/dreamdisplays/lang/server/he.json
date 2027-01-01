@@ -116,7 +116,6 @@
     ]
   },
   "newPluginVersion": "&7N |&c גרסה חדשה של תוסף Nova Display (%s) זמינה! אנא עדכן את התוסף בשרת!",
-  "configFileOutdated": "&7N |&e לא ניתן היה לעדכן את הקובץ config.toml של Nova Display. בדוק שאין בו שגיאות ושהשרת יכול לכתוב אליו, ואז הרץ /display reload. הפרטים נמצאים בקונסולה",
   "configReloaded": "&7N | &fNova Display נטען מחדש!",
   "configReloadFailed": "&7N |&f לא ניתן לטעון מחדש את Nova Display. אנא בדוק את הקונסולה לשגיאות",
   "configReloadSummary": "&7N |&f נטען מחדש: קונפיג, הודעות שפה והרשאות פקודות",
