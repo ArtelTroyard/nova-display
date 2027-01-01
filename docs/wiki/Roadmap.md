@@ -7,12 +7,15 @@ The fixes below come from that test and earlier reports.
 
 - **1.0.1**, the bug-fix patch: released Wednesday, December 23, 2026, after alpha builds from December 14
 - **1.0.2**, a follow-up patch: target Friday, January 15, 2027, or earlier if it is ready
-- **1.0.3** and **1.0.4**: only if more fixes are needed after 1.0.2. No dates yet
-- **1.0.5**: behind-the-scenes work that prepares 1.1.0. No date yet
-- **1.1.0**, the next feature release, for players and server staff: each item has its own target date, from March to May 2027 (provisional)
-- **1.2.0**, a later feature release for bigger features that need a lot of testing: no dates yet
+- **Planned features**: everything for later. A feature gets a version number once it's picked for a release
 
-Feature releases are numbered 1.X.0 and bug-fix patches 1.X.Y.
+Version numbers are X.Y.Z, based on [SemVer](https://semver.org):
+
+- **X** changes for a big overhaul, or when something old stops working
+- **Y** changes when players or server owners can do something they couldn't do before
+- **Z** changes for fixes, and for tweaks or moves of things that already exist
+
+Test builds end in `-beta.N`. After 1.0.2, a hotfix for a full release adds a fourth number, such as X.Y.Z.1.
 
 **In 1.0.0** (December 11, 2026)
 
@@ -90,9 +93,9 @@ The December 23 release replaces the earlier alpha builds. If one of these still
 | [#158](https://github.com/ArtelTroyard/nova-display/issues/158) | Playback tab controls that match the UI renders |
 | [#194](https://github.com/ArtelTroyard/nova-display/issues/194) | A clearer Report button, or none: whether to explain it better, extend it or remove it |
 
-**New features for 1.1.0** (the scope isn't final; ratings and dates are on the project board)
+**Planned features** (no version numbers yet, and the list can change)
 
-*Suggested core*
+*Higher priority*
 
 | Issue | What it adds |
 |---|---|
@@ -145,17 +148,17 @@ The December 23 release replaces the earlier alpha builds. If one of these still
 | [#167](https://github.com/ArtelTroyard/nova-display/issues/167) | Walls and doors that block a display's sound, depending on the material |
 | [#151](https://github.com/ArtelTroyard/nova-display/issues/151) | A smaller mod file |
 
-*Large, may move to a later release*
+*Large*
 
 | Issue | What it adds |
 |---|---|
 | [#69](https://github.com/ArtelTroyard/nova-display/issues/69) | Bigger Sync Groups and video walls |
 | [#77](https://github.com/ArtelTroyard/nova-display/issues/77) | One shared decoder for synced displays |
 | [#58](https://github.com/ArtelTroyard/nova-display/issues/58) | Captions under the screen |
-| [#73](https://github.com/ArtelTroyard/nova-display/issues/73) | Floor and ceiling screens (angled screens moved to 1.2.0) |
+| [#73](https://github.com/ArtelTroyard/nova-display/issues/73) | Floor and ceiling screens |
 | [#13](https://github.com/ArtelTroyard/nova-display/issues/13) | Sound from more than two points per display, so the planned add-on [Nova Audio](https://github.com/ArtelTroyard/nova-audio) can add speakers you place in the world (normal audio stays as it is) |
 
-**New features for 1.2.0** (bigger work that needs a lot of testing; no dates yet)
+*Bigger work that needs a lot of testing*
 
 | Issue | What it adds |
 |---|---|
