@@ -5,6 +5,7 @@ package com.dreamdisplays.core.server.utils
  */
 enum class ServerMessage(val key: String) {
     COMMAND_PLAYERS_ONLY("commandPlayersOnly"),
+    CONFIG_FILE_OUTDATED("configFileOutdated"),
     CONFIG_RELOAD_FAILED("configReloadFailed"),
     CONFIG_RELOAD_SUMMARY("configReloadSummary"),
     CONFIG_RELOADED("configReloaded"),
