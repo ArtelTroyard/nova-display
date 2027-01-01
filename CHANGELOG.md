@@ -6,8 +6,8 @@ world and server folders first, and report anything that breaks on the
 [issue tracker](https://github.com/ArtelTroyard/nova-display/issues). For normal play, use 1.0.1.
 
 Update the server and every client, then restart both (`/reload` isn't enough). There are no database or
-permission changes to make. Settings that are missing from your config files are added by themselves, and your own
-values stay.
+permission changes to make. Settings missing from your config files and one new text in the server's `lang` folder are
+added by themselves, and everything you changed yourself stays.
 
 **One larger download:** on Windows and Linux, the game downloads a newer FFmpeg build once, in the background. That
 is about 290 MB on 64-bit Windows and 115 MB on 64-bit Linux. Macs don't download it.
