@@ -25,7 +25,7 @@ object FFmpegBinary {
     private const val BTBN_PINNED_TAG = "autobuild-2026-11-30-12-45"
     private const val BTBN_PINNED_BUILD = "n9.1-7-gb19b76de55"
 
-    private const val FFMPEG_VERSION = "9.1"
+    internal const val FFMPEG_VERSION = "9.1"
 
     @Volatile
     private var cachedPath: String? = null
