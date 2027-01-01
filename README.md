@@ -363,7 +363,7 @@ Follow every task with its status, priority and target date on the
 The fixes below come from that test and earlier reports.
 
 - **1.0.1**, the bug-fix patch: released Wednesday, December 23, 2026, after alpha builds from December 14
-- **1.0.2**, a follow-up patch: target Friday, January 15, 2027, or earlier if it is ready
+- **1.0.2**, a follow-up patch: target Friday, January 8, 2027, or earlier if it is ready
 - **Planned features**: everything for later. A feature gets a version number once it's picked for a release
 
 Version numbers are X.Y.Z, based on [SemVer](https://semver.org):
