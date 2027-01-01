@@ -1,3 +1,55 @@
+# Nova Display 1.0.2-beta.4
+
+A test build for 1.0.2, with everything from
+[1.0.2-beta.3](https://github.com/ArtelTroyard/nova-display/releases/tag/1.0.2-beta.3). Expect rough edges, back up your
+world and server folders first, and report anything that breaks on the
+[issue tracker](https://github.com/ArtelTroyard/nova-display/issues). For normal play, use 1.0.1.
+
+Update the server and every client, then restart both (`/reload` isn't enough). There are no database, config,
+language file or permission changes to make.
+
+**One larger download:** on Windows and Linux, the game downloads a newer FFmpeg build once, in the background. That
+is about 290 MB on 64-bit Windows and 115 MB on 64-bit Linux. Macs don't download it.
+
+## Mac players
+
+**Untested and possibly unstable on Macs.** The Mac video decoder passed its automatic tests, so it should
+work, but as far as we know nobody has played this beta on a real Mac yet. If you try it, please
+[tell us how it goes](https://github.com/ArtelTroyard/nova-display/issues/new?template=bug_report.md).
+
+## Other mods and shader packs
+
+We test Nova Display in a clean setup. Other mods can interfere with it in ways we can't control. If you
+run into a problem, please send a [bug report](https://github.com/ArtelTroyard/nova-display/issues/new?template=bug_report.md)
+with your mod list and we'll look into a fix.
+
+There are also too many shader packs, versions and settings for us to test them all. If you see flashing,
+turn the shader pack off right away, or run `/display off` to hide all displays for yourself. Rapid flashing
+can be unsafe for people with photosensitive epilepsy.
+
+## Client
+
+- FFmpeg files that an older Dream Displays or Nova Display left in the game folder are replaced. They used to stay
+  forever, and FFmpeg 9.0 files could fill the log with "Late SEI is not implemented". If the download fails, the old
+  files stay in use and the next start tries again
+- Windows and Linux now use the FFmpeg 9.1 build of December 31, for the built-in decoder and the separate program
+- A yellow chat message names the files that are missing or out of date because they couldn't be updated: FFmpeg,
+  yt-dlp, Deno or the mod's own video libraries. It shows once per game start
+- If the yt-dlp installed on your computer is more than 90 days old, Nova Display uses its own copy, which it keeps up
+  to date. A yt-dlp you chose yourself with `-Ddreamdisplays.ytdlp` is still used. A failed update of our copy no
+  longer counts as done
+- If the new version of Deno can't be downloaded, an earlier one stays in use. Before, restricted YouTube videos
+  couldn't play until the download worked
+- A video no longer freezes on its last frame for about a second before it loops or ends, after the display changed
+  its quality or you came back to it. If a stream broke off partway, the freeze could last 15 seconds
+- Video thumbnails in the display menu no longer turn into the pink and black missing texture. A picture that goes
+  missing for another reason is loaded again
+- The update notice understands hotfix versions with a fourth number, such as 1.0.2.1
+
+## Server
+
+- The update messages and the version list in `/display stats` understand hotfix versions too
+
 # Nova Display 1.0.2-beta.3
 
 A test build for 1.0.2, with everything from
