@@ -21,4 +21,14 @@ class UpdaterTest {
     fun `a server can include betas in its update messages`() {
         assertEquals("1.0.2-beta.1", newest(includeBetas = true))
     }
+
+    @Test
+    fun `a hotfix is announced as an update`() {
+        val releases = """[{"tag_name": "1.0.2.1"}, {"tag_name": "1.0.2"}, {"tag_name": "1.0.2-beta.5", "prerelease": true}]"""
+        assertEquals(
+            "1.0.2.1",
+            Updater.parseReleases(releases, includeBetas = false)
+                .mapNotNull { Updater.parseVersion(it.tagName, includeBetas = false) }.maxOrNull()?.toString(),
+        )
+    }
 }

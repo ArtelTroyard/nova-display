@@ -47,10 +47,10 @@ import com.dreamdisplays.platform.server.utils.sendTo
 import com.dreamdisplays.platform.server.utils.VanillaPermissions
 import com.dreamdisplays.core.server.utils.VersionUtil
 import com.dreamdisplays.platform.server.utils.net.VanillaDisplayActions.context
+import com.dreamdisplays.util.ModVersion
 import kotlinx.coroutines.launch
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
-import org.semver4j.Semver
 import org.slf4j.LoggerFactory
 
 /**
@@ -111,8 +111,8 @@ object VanillaDisplayActions {
             if (latestPlugin != null && currentVersion != null &&
                 !currentVersion.contains("-SNAPSHOT", ignoreCase = true)
             ) {
-                val current = Semver.coerce(currentVersion)
-                val latest = Semver.coerce(latestPlugin)
+                val current = ModVersion.parseOrNull(currentVersion)
+                val latest = ModVersion.parseOrNull(latestPlugin)
                 if (current != null && latest != null && current < latest) {
                     val msg = config.getMessageForPlayer(player, "newPluginVersion") as? String
                     if (msg != null) {

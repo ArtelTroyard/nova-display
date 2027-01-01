@@ -41,12 +41,12 @@ import com.dreamdisplays.core.server.utils.ServerMessage
 import com.dreamdisplays.platform.server.utils.sendTo
 import com.dreamdisplays.core.server.utils.VersionUtil
 import com.dreamdisplays.platform.server.utils.WorldGuardRegions
+import com.dreamdisplays.util.ModVersion
 import io.github.arnodoelinger.platformweaver.PaperOnly
 import net.kyori.adventure.text.TextReplacementConfig
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.jspecify.annotations.NullMarked
-import org.semver4j.Semver
 import org.slf4j.LoggerFactory
 import java.util.*
 
@@ -1042,7 +1042,7 @@ object DisplayActions {
         }
     }
 
-    private fun checkModUpdate(player: Player, userVersion: Semver) {
+    private fun checkModUpdate(player: Player, userVersion: ModVersion) {
         val latestVersion = VersionState.modLatestVersion ?: return
 
         if (userVersion < latestVersion && !PlayerManager.hasBeenNotifiedAboutModUpdate(player)) {
@@ -1064,8 +1064,8 @@ object DisplayActions {
             return
         }
 
-        val currentVersion = Semver.coerce(currentVersionString) ?: return
-        val latestVersion = Semver.coerce(latestPluginVersion) ?: return
+        val currentVersion = ModVersion.parseOrNull(currentVersionString) ?: return
+        val latestVersion = ModVersion.parseOrNull(latestPluginVersion) ?: return
 
         if (currentVersion < latestVersion) {
             sendPluginUpdateMessage(player, latestPluginVersion)
@@ -1073,7 +1073,7 @@ object DisplayActions {
         }
     }
 
-    private fun sendModUpdateMessage(player: Player, version: Semver) {
+    private fun sendModUpdateMessage(player: Player, version: ModVersion) {
         val message = when (val rawMessage = PaperServer.config.getMessageForPlayer(player, "newVersion")) {
             is String -> String.format(rawMessage, version.toString())
             else -> {
