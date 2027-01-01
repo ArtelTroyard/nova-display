@@ -29,6 +29,13 @@ class RegisteredTexture<T : AbstractTexture>(val texture: T, val id: Identifier)
         release(id)
     }
 
+    /**
+     * `true` while the texture manager still holds this texture under [id].
+     *
+     * When it doesn't, the lookup itself fills [id] with Minecraft's missing texture; [release] clears that again.
+     */
+    fun isRegistered(): Boolean = Minecraft.getInstance().textureManager.getTexture(id) === texture
+
     companion object {
         /**
          * Registers [texture] under `dreamdisplays:[path]`.

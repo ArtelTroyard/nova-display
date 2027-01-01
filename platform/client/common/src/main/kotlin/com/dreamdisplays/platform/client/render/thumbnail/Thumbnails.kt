@@ -32,10 +32,10 @@ import kotlin.coroutines.cancellation.CancellationException
 object Thumbnails {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    private val READY: Cache<String, Identifier> = Caffeine.newBuilder()
+    private val READY: Cache<String, RegisteredTexture<DynamicTexture>> = Caffeine.newBuilder()
         .maximumSize(1_024)
         .expireAfterAccess(6, TimeUnit.HOURS)
-        .removalListener<String, Identifier> { _, id, _ -> releaseTexture(id) }
+        .removalListener<String, RegisteredTexture<DynamicTexture>> { _, tex, _ -> releaseTexture(tex) }
         .build()
 
     private val AVG_COLOR: Cache<String, Int> = Caffeine.newBuilder()
@@ -43,10 +43,10 @@ object Thumbnails {
         .expireAfterAccess(6, TimeUnit.HOURS)
         .build()
 
-    private val AMBIENT_TEX: Cache<String, Identifier> = Caffeine.newBuilder()
+    private val AMBIENT_TEX: Cache<String, RegisteredTexture<DynamicTexture>> = Caffeine.newBuilder()
         .maximumSize(1_024)
         .expireAfterAccess(6, TimeUnit.HOURS)
-        .removalListener<String, Identifier> { _, id, _ -> releaseTexture(id) }
+        .removalListener<String, RegisteredTexture<DynamicTexture>> { _, tex, _ -> releaseTexture(tex) }
         .build()
 
     private val IN_FLIGHT: Cache<String, Boolean> = Caffeine.newBuilder()
@@ -59,6 +59,16 @@ object Thumbnails {
         .expireAfterWrite(5, TimeUnit.MINUTES)
         .build()
 
+    // How often each picture went missing lately, so one that keeps disappearing isn't reloaded every frame
+    private val LOST: Cache<String, Int> = Caffeine.newBuilder()
+        .maximumSize(1_024)
+        .expireAfterWrite(5, TimeUnit.MINUTES)
+        .build()
+
+    // Part of every texture name. The caches release dropped textures late, so a reused name could release
+    // the picture that replaced them. Render thread only.
+    private var textureCount = 0L
+
     private val BYTES = AsyncMemo<String, ByteArray>(
         maxSize = 512,
         ttlMs = 30L * 60L * 1_000L,
@@ -67,6 +77,7 @@ object Thumbnails {
     )
 
     private const val MAXRES_PLACEHOLDER_MAX_BYTES = 4_096
+    private const val MAX_RELOADS = 3
 
     enum class Quality { HIGH, LOW }
 
@@ -81,7 +92,8 @@ object Thumbnails {
     /**
      * @return the registered texture [Identifier] for [videoId] at [quality], or `null` if not loaded.
      */
-    fun get(videoId: String, quality: Quality = Quality.HIGH): Identifier? = READY.getIfPresent(key(videoId, quality))
+    fun get(videoId: String, quality: Quality = Quality.HIGH): Identifier? =
+        liveTexture(READY, key(videoId, quality))
 
     /**
      * @return the average ARGB color of [videoId]'s thumbnail, or `null` until it has been decoded.
@@ -91,7 +103,7 @@ object Thumbnails {
     /**
      * @return the blurred ambient-backdrop texture [Identifier] for [videoId], or `null` until decoded.
      */
-    fun ambientTexture(videoId: String): Identifier? = AMBIENT_TEX.getIfPresent(videoId)
+    fun ambientTexture(videoId: String): Identifier? = liveTexture(AMBIENT_TEX, videoId)
 
     /**
      * `true` when [videoId]'s thumbnail at [quality] recently failed, so the UI shows placeholder art
@@ -126,9 +138,29 @@ object Thumbnails {
     private fun key(videoId: String, quality: Quality): String =
         if (quality == Quality.HIGH) videoId else "$videoId@lq"
 
-    private fun releaseTexture(id: Identifier?) {
-        if (id == null) return
-        Minecraft.getInstance().execute { RegisteredTexture.release(id) }
+    private fun releaseTexture(tex: RegisteredTexture<*>?) {
+        if (tex == null) return
+        Minecraft.getInstance().execute { RegisteredTexture.release(tex.id) }
+    }
+
+    /**
+     * @return the [Identifier] cached in [cache] under [key], or `null` when nothing is cached or the texture
+     * is gone from the texture manager.
+     *
+     * A lost texture is dropped (a lost backdrop together with its thumbnail), so the next request loads it
+     * again instead of the UI drawing Minecraft's missing texture. After [MAX_RELOADS] reloads it counts as failed.
+     */
+    private fun liveTexture(cache: Cache<String, RegisteredTexture<DynamicTexture>>, key: String): Identifier? {
+        val tex = cache.getIfPresent(key) ?: return null
+        if (tex.isRegistered()) return tex.id
+
+        val losses = (LOST.getIfPresent(key) ?: 0) + 1
+        LOST.put(key, losses)
+        logger.warn("Texture of $key is gone (${tex.id}), loss $losses.")
+        cache.invalidate(key)
+        READY.invalidate(key)
+        if (losses > MAX_RELOADS) FAILED.put(key, true)
+        return null
     }
 
     private fun loadBytesAsync(key: String, fetchBytes: () -> ByteArray?): Deferred<ByteArray> =
@@ -175,19 +207,21 @@ object Thumbnails {
             val decoded = ThumbnailDecoder.decode(bytes)
             image = decoded.image
             ambientImage = decoded.ambientImage
-            tex = RegisteredTexture.dynamic("yt_thumb/${sha1Hex(key)}", decoded.image)
+            val name = "${sha1Hex(key)}/${textureCount++}"
+            tex = RegisteredTexture.dynamic("yt_thumb/$name", decoded.image)
             AVG_COLOR.put(avgColorKey, decoded.avgColor)
-            READY.put(key, tex.id)
+            READY.put(key, tex)
 
             if (AMBIENT_TEX.getIfPresent(avgColorKey) == null) {
-                ambientTex = RegisteredTexture.dynamic("yt_thumb_ambient/${sha1Hex(avgColorKey)}", decoded.ambientImage)
-                AMBIENT_TEX.put(avgColorKey, ambientTex.id)
+                ambientTex = RegisteredTexture.dynamic("yt_thumb_ambient/$name", decoded.ambientImage)
+                AMBIENT_TEX.put(avgColorKey, ambientTex)
             } else {
                 decoded.ambientImage.close()
             }
         }.onFailure { e ->
             logger.warn("Decode / register failed for $key: ${e.message}.")
             BYTES.invalidate(key)
+            READY.invalidate(key)
             FAILED.put(key, true)
             runCatching { tex?.release() ?: image?.close() }
             runCatching { ambientTex?.release() ?: ambientImage?.close() }
