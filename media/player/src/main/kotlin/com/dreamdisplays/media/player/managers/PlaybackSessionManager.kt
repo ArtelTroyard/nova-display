@@ -854,12 +854,7 @@ internal class PlaybackSessionManager(
                         "$debugLabel [reappear] live channel presented first frame; handoff at ${ms(liveOffsetNanos)} ms."
                     )
                 },
-                onEos = { stderr, normalEos ->
-                    abortIncoming(
-                        generation,
-                        "eos=$normalEos stderr=${MediaUtil.truncate(stderr)}."
-                    )
-                },
+                onEos = { stderr, normalEos -> handleHandoffChannelEnd(channel, stderr, normalEos) },
                 parkFlag = parkFlag
             )
 
@@ -1062,12 +1057,7 @@ internal class PlaybackSessionManager(
                     clock.markFirstFrame()
                     if (MediaPlayer.DEBUG) logger.debug("$debugLabel Incoming video handoff #$generation presented its first frame.")
                 },
-                onEos = { stderr, normalEos ->
-                    abortIncoming(
-                        generation,
-                        "eos=$normalEos stderr=${MediaUtil.truncate(stderr)}."
-                    )
-                },
+                onEos = { stderr, normalEos -> handleHandoffChannelEnd(channel, stderr, normalEos) },
                 parkFlag = parkFlag,
                 // No pre-prime preview: the incoming channel's first decoded frame is stale by the
                 // session-open time, and presenting it would promote a rewound picture that then holds
@@ -1122,13 +1112,25 @@ internal class PlaybackSessionManager(
         return true
     }
 
-    private fun abortIncoming(generation: Long, reason: String) {
-        val inc = synchronized(switchLock) {
-            if (incomingGeneration != generation) null else incoming.also { incoming = null }
-        } ?: return
-        if (MediaPlayer.DEBUG) logger.debug("$debugLabel Aborted incoming video handoff #$generation ($reason).")
-        discardChannelAsync(inc)
-        onQualitySwitchAborted(false)
+    /**
+     * A channel launched as the incoming one ended. Before it is promoted that only cancels the handoff. After
+     * that it is the picture on screen, so its end is the end of the video, like that of any other channel.
+     */
+    private fun handleHandoffChannelEnd(channel: VideoChannel, stderr: String, normalEos: Boolean) {
+        val cancelled = synchronized(switchLock) {
+            (incoming === channel).also { if (it) incoming = null }
+        }
+        if (cancelled) {
+            if (MediaPlayer.DEBUG) {
+                logger.debug(
+                    "$debugLabel Aborted incoming video handoff (eos=$normalEos stderr=${MediaUtil.truncate(stderr)}).",
+                )
+            }
+            discardChannelAsync(channel)
+            onQualitySwitchAborted(false)
+        } else if (active === channel) {
+            onStreamEnd(stderr, normalEos)
+        }
     }
 
     private fun discardChannelAsync(channel: VideoChannel) {
