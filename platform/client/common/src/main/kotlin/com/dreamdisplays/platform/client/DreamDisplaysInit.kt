@@ -16,6 +16,7 @@ import com.dreamdisplays.platform.client.network.packet.Packets
 import com.dreamdisplays.platform.client.network.protocol.ProtocolRouter
 import com.dreamdisplays.platform.client.runtime.ClientRuntime
 import com.dreamdisplays.platform.client.runtime.Prewarm
+import com.dreamdisplays.platform.client.runtime.SupportFilesWarning
 import com.dreamdisplays.platform.client.ui.GuiGraphicsCompat
 import com.dreamdisplays.shared.NovaIds
 import com.dreamdisplays.util.LegacyIdMigration
@@ -45,6 +46,7 @@ object DreamDisplaysInit {
         FocusWatch,
         QualityRefresh,
         Prewarm,
+        SupportFilesWarning,
     ]
 
     val config: DreamDisplaysConfig = DreamDisplaysConfig(LegacyIdMigration.modFolder(File("./config")))

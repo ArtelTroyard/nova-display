@@ -223,6 +223,7 @@
   "dreamdisplays.access.staff": "Персонал сервера",
   "dreamdisplays.access.region": "Участники региона",
   "dreamdisplays.access.locked": "Заблокирован",
+  "dreamdisplays.message.outdated_files": "Эти файлы Nova Display отсутствуют или устарели, и их не удалось обновить: %s. Видео могут воспроизводиться неправильно. Проверьте подключение к интернету, закройте другие запущенные копии Minecraft, затем перезапустите игру",
   "dreamdisplays.message.outdated_server": "Версия Nova Display на этом сервере слишком старая, поэтому дисплеи здесь недоступны. Попросите администрацию сервера обновить её",
   "dreamdisplays.config.title": "Настройки Nova Display",
   "dreamdisplays.config.category.general": "Основные",

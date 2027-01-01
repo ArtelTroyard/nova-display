@@ -223,6 +223,7 @@
   "dreamdisplays.access.staff": "服务器管理人员",
   "dreamdisplays.access.region": "区域成员",
   "dreamdisplays.access.locked": "已锁定",
+  "dreamdisplays.message.outdated_files": "Nova Display 的以下文件缺失或已过期，且无法更新：%s。视频可能无法正常播放。请检查网络连接，关闭其他正在运行的 Minecraft，然后重新启动游戏",
   "dreamdisplays.message.outdated_server": "此服务器的 Nova Display 版本过旧，无法在此使用显示屏。请联系服务器管理员进行更新",
   "dreamdisplays.config.title": "Nova Display 设置",
   "dreamdisplays.config.category.general": "常规",

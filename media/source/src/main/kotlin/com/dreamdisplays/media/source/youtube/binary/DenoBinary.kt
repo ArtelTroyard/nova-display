@@ -1,6 +1,7 @@
 package com.dreamdisplays.media.source.youtube.binary
 
 import com.dreamdisplays.media.runtime.download.SourceLoader
+import com.dreamdisplays.media.runtime.download.SupportFiles
 import com.dreamdisplays.util.LegacyIdMigration
 import com.dreamdisplays.util.DreamCoroutines
 import com.dreamdisplays.util.OsInfo
@@ -21,6 +22,10 @@ object DenoBinary {
     @Volatile
     private var failed = false
 
+    /**
+     * The path of the current build. While that is missing, starts its download and returns an earlier build, if there
+     * is one.
+     */
     fun pathOrStartDownload(): String? {
         val p = platform() ?: return null
         val binary = binaryFile(p)
@@ -31,14 +36,27 @@ object DenoBinary {
                     download(p, binary)
                 } catch (e: Exception) {
                     failed = true
-                    logger.warn("Deno download failed; restricted YouTube videos will not play: ${e.message}.")
+                    SupportFiles.reportFailed("Deno")
+                    val older = olderBuild(File(CACHE_ROOT), p.target, binary.name)
+                    if (older != null) {
+                        logger.warn("Deno download failed; the older ${older.parentFile.name} stays in use: ${e.message}.")
+                    } else {
+                        logger.warn("Deno download failed; restricted YouTube videos will not play: ${e.message}.")
+                    }
                 } finally {
                     downloading.value = false
                 }
             }
         }
-        return null
+        return olderBuild(File(CACHE_ROOT), p.target, binary.name)?.absolutePath
     }
+
+    /** The newest usable build for [target] in [root], whatever its version. */
+    internal fun olderBuild(root: File, target: String, binaryName: String): File? = root.listFiles().orEmpty()
+        .filter { it.isDirectory && it.name.startsWith("$target-") }
+        .map { File(it, binaryName) }
+        .filter(::isUsable)
+        .maxByOrNull { it.lastModified() }
 
     private fun download(p: Platform, binary: File) {
         val dir = binary.parentFile

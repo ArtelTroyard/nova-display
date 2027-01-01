@@ -2,6 +2,7 @@
 
 package com.dreamdisplays.media.player.nativebridge
 
+import com.dreamdisplays.media.runtime.download.SupportFiles
 import com.dreamdisplays.util.OsInfo
 import com.dreamdisplays.util.LegacyIdMigration
 import org.slf4j.LoggerFactory
@@ -290,7 +291,9 @@ object NativeMedia {
             return false
         }
         return try {
-            LavFfmpeg.ensure(lib.parentFile)
+            val hasFfmpeg = LavFfmpeg.ensure(lib.parentFile)
+            // On a Mac, the libraries come from the system, not from us.
+            if (!OsInfo.isMac && (!hasFfmpeg || LavFfmpeg.keptOldLibraries)) SupportFiles.reportFailed("FFmpeg libraries")
             preloadLavDependencies(lib.parentFile)
             val b = Binder(lib)
             val abi = b.bind("dd_lav_abi_version", FunctionDescriptor.of(Ffm.INT)).invoke() as Int
@@ -352,6 +355,7 @@ object NativeMedia {
         val parent = cached.parentFile
         if (!parent.exists() && !parent.mkdirs()) {
             logger.warn("Could not create the native library folder $parent.")
+            SupportFiles.reportFailed(libName)
             return null
         }
         val tmp = File(parent, "$libName.tmp")
@@ -363,6 +367,7 @@ object NativeMedia {
         } catch (e: IOException) {
             // Another running game can hold the old library open.
             logger.warn("Could not install $libName (${e.javaClass.simpleName}: ${e.message}).")
+            SupportFiles.reportFailed(libName)
             tmp.delete()
             null
         }

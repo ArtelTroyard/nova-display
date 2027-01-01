@@ -223,6 +223,7 @@
   "dreamdisplays.access.staff": "צוות השרת",
   "dreamdisplays.access.region": "חברי האזור",
   "dreamdisplays.access.locked": "נעול",
+  "dreamdisplays.message.outdated_files": "הקבצים הבאים של Nova Display חסרים או אינם מעודכנים ולא ניתן היה לעדכן אותם: %s. ייתכן שסרטונים לא יפעלו כראוי. בדוק את חיבור האינטרנט, סגור כל Minecraft אחר שפועל, ואז הפעל מחדש את המשחק",
   "dreamdisplays.message.outdated_server": "גרסת Nova Display בשרת זה ישנה מדי, ולכן לא ניתן להשתמש כאן בתצוגות. בקש ממנהלי השרת לעדכן אותה",
   "dreamdisplays.config.title": "הגדרות Nova Display",
   "dreamdisplays.config.category.general": "כללי",

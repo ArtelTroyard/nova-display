@@ -223,6 +223,7 @@
   "dreamdisplays.access.staff": "Personál serveru",
   "dreamdisplays.access.region": "Členové regionu",
   "dreamdisplays.access.locked": "Uzamčeno",
+  "dreamdisplays.message.outdated_files": "Tyto soubory pro Nova Display chybí nebo jsou zastaralé a nepodařilo se je aktualizovat: %s. Videa se nemusí přehrávat správně. Zkontrolujte připojení k internetu, zavřete všechny další spuštěné hry Minecraft a pak hru restartujte",
   "dreamdisplays.message.outdated_server": "Verze Nova Display na tomto serveru je příliš stará, takže zde nelze používat displeje. Požádejte administrátory serveru o aktualizaci",
   "dreamdisplays.config.title": "Nastavení Nova Display",
   "dreamdisplays.config.category.general": "Obecné",

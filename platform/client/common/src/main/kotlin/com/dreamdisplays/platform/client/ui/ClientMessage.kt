@@ -98,6 +98,7 @@ enum class ClientMessage(val key: String) {
     ERROR_LOADINGERROR_HINT_PICK("dreamdisplays.error.loadingerror.hint_pick"),
     SCREEN_FAILED("dreamdisplays.screen.failed"),
     SCREEN_FAILED_HINT("dreamdisplays.screen.failed.hint"),
+    MESSAGE_OUTDATED_FILES("dreamdisplays.message.outdated_files"),
     MESSAGE_OUTDATED_SERVER("dreamdisplays.message.outdated_server"),
     MODE_AUDIO_OFF("dreamdisplays.mode.audio_off"),
     MODE_AUDIO_ON("dreamdisplays.mode.audio_on"),
