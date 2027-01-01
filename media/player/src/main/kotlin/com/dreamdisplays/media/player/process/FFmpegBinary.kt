@@ -18,17 +18,22 @@ object FFmpegBinary {
     private val CACHE_ROOT: String = LegacyIdMigration.modFolder(File(".")).path + "/ffmpeg"
     private const val BTBN_RELEASES = "https://github.com/BtbN/FFmpeg-Builds/releases/download"
 
-    // A month's last BtbN build, which BtbN keeps for two years (until about November 2028). The `latest` release
+    // A month's last BtbN build, which BtbN keeps for two years (until about December 2028). The `latest` release
     // is replaced every day and is missing while that happens, so it is only the second choice. To move to a newer
     // build, change both values and every checksum (from that release's checksums.sha256), and BTBN_FFMPEG_TAG in
     // .github/workflows/_build.yml.
-    private const val BTBN_PINNED_TAG = "autobuild-2026-11-30-12-45"
-    private const val BTBN_PINNED_BUILD = "n9.1-7-gb19b76de55"
+    private const val BTBN_PINNED_TAG = "autobuild-2026-12-31-12-43"
+    internal const val BTBN_PINNED_BUILD = "n9.1-70-g8012bd6348"
 
-    private const val FFMPEG_VERSION = "9.1"
+    internal const val FFMPEG_VERSION = "9.1"
 
     @Volatile
     private var cachedPath: String? = null
+
+    /** `true` when an older build is in use, because the current one couldn't be downloaded. */
+    @Volatile
+    var usesOlderBuild: Boolean = false
+        private set
 
     /**
      * Returns the path to a usable `FFmpeg` binary, resolving and caching
@@ -61,7 +66,7 @@ object FFmpegBinary {
             logger.warn("No bundled binary URL for this OS / arch; trying system FFmpeg.")
             return findSystemFfmpeg()
         }
-        val cacheDir = File("$CACHE_ROOT/${p.key}-$FFMPEG_VERSION")
+        val cacheDir = File(CACHE_ROOT, "${p.key}-${p.build}")
         val binary = File(cacheDir, p.binaryName)
         if (binary.isFile && binary.length() > 0 && binary.canExecute()) {
             logger.info("Using binary: ${binary.absolutePath}.")
@@ -74,17 +79,28 @@ object FFmpegBinary {
                 }
                 if (!binary.isFile || binary.length() == 0L) throw IOException("Extracted binary is missing or empty.")
                 SourceLoader.makeExecutable(binary.toPath())
-                deleteStaleBuilds(p.key)
+                deleteStaleBuilds(p.key, cacheDir.name)
                 binary.absolutePath
             }.onFailure { e -> logger.warn("Download from $url failed.", e) }.getOrNull()
             if (downloaded != null) return downloaded
+        }
+        olderBuild(File(CACHE_ROOT), p.key, p.binaryName)?.let { older ->
+            usesOlderBuild = true
+            logger.warn("All FFmpeg downloads failed, so the older build stays in use: ${older.absolutePath}.")
+            return older.absolutePath
         }
         logger.error("All FFmpeg downloads failed, falling back to system ffmpeg.")
         return findSystemFfmpeg()
     }
 
-    private fun deleteStaleBuilds(platformKey: String) {
-        val current = "$platformKey-$FFMPEG_VERSION"
+    /** The newest usable binary of an earlier build in [root], for when the current one can't be downloaded. */
+    internal fun olderBuild(root: File, platformKey: String, binaryName: String): File? = root.listFiles().orEmpty()
+        .filter { it.isDirectory && it.name.startsWith("$platformKey-") }
+        .map { File(it, binaryName) }
+        .filter { it.isFile && it.length() > 0 && it.canExecute() }
+        .maxByOrNull { it.lastModified() }
+
+    private fun deleteStaleBuilds(platformKey: String, current: String) {
         File(CACHE_ROOT).listFiles()
             ?.filter { it.isDirectory && it.name != current && (it.name == platformKey || it.name.startsWith("$platformKey-")) }
             ?.forEach { stale ->
@@ -127,9 +143,10 @@ object FFmpegBinary {
         return when {
             OsInfo.isWindows -> if (OsInfo.isArm) null else Platform(
                 "windows-x64",
-                btbn("win64", "zip", "9eed0a1d7afe36f2ecb44c03104a545c62ef87cc017f7d862ea18bffe0204a14"),
+                btbn("win64", "zip", "ba936c68e91db64e31774f1f01d91d205dbeb9f9832efd32d587ff6d71af009c"),
                 "ffmpeg.exe",
                 "/bin/ffmpeg.exe",
+                BTBN_PINNED_BUILD,
             )
             OsInfo.isMac -> if (OsInfo.isArm) {
                 Platform(
@@ -155,15 +172,17 @@ object FFmpegBinary {
             }
             OsInfo.isArm -> Platform(
                 "linux-aarch64",
-                btbn("linuxarm64", "tar.xz", "4d1269102e02fc809d6564c8c914b955e8210c7cda4a0ae6abaa8601a6388c0f"),
+                btbn("linuxarm64", "tar.xz", "90db90eeb38bb8b73bf41649ad4fa115882515e9ae2a7901d6bb6c32da9fdf27"),
                 "ffmpeg",
                 "/bin/ffmpeg",
+                BTBN_PINNED_BUILD,
             )
             else -> Platform(
                 "linux-x64",
-                btbn("linux64", "tar.xz", "1baa4ab43583a6c9882e7c7e61ed3bf16f8f09254c9a4265d616c30fe1fdf173"),
+                btbn("linux64", "tar.xz", "ccf33a202987e869a76ae369baf12e5d98d4f585086f460f8980ce51e51e9943"),
                 "ffmpeg",
                 "/bin/ffmpeg",
+                BTBN_PINNED_BUILD,
             )
         }
     }
@@ -173,5 +192,6 @@ object FFmpegBinary {
         val downloads: List<Pair<String, String?>>,
         val binaryName: String,
         val entrySuffix: String,
+        val build: String = FFMPEG_VERSION,
     )
 }
