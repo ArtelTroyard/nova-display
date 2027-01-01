@@ -25,6 +25,8 @@ object LavFfmpeg {
 
     // The closing zero byte matters: avutil also holds the sentence "Update your FFmpeg version to the newest one".
     private val VERSION_MARK = Regex("FFmpeg version ([!-~]+)\\x00")
+    private val RELEASE_BUILD = Regex("n${Regex.escape(FFmpegBinary.FFMPEG_VERSION)}(\\.\\d+)?(?:-(\\d+)-g.+)?")
+    private val PINNED_CHANGES = changesSinceRelease(RELEASE_BUILD.matchEntire(FFmpegBinary.BTBN_PINNED_BUILD))
 
     /** `true` when the last [ensure] had to keep libraries of another version, because replacing them failed. */
     @Volatile
@@ -33,7 +35,7 @@ object LavFfmpeg {
 
     /**
      * Ensures [dir] contains `FFmpeg` libraries of the version the mod is built for, downloading and unpacking them on
-     * the first run. Libraries of another version, such as those an older Dream Displays left in the folder, are
+     * the first run. Libraries of an older build, such as those an older Dream Displays left in the folder, are
      * replaced; if that fails, they stay in use.
      */
     fun ensure(dir: File): Boolean = if (OsInfo.isMac) hasFfmpeg(dir) else ensure(dir, ::download)
@@ -105,11 +107,16 @@ object LavFfmpeg {
         .mapNotNull { VERSION_MARK.find(it.readText(Charsets.ISO_8859_1))?.groupValues?.get(1) }
         .toSet()
 
-    /** `true` for any build of the release the mod uses, such as `n9.1-7-gb19b76de55` or `n9.1.1` for 9.1. */
+    /**
+     * `true` for the pinned build and newer builds of the same release. BtbN names a build after the number of changes
+     * since the release, so `n9.1-70-g8012bd6348` is newer than `n9.1-7-gb19b76de55`, and `n9.1.1` is newer than both.
+     */
     internal fun isCurrentVersion(version: String): Boolean {
-        val release = "n${FFmpegBinary.FFMPEG_VERSION}"
-        return version.startsWith(release) && version.getOrNull(release.length)?.isDigit() != true
+        val match = RELEASE_BUILD.matchEntire(version) ?: return false
+        return match.groupValues[1].isNotEmpty() || changesSinceRelease(match) >= PINNED_CHANGES
     }
+
+    private fun changesSinceRelease(match: MatchResult?): Int = match?.groupValues?.get(2)?.toIntOrNull() ?: 0
 
     private fun ffmpegLibraries(dir: File): List<File> = dir.listFiles().orEmpty().filter { file ->
         val name = file.name.lowercase()
@@ -119,14 +126,14 @@ object LavFfmpeg {
     private fun download(dir: File) {
         val source = when {
             OsInfo.isWindows -> if (OsInfo.isArm64) {
-                Source("winarm64", "zip", "bin", "91171f33f07b04caa67289f8b84f95f67f33ced6a508def30188d635eb081a8e")
+                Source("winarm64", "zip", "bin", "27fcc40eea87bc665a53b9447f34e33322fc0d212438fe50939d7bccfaa923f4")
             } else {
-                Source("win64", "zip", "bin", "6a8af335105d39a89a4314b03d913e5e2d37a54301ba3c88e9d4a02b04fdced7")
+                Source("win64", "zip", "bin", "c673ee8c24b61fcbbd7dba23e7f18a30dd4087f995c728b647ad2e4f2faab6bb")
             }
             else -> if (OsInfo.isArm64) {
-                Source("linuxarm64", "tar.xz", "lib", "db3966c106193787308e1fcbdd3d5357f837c1fc51c3d48c2275fcc912ea9f59")
+                Source("linuxarm64", "tar.xz", "lib", "2a24eb57f37254b6db79a261275cc491221bc1d38298572c7bf1b9181921f6ec")
             } else {
-                Source("linux64", "tar.xz", "lib", "aa4a7da5ba80ffa819dd4eed785a40a5b3e28b513d72e48670208ec8f2afbbfc")
+                Source("linux64", "tar.xz", "lib", "9f9098de76ce53ae4a7c6614fd15a6515ecac16a19dc0b72ee805fd2c9d09725")
             }
         }
         logger.info("Downloading the FFmpeg ${FFmpegBinary.FFMPEG_VERSION} libraries from BtbN builds...")

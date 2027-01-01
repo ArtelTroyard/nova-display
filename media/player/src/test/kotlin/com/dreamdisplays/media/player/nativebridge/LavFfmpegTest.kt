@@ -33,7 +33,7 @@ class LavFfmpegTest {
 
     private fun names(): Set<String> = dir.list().orEmpty().toSet()
 
-    private val current = "n9.1-7-gb19b76de55-20261130"
+    private val current = "n9.1-70-g8012bd6348-20261231"
 
     @Test
     fun `current libraries are kept without a download`() {
@@ -100,9 +100,9 @@ class LavFfmpegTest {
     }
 
     @Test
-    fun `only the same FFmpeg release counts as current`() {
-        for (version in [current, "n9.1", "n9.1.2-3-gabc"]) assertTrue(LavFfmpeg.isCurrentVersion(version), version)
-        for (version in ["n9.0.3", "n9.10", "n8.1", "N-124716-g054dffd133-20260531"]) {
+    fun `only the pinned build or a newer one of its release counts as current`() {
+        for (version in [current, "n9.1-100-gabc", "n9.1.1", "n9.1.2-3-gabc"]) assertTrue(LavFfmpeg.isCurrentVersion(version), version)
+        for (version in ["n9.1", "n9.1-7-gb19b76de55-20261130", "n9.0.3", "n9.10", "n8.1", "N-124716-g054dffd133-20260531"]) {
             assertFalse(LavFfmpeg.isCurrentVersion(version), version)
         }
     }
