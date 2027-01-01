@@ -5,8 +5,9 @@ A test build for 1.0.2, with everything from
 world and server folders first, and report anything that breaks on the
 [issue tracker](https://github.com/ArtelTroyard/nova-display/issues). For normal play, use 1.0.1.
 
-Update the server and every client, then restart both (`/reload` isn't enough). There are no database, config,
-language file or permission changes to make.
+Update the server and every client, then restart both (`/reload` isn't enough). There are no database or
+permission changes to make. Settings missing from your config files and one new text in the server's `lang` folder are
+added by themselves, and everything you changed yourself stays.
 
 **One larger download:** on Windows and Linux, the game downloads a newer FFmpeg build once, in the background. That
 is about 290 MB on 64-bit Windows and 115 MB on 64-bit Linux. Macs don't download it.
@@ -45,9 +46,14 @@ can be unsafe for people with photosensitive epilepsy.
 - Video thumbnails in the display menu no longer turn into the pink and black missing texture. A picture that goes
   missing for another reason is loaded again
 - The update notice understands hotfix versions with a fourth number, such as 1.0.2.1
+- Settings that a new version brings are added to the end of your existing `config.yml`. Everything in it stays
 
 ## Server
 
+- Settings that a new version brings are added to your existing `config.toml`, with their comments. Your own values and
+  comments stay, and nothing changes in how the server behaves. This happens on a restart and on `/display reload`
+- If `config.toml` has a mistake or can't be written, it is left as it is. Staff who may reload see a yellow message
+  about it when they join and after `/display reload`, and the console says what is wrong
 - The update messages and the version list in `/display stats` understand hotfix versions too
 
 # Nova Display 1.0.2-beta.3
