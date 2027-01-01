@@ -363,7 +363,7 @@ Follow every task with its status, priority and target date on the
 The fixes below come from that test and earlier reports.
 
 - **1.0.1**, the bug-fix patch: released Wednesday, December 23, 2026, after alpha builds from December 14
-- **1.0.2**, a follow-up patch: target Friday, January 15, 2027, or earlier if it is ready
+- **1.0.2**, a follow-up patch: target Friday, January 8, 2027, or earlier if it is ready
 - **Planned features**: everything for later. A feature gets a version number once it's picked for a release
 
 Version numbers are X.Y.Z, based on [SemVer](https://semver.org):
@@ -451,7 +451,6 @@ The December 23 release replaces the earlier alpha builds. If one of these still
 | [#163](https://github.com/ArtelTroyard/nova-display/issues/163) | Audio range by exact number with a softer fade, and correct 3D audio for displays behind you |
 | [#142](https://github.com/ArtelTroyard/nova-display/issues/142) | Show the full video title when hovering a search result |
 | [#143](https://github.com/ArtelTroyard/nova-display/issues/143) | A tip when adding to the queue while Loop is on |
-| [#158](https://github.com/ArtelTroyard/nova-display/issues/158) | Playback tab controls that match the UI renders |
 | [#194](https://github.com/ArtelTroyard/nova-display/issues/194) | A clearer Report button, or none: whether to explain it better, extend it or remove it |
 
 **Planned features** (no version numbers yet, and the list can change)
@@ -477,6 +476,7 @@ The December 23 release replaces the earlier alpha builds. If one of these still
 |---|---|
 | [#44](https://github.com/ArtelTroyard/nova-display/issues/44) | Powering a display off resets its player instead of only pausing it |
 | [#47](https://github.com/ArtelTroyard/nova-display/issues/47) | A refreshed loading bar, error screen and menu header (the menu header and loading bar are done in 1.0.1) |
+| [#158](https://github.com/ArtelTroyard/nova-display/issues/158) | Playback tab controls that match the UI renders |
 | [#45](https://github.com/ArtelTroyard/nova-display/issues/45) | Owners can whitelist players on a Locked display |
 | [#10](https://github.com/ArtelTroyard/nova-display/issues/10) | UI color presets |
 | [#59](https://github.com/ArtelTroyard/nova-display/issues/59) | An idle screen when nothing is playing |
