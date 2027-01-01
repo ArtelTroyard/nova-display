@@ -26,6 +26,11 @@ object LavFfmpeg {
     // The closing zero byte matters: avutil also holds the sentence "Update your FFmpeg version to the newest one".
     private val VERSION_MARK = Regex("FFmpeg version ([!-~]+)\\x00")
 
+    /** `true` when the last [ensure] had to keep libraries of another version, because replacing them failed. */
+    @Volatile
+    var keptOldLibraries: Boolean = false
+        private set
+
     /**
      * Ensures [dir] contains `FFmpeg` libraries of the version the mod is built for, downloading and unpacking them on
      * the first run. Libraries of another version, such as those an older Dream Displays left in the folder, are
@@ -35,6 +40,7 @@ object LavFfmpeg {
 
     /** [fetch] puts the libraries into the folder it is given, or throws. */
     internal fun ensure(dir: File, fetch: (File) -> Unit): Boolean {
+        keptOldLibraries = false
         val found = versionsIn(dir)
         if (hasFfmpeg(dir) && found.isNotEmpty() && found.all(::isCurrentVersion)) return true
         val hadLibraries = hasFfmpeg(dir)
@@ -53,6 +59,7 @@ object LavFfmpeg {
             return true
         } catch (e: IOException) {
             if (hadLibraries) {
+                keptOldLibraries = true
                 logger.warn("Could not replace the old FFmpeg libraries, so they stay in use; the next start tries again.", e)
             } else {
                 logger.warn("Could not install the FFmpeg libraries.", e)

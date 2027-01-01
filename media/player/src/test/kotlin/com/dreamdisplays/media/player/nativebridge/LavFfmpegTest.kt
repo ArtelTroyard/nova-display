@@ -56,6 +56,7 @@ class LavFfmpegTest {
         assertEquals(setOf("avcodec-63.dll", "avformat-63.dll", "avutil-61.dll", "dreamdisplays_lav.dll"), names())
         assertEquals(current, versionOf("avcodec-63.dll"))
         assertEquals(current, versionOf("avutil-61.dll"))
+        assertFalse(LavFfmpeg.keptOldLibraries)
         assertEquals("decoder", File(dir, "dreamdisplays_lav.dll").readText())
     }
 
@@ -65,6 +66,7 @@ class LavFfmpegTest {
         val before = names()
         assertTrue(LavFfmpeg.ensure(dir) { throw IOException("offline") })
         assertEquals(before, names())
+        assertTrue(LavFfmpeg.keptOldLibraries)
         assertEquals("n9.0.3", versionOf("avcodec-63.dll"))
     }
 
