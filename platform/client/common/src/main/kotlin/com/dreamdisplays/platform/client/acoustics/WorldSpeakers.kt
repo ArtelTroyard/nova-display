@@ -77,6 +77,26 @@ class SpeakerBalance(
     val speakers: List<PlacedSpeaker>,
 ) {
     /**
+     * The same speakers, but with the screen as a true center speaker: it keeps its full loudness and plays
+     * [screenLeft] and [screenRight] instead of both sides blended together.
+     */
+    fun allAround() = SpeakerBalance(1f, 0f, speakers)
+
+    /**
+     * How much of the left sound the screen still plays itself. It fades out on the way to a front speaker that plays
+     * it, and stays when there is none in range, so nothing gets lost.
+     */
+    val screenLeft: Float get() = 1f - loudest(SpeakerChannel.LEFT)
+
+    /**
+     * The same for the right sound.
+     */
+    val screenRight: Float get() = 1f - loudest(SpeakerChannel.RIGHT)
+
+    private fun loudest(channel: SpeakerChannel): Float =
+        speakers.filter { it.channel == channel || it.channel == SpeakerChannel.BOTH }.maxOfOrNull { it.gain } ?: 0f
+
+    /**
      * How far a listener at [x], [y], [z] is from the closest speaker in range, or from the screen when
      * that is closer ([toScreen]).
      */

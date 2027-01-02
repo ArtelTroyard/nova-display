@@ -17,6 +17,12 @@ interface AudioDspStage : AutoCloseable {
     fun process(buf: ByteArray, len: Int, legacyGain: Double)
 
     /**
+     * The same for a track with separate [surround] channels, or `null` when it only has stereo sound. A stage that
+     * doesn't use them plays the stereo sound.
+     */
+    fun process(buf: ByteArray, len: Int, legacyGain: Double, surround: SurroundSamples?) = process(buf, len, legacyGain)
+
+    /**
      * Resets internal filter / delay-line state; called at the start of
      * every fresh playback session.
      */

@@ -22,7 +22,16 @@ enum class SpeakerLevel {
     ENHANCED,
 
     /** The rear speakers too. */
-    ADVANCED,
+    ADVANCED;
+
+    /** How this level is saved. */
+    val token: String get() = name.lowercase()
+
+    companion object {
+        /** The level saved as [token], or [STANDARD] when there is none like it. */
+        fun parse(token: String?): SpeakerLevel =
+            entries.firstOrNull { it.name.equals(token, ignoreCase = true) } ?: STANDARD
+    }
 }
 
 /**
@@ -41,13 +50,6 @@ class DreamDisplaysConfig(private val baseDir: File) {
     var useHwAccel: Boolean = true
     var unshadedDisplays: Boolean = true
     var audioAcoustics: AcousticQuality = AcousticQuality.ADVANCED
-
-    /**
-     * Which speakers in the world 3D audio plays on. Has no effect without an add-on that has them. Saved as
-     * `audio-level`. The `audio-enhanced` key of 1.0.2-beta.2 is ignored: that version wrote `true` into every
-     * file, so it can't tell who chose it.
-     */
-    var audioLevel: SpeakerLevel = SpeakerLevel.STANDARD
     var audioBinauralOutput: Boolean = true
     var audioNormalization: Boolean = true
     var newDisplayVolume: Double = DEFAULT_NEW_DISPLAY_VOLUME
@@ -84,7 +86,6 @@ class DreamDisplaysConfig(private val baseDir: File) {
         "use-hw-accel" to useHwAccel.toString(),
         "unshaded-displays" to unshadedDisplays.toString(),
         "audio-acoustics" to audioAcoustics.name.lowercase(),
-        "audio-level" to audioLevel.name.lowercase(),
         "audio-output-profile" to (if (audioBinauralOutput) "headphones" else "speakers"),
         "audio-normalization" to audioNormalization.toString(),
         "new-display-volume" to newDisplayVolume.toString(),
@@ -139,9 +140,6 @@ class DreamDisplaysConfig(private val baseDir: File) {
         audioAcoustics = data["audio-acoustics"]?.let { token ->
             AcousticQuality.entries.firstOrNull { it.name.equals(token, ignoreCase = true) }
         } ?: audioAcoustics
-        audioLevel = data["audio-level"]?.let { token ->
-            SpeakerLevel.entries.firstOrNull { it.name.equals(token, ignoreCase = true) }
-        } ?: audioLevel
         audioNormalization = data["audio-normalization"]?.toBooleanStrictOrNull() ?: audioNormalization
         newDisplayVolume = data["new-display-volume"]?.toDoubleOrNull()?.coerceIn(0.0, 1.0) ?: newDisplayVolume
         newDisplayQuality = data["new-display-quality"]?.let { VideoQuality.parse(it).limited().serialize() } ?: newDisplayQuality

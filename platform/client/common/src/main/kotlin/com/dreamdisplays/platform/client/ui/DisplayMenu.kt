@@ -1176,9 +1176,10 @@ class DisplayMenu private constructor(
                         )
                     } else {
                         byKey[c.labelKey]?.let {
+                            val speakers = { c.novaAudio && WorldSpeakers.current != null && displayScreen.canHaveSpeakers }
                             SettingsCards.Card(
-                                it, c.subtitleKey, c.ownerOnly,
-                                novaAudio = { c.novaAudio && WorldSpeakers.current != null && displayScreen.canHaveSpeakers },
+                                it, if (speakers()) ClientMessage.UI_SUBTITLE_AUDIO3D_SPEAKERS.key else c.subtitleKey, c.ownerOnly,
+                                novaAudio = speakers,
                             )
                         }
                     }
@@ -1613,7 +1614,7 @@ class DisplayMenu private constructor(
 
         /** What the saved speaker level amounts to on [ds]: the highest mode up to it that works there. */
         private fun audio3dLevel(ds: DisplayScreen): Audio3dMode {
-            val saved = when (ClientState.current.config.audioLevel) {
+            val saved = when (ds.speakerLevel) {
                 SpeakerLevel.STANDARD -> Audio3dMode.STANDARD
                 SpeakerLevel.ENHANCED -> Audio3dMode.ENHANCED
                 SpeakerLevel.ADVANCED -> Audio3dMode.ADVANCED
@@ -1629,13 +1630,13 @@ class DisplayMenu private constructor(
             val config = ClientState.current.config
             val quality = if (mode == Audio3dMode.OFF) AcousticQuality.OFF else AcousticQuality.ADVANCED
             config.audioAcoustics = quality
-            // The setting counts for every display. Where the saved level already comes down to [mode], it stays as
-            // it is for the displays that do have the speakers.
+            // Off and on count for every display, the speaker level for this one. A saved level that already comes down
+            // to [mode] stays, for when the display gets its speakers back.
             if (mode != audio3dLevel(ds)) when (mode) {
                 Audio3dMode.OFF -> {}
-                Audio3dMode.STANDARD -> config.audioLevel = SpeakerLevel.STANDARD
-                Audio3dMode.ENHANCED -> config.audioLevel = SpeakerLevel.ENHANCED
-                Audio3dMode.ADVANCED -> config.audioLevel = SpeakerLevel.ADVANCED
+                Audio3dMode.STANDARD -> ds.speakerLevel = SpeakerLevel.STANDARD
+                Audio3dMode.ENHANCED -> ds.speakerLevel = SpeakerLevel.ENHANCED
+                Audio3dMode.ADVANCED -> ds.speakerLevel = SpeakerLevel.ADVANCED
             }
             config.save()
             DreamServices.registry.getOrNull(CoreServices.ACOUSTICS)?.setGlobalQuality(quality)

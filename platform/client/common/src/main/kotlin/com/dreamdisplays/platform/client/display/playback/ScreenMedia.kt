@@ -2,6 +2,7 @@
 
 package com.dreamdisplays.platform.client.display.playback
 
+import com.dreamdisplays.platform.client.acoustics.WorldSpeakers
 import com.dreamdisplays.platform.client.display.screen.DisplayScreen
 import com.dreamdisplays.platform.client.display.registry.LiveDisplays
 import com.dreamdisplays.api.Experimental
@@ -76,6 +77,8 @@ internal class ScreenMedia(private val screen: DisplayScreen) {
         val newPlayer = MediaPlayer(
             videoUrl, lang, ScreenHost(screen) { expected == generation.value }, MinecraftPlaybackEnvironment,
             screen.takeReplayBootstrap(videoUrl), audioStage,
+            // Only speakers can use the separate channels. Everyone else gets FFmpeg's own stereo sound, as always.
+            surroundSound = WorldSpeakers.current != null,
         )
         player = newPlayer
         screen.timelineFollower.onPlayerCreated()

@@ -3,7 +3,9 @@ package com.dreamdisplays.media.audio.engine
 import com.dreamdisplays.api.media.audio.AcousticQuality
 import com.dreamdisplays.api.media.audio.AudioDspStage
 import com.dreamdisplays.api.media.audio.SourceAcousticState
+import com.dreamdisplays.api.media.audio.SpeakerChannel
 import com.dreamdisplays.api.media.audio.SpeakerSource
+import com.dreamdisplays.api.media.audio.SurroundSamples
 import com.dreamdisplays.media.audio.dsp.*
 import com.dreamdisplays.media.audio.math.Vec3
 import com.dreamdisplays.media.audio.spatial.EmitterLayout
@@ -43,10 +45,22 @@ internal class AudioRenderChain(
     private var lastMakeup = 1f
     private val screenGain = ParamSmoother(GAIN_SMOOTH_SECONDS, 1f)
     private val screenMono = ParamSmoother(GAIN_SMOOTH_SECONDS, 0f)
+    private val screenLeft = ParamSmoother(GAIN_SMOOTH_SECONDS, 1f)
+    private val screenRight = ParamSmoother(GAIN_SMOOTH_SECONDS, 1f)
+    private val centerToScreen = ParamSmoother(GAIN_SMOOTH_SECONDS, 0f)
+    private val apart = ParamSmoother(GAIN_SMOOTH_SECONDS, 0f)
+    private val rearLeft = ParamSmoother(GAIN_SMOOTH_SECONDS, 0f)
+    private val rearRight = ParamSmoother(GAIN_SMOOTH_SECONDS, 0f)
 
     // Replaced as a whole, never changed in place: reset() runs on another thread than process().
     @Volatile
     private var speakers: List<SpeakerVoice> = []
+
+    /**
+     * Takes the sound apart for the screen and its speakers, or `null` while there are none all around.
+     */
+    @Volatile
+    private var stereoSplit: SurroundSplit? = null
 
     /**
      * The sound for rear speakers, or `null` while there are none.
@@ -61,12 +75,15 @@ internal class AudioRenderChain(
         state = newState
     }
 
-    override fun process(buf: ByteArray, len: Int, legacyGain: Double) {
+    override fun process(buf: ByteArray, len: Int, legacyGain: Double) = process(buf, len, legacyGain, null)
+
+    override fun process(buf: ByteArray, len: Int, legacyGain: Double, surround: SurroundSamples?) {
         val st = state
         val tier = engine.currentQuality()
         val normalize = engine.currentNormalization()
         if (tier == AcousticQuality.OFF || st == null || st.bypassSpatial || !st.acousticsEnabled) {
             speakers = []
+            stereoSplit = null
             ambience = null
             if (normalize) applyNormalizedGain(buf, len, legacyGain) else applyLegacyGain(buf, len, legacyGain)
             return
@@ -125,8 +142,27 @@ internal class AudioRenderChain(
         val screenGainStep = (screenGain.next(st.screenGain, dtBlock) - screenGainFrom) / frames
         val screenMonoFrom = screenMono.value
         val screenMonoStep = (screenMono.next(st.screenMono, dtBlock) - screenMonoFrom) / frames
-        val rear = if (voices.any { it.isRear }) ambience ?: RearAmbience(sampleRate) else null
+        val screenLeftFrom = screenLeft.value
+        val screenLeftStep = (screenLeft.next(st.screenLeft, dtBlock) - screenLeftFrom) / frames
+        val screenRightFrom = screenRight.value
+        val screenRightStep = (screenRight.next(st.screenRight, dtBlock) - screenRightFrom) / frames
+        val centerFrom = centerToScreen.value
+        val centerStep = (centerToScreen.next(st.centerToScreen, dtBlock) - centerFrom) / frames
+        val hasRear = voices.any { it.isRear }
+        val apartFrom = apart.value
+        val apartStep = (apart.next(if (st.allAround) 1f else 0f, dtBlock) - apartFrom) / frames
+        val isApart = st.allAround || hasRear || maxOf(apartFrom, 1f - screenLeft.value, 1f - screenRight.value, centerToScreen.value) > SILENT
+        // A track with its own center and rear channels plays those. Any other one is taken apart instead.
+        val track = if (isApart) surround else null
+        val split = if (isApart && track == null) stereoSplit ?: SurroundSplit(sampleRate) else null
+        stereoSplit = split
+        val rear = if (hasRear && split != null) ambience ?: RearAmbience(sampleRate) else null
         ambience = rear
+        // How much of the rear channels the rear speakers play. The screen plays the rest, not the front speakers.
+        val rearLeftFrom = rearLeft.value
+        val rearLeftStep = (rearLeft.next(loudest(st, SpeakerChannel.REAR_LEFT), dtBlock) - rearLeftFrom) / frames
+        val rearRightFrom = rearRight.value
+        val rearRightStep = (rearRight.next(loudest(st, SpeakerChannel.REAR_RIGHT), dtBlock) - rearRightFrom) / frames
         val limit = advanced || normalize || voices.isNotEmpty()
 
         val env = st.environment
@@ -152,9 +188,32 @@ internal class AudioRenderChain(
             val rawR = floatR[i]
             loudness.observe(rawL, rawR, dtSample)
 
-            val toMono = (rawR - rawL) * 0.5f * (screenMonoFrom + screenMonoStep * (i + 1))
-            val screenL = rawL + toMono
-            val screenR = rawR - toMono
+            // With speakers all around, the screen plays the center, and of each side only what no speaker plays for it.
+            split?.process(rawL, rawR)
+            val center = track?.center?.get(i) ?: split?.center ?: 0f
+            var frontL = rawL
+            var frontR = rawR
+            var extraL = 0f
+            var extraR = 0f
+            val onScreenLeft = screenLeftFrom + screenLeftStep * (i + 1)
+            val onScreenRight = screenRightFrom + screenRightStep * (i + 1)
+            if (track != null) {
+                val behindLeft = rearLeftFrom + rearLeftStep * (i + 1)
+                val behindRight = rearRightFrom + rearRightStep * (i + 1)
+                val apartNow = apartFrom + apartStep * (i + 1)
+                val foldedLeft = track.rearLeft[i] * SurroundSamples.REAR_IN_STEREO * apartNow
+                val foldedRight = track.rearRight[i] * SurroundSamples.REAR_IN_STEREO * apartNow
+                frontL -= foldedLeft
+                frontR -= foldedRight
+                // Stereo sound leaves the bass channel out, so it fades in here.
+                extraL = foldedLeft * (1f - behindLeft) + track.bass[i] * apartNow
+                extraR = foldedRight * (1f - behindRight) + track.bass[i] * apartNow
+            }
+            val ownL = if (isApart) center + (frontL - center) * onScreenLeft + extraL else rawL
+            val ownR = if (isApart) center + (frontR - center) * onScreenRight + extraR else rawR
+            val toMono = (ownR - ownL) * 0.5f * (screenMonoFrom + screenMonoStep * (i + 1))
+            val screenL = ownL + toMono
+            val screenR = ownR - toMono
             val srcL = if (advanced) occlusionFilterL.process(screenL) else screenL
             val srcR = if (advanced) occlusionFilterR.process(screenR) else screenR
             val makeup = makeupFrom + makeupStep * (i + 1)
@@ -165,12 +224,13 @@ internal class AudioRenderChain(
             var speakerL = 0f
             var speakerR = 0f
             var speakerDry = 0f
-            rear?.process(rawL, rawR)
-            val rearL = rear?.lastL ?: 0f
-            val rearR = rear?.lastR ?: 0f
+            val onScreen = center * (centerFrom + centerStep * (i + 1))
+            if (split != null) rear?.process(split.ambientLeft, split.ambientRight)
+            val rearL = track?.rearLeft?.get(i) ?: rear?.lastL ?: 0f
+            val rearR = track?.rearRight?.get(i) ?: rear?.lastR ?: 0f
             for (v in voices.indices) {
                 val voice = voices[v]
-                voice.render(rawL, rawR, rearL, rearR, makeup, i)
+                voice.render(frontL - onScreen, frontR - onScreen, rearL, rearR, makeup, i)
                 speakerL += voice.lastL
                 speakerR += voice.lastR
                 speakerDry += voice.lastDry
@@ -235,7 +295,14 @@ internal class AudioRenderChain(
         reverbWet.snap(0f)
         screenGain.snap(1f)
         screenMono.snap(0f)
+        screenLeft.snap(1f)
+        screenRight.snap(1f)
+        centerToScreen.snap(0f)
+        apart.snap(0f)
+        rearLeft.snap(0f)
+        rearRight.snap(0f)
         speakers = []
+        stereoSplit = null
         ambience = null
     }
 
@@ -345,6 +412,17 @@ internal class AudioRenderChain(
     }
 
     internal companion object {
+        /**
+         * Less than this can't be heard.
+         */
+        private const val SILENT = 1e-4f
+
+        /**
+         * The gain of the loudest speaker that plays [channel], from 0 to 1.
+         */
+        private fun loudest(state: SourceAcousticState, channel: SpeakerChannel): Float =
+            state.speakers.filter { it.channel == channel }.maxOfOrNull { it.gain }?.coerceIn(0f, 1f) ?: 0f
+
         /**
          * Low-pass cutoff for a source behind [occlusion] (0 to 1) at [distance]: walls and air both dull the sound.
          */
