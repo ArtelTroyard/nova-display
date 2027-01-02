@@ -24,6 +24,8 @@ internal class AudioTrackWarmPool(
     private val positionNanos: () -> Long,
 
     private val eligible: () -> Boolean,
+
+    private val surround: Boolean,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
     private val lock = Any()
@@ -155,6 +157,7 @@ internal class AudioTrackWarmPool(
         val proc = runCatching {
             MediaProcess.buildAudio(
                 ffmpeg, track.url, at, AudioSink.SAMPLE_RATE, seekByDecoding = track.seekByDecoding,
+                surround = surround,
             )
         }.getOrElse {
             logger.debug("$debugLabel [audio-warm] could not pre-warm a track: ${it.message}")

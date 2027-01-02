@@ -85,6 +85,7 @@ import org.slf4j.LoggerFactory
 import java.nio.ByteBuffer
 import java.util.*
 import kotlin.math.abs
+import kotlin.math.ceil
 
 /**
  * Represents a video display screen in the game world.
@@ -336,6 +337,13 @@ class DisplayScreen(
     val displayMode: DisplayMode get() = popoutManager.mode
     val renderDistance: Int get() = clientRenderDistanceBlocks()
     var acousticsEnabled: Boolean = savedSettings.acousticsEnabled
+
+    /** Which of this display's speakers the viewer listens to. Saved for each display, and starts without any. */
+    var speakerLevel: SpeakerLevel = SpeakerLevel.parse(savedSettings.speakerLevel)
+        set(value) {
+            field = value
+            Stores.settings.setSpeakerLevel(uuid, value.token)
+        }
 
     val stored: StoredDisplay get() {
             val w = width.coerceAtLeast(1)
@@ -821,6 +829,7 @@ class DisplayScreen(
         // display's Audio range (and this viewer's max audible radius) is applied here as a cap.
         val rangeGain = AudioRangeGain.of(distance, maxRadius).toFloat()
         val listener = CameraListener.currentPose(Minecraft.getInstance())
+        val allAround = source.speakerLevel == SpeakerLevel.ADVANCED
         val balance = source.speakerBalance(listener, maxRadius)
         val probed = source.acousticTracker.update(
             tier = ClientState.current.config.audioAcoustics,
@@ -838,10 +847,16 @@ class DisplayScreen(
                 acousticsEnabled = source.acousticsEnabled,
                 environment = probed,
                 speakers = source.speakerTracker.update(
-                    balance.speakers, listener, source.volume, ClientState.current.config.audioLevel == SpeakerLevel.ADVANCED,
+                    balance.speakers, listener, source.volume, behindCue = allAround,
                 ),
                 screenGain = balance.screenGain,
                 screenMono = balance.screenMono,
+                allAround = allAround && balance.speakers.isNotEmpty(),
+                screenLeft = if (allAround) balance.screenLeft else 1f,
+                screenRight = if (allAround) balance.screenRight else 1f,
+                // The screen is the center speaker, except near the end of its range and behind a wall.
+                centerToScreen = if (!allAround) 0f
+                else (rangeGain * 4f).coerceAtMost(1f) * (1f - probed.occlusion.coerceIn(0f, 1f)),
             ),
         )
     }
@@ -864,9 +879,11 @@ class DisplayScreen(
      */
     private fun speakerBalance(listener: ListenerPose, maxRadius: Double): SpeakerBalance {
         val speakers = worldSpeakers()
-        val level = ClientState.current.config.audioLevel
+        val level = speakerLevel
         if (speakers == null || !acousticsEnabled || level == SpeakerLevel.STANDARD) return SpeakerBalance.SCREEN_ONLY
-        return speakers.mix(uuid, listener.x, listener.y, listener.z, rear = level == SpeakerLevel.ADVANCED) { AudioRangeGain.of(it, maxRadius) }
+        val allAround = level == SpeakerLevel.ADVANCED
+        val balance = speakers.mix(uuid, listener.x, listener.y, listener.z, rear = allAround) { AudioRangeGain.of(it, maxRadius) }
+        return if (allAround) balance.allAround() else balance
     }
 
     /**
@@ -1449,6 +1466,19 @@ class DisplayScreen(
         // The display's own audioRange only ever narrows this viewer's own cap -- it never lets
         // a display's audio reach farther than this client's own render-distance-derived ceiling.
         minOf(audioRange?.toDouble() ?: Double.MAX_VALUE, audibleRadius())
+    }
+
+    /**
+     * The smallest Audio range that lets a viewer near the screen hear its speakers well, or `null` when the display's
+     * own range is enough or not set. A speaker's sound starts to fade at half the range.
+     */
+    internal fun missingAudioRange(): Int? {
+        val range = audioRange ?: return null
+        if (!canHaveSpeakers) return null
+        val farthest = WorldSpeakers.current?.ofDisplay(uuid).orEmpty()
+            .maxOfOrNull { getDistanceToScreen(BlockPos(it.x, it.y, it.z)) } ?: return null
+        val wanted = ceil(farthest * 1.5).toInt().coerceIn(AudioRange.MIN, AudioRange.MAX)
+        return wanted.takeIf { range < it }
     }
 
     private fun effectiveQuality(requested: VideoQuality = wantedQuality()): VideoQuality {

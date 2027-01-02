@@ -48,6 +48,22 @@ can be unsafe for people with photosensitive epilepsy.
 - The update notice understands hotfix versions with a fourth number, such as 1.0.2.1
 - Settings that a new version brings are added to the end of your existing `config.yml`. Everything in it stays
 
+### Speakers (with Nova Audio)
+
+- **Real 5.1 sound.** On **Advanced**, a video with a 5.1 or 7.1 sound track plays each channel in its own place: left
+  and right on the front speakers, the rear channels on the rear speakers, and the center and bass on the screen. The
+  side and back channels of 7.1 share the rear speakers. This works with a direct link to a video file. Live streams stay
+  stereo, and so far expect stereo from YouTube too, even for videos that were uploaded with 5.1 sound
+- With a stereo video, **Advanced** no longer sends a sound that is only on the left or right to the rear speaker of
+  that side. The rear speakers only play room sound, such as echo and crowds
+- On **Advanced**, the screen is a true center speaker: it plays what left and right share, such as voices, at full
+  loudness. Before, it played everything mixed together at half the loudness
+- **Off**, **Standard** and **Enhanced** sound the same as before, and so does the game without Nova Audio
+- **Standard**, **Enhanced** and **Advanced** are saved for each display, and every display starts on **Standard**. Before,
+  one choice counted for all of them, so a new display could start on Enhanced. Choose your level once more for each
+  display that has speakers. The setting `audio-level` in `config.yml` isn't used anymore
+- The Audio tab says so when a display's Audio range is too short for its speakers, and which range would do
+
 ## Server
 
 - Settings that a new version brings are added to your existing `config.toml`, with their comments. Your own values and

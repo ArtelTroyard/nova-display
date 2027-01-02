@@ -139,21 +139,36 @@ object MediaProcess {
 
     /**
      * Builds an `FFmpeg` process to read audio samples from [url] at the given [offsetNanos], resampled to [sampleRate]
-     * Hz.
+     * Hz. The output is raw stereo. With [surround] it is a WAV stream instead, and a surround track keeps its separate
+     * channels in it; [com.dreamdisplays.media.player.pipeline.PcmInput] reads both.
      * @throws IOException if the process fails to start. The caller is responsible for destroying the process when
      *                     done.
      */
     @Throws(IOException::class)
     fun buildAudio(
         ffmpeg: String, url: String, offsetNanos: Long, sampleRate: Int, seekByDecoding: Boolean = false,
+        surround: Boolean = false,
     ): Process {
         val cmd = baseCommand(
             ffmpeg, url, offsetNanos, HwAccelBackend.NONE, seekByDecoding = seekByDecoding,
-        ).apply {
-            addAll(["-vn", "-f", "s16le", "-ar", sampleRate.toString(), "-ac", "2", "-"])
-        }
+        ).apply { addAll(audioOutputArgs(sampleRate, surround)) }
         return ProcessBuilder(cmd).start()
     }
+
+    /**
+     * How `FFmpeg` has to write the sound of [buildAudio].
+     */
+    internal fun audioOutputArgs(sampleRate: Int, surround: Boolean): List<String> =
+        if (!surround) ["-vn", "-f", "s16le", "-ar", sampleRate.toString(), "-ac", "2", "-"]
+        else [
+            "-vn", "-af", "aformat=channel_layouts=$SURROUND_LAYOUTS",
+            "-ar", sampleRate.toString(), "-c:a", "pcm_s16le", "-f", "wav", "-",
+        ]
+
+    /**
+     * The layouts `PcmInput` can take apart. `FFmpeg` turns every other one into the closest of these.
+     */
+    private const val SURROUND_LAYOUTS = "stereo|3.0|3.1|quad|quad(side)|5.0|5.0(side)|5.1|5.1(side)|7.1"
 
     /**
      * Builds `FFmpeg` process that decodes audio from HLS segments (MPEG-TS or fragmented MP4) piped to stdin.

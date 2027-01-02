@@ -48,6 +48,7 @@ class MediaPlayer(
     private val env: PlaybackEnvironment,
     @Volatile private var replayBootstrap: ReplayBootstrap? = null,
     private val audioStage: AudioDspStage? = null,
+    surroundSound: Boolean = false,
 ) {
     private val debugLabel = "${host.uuid}/${Integer.toHexString(System.identityHashCode(this))}"
     private val terminated = AtomicBoolean(false)
@@ -147,6 +148,7 @@ class MediaPlayer(
         uploaderFactory = env.uploaderFactory,
         gpuYuvActive = env.config.gpuYuvActive,
         audioStage = audioStage,
+        surroundSound = surroundSound,
     )
 
     @Volatile

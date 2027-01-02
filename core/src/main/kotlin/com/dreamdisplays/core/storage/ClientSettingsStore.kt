@@ -104,6 +104,12 @@ class ClientSettingsStore(
         save()
     }
 
+    override fun setSpeakerLevel(displayUuid: UUID, level: String) {
+        val s = getSettings(displayUuid)
+        s.speakerLevel = level
+        save()
+    }
+
     override fun remove(displayUuid: UUID): Boolean {
         val removed = settings.remove(displayUuid) != null
         if (removed) save()

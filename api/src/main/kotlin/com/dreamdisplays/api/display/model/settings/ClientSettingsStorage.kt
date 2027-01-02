@@ -77,6 +77,11 @@ interface ClientSettingsStorage {
     fun setAcousticsEnabled(displayUuid: UUID, enabled: Boolean)
 
     /**
+     * Sets which speakers [displayUuid] plays on and saves.
+     */
+    fun setSpeakerLevel(displayUuid: UUID, level: String)
+
+    /**
      * Removes the settings for [displayUuid], persisting only if an entry
      * existed.
      *

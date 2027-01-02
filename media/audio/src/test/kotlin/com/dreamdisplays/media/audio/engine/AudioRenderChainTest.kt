@@ -5,6 +5,7 @@ import com.dreamdisplays.api.media.audio.SourceAcousticState
 import com.dreamdisplays.api.media.audio.SourcePlane
 import com.dreamdisplays.api.media.audio.SpeakerChannel
 import com.dreamdisplays.api.media.audio.SpeakerSource
+import com.dreamdisplays.api.media.audio.SurroundSamples
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -169,29 +170,117 @@ class AudioRenderChainTest {
 
     @Test
     fun `rear speakers play the room sound and leave voices in front`() {
-        val sides = settledEars(withRear().copy(userVolume = 0f))
-        // 440 Hz only on the left, 1000 Hz only on the right: both are room sound.
-        assertTrue(sides.left440 > 0.02 && sides.right1000 > 0.02, "The rear speakers are silent: $sides")
         val voice = settledRms(withRear().copy(userVolume = 0f)) { i -> sine(440, i) to sine(440, i) }
         assertTrue(voice < 0.001, "A voice in the middle leaks into the rear speakers: $voice")
         val wide = settledRms(withRear().copy(userVolume = 0f)) { i -> sine(440, i) to -sine(440, i) }
         assertTrue(wide > 0.05, "Sound that is all around stays out of the rear speakers: $wide")
+        // The same pitch range on both sides, but different sounds: a room or a crowd.
+        val crowd = settledRms(withRear().copy(userVolume = 0f)) { i -> sine(440, i) to sine(540, i) }
+        assertTrue(crowd > 0.03, "Room sound stays out of the rear speakers: $crowd")
     }
 
     @Test
-    fun `a sound on the left only comes from the left rear speaker`() {
-        val source: (Int) -> Pair<Double, Double> = { i -> sine(440, i) to 0.0 }
-        val fromLeft = settledRms(defaultState().copy(userVolume = 0f, speakers = listOf(rearLeft)), source)
-        val fromRight = settledRms(defaultState().copy(userVolume = 0f, speakers = listOf(rearRight)), source)
-        assertTrue(fromLeft > 0.05 && fromRight < fromLeft * 0.05, "left $fromLeft, right $fromRight")
+    fun `a sound on one side only stays out of the rear speakers`() {
+        for (hz in listOf(200, 440, 1000, 4000)) {
+            val inFront = settledRms(all(screenLeft = 0f, screenRight = 0f)) { i -> sine(hz, i) to 0.0 }
+            val behind = settledRms(withRear().copy(userVolume = 0f)) { i -> sine(hz, i) to 0.0 }
+            assertTrue(inFront > 0.03 && behind < inFront * 0.02, "$hz Hz: front $inFront, rear $behind")
+        }
     }
 
     @Test
-    fun `different sounds on both sides at once keep their own sides behind`() {
-        // 440 Hz only on the left while 1000 Hz plays only on the right.
-        val behind = settledEars(defaultState().copy(userVolume = 0f, speakers = listOf(rearLeft)))
-        assertTrue(behind.right1000 < behind.left440 * 0.4, "The right side's sound is on the left too: $behind")
+    fun `with speakers all around, each sound plays in one place`() {
+        fun screen(source: (Int) -> Pair<Double, Double>) =
+            settledRms(all().copy(speakers = listOf(left.copy(gain = 0f), right.copy(gain = 0f))), source)
+        fun sides(source: (Int) -> Pair<Double, Double>) = settledRms(all().copy(userVolume = 0f), source)
+        val voice: (Int) -> Pair<Double, Double> = { i -> sine(440, i) to sine(440, i) }
+        val onLeft: (Int) -> Pair<Double, Double> = { i -> sine(440, i) to 0.0 }
+        assertTrue(screen(voice) > 0.05 && sides(voice) < 0.001, "voice: ${screen(voice)}, ${sides(voice)}")
+        assertTrue(screen(onLeft) < 0.001 && sides(onLeft) > 0.05, "left: ${screen(onLeft)}, ${sides(onLeft)}")
     }
+
+    @Test
+    fun `the screen keeps a side that has no speaker in range`() {
+        val onRight: (Int) -> Pair<Double, Double> = { i -> 0.0 to sine(440, i) }
+        val alone = settledRms(defaultState(), onRight)
+        val oneSpeaker = settledRms(all(screenRight = 1f).copy(speakers = listOf(left)), onRight)
+        assertEquals(alone, oneSpeaker, alone * 0.02)
+    }
+
+    @Test
+    fun `speakers play the center too when the screen is out of range`() {
+        val near = settledRms(all().copy(userVolume = 0f, centerToScreen = 0f)) { i -> sine(440, i) to sine(440, i) }
+        assertTrue(near > 0.05, "The voice is lost: $near")
+    }
+
+    private enum class Track { FRONT_LEFT, FRONT_RIGHT, CENTER, BASS, REAR_LEFT, REAR_RIGHT }
+
+    /** How loud one channel of a real 5.1 track ends up with [state]. */
+    private fun surroundRms(state: SourceAcousticState, only: Track, separate: Boolean = true): Double {
+        val chain = newChain()
+        chain.updateState(state)
+        lateinit var last: ByteArray
+        repeat(60) { block ->
+            last = ByteArray(FRAMES * 4)
+            val channels = SurroundSamples(FRAMES)
+            for (i in 0 until FRAMES) {
+                val v = sine(440, block * FRAMES + i)
+                val fold = if (only == Track.FRONT_LEFT || only == Track.FRONT_RIGHT) 1.0 else 0.7071068
+                val l = if (only == Track.FRONT_LEFT || only == Track.CENTER || only == Track.REAR_LEFT) v * fold else 0.0
+                val r = if (only == Track.FRONT_RIGHT || only == Track.CENTER || only == Track.REAR_RIGHT) v * fold else 0.0
+                when (only) {
+                    Track.CENTER -> channels.center[i] = (v * fold).toFloat()
+                    Track.BASS -> channels.bass[i] = v.toFloat()
+                    Track.REAR_LEFT -> channels.rearLeft[i] = v.toFloat()
+                    Track.REAR_RIGHT -> channels.rearRight[i] = v.toFloat()
+                    else -> {}
+                }
+                frame((l * Short.MAX_VALUE).toInt().toShort(), (r * Short.MAX_VALUE).toInt().toShort()).copyInto(last, i * 4)
+            }
+            chain.process(last, last.size, 1.0, channels.takeIf { separate })
+        }
+        return rms(last)
+    }
+
+    /** [all] with every output but one turned off. [SpeakerChannel] `null` is the screen. */
+    private fun listen(to: SpeakerChannel?) = all().copy(
+        userVolume = if (to == null) 1f else 0f,
+        // The silent speakers stay linked and in range, out of earshot, so the sound is shared out the same way.
+        speakers = listOf(left, right, rearLeft, rearRight).map { if (it.channel == to) it else it.copy(x = it.x * 1e7) },
+    )
+
+    @Test
+    fun `each channel of a 5_1 track plays in its own place only`() {
+        val places = mapOf(
+            Track.FRONT_LEFT to SpeakerChannel.LEFT, Track.FRONT_RIGHT to SpeakerChannel.RIGHT,
+            Track.CENTER to null, Track.BASS to null,
+            Track.REAR_LEFT to SpeakerChannel.REAR_LEFT, Track.REAR_RIGHT to SpeakerChannel.REAR_RIGHT,
+        )
+        for ((track, place) in places) for (output in listOf(null) + SpeakerChannel.entries - SpeakerChannel.BOTH) {
+            val level = surroundRms(listen(output), track)
+            if (output == place) assertTrue(level > 0.03, "$track is missing from ${output ?: "the screen"}: $level")
+            else assertTrue(level < 0.001, "$track leaks into ${output ?: "the screen"}: $level")
+        }
+    }
+
+    @Test
+    fun `the screen plays the rear channels of a 5_1 track without rear speakers in range, not the front speakers`() {
+        val onlyFront = all().copy(speakers = listOf(left, right))
+        assertTrue(surroundRms(onlyFront, Track.REAR_LEFT) > 0.03)
+        assertTrue(surroundRms(onlyFront.copy(userVolume = 0f), Track.REAR_LEFT) < 0.001)
+    }
+
+    @Test
+    fun `a 5_1 track sounds like its stereo version without speakers all around`() {
+        for (state in listOf(defaultState(), withSpeakers(left, right))) for (track in Track.entries) {
+            assertEquals(surroundRms(state, track, separate = false), surroundRms(state, track), 0.0, "$track")
+        }
+    }
+
+    private fun all(screenLeft: Float = 0f, screenRight: Float = 0f) = defaultState().copy(
+        speakers = listOf(left, right, rearLeft, rearRight),
+        allAround = true, screenLeft = screenLeft, screenRight = screenRight, centerToScreen = 1f,
+    )
 
     @Test
     fun `a speaker behind the listener sounds duller, but only with the cue on`() {

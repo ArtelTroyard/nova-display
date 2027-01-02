@@ -62,6 +62,11 @@ internal class PlaybackSessionManager(
      * Optional per-display acoustics DSP stage; null keeps the legacy distance-gain-only pipeline.
      */
     audioStage: AudioDspStage? = null,
+
+    /**
+     * Whether surround tracks keep their separate channels for the DSP stage. Live streams always play in stereo.
+     */
+    private val surroundSound: Boolean = false,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
@@ -226,7 +231,7 @@ internal class PlaybackSessionManager(
         audioFeeder = null
         return MediaProcess.buildAudio(
             ffmpeg, url, offsetNanos, AudioSink.SAMPLE_RATE,
-            seekByDecoding = streamSet.currentAudio.seekByDecoding,
+            seekByDecoding = streamSet.currentAudio.seekByDecoding, surround = surroundSound && !liveSession,
         )
     }
 
@@ -254,6 +259,7 @@ internal class PlaybackSessionManager(
         terminated = terminated,
         positionNanos = { clock.currentTime() },
         eligible = { isPlaying && !terminated.get() && !parkFlag.get() && audioOriginKnown() },
+        surround = surroundSound,
     )
 
     /**
@@ -863,7 +869,7 @@ internal class PlaybackSessionManager(
                 if (audioUrl in SILENT_SOURCES) null
                 else MediaProcess.buildAudio(
                     ffmpeg, audioUrl, liveOffsetNanos, AudioSink.SAMPLE_RATE,
-                    seekByDecoding = streamSet.currentAudio.seekByDecoding,
+                    seekByDecoding = streamSet.currentAudio.seekByDecoding, surround = surroundSound && !liveSession,
                 )
             // This path builds its process directly rather than through buildAudioProcess, so the
             // previous session's feeder would otherwise linger and be consulted for A / V anchoring.

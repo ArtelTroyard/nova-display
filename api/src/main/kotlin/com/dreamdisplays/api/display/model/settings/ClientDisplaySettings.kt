@@ -90,6 +90,12 @@ data class ClientDisplaySettings(
      * the legacy distance-gain-only path.
      */
     var acousticsEnabled: Boolean = true,
+
+    /**
+     * Which speakers in the world this display plays on: `standard` (none), `enhanced` (the front ones) or `advanced`
+     * (the rear ones too).
+     */
+    var speakerLevel: String = "standard",
 ) {
 
     companion object {

@@ -103,14 +103,14 @@ internal class SpeakerVoice(
     }
 
     /**
-     * Renders sample [index] of the block into [lastL], [lastR] and [lastDry]. [rearL] and [rearR] are the
-     * sound for rear speakers.
+     * Renders sample [index] of the block into [lastL], [lastR] and [lastDry]. [left] and [right] are the
+     * sound for front speakers, [rearL] and [rearR] the sound for rear ones.
      */
-    fun render(rawL: Float, rawR: Float, rearL: Float, rearR: Float, makeup: Float, index: Int) {
+    fun render(left: Float, right: Float, rearL: Float, rearR: Float, makeup: Float, index: Int) {
         val raw = when (channel) {
-            SpeakerChannel.LEFT -> rawL
-            SpeakerChannel.RIGHT -> rawR
-            SpeakerChannel.BOTH -> (rawL + rawR) * 0.5f
+            SpeakerChannel.LEFT -> left
+            SpeakerChannel.RIGHT -> right
+            SpeakerChannel.BOTH -> (left + right) * 0.5f
             SpeakerChannel.REAR_LEFT -> rearL
             SpeakerChannel.REAR_RIGHT -> rearR
         }

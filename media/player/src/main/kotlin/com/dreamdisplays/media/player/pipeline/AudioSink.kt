@@ -261,7 +261,7 @@ internal class AudioSink(private val debugLabel: String) {
 
         fun isInterrupted() = terminated.get() || stopFlag.get()
         runCatching {
-            proc.inputStream.use { input ->
+            PcmInput(proc.inputStream).use { input ->
                 val fmt = pcmFormat()
                 val info = DataLine.Info(SourceDataLine::class.java, fmt)
                 if (!AudioSystem.isLineSupported(info)) {
@@ -348,7 +348,7 @@ internal class AudioSink(private val debugLabel: String) {
         var ln: SourceDataLine? = null
         var pumped = false
         runCatching {
-            proc.inputStream.use { input ->
+            PcmInput(proc.inputStream).use { input ->
                 val fmt = pcmFormat()
                 val info = DataLine.Info(SourceDataLine::class.java, fmt)
                 if (!AudioSystem.isLineSupported(info)) {
@@ -432,7 +432,7 @@ internal class AudioSink(private val debugLabel: String) {
     }
 
     private fun pumpLive(
-        session: LineSession, input: InputStream, ln: SourceDataLine,
+        session: LineSession, input: PcmInput, ln: SourceDataLine,
         terminated: AtomicBoolean, stopFlag: AtomicBoolean,
     ) {
         val chunk = ByteArray(CHUNK_BYTES)
@@ -464,7 +464,7 @@ internal class AudioSink(private val debugLabel: String) {
                 session.pcmFlowing = true
             }
             val dsp = if (owns(session)) dspStage else null
-            dsp?.process(chunk, n, currentVolume) ?: MediaBufferEffects.applyVolumeS16LE(chunk, n, currentVolume)
+            dsp?.process(chunk, n, currentVolume, input.surround) ?: MediaBufferEffects.applyVolumeS16LE(chunk, n, currentVolume)
             paceLiveWrite(ln, chunk, n, terminated, stopFlag)
         }
     }

@@ -1,6 +1,7 @@
 // Nova Display: written by Artel Troyard (ArtelTroyard). Builds on Dream Displays by arnodoelinger; LGPL-3.0.
 package com.dreamdisplays.platform.client.ui.menu
 
+import com.dreamdisplays.api.playback.model.AudioRange
 import com.dreamdisplays.core.ui.UiRect
 import com.dreamdisplays.platform.client.acoustics.LinkedSpeaker
 import com.dreamdisplays.platform.client.acoustics.SpeakerPlace
@@ -45,6 +46,15 @@ class SpeakerSection(private val display: DisplayScreen, private val removeButto
             },
             visible = { visible() && !onServer() },
             exists = { available() && !onServer() },
+        )
+        items += ScrollColumn.Item(
+            measure = { font.lineHeight + 4 },
+            draw = { g, r ->
+                val text = ClientMessage.UI_SPEAKERS_RANGE.component(display.missingAudioRange() ?: AudioRange.MAX).string
+                g.drawText(font, UiText.trim(font, text, r.w), r.x, r.y + 2, UiTheme.TEXT_WARNING, false)
+            },
+            visible = { visible() && onServer() && display.missingAudioRange() != null },
+            exists = { available() && onServer() && display.missingAudioRange() != null },
         )
         for (places in SpeakerPlace.entries.chunked(2)) {
             items += ScrollColumn.Item(
